@@ -165,15 +165,17 @@ Tài khoản admin có sẵn:
 
 ## 6. Chạy unit test
 
+Chạy toàn bộ test trong solution (từ thư mục gốc):
+
 ```bash
-./run-tests.sh          # macOS / Linux
-./run-tests.ps1         # Windows PowerShell
+dotnet test SimplCommerce.sln
 ```
 
-Hoặc chạy toàn bộ test trong solution:
+Chạy một project test, hoặc một test cụ thể:
 
 ```bash
-dotnet test
+dotnet test test/SimplCommerce.Module.Core.Tests
+dotnet test test/SimplCommerce.Module.Core.Tests --filter "FullyQualifiedName~TenClass.TenMethod"
 ```
 
 ---
@@ -196,7 +198,7 @@ dotnet test
 
 ## 8. Ghi chú về PostgreSQL / Docker
 
-- `simpl-build.sh`, `Dockerfile` và `Dockerfile-sqlite` đã được cập nhật sang .NET 11 (image `sdk:11.0` / `aspnet:11.0`, `dotnet-ef 11.0.0`, lệnh `sed` thay package khớp với bản `11.0.0`) nhưng **chưa được chạy thử**. Gặp lỗi thì làm theo các bước thủ công bên dưới.
+- Dự án nhắm tới Windows + SQL Server, nên các file Docker/Linux của upstream (`Dockerfile`, `Dockerfile-sqlite`, `docker-entrypoint.sh`, `simpl-build.sh`) đã được xoá. Chúng vẫn còn trong lịch sử git (commit `91ec5a1`) nếu cần lấy lại.
 - Muốn chạy với PostgreSQL thì cần làm thủ công:
   1. Trong `src/SimplCommerce.WebHost/SimplCommerce.WebHost.csproj`, thay `Microsoft.EntityFrameworkCore.SqlServer` bằng `Npgsql.EntityFrameworkCore.PostgreSQL` (bản 11.x).
   2. Đổi `UseSqlServer` thành `UseNpgsql` trong `Program.cs` và `Extensions/ServiceCollectionExtensions.cs`.

@@ -8,8 +8,7 @@
 ## Build Status
 | Build server    | Platform       | Status      |
 |-----------------|----------------|-------------|
-| Azure Pipelines | All            |[![Build Status](https://simplcommerce.visualstudio.com/simplcommerce/_apis/build/status/simplcommerce.SimplCommerce?branchName=master)](https://simplcommerce.visualstudio.com/simplcommerce/_build/latest?definitionId=1&branchName=master)
-|Travis           | Linux / MacOS  |[![Build Status](https://travis-ci.org/simplcommerce/SimplCommerce.svg?branch=master)](https://travis-ci.org/simplcommerce/SimplCommerce) |
+| GitHub Actions  | Windows        |[![Build and test](https://github.com/ngothanhtung/claude-code-ecommerce/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ngothanhtung/claude-code-ecommerce/actions/workflows/build.yml) |
 
 ## Online demo (Azure Website)
 - Store front: http://demo.simplcommerce.com
@@ -60,8 +59,8 @@ Continuous deployment: https://ci.simplcommerce.com
 
 #### Steps to run
 
-- Update the connection string in appsettings.json in SimplCommerce.WebHost.
-- Run the simpl-build.sh file by issuing the following command: "sudo ./simpl-build.sh". For ubuntu 18: "sudo bash simpl-build.sh"
+- Switch the EF Core provider to Npgsql and regenerate migrations as described in section 8 of [RUN.md](RUN.md).
+- Update the connection string in appsettings.json in SimplCommerce.WebHost, then run `dotnet ef database update` in "src/SimplCommerce.WebHost".
 - In the terminal, navigate to "src/SimplCommerce.WebHost" and type "dotnet run" and then hit "Enter".
 - Open http://localhost:49206 in the browser. The back-office can be accessed via /Admin using the following built-in account: admin@simplcommerce.com, 1qazZAQ!
 
