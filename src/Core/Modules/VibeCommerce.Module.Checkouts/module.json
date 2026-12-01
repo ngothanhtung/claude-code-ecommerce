@@ -1,0 +1,13 @@
+{
+  "id": "VibeCommerce.Module.Checkouts",
+  "name": "Checkout module",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Catalog",
+    "VibeCommerce.Module.ShippingPrices",
+    "VibeCommerce.Module.ShoppingCart"
+  ]
+}

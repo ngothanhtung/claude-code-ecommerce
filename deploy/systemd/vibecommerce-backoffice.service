@@ -1,0 +1,21 @@
+[Unit]
+Description=VibeCommerce Back office (admin app + API)
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/vibecommerce/backoffice
+ExecStart=/usr/bin/dotnet /opt/vibecommerce/backoffice/VibeCommerce.BackOfficeHost.dll --urls http://127.0.0.1:5200
+User=vibecommerce
+Group=vibecommerce
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=vibecommerce-backoffice
+Environment=ASPNETCORE_ENVIRONMENT=Production
+# Kestrel only listens on loopback behind Caddy/Nginx: trust X-Forwarded-Proto/For from the proxy.
+Environment=ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+Environment=DataProtection__KeysPath=/var/lib/vibecommerce/keys/backoffice
+EnvironmentFile=/etc/vibecommerce/vibecommerce.env
+
+[Install]
+WantedBy=multi-user.target

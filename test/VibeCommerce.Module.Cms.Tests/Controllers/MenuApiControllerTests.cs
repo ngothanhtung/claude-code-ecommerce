@@ -1,0 +1,47 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Moq;
+using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Cms.BackOffice.Controllers;
+using VibeCommerce.Module.Cms.FrontStore.Controllers;
+using VibeCommerce.Module.Cms.BackOffice.ViewModels;
+using VibeCommerce.Module.Cms.FrontStore.ViewModels;
+using VibeCommerce.Module.Cms.ViewModels;
+using VibeCommerce.Module.Cms.Models;
+using Xunit;
+
+namespace VibeCommerce.Module.Cms.Tests.Controllers
+{
+    public class MenuApiControllerTests
+    {
+        [Fact]
+        public async Task Post_CreatesMenu()
+        {
+            // Arrange
+            var menuRepositoryMock = new Mock<IRepository<Menu>>();
+            var menuItemRepositoryMock = new Mock<IRepository<MenuItem>>();
+
+            var controller = new MenuApiController(menuRepositoryMock.Object, menuItemRepositoryMock.Object);
+
+            var menuForm = new MenuForm
+            {
+                Name = "NewMenu",
+                IsPublished = true
+            };
+
+            // Act
+            var result = await controller.Post(menuForm);
+
+            // Assert
+            var okResult = Assert.IsType<JsonResult>(result);
+            var createdMenu = Assert.IsType<Menu>(okResult.Value);
+            Assert.Equal("NewMenu", createdMenu.Name);
+            Assert.True(createdMenu.IsPublished);
+        }
+    }
+}

@@ -47,7 +47,7 @@ jobs:
 
       - name: Build
         if: matrix.build-mode == 'manual'
-        run: dotnet build SimplCommerce.sln --configuration Release
+        run: dotnet build VibeCommerce.sln --configuration Release
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4

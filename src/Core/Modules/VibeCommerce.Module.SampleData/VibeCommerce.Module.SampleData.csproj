@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Sample data sets (SQL + images) are copied next to the host's binaries: <output>/SampleContent/<Set>/. -->
+  <ItemGroup>
+    <None Include="SampleContent\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Inventory\VibeCommerce.Module.Inventory.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,9 +1,9 @@
 # Green Store back office (React + shadcn/ui)
 
-The admin app served by `SimplCommerce.BackOfficeHost` at its root (`https://localhost:7200` in dev,
+The admin app served by `VibeCommerce.BackOfficeHost` at its root (`https://localhost:7200` in dev,
 `https://admin.<domain>` in production), on the same origin as the back office APIs. It replaced the
 AngularJS admin, which was removed. The only upstream feature not ported is "online themes" (the
-simplcommerce.com theme marketplace is offline).
+upstream theme marketplace is offline).
 
 Stack and conventions:
 
@@ -21,7 +21,7 @@ Stack and conventions:
 
 ```bash
 npm install
-npm run build      # type-checks, then writes ../SimplCommerce.BackOfficeHost/wwwroot
+npm run build      # type-checks, then writes ../VibeCommerce.BackOfficeHost/wwwroot
 ```
 
 The build output is committed, so the host works without Node. Rebuild after changing anything under
@@ -29,13 +29,13 @@ The build output is committed, so the host works without Node. Rebuild after cha
 
 ## Develop
 
-Run the host (`dotnet run --project src/BackOffice/SimplCommerce.BackOfficeHost`, https://localhost:7200), then:
+Run the host (`dotnet run --project src/BackOffice/VibeCommerce.BackOfficeHost`, https://localhost:7200), then:
 
 ```bash
-npm run dev        # http://localhost:5173, proxies /api and /user-content to SIMPL_BACKEND (default https://localhost:7200)
+npm run dev        # http://localhost:5173, proxies /api and /user-content to VIBE_BACKEND (default https://localhost:7200)
 ```
 
-Sign in at `/login` (admin@simplcommerce.com / 1qazZAQ!).
+Sign in at `/login` (admin@vibecommerce.com / 1qazZAQ!).
 
 ## Layout of the code
 
@@ -58,7 +58,7 @@ Sign in at `/login` (admin@simplcommerce.com / 1qazZAQ!).
 
 - The host serves `index.html` for every non-`/api` path. `RequireSession` calls `GET /api/admin-shell/me`
   and sends the user to `/login?returnUrl=…` on 401/403. `POST /api/account/login` / `logout` manage the
-  `.Simpl.BackOffice` cookie; `GET /api/account/antiforgery` issues the `XSRF-TOKEN` cookie (also renewed
+  `.Vibe.BackOffice` cookie; `GET /api/account/antiforgery` issues the `XSRF-TOKEN` cookie (also renewed
   on sign-in). Only `admin` and `vendor` users can sign in; menu items marked `adminOnly` are hidden for vendors.
 - All data comes from the module APIs (`/api/products`, `/api/orders`, …). `src/lib/api.ts` adds the
   `X-XSRF-Token` header, maps ModelState errors, and sends the user to `/login` on 401 (pass
@@ -82,5 +82,5 @@ Sign in at `/login` (admin@simplcommerce.com / 1qazZAQ!).
 Tiptap parses content into a fixed schema: `<script>`, `<iframe>`, `style`, inline event handlers
 and `javascript:` links are dropped on load, on paste and when leaving the HTML view. Editor image
 uploads go to `api/common/upload`, which only accepts PNG/JPG/GIF/WebP up to 10 MB. The server
-sanitises the HTML again on save (`HtmlContent.Sanitize` in `src/Core/SimplCommerce.Infrastructure`), so content sent by other
+sanitises the HTML again on save (`HtmlContent.Sanitize` in `src/Core/VibeCommerce.Infrastructure`), so content sent by other
 API clients is cleaned too.

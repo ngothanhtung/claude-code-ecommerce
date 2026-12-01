@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.SampleData.BackOffice",
+  "name": "SampleData BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.SampleData",
+    "VibeCommerce.Module.Core.BackOffice"
+  ]
+}

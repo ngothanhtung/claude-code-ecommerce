@@ -1,98 +1,111 @@
-# A simple, cross platform, modulith ecommerce system built on .NET Core [![Join the chat at https://gitter.im/simplcommerce/SimplCommerce](https://badges.gitter.im/simplcommerce/SimplCommerce.svg)](https://gitter.im/simplcommerce/SimplCommerce?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fsimplcommerce%2FSimplCommerce.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fsimplcommerce%2FSimplCommerce?ref=badge_shield)
+# VibeCommerce
 
-## Architecture of this fork
+**English** · [Tiếng Việt](#tiếng-việt)
 
-Shared core modules plus two web hosts, each loading its modules from `modules.json`:
+An online store you can run yourself: a shop for your customers and an admin site for you.
+Comes with two ready-made looks: **Green Store** (fresh produce) and **Fashion Store** (clothing). Prices in VND.
 
-```
-src/
-  Core/        SimplCommerce.Infrastructure, SimplCommerce.Hosting, SimplCommerce.Migrations,
-               Modules/SimplCommerce.Module.*             entities, services, events, templates
-  BackOffice/  SimplCommerce.BackOfficeHost                JSON APIs + admin app (React, shadcn/ui)
-               Modules/SimplCommerce.Module.*.BackOffice  API controllers
-               backoffice-web/                            admin app source
-  FrontStore/  SimplCommerce.FrontStoreWeb                 storefront (MVC + Razor themes)
-               Modules/SimplCommerce.Module.*.FrontStore  MVC controllers, views, view components
-               theme-src/                                 Tailwind sources of the Green Store / Fashion Store themes
-deploy/        publish script, systemd units, Caddyfile for a Linux VPS
-```
+## What's inside
 
-Both hosts share one PostgreSQL database and an uploaded-media folder, and keep their in-memory
-configuration in sync through PostgreSQL `LISTEN/NOTIFY`. The layering rules are checked by
-`test/SimplCommerce.ArchitectureTests`.
+| Part | What it is | Address on your computer |
+|---|---|---|
+| **Shop** | What customers see: products, cart, checkout | https://localhost:7100 |
+| **Admin** | Where you manage products, orders, customers, content | https://localhost:7200 |
+| **Database** | PostgreSQL, stores everything | runs in Docker |
 
-## Build Status
-| Build server    | Platform       | Status      |
-|-----------------|----------------|-------------|
-| GitHub Actions  | Linux + PostgreSQL |[![Build and test](https://github.com/ngothanhtung/claude-code-ecommerce/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ngothanhtung/claude-code-ecommerce/actions/workflows/build.yml) |
+## Try it on your computer
 
-## Run locally
-
-Requirements: .NET 11 SDK, PostgreSQL 15+ (with `unaccent`), Node 22 only to change the admin app or theme CSS.
+You need: [Docker Desktop](https://www.docker.com/products/docker-desktop/) and the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+Open a terminal in this folder and run, one line at a time:
 
 ```bash
-docker run -d --name simpl-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=simplcommerce -p 5432:5432 postgres:17
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
-  "Host=localhost;Database=simplcommerce;Username=postgres;Password=postgres" --project src/Core/SimplCommerce.Migrations
-dotnet build SimplCommerce.sln
-dotnet run --project src/Core/SimplCommerce.Migrations           # creates the schema
-dotnet run --project src/FrontStore/SimplCommerce.FrontStoreWeb  # https://localhost:7100
-dotnet run --project src/BackOffice/SimplCommerce.BackOfficeHost # https://localhost:7200, admin@simplcommerce.com / 1qazZAQ!
+docker run -d --name vibe-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=vibecommerce -p 5432:5432 postgres:17
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=vibecommerce;Username=postgres;Password=postgres" --project src/Core/VibeCommerce.Migrations
+dotnet run --project src/Core/VibeCommerce.Migrations
 ```
 
-Load sample data from the admin app (System > Dữ liệu mẫu). Full guide, including deployment to a
-Linux VPS: [RUN.md](RUN.md) (Vietnamese).
+Then start the two sites, each in its own terminal:
 
-## Technologies and frameworks used:
+```bash
+dotnet run --project src/FrontStore/VibeCommerce.FrontStoreWeb
+dotnet run --project src/BackOffice/VibeCommerce.BackOfficeHost
+```
 
-- ASP.NET Core 11, Entity Framework Core 11, PostgreSQL (Npgsql)
-- ASP.NET Core Identity (cookie authentication)
-- MediatR for domain events
-- Storefront: Razor views, Tailwind CSS v4 themes
-- Back office: React 19, Vite, shadcn/ui, TanStack Query, TanStack Table, react-hook-form + zod, zustand
+1. Open the admin at https://localhost:7200 and sign in with **admin@vibecommerce.com** / **1qazZAQ!**
+2. Go to **Hệ thống → Dữ liệu mẫu** and load the sample store.
+3. Open the shop at https://localhost:7100.
 
-## Docs
+Change the admin email and password before going live.
 
-https://docs.simplcommerce.com/
+## Going live
 
-## Roadmap
+The shop is meant to run on a Linux server (VPS). The step-by-step guide is in [RUN.md](RUN.md), section 7.
+Ready-made server files are in the [`deploy/`](deploy) folder.
 
-https://github.com/simplcommerce/SimplCommerce/wiki/Roadmap
+## Working with an AI assistant
 
-## How to contribute
+[CLAUDE.md](CLAUDE.md) explains the project to AI coding assistants such as Claude Code.
+Ask the assistant to read it first; it describes the structure, the rules, and the commands.
 
-- Star this project on GitHub.
-- Report bugs or suggest features by creating new issues or adding comments to issues
-- Submit pull requests
-- Spread the word by blogging about SimplCommerce or sharing it on social networks
-- Donate to us
+## Origin and license
 
-## Contributors
+Copyright 2026 Ngô Thanh Tùng (Tony Woo). VibeCommerce is a heavily modified version of an open-source
+project released under the Apache License 2.0 and is distributed under the same license.
+The original author's copyright is kept in [License.txt](License.txt).
 
-This project exists thanks to all the people who contribute.
+---
 
-<a href="https://github.com/simplcommerce/SimplCommerce/graphs/contributors"><img src="https://opencollective.com/simplcommerce/contributors.svg?width=890" title="contributors" alt="contributors" /></a>
+## Tiếng Việt
 
-## Backers
+[English](#vibecommerce) · **Tiếng Việt**
 
-Love our work and help us continue our activities? [[Become a backer](https://opencollective.com/simplcommerce#backer)]
+Phần mềm cửa hàng online bạn tự vận hành: một trang bán hàng cho khách và một trang quản trị cho bạn.
+Có sẵn hai giao diện: **Green Store** (rau củ quả) và **Fashion Store** (thời trang). Giá tính bằng VND.
 
-<a href="https://opencollective.com/simplcommerce#backers" target="_blank"><img src="https://opencollective.com/simplcommerce/backers.svg?width=890"></a>
+### Gồm những gì
 
-## Sponsors
+| Phần | Là gì | Địa chỉ trên máy bạn |
+|---|---|---|
+| **Cửa hàng** | Khách xem sản phẩm, đặt hàng, thanh toán | https://localhost:7100 |
+| **Trang quản trị** | Bạn quản lý sản phẩm, đơn hàng, khách hàng, nội dung | https://localhost:7200 |
+| **Cơ sở dữ liệu** | PostgreSQL, lưu toàn bộ dữ liệu | chạy bằng Docker |
 
-Become a sponsor and get your logo on our README on Github with a link to your site. [[Become a sponsor](https://opencollective.com/simplcommerce#sponsor)]
+### Chạy thử trên máy
 
-<a href="https://opencollective.com/simplcommerce/sponsor/0/website" target="_blank"><img src="https://opencollective.com/simplcommerce/sponsor/0/avatar.svg"></a>
-<a href="https://opencollective.com/simplcommerce/sponsor/1/website" target="_blank"><img src="https://opencollective.com/simplcommerce/sponsor/1/avatar.svg"></a>
-<a href="https://opencollective.com/simplcommerce/sponsor/2/website" target="_blank"><img src="https://opencollective.com/simplcommerce/sponsor/2/avatar.svg"></a>
-<a href="https://opencollective.com/simplcommerce/sponsor/3/website" target="_blank"><img src="https://opencollective.com/simplcommerce/sponsor/3/avatar.svg"></a>
-<a href="https://opencollective.com/simplcommerce/sponsor/4/website" target="_blank"><img src="https://opencollective.com/simplcommerce/sponsor/4/avatar.svg"></a>
+Cần cài: [Docker Desktop](https://www.docker.com/products/docker-desktop/) và [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+Mở terminal ở thư mục này, chạy lần lượt từng dòng:
 
-## License
+```bash
+docker run -d --name vibe-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=vibecommerce -p 5432:5432 postgres:17
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=vibecommerce;Username=postgres;Password=postgres" --project src/Core/VibeCommerce.Migrations
+dotnet run --project src/Core/VibeCommerce.Migrations
+```
 
-SimplCommerce is licensed under the Apache 2.0 license.
+Sau đó mở hai terminal, mỗi cái chạy một trang:
 
+```bash
+dotnet run --project src/FrontStore/VibeCommerce.FrontStoreWeb
+dotnet run --project src/BackOffice/VibeCommerce.BackOfficeHost
+```
 
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fsimplcommerce%2FSimplCommerce.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2Fsimplcommerce%2FSimplCommerce?ref=badge_large)
+1. Mở trang quản trị https://localhost:7200, đăng nhập bằng **admin@vibecommerce.com** / **1qazZAQ!**
+2. Vào **Hệ thống → Dữ liệu mẫu** và nạp cửa hàng mẫu.
+3. Mở cửa hàng https://localhost:7100.
+
+Nhớ đổi email và mật khẩu admin trước khi chạy thật.
+
+### Đưa lên mạng
+
+Cửa hàng được thiết kế để chạy trên máy chủ Linux (VPS). Hướng dẫn từng bước ở [RUN.md](RUN.md), mục 7.
+Các file cấu hình máy chủ có sẵn trong thư mục [`deploy/`](deploy).
+
+### Làm việc cùng trợ lý AI
+
+File [CLAUDE.md](CLAUDE.md) giới thiệu dự án cho các trợ lý lập trình AI như Claude Code.
+Hãy bảo trợ lý đọc file này trước: trong đó có cấu trúc, quy ước và các lệnh cần dùng.
+
+### Nguồn gốc và giấy phép
+
+Bản quyền 2026 Ngô Thanh Tùng (Tony Woo). VibeCommerce được phát triển và sửa đổi nhiều từ một dự án
+mã nguồn mở theo giấy phép Apache 2.0, và được phân phối theo cùng giấy phép đó.
+Bản quyền của tác giả gốc được giữ trong [License.txt](License.txt).

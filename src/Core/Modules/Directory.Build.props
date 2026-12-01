@@ -1,6 +1,6 @@
 <Project>
   <!-- Core modules: entities, data, services, domain events and email/PDF templates (Razor components).
-       No MVC controllers, view components or .cshtml views here; see test/SimplCommerce.ArchitectureTests. -->
+       No MVC controllers, view components or .cshtml views here; see test/VibeCommerce.ArchitectureTests. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
@@ -12,6 +12,6 @@
 
   <!-- module.json is embedded so the host can check the module kind and dependencies at startup. -->
   <ItemGroup>
-    <EmbeddedResource Include="module.json" LogicalName="SimplCommerce.ModuleManifest.json" />
+    <EmbeddedResource Include="module.json" LogicalName="VibeCommerce.ModuleManifest.json" />
   </ItemGroup>
 </Project>

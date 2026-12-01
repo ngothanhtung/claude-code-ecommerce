@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Tax.BackOffice",
+  "name": "Tax BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.Tax",
+    "VibeCommerce.Module.Core.BackOffice"
+  ]
+}

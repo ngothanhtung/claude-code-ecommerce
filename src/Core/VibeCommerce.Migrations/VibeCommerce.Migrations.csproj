@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- EF Core migrations for VibeDbContext. The model is built from every Core module, which is why this
+       project references all of them (the hosts load the same set; see modules.json).
+       - dotnet ef migrations add <Name>  (run in this folder)
+       - dotnet run                        applies pending migrations (used by deployments) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <UserSecretsId>vibecommerce-dev</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VibeCommerce.Hosting\VibeCommerce.Hosting.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ActivityLog\VibeCommerce.Module.ActivityLog.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Catalog\VibeCommerce.Module.Catalog.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Checkouts\VibeCommerce.Module.Checkouts.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Cms\VibeCommerce.Module.Cms.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Comments\VibeCommerce.Module.Comments.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Contacts\VibeCommerce.Module.Contacts.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.DinkToPdf\VibeCommerce.Module.DinkToPdf.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.EmailSenderSendgrid\VibeCommerce.Module.EmailSenderSendgrid.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.EmailSenderSmtp\VibeCommerce.Module.EmailSenderSmtp.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Inventory\VibeCommerce.Module.Inventory.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Localization\VibeCommerce.Module.Localization.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.News\VibeCommerce.Module.News.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentBraintree\VibeCommerce.Module.PaymentBraintree.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentCashfree\VibeCommerce.Module.PaymentCashfree.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentCoD\VibeCommerce.Module.PaymentCoD.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentMomo\VibeCommerce.Module.PaymentMomo.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentNganLuong\VibeCommerce.Module.PaymentNganLuong.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentPaypalExpress\VibeCommerce.Module.PaymentPaypalExpress.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentStripe\VibeCommerce.Module.PaymentStripe.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Payments\VibeCommerce.Module.Payments.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Pricing\VibeCommerce.Module.Pricing.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ProductComparison\VibeCommerce.Module.ProductComparison.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ProductRecentlyViewed\VibeCommerce.Module.ProductRecentlyViewed.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Reviews\VibeCommerce.Module.Reviews.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.SampleData\VibeCommerce.Module.SampleData.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Search\VibeCommerce.Module.Search.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Shipments\VibeCommerce.Module.Shipments.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Shipping\VibeCommerce.Module.Shipping.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ShippingFree\VibeCommerce.Module.ShippingFree.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ShippingPrices\VibeCommerce.Module.ShippingPrices.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ShippingTableRate\VibeCommerce.Module.ShippingTableRate.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ShoppingCart\VibeCommerce.Module.ShoppingCart.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.StorageAmazonS3\VibeCommerce.Module.StorageAmazonS3.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.StorageAzureBlob\VibeCommerce.Module.StorageAzureBlob.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.StorageLocal\VibeCommerce.Module.StorageLocal.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Tax\VibeCommerce.Module.Tax.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Vendors\VibeCommerce.Module.Vendors.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.WishList\VibeCommerce.Module.WishList.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

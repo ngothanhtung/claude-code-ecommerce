@@ -1,0 +1,17 @@
+﻿using System.Collections.Generic;
+using VibeCommerce.Module.Core.ViewModels;
+
+namespace VibeCommerce.Module.Core.FrontStore.ViewModels
+{
+    public class UserSettingViewModel
+    {
+        public UserSettingViewModel()
+        {
+            UserSettings = new Dictionary<string, string>();
+            SettingDefinitions = new Dictionary<string, SettingDefinition>();
+        }
+
+        public Dictionary<string, SettingDefinition> SettingDefinitions { get; set; }
+        public Dictionary<string, string> UserSettings { get; set; }
+    }
+}

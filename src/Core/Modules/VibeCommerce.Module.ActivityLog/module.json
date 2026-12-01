@@ -1,0 +1,10 @@
+{
+  "id": "VibeCommerce.Module.ActivityLog",
+  "name": "Activity Log",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Core"
+  ]
+}

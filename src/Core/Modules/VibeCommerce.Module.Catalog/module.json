@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Catalog",
+  "name": "Catalog",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Tax"
+  ]
+}

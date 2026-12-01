@@ -2,7 +2,7 @@
 """
 Generates the "GreenStore" sample data set (Vietnamese produce store) for the SampleData module.
 
-Output: src/Core/Modules/SimplCommerce.Module.SampleData/SampleContent/GreenStore/
+Output: src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore/
   ResetToSampleData_Postgres.sql   one statement per line (PostgreSQL is the only supported database)
   CREDITS.md                       Unsplash attribution
   Images/                          copied from ./images (Unsplash License photos)
@@ -21,11 +21,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
-OUT = REPO / "src/Core/Modules/SimplCommerce.Module.SampleData/SampleContent/GreenStore"
+OUT = REPO / "src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore"
 IMAGES_SRC = HERE / "images"
 CREDITS = json.loads((HERE / "unsplash-credits.json").read_text(encoding="utf-8"))
 
-ADMIN_ID = 10          # admin@simplcommerce.com (seeded)
+ADMIN_ID = 10          # admin@vibecommerce.com (seeded)
 WAREHOUSE_ID = 1       # Default warehouse (seeded)
 TAX_CLASS_ID = 1       # Standard VAT (seeded)
 TS = "2025-01-01T08:00:00+07:00"  # must be in the past: widgets use it as PublishStart

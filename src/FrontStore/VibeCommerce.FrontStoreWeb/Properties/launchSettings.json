@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "VibeCommerce.FrontStoreWeb": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7100;http://localhost:7101",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

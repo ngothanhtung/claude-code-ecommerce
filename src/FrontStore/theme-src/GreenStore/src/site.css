@@ -1,5 +1,5 @@
 /*
-  Green Store theme for SimplCommerce.
+  Green Store theme for VibeCommerce.
   Build: `npm run build` in src/FrontStore/theme-src/GreenStore (outputs wwwroot/themes/GreenStore/site.css).
 
   Layer order matters: Bootstrap 4 is still required by module pages the theme does not
@@ -8,18 +8,18 @@
 */
 @layer vendor, theme, base, components, utilities;
 
-@import "../../../SimplCommerce.FrontStoreWeb/wwwroot/lib/bootstrap4/css/bootstrap.css" layer(vendor);
+@import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/bootstrap4/css/bootstrap.css" layer(vendor);
 @import "animate.css/animate.css" layer(vendor);
 /* Shared storefront styles that module pages (cart, checkout, account) depend on. */
-@import "../../../Modules/SimplCommerce.Module.Core.FrontStore/wwwroot/site.css" layer(vendor);
+@import "../../../Modules/VibeCommerce.Module.Core.FrontStore/wwwroot/site.css" layer(vendor);
 /* Catalog module product page styles (also styles reviews); layered so the theme can override them. */
-@import "../../../Modules/SimplCommerce.Module.Catalog.FrontStore/wwwroot/product-detail.css" layer(vendor);
-@import "../../../SimplCommerce.FrontStoreWeb/wwwroot/lib/smoothproducts/css/smoothproducts.css" layer(vendor);
-@import "../../../SimplCommerce.FrontStoreWeb/wwwroot/lib/nouislider/distribute/nouislider.min.css" layer(vendor);
+@import "../../../Modules/VibeCommerce.Module.Catalog.FrontStore/wwwroot/product-detail.css" layer(vendor);
+@import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/smoothproducts/css/smoothproducts.css" layer(vendor);
+@import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/nouislider/distribute/nouislider.min.css" layer(vendor);
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
-@source "../../../SimplCommerce.FrontStoreWeb/Themes/GreenStore";
+@source "../../../VibeCommerce.FrontStoreWeb/Themes/GreenStore";
 
 @theme {
   --color-ink: #1b2e22;

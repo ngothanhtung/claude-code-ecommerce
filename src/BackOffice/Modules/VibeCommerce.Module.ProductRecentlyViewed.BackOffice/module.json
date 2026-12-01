@@ -1,0 +1,13 @@
+{
+  "id": "VibeCommerce.Module.ProductRecentlyViewed.BackOffice",
+  "name": "ProductRecentlyViewed BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.ProductRecentlyViewed",
+    "VibeCommerce.Module.Catalog.BackOffice",
+    "VibeCommerce.Module.Core.BackOffice",
+    "VibeCommerce.Module.Tax.BackOffice"
+  ]
+}

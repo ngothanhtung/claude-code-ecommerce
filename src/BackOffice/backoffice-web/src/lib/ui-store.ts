@@ -16,6 +16,6 @@ export const useUiStore = create<UiState>()(
       sidebarOpen: true,
       setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
     }),
-    { name: "simpl-backoffice-ui" }
+    { name: "vibe-backoffice-ui" }
   )
 )

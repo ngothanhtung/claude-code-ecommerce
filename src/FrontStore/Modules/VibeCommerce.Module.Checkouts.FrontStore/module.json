@@ -1,0 +1,13 @@
+{
+  "id": "VibeCommerce.Module.Checkouts.FrontStore",
+  "name": "Checkouts FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Checkouts",
+    "VibeCommerce.Module.Catalog.FrontStore",
+    "VibeCommerce.Module.Core.FrontStore",
+    "VibeCommerce.Module.ShoppingCart.FrontStore"
+  ]
+}

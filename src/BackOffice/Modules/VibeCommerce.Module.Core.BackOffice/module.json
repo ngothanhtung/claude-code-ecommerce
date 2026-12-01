@@ -1,0 +1,10 @@
+{
+  "id": "VibeCommerce.Module.Core.BackOffice",
+  "name": "Core BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.Core"
+  ]
+}

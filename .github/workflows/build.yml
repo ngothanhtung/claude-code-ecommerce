@@ -20,14 +20,14 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: simplcommerce
+          POSTGRES_DB: vibecommerce
         ports: [ "5432:5432" ]
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 10
 
     env:
-      ConnectionStrings__DefaultConnection: Host=localhost;Port=5432;Database=simplcommerce;Username=postgres;Password=postgres
+      ConnectionStrings__DefaultConnection: Host=localhost;Port=5432;Database=vibecommerce;Username=postgres;Password=postgres
 
     steps:
       - name: Checkout
@@ -39,21 +39,21 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore SimplCommerce.sln
+        run: dotnet restore VibeCommerce.sln
 
       - name: Build
-        run: dotnet build SimplCommerce.sln --configuration Release --no-restore
+        run: dotnet build VibeCommerce.sln --configuration Release --no-restore
 
       - name: Test (unit + architecture)
-        run: dotnet test SimplCommerce.sln --configuration Release --no-build --logger trx --results-directory TestResults
+        run: dotnet test VibeCommerce.sln --configuration Release --no-build --logger trx --results-directory TestResults
 
       - name: Apply migrations to an empty database
-        run: dotnet run --project src/Core/SimplCommerce.Migrations --configuration Release --no-build
+        run: dotnet run --project src/Core/VibeCommerce.Migrations --configuration Release --no-build
 
       - name: Check the EF model has no pending changes
         run: |
           dotnet tool install --global dotnet-ef --version 11.*
-          dotnet ef migrations has-pending-model-changes --project src/Core/SimplCommerce.Migrations --configuration Release --no-build
+          dotnet ef migrations has-pending-model-changes --project src/Core/VibeCommerce.Migrations --configuration Release --no-build
 
       - name: Upload test results
         if: always()

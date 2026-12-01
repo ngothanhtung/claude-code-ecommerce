@@ -1,0 +1,21 @@
+[Unit]
+Description=VibeCommerce Storefront
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/vibecommerce/frontstore
+ExecStart=/usr/bin/dotnet /opt/vibecommerce/frontstore/VibeCommerce.FrontStoreWeb.dll --urls http://127.0.0.1:5100
+User=vibecommerce
+Group=vibecommerce
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=vibecommerce-frontstore
+Environment=ASPNETCORE_ENVIRONMENT=Production
+# Kestrel only listens on loopback behind Caddy/Nginx: trust X-Forwarded-Proto/For from the proxy.
+Environment=ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+Environment=DataProtection__KeysPath=/var/lib/vibecommerce/keys/frontstore
+EnvironmentFile=/etc/vibecommerce/vibecommerce.env
+
+[Install]
+WantedBy=multi-user.target

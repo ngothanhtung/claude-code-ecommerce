@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The storefront: MVC + Razor views + themes. Loads the Core modules and the *.FrontStore modules
+       listed in modules.json (see src/Core/VibeCommerce.Hosting). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <UserSecretsId>vibecommerce-dev</UserSecretsId>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**\*;modules.json;appsettings.json;Themes\**\*;Views\**\*">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\VibeCommerce.Hosting\VibeCommerce.Hosting.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ActivityLog\VibeCommerce.Module.ActivityLog.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Catalog\VibeCommerce.Module.Catalog.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Checkouts\VibeCommerce.Module.Checkouts.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Cms\VibeCommerce.Module.Cms.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Comments\VibeCommerce.Module.Comments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Contacts\VibeCommerce.Module.Contacts.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.DinkToPdf\VibeCommerce.Module.DinkToPdf.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.EmailSenderSendgrid\VibeCommerce.Module.EmailSenderSendgrid.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.EmailSenderSmtp\VibeCommerce.Module.EmailSenderSmtp.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Inventory\VibeCommerce.Module.Inventory.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Localization\VibeCommerce.Module.Localization.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.News\VibeCommerce.Module.News.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentBraintree\VibeCommerce.Module.PaymentBraintree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentCashfree\VibeCommerce.Module.PaymentCashfree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentCoD\VibeCommerce.Module.PaymentCoD.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentMomo\VibeCommerce.Module.PaymentMomo.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentNganLuong\VibeCommerce.Module.PaymentNganLuong.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentPaypalExpress\VibeCommerce.Module.PaymentPaypalExpress.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentStripe\VibeCommerce.Module.PaymentStripe.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Payments\VibeCommerce.Module.Payments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Pricing\VibeCommerce.Module.Pricing.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ProductComparison\VibeCommerce.Module.ProductComparison.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ProductRecentlyViewed\VibeCommerce.Module.ProductRecentlyViewed.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Reviews\VibeCommerce.Module.Reviews.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Search\VibeCommerce.Module.Search.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Shipments\VibeCommerce.Module.Shipments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Shipping\VibeCommerce.Module.Shipping.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingFree\VibeCommerce.Module.ShippingFree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingPrices\VibeCommerce.Module.ShippingPrices.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingTableRate\VibeCommerce.Module.ShippingTableRate.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShoppingCart\VibeCommerce.Module.ShoppingCart.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.StorageAmazonS3\VibeCommerce.Module.StorageAmazonS3.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.StorageAzureBlob\VibeCommerce.Module.StorageAzureBlob.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.StorageLocal\VibeCommerce.Module.StorageLocal.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Tax\VibeCommerce.Module.Tax.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Vendors\VibeCommerce.Module.Vendors.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.WishList\VibeCommerce.Module.WishList.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Catalog.FrontStore\VibeCommerce.Module.Catalog.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Checkouts.FrontStore\VibeCommerce.Module.Checkouts.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Cms.FrontStore\VibeCommerce.Module.Cms.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Comments.FrontStore\VibeCommerce.Module.Comments.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Contacts.FrontStore\VibeCommerce.Module.Contacts.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Core.FrontStore\VibeCommerce.Module.Core.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Inventory.FrontStore\VibeCommerce.Module.Inventory.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Localization.FrontStore\VibeCommerce.Module.Localization.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.News.FrontStore\VibeCommerce.Module.News.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Orders.FrontStore\VibeCommerce.Module.Orders.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentBraintree.FrontStore\VibeCommerce.Module.PaymentBraintree.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentCashfree.FrontStore\VibeCommerce.Module.PaymentCashfree.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentCoD.FrontStore\VibeCommerce.Module.PaymentCoD.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentMomo.FrontStore\VibeCommerce.Module.PaymentMomo.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentNganLuong.FrontStore\VibeCommerce.Module.PaymentNganLuong.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentPaypalExpress.FrontStore\VibeCommerce.Module.PaymentPaypalExpress.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.PaymentStripe.FrontStore\VibeCommerce.Module.PaymentStripe.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Payments.FrontStore\VibeCommerce.Module.Payments.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ProductComparison.FrontStore\VibeCommerce.Module.ProductComparison.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ProductRecentlyViewed.FrontStore\VibeCommerce.Module.ProductRecentlyViewed.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Reviews.FrontStore\VibeCommerce.Module.Reviews.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Search.FrontStore\VibeCommerce.Module.Search.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.ShoppingCart.FrontStore\VibeCommerce.Module.ShoppingCart.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.WishList.FrontStore\VibeCommerce.Module.WishList.FrontStore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="11.0.0" />
+  </ItemGroup>
+
+  <Import Project="..\..\Core\Modules\VibeCommerce.Module.DinkToPdf\wkhtmltox.targets" />
+</Project>

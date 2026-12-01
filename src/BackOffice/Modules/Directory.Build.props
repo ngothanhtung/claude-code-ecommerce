@@ -11,6 +11,6 @@
 
   <!-- module.json is embedded so the host can check the module kind and dependencies at startup. -->
   <ItemGroup>
-    <EmbeddedResource Include="module.json" LogicalName="SimplCommerce.ModuleManifest.json" />
+    <EmbeddedResource Include="module.json" LogicalName="VibeCommerce.ModuleManifest.json" />
   </ItemGroup>
 </Project>

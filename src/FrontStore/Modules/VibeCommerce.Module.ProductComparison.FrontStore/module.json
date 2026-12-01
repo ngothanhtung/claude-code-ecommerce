@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.ProductComparison.FrontStore",
+  "name": "ProductComparison FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.ProductComparison",
+    "VibeCommerce.Module.Catalog.FrontStore",
+    "VibeCommerce.Module.Core.FrontStore"
+  ]
+}

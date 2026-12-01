@@ -1,0 +1,10 @@
+{
+  "id": "VibeCommerce.Module.ProductRecentlyViewed",
+  "name": "Recently Viewed Products",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog"
+  ]
+}

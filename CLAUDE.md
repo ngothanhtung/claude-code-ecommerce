@@ -4,26 +4,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project context
 
-Fork of SimplCommerce (modular-monolith e-commerce) on **.NET 11 / EF Core 11**, **PostgreSQL only**, deployed on a **Linux VPS** (dev on macOS/Windows). `global.json` pins SDK `11.0.100` (`rollForward: latestFeature`). `RUN.md` (Vietnamese) is the setup and deployment guide.
+VibeCommerce is a modular-monolith e-commerce app (a modified Apache-2.0 open-source project: keep `License.txt` and the license note in `README.md`) on **.NET 11 / EF Core 11**, **PostgreSQL only**, deployed on a **Linux VPS** (dev on macOS/Windows). `global.json` pins SDK `11.0.100` (`rollForward: latestFeature`). `RUN.md` (Vietnamese) is the setup and deployment guide.
 
 The app is split ("F++" architecture) into shared **Core** modules plus two hosts that each load modules via `modules.json`:
-- `src/FrontStore/SimplCommerce.FrontStoreWeb`: the shop (MVC + Razor + themes), https://localhost:7100.
-- `src/BackOffice/SimplCommerce.BackOfficeHost`: JSON APIs + the React admin app (`backoffice-web`) on the same origin, https://localhost:7200.
+- `src/FrontStore/VibeCommerce.FrontStoreWeb`: the shop (MVC + Razor + themes), https://localhost:7100.
+- `src/BackOffice/VibeCommerce.BackOfficeHost`: JSON APIs + the React admin app (`backoffice-web`) on the same origin, https://localhost:7200.
 
 ## Commands
 
 Run from the repo root unless noted.
 
 ```bash
-dotnet build SimplCommerce.sln                 # whole solution (105+ projects); or FrontStore.slnf / BackOffice.slnf
-dotnet test SimplCommerce.sln                  # xUnit + Moq, includes test/SimplCommerce.ArchitectureTests
-dotnet test test/SimplCommerce.Module.Core.Tests --filter "FullyQualifiedName~ClassName.MethodName"
+dotnet build VibeCommerce.sln                 # whole solution (105+ projects); or FrontStore.slnf / BackOffice.slnf
+dotnet test VibeCommerce.sln                  # xUnit + Moq, includes test/VibeCommerce.ArchitectureTests
+dotnet test test/VibeCommerce.Module.Core.Tests --filter "FullyQualifiedName~ClassName.MethodName"
 
-dotnet run --project src/Core/SimplCommerce.Migrations          # apply migrations (deploy step too)
-dotnet run --project src/FrontStore/SimplCommerce.FrontStoreWeb
-dotnet run --project src/BackOffice/SimplCommerce.BackOfficeHost # admin@simplcommerce.com / 1qazZAQ!
+dotnet run --project src/Core/VibeCommerce.Migrations          # apply migrations (deploy step too)
+dotnet run --project src/FrontStore/VibeCommerce.FrontStoreWeb
+dotnet run --project src/BackOffice/VibeCommerce.BackOfficeHost # admin@vibecommerce.com / 1qazZAQ!
 
-cd src/Core/SimplCommerce.Migrations
+cd src/Core/VibeCommerce.Migrations
 dotnet ef migrations add <Name>                # dotnet-ef 11.x
 dotnet ef migrations has-pending-model-changes # CI runs this
 
@@ -31,49 +31,49 @@ cd src/BackOffice/backoffice-web && npm run build   # output committed to BackOf
 ./deploy/publish.sh                            # linux-x64 artifacts: backoffice, frontstore, migrations
 ```
 
-- Connection string: `ConnectionStrings:DefaultConnection`. Both hosts and the migrator share the user-secrets id `simplcommerce-dev`; or use `ConnectionStrings__DefaultConnection`.
+- Connection string: `ConnectionStrings:DefaultConnection`. Both hosts and the migrator share the user-secrets id `vibecommerce-dev`; or use `ConnectionStrings__DefaultConnection`.
 - Dev config in each host's `appsettings.Development.json`: `Storage:LocalPath` and `DataProtection:KeysPath` under `<repo>/.data/` (gitignored), `FrontStore:BaseUrl`, and for the back office `FrontStore:ContentRootPath` (the storefront folder, for theme management).
 - No lint step; `.editorconfig` defines code style.
 
 ## Architecture
 
 ### Layers and modules
-- `src/Core/`: `SimplCommerce.Infrastructure` (shared abstractions), `SimplCommerce.Hosting` (startup shared by both hosts), `SimplCommerce.Migrations` (EF migrations + migrator console app), `Modules/SimplCommerce.Module.X` (**core modules**: entities, `Data/` (repositories, `ICustomModelBuilder`), services, domain event handlers, shared `ViewModels/`, email/PDF templates in `Templates/*.razor`).
-- `src/BackOffice/Modules/SimplCommerce.Module.X.BackOffice`: API controllers (`Controllers/`, namespace `...X.BackOffice.Controllers`) and their view models. No Razor views.
-- `src/FrontStore/Modules/SimplCommerce.Module.X.FrontStore`: MVC controllers, view components (`Components/`), `Areas/X/Views/**`, `wwwroot/` (served at `_content/SimplCommerce.Module.X.FrontStore/...`), store-only view models.
-- A module only has the parts it needs (e.g. Tax has no FrontStore part, WishList no BackOffice part). `test/SimplCommerce.ArchitectureTests` enforces the rules: core modules have no controllers/view components/views; BackOffice/FrontStore modules declare no entities or `ICustomModelBuilder`; BackOffice never references FrontStore and vice versa; both hosts' `modules.json` list every core module that shapes the database (so `SimplDbContext` is identical in both); each module's `kind` and `dependsOn` are consistent.
+- `src/Core/`: `VibeCommerce.Infrastructure` (shared abstractions), `VibeCommerce.Hosting` (startup shared by both hosts), `VibeCommerce.Migrations` (EF migrations + migrator console app), `Modules/VibeCommerce.Module.X` (**core modules**: entities, `Data/` (repositories, `ICustomModelBuilder`), services, domain event handlers, shared `ViewModels/`, email/PDF templates in `Templates/*.razor`).
+- `src/BackOffice/Modules/VibeCommerce.Module.X.BackOffice`: API controllers (`Controllers/`, namespace `...X.BackOffice.Controllers`) and their view models. No Razor views.
+- `src/FrontStore/Modules/VibeCommerce.Module.X.FrontStore`: MVC controllers, view components (`Components/`), `Areas/X/Views/**`, `wwwroot/` (served at `_content/VibeCommerce.Module.X.FrontStore/...`), store-only view models.
+- A module only has the parts it needs (e.g. Tax has no FrontStore part, WishList no BackOffice part). `test/VibeCommerce.ArchitectureTests` enforces the rules: core modules have no controllers/view components/views; BackOffice/FrontStore modules declare no entities or `ICustomModelBuilder`; BackOffice never references FrontStore and vice versa; both hosts' `modules.json` list every core module that shapes the database (so `VibeDbContext` is identical in both); each module's `kind` and `dependsOn` are consistent.
 - Every module has a `module.json` (`id`, `kind`: Core/BackOffice/FrontStore, `dependsOn`), embedded in the assembly (Directory.Build.props). `ModuleLoader` (Hosting) loads the host's `modules.json`, refuses modules of the wrong kind or with missing dependencies. Bundled modules must also be `ProjectReference`d by the host csproj.
 - Adding a module part: project under the right `Modules/` folder, `module.json`, entry in the host's `modules.json`, `ProjectReference` from the host, `dotnet sln add --include-references false --solution-folder <Layer>/Modules ...`.
 - Each module part may have one `ModuleInitializer : IModuleInitializer` (services, MediatR handlers). Register `INotificationHandler<>`s explicitly there; MediatR does not scan modules (handlers would run twice). Event handlers with business effects belong in core modules, because events fire in whichever host saved the data.
 - Background jobs (`IHostedService`) are registered only when `GlobalConfiguration.RunsBackgroundJobs` (BackOffice host).
 
-### Hosting (src/Core/SimplCommerce.Hosting)
-- `builder.AddSimplCommerce(ModuleKind.X)`: DB-backed configuration (`Core_AppSetting` via `AddEntityFrameworkConfig`), modules, `SimplDbContext` on Npgsql (`MigrationsAssembly("SimplCommerce.Migrations")`), Identity, localization, MediatR, data protection, `ITemplateRenderer`, `ChangeNotificationListener`, shared paths in `GlobalConfiguration` (`UserContentPath`, `StorefrontContentRootPath`/`StorefrontWebRootPath`, `HostKind`).
-- Cross-host sync: `ChangeNotificationInterceptor` sends `pg_notify('simpl_changes', 'settings'|'localization')` after saving `AppSetting` / `Resource` / `Culture` / `LocalizedContentProperty`; every host's listener reloads `IConfigurationRoot` or clears `IMemoryCache`. New cross-process caches must hook into this.
-- Media: `StorageLocal` writes to `Storage:LocalPath`; both hosts serve it at `/user-content` (`UseSimplUserContent`), and `no-image.png` is written there at startup.
+### Hosting (src/Core/VibeCommerce.Hosting)
+- `builder.AddVibeCommerce(ModuleKind.X)`: DB-backed configuration (`Core_AppSetting` via `AddEntityFrameworkConfig`), modules, `VibeDbContext` on Npgsql (`MigrationsAssembly("VibeCommerce.Migrations")`), Identity, localization, MediatR, data protection, `ITemplateRenderer`, `ChangeNotificationListener`, shared paths in `GlobalConfiguration` (`UserContentPath`, `StorefrontContentRootPath`/`StorefrontWebRootPath`, `HostKind`).
+- Cross-host sync: `ChangeNotificationInterceptor` sends `pg_notify('vibe_changes', 'settings'|'localization')` after saving `AppSetting` / `Resource` / `Culture` / `LocalizedContentProperty`; every host's listener reloads `IConfigurationRoot` or clears `IMemoryCache`. New cross-process caches must hook into this.
+- Media: `StorageLocal` writes to `Storage:LocalPath`; both hosts serve it at `/user-content` (`UseVibeUserContent`), and `no-image.png` is written there at startup.
 - Templates: emails and the invoice are Razor components (`Module.Orders/Templates`, `Module.Inventory/Templates`; those two core projects use `Microsoft.NET.Sdk.Razor`) rendered by `ITemplateRenderer` (`HtmlRenderer`), so they work in both hosts. Links in emails use `FrontStore:BaseUrl`.
 
 ### Data layer (single DbContext, PostgreSQL)
-- One `SimplDbContext` (Module.Core) for all modules, derived from `IdentityDbContext<User, Role, long, ...>`. `OnModelCreating` registers **every non-abstract `EntityBase` subclass** of the loaded modules; table names `{3rd namespace segment}_{ClassName}` (`Catalog_Product`); **all FKs `DeleteBehavior.Restrict`**; per-module fluent config in `ICustomModelBuilder` classes.
+- One `VibeDbContext` (Module.Core) for all modules, derived from `IdentityDbContext<User, Role, long, ...>`. `OnModelCreating` registers **every non-abstract `EntityBase` subclass** of the loaded modules; table names `{3rd namespace segment}_{ClassName}` (`Catalog_Product`); **all FKs `DeleteBehavior.Restrict`**; per-module fluent config in `ICustomModelBuilder` classes.
 - `CoreCustomModelBuilder` `Ignore`s `IdentityUserPasskey<long>`/`IdentityPasskeyData` (Identity 10+); removing that breaks `dotnet ef`.
-- Dates: columns are `timestamptz` and every `DateTimeOffset` is converted to UTC on write (converter in `SimplDbContext`); code uses `DateTimeOffset.UtcNow`. Show dates with `ToStoreTime()` (`Infrastructure/StoreTime.cs`, zone from setting `Global.TimeZoneId`, default `Asia/Ho_Chi_Minh`); the admin app formats ISO dates in the browser.
+- Dates: columns are `timestamptz` and every `DateTimeOffset` is converted to UTC on write (converter in `VibeDbContext`); code uses `DateTimeOffset.UtcNow`. Show dates with `ToStoreTime()` (`Infrastructure/StoreTime.cs`, zone from setting `Global.TimeZoneId`, default `Asia/Ho_Chi_Minh`); the admin app formats ISO dates in the browser.
 - Text filters: use `query.WhereContainsText(x => x.Name, term)` (`Infrastructure/Data/TextSearch.cs`): `unaccent(col) ILIKE unaccent('%term%')` on Postgres (extension `unaccent` is created by the migration), equivalent .NET logic on in-memory queries (unit tests). Never `string.Contains` on entity text (case/accent-sensitive in Postgres). Equality lookups on user input (coupon codes, slugs, names from imports) compare `x.Code.ToLower() == input.ToLower()`; SQL Server used to ignore case, PostgreSQL does not.
-- `MigrationSimplDbContextFactory` (Migrations project) builds the context from every core module assembly; `dotnet ef` and the migrator use it, not the hosts.
+- `MigrationVibeDbContextFactory` (Migrations project) builds the context from every core module assembly; `dotnet ef` and the migrator use it, not the hosts.
 
 ### BackOffice (admin)
 - `backoffice-web/`: Vite + React 19 + TypeScript, shadcn/ui (Base UI), TanStack Query (server state), TanStack Table v9 (`components/data-table.tsx`, manual pagination/sorting against SmartTable `POST .../grid` endpoints; `sortKey` = entity property, sort kept in the URL as `?sort=Name:asc`), react-hook-form + zod (`pages/login.tsx`, generic `components/resource.tsx` builds its zod schema from field definitions), zustand for client-only state (`lib/session.tsx` session, `lib/ui-store.ts` persisted UI prefs), React Router 8, Tiptap editor. See its README.
-- Auth: cookie `.Simpl.BackOffice` (SameSite=Strict). `POST api/account/login` (validates antiforgery itself; only admin/vendor), `POST api/account/logout`, `GET api/account/antiforgery` issues the `XSRF-TOKEN` cookie, `GET api/admin-shell/me`. API calls send `X-XSRF-Token`; `CookieOnlyAutoValidateAntiforgeryTokenAuthorizationFilter` checks cookie-authenticated non-GET `/api` requests. The host returns 401/403 (no redirects); the SPA routes to `/login?returnUrl=`. Unknown `/api/*` = 404, other paths fall back to `index.html`.
+- Auth: cookie `.Vibe.BackOffice` (SameSite=Strict). `POST api/account/login` (validates antiforgery itself; only admin/vendor), `POST api/account/logout`, `GET api/account/antiforgery` issues the `XSRF-TOKEN` cookie, `GET api/admin-shell/me`. API calls send `X-XSRF-Token`; `CookieOnlyAutoValidateAntiforgeryTokenAuthorizationFilter` checks cookie-authenticated non-GET `/api` requests. The host returns 401/403 (no redirects); the SPA routes to `/login?returnUrl=`. Unknown `/api/*` = 404, other paths fall back to `index.html`.
 - Host is `AddControllers` only (no views): `[ValidateAntiForgeryToken]` and `ViewResult` are not available there.
 - Sample data is a back-office-only feature (the storefront has no sample data UI): `GET/POST api/sample-data(/reset)` (admin only, only bundled sets). `SampleContent/` is copied next to the host binaries (`AppContext.BaseDirectory/SampleContent`).
 - Themes: `ThemeService`/`ThemeResolver` use the storefront paths; thumbnails at `GET api/themes/{name}/thumbnail`; "preview" opens `{FrontStore:BaseUrl}/?previewTheme=<Name>`.
 - HTML from editors is sanitised on save with `Infrastructure/Web/HtmlContent.Sanitize`; uploads are allow-listed (`MediaService`, `api/common/upload` images ≤ 10 MB).
 
 ### FrontStore (shop)
-- Shopper cookie `.Simpl.Store` (+ `.Simpl.Store.External`, `.Simpl.Store.Antiforgery`); Facebook/Google are registered only when their keys are configured.
+- Shopper cookie `.Vibe.Store` (+ `.Vibe.Store.External`, `.Vibe.Store.Antiforgery`); Facebook/Google are registered only when their keys are configured.
 - Slug routing: `SlugRouteValueTransformer` (Core.FrontStore) maps `Core_Entity.Slug` to controller actions.
 - Public JSON endpoints used by shop scripts live in FrontStore modules (e.g. `LocationApiController`: `/api/countries/{id}/states-provinces`, `/api/states-provinces/{id}/districts`; `BackInStockApiController`). Admin APIs are not reachable from the storefront host.
 - Themes in `FrontStoreWeb/Themes/<Theme>` override module views (`ThemeableViewLocationExpander`). `ThemeResolver` picks: `theme` cookie (set by `?previewTheme=`), then setting `Theme`, falling back to `GreenStore`. View components resolve views with `ViewComponentExtensions.GetViewPath` at `/Themes/<Theme>/Areas/<Module>/Views/Shared/Components/<Name>/Default.cshtml` (area = module name, i.e. the 3rd segment of the assembly name). Theme views are compiled into FrontStoreWeb; edits need a rebuild.
-- Pages a theme does not override (cart, checkout, account) render Bootstrap 4 markup with `_content/SimplCommerce.Module.Core.FrontStore/site.css` and jQuery hooks (`#shopModal`, `.btn-add-cart`, `.cart-badge .badge`, `.product-variation`, …); the cart page and comments still use AngularJS 1.x (`wwwroot/lib/angular`). Theme layouts must keep those scripts and class names.
+- Pages a theme does not override (cart, checkout, account) render Bootstrap 4 markup with `_content/VibeCommerce.Module.Core.FrontStore/site.css` and jQuery hooks (`#shopModal`, `.btn-add-cart`, `.cart-badge .badge`, `.product-variation`, …); the cart page and comments still use AngularJS 1.x (`wwwroot/lib/angular`). Theme layouts must keep those scripts and class names.
 - Localization strings come from the DB (`EfStringLocalizerFactory`). The request culture is the user's (`EfRequestCultureProvider`, set by `Localization/Localization/SetLanguage`); cultures are read at startup, restart after adding one to `Localization_Culture`.
 
 ### Themes (Green Store, Fashion Store)
@@ -93,5 +93,5 @@ cd src/BackOffice/backoffice-web && npm run build   # output committed to BackOf
 - Build the solution (or a `.slnf`), not a single host, after changing modules.
 - New `DateTimeOffset` values: use `UtcNow`; display with `ToStoreTime()`.
 - `GlobalConfiguration` paths differ per host: the back office reaches storefront files through `StorefrontContentRootPath`/`StorefrontWebRootPath`, never its own `ContentRootPath`.
-- PDF invoices use DinkToPdf/wkhtmltox (x64 native library chosen by `wkhtmltox.targets`, imported by both hosts); it does not load on Apple Silicon and is unmaintained upstream.
-- Removed on purpose (recoverable from git): the AngularJS legacy admin, the single `SimplCommerce.WebHost`, SQL Server/MySQL/SQLite support and scripts, `Module.HangfireJobs`, `Module.Notifications`, `Module.SignalR`, the theme marketplace ("online themes"), upstream Docker/Travis files (commit `91ec5a1`).
+- PDF invoices use DinkToPdf/wkhtmltox. Only `libwkhtmltox.so` (Linux x64) is kept; `wkhtmltox.targets` (imported by both hosts) copies it for Linux builds and `-r linux-x64` publishes, so PDFs do not work on Windows/macOS dev machines. wkhtmltox is unmaintained upstream.
+- Removed on purpose (recoverable from git): the AngularJS legacy admin, the former single web host, SQL Server/MySQL/SQLite support and scripts, `Module.HangfireJobs`, `Module.Notifications`, `Module.SignalR`, the theme marketplace ("online themes"), upstream Docker/Travis files (commit `91ec5a1`).

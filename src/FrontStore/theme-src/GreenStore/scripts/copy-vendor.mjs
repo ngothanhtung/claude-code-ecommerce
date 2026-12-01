@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const themeViews = resolve(root, "../../SimplCommerce.FrontStoreWeb/Themes/GreenStore");
-const out = resolve(root, "../../SimplCommerce.FrontStoreWeb/wwwroot/themes/GreenStore/vendor");
+const themeViews = resolve(root, "../../VibeCommerce.FrontStoreWeb/Themes/GreenStore");
+const out = resolve(root, "../../VibeCommerce.FrontStoreWeb/wwwroot/themes/GreenStore/vendor");
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {

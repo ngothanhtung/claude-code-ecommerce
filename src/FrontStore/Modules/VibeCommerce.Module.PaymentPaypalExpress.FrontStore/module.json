@@ -1,0 +1,16 @@
+{
+  "id": "VibeCommerce.Module.PaymentPaypalExpress.FrontStore",
+  "name": "PaymentPaypalExpress FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.PaymentPaypalExpress",
+    "VibeCommerce.Module.Catalog.FrontStore",
+    "VibeCommerce.Module.Checkouts.FrontStore",
+    "VibeCommerce.Module.Core.FrontStore",
+    "VibeCommerce.Module.Orders.FrontStore",
+    "VibeCommerce.Module.Payments.FrontStore",
+    "VibeCommerce.Module.ShoppingCart.FrontStore"
+  ]
+}

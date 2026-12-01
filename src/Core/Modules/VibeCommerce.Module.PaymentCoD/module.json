@@ -1,0 +1,13 @@
+{
+  "id": "VibeCommerce.Module.PaymentCoD",
+  "name": "CoD Payment",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Checkouts",
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.Payments"
+  ]
+}

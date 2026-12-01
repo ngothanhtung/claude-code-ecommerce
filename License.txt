@@ -186,7 +186,11 @@
       same "printed page" as the copyright notice for easier
       identification within third-party archives.
 
-   Copyright 2016 Nguyễn Lê Quỳnh Thiện
+   VibeCommerce
+   Copyright 2026 Ngô Thanh Tùng (Tony Woo)
+
+   This product is a modified version of an open-source work
+   Copyright 2016 Nguyễn Lê Quỳnh Thiện, licensed under the Apache License 2.0.
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.

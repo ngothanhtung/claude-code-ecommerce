@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.Comments.FrontStore",
+  "name": "Comments FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Comments",
+    "VibeCommerce.Module.Catalog.FrontStore",
+    "VibeCommerce.Module.Core.FrontStore"
+  ]
+}

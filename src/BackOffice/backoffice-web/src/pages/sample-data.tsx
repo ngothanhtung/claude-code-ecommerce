@@ -14,8 +14,6 @@ import { useSession } from "@/lib/session"
 const LABELS: Record<string, string> = {
   GreenStore: "Rau củ quả (Green Store)",
   FashionStore: "Thời trang (Fashion Store)",
-  Fashion: "Thời trang (mẫu gốc tiếng Anh)",
-  Phones: "Điện thoại (mẫu gốc tiếng Anh)",
 }
 
 const schema = z.object({ industry: z.string().min(1, "Chọn một bộ dữ liệu.") })

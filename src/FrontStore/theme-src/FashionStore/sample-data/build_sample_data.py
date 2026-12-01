@@ -2,7 +2,7 @@
 """
 Generates the "FashionStore" sample data set (Vietnamese clothing store) for the SampleData module.
 
-Output: src/Core/Modules/SimplCommerce.Module.SampleData/SampleContent/FashionStore/
+Output: src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/FashionStore/
   ResetToSampleData_Postgres.sql   one statement per line (PostgreSQL is the only supported database)
   CREDITS.md                       Unsplash attribution
   Images/                          copied from ./images (Unsplash License photos)
@@ -25,11 +25,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
-OUT = REPO / "src/Core/Modules/SimplCommerce.Module.SampleData/SampleContent/FashionStore"
+OUT = REPO / "src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/FashionStore"
 IMAGES_SRC = HERE / "images"
 CREDITS = json.loads((HERE / "unsplash-credits.json").read_text(encoding="utf-8"))
 
-ADMIN_ID = 10          # admin@simplcommerce.com (seeded)
+ADMIN_ID = 10          # admin@vibecommerce.com (seeded)
 WAREHOUSE_ID = 1       # Default warehouse (seeded)
 TAX_CLASS_ID = 1       # Standard VAT (seeded)
 SIZE_OPTION_ID = 2     # ProductOption "Size" (seeded)

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Startup code shared by VibeCommerce.BackOfficeHost and VibeCommerce.FrontStoreWeb:
+       module loading, PostgreSQL data store, Identity, configuration from the database,
+       cross-host change notifications and shared user-content storage. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\no-image.png" LogicalName="no-image.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Localization\VibeCommerce.Module.Localization.csproj" />
+  </ItemGroup>
+</Project>

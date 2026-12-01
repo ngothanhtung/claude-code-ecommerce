@@ -1,0 +1,14 @@
+{
+  "id": "VibeCommerce.Module.ShippingTableRate.BackOffice",
+  "name": "ShippingTableRate BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.ShippingTableRate",
+    "VibeCommerce.Module.Catalog.BackOffice",
+    "VibeCommerce.Module.Core.BackOffice",
+    "VibeCommerce.Module.Shipping.BackOffice",
+    "VibeCommerce.Module.Tax.BackOffice"
+  ]
+}

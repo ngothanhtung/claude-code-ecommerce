@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Localization.FrontStore",
+  "name": "Localization FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Localization",
+    "VibeCommerce.Module.Core.FrontStore"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.ShoppingCart",
+  "name": "Shopping Cart",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog",
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Pricing"
+  ]
+}

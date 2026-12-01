@@ -1,0 +1,10 @@
+{
+  "id": "VibeCommerce.Module.Core.FrontStore",
+  "name": "Core FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Core"
+  ]
+}

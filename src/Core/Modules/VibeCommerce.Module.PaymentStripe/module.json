@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.PaymentStripe",
+  "name": "Stripe Payment",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.Payments"
+  ]
+}

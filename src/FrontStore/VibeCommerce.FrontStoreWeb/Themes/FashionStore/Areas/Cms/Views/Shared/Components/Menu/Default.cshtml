@@ -1,0 +1,19 @@
+@model IEnumerable<VibeCommerce.Module.Cms.FrontStore.ViewModels.MenuItemVm>
+
+<ul class="tw:m-0 tw:list-none tw:space-y-2 tw:p-0">
+    @foreach (var item in Model)
+    {
+        <li>
+            <a href="@item.Link" class="tw:text-mist/80 tw:hover:text-white">@item.Name</a>
+            @if (item.ChildItems.Any())
+            {
+                <ul class="tw:mt-2 tw:list-none tw:space-y-2 tw:pl-4">
+                    @foreach (var childItem in item.ChildItems)
+                    {
+                        <li><a href="@childItem.Link" class="tw:text-mist/70 tw:hover:text-white">@childItem.Name</a></li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+</ul>

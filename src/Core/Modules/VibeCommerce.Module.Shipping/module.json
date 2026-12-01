@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Shipping",
+  "name": "Shipping",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog",
+    "VibeCommerce.Module.Core"
+  ]
+}

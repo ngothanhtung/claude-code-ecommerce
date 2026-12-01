@@ -62,6 +62,6 @@
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
 *.sh text eol=lf
-src/FrontStore/SimplCommerce.FrontStoreWeb/wwwroot/lib/* linguist-vendored
-src/BackOffice/SimplCommerce.BackOfficeHost/wwwroot/** linguist-generated
-src/FrontStore/SimplCommerce.FrontStoreWeb/wwwroot/themes/*/site.css linguist-generated
+src/FrontStore/VibeCommerce.FrontStoreWeb/wwwroot/lib/* linguist-vendored
+src/BackOffice/VibeCommerce.BackOfficeHost/wwwroot/** linguist-generated
+src/FrontStore/VibeCommerce.FrontStoreWeb/wwwroot/themes/*/site.css linguist-generated

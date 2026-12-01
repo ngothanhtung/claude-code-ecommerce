@@ -1,6 +1,6 @@
-// Thin client for the SimplCommerce JSON APIs.
-// - Cookie auth: the app and the APIs share an origin (SimplCommerce.BackOfficeHost), so the
-//   .Simpl.BackOffice cookie travels automatically.
+// Thin client for the VibeCommerce JSON APIs.
+// - Cookie auth: the app and the APIs share an origin (VibeCommerce.BackOfficeHost), so the
+//   .Vibe.BackOffice cookie travels automatically.
 // - Antiforgery: the host issues the XSRF-TOKEN cookie (GET /api/account/antiforgery and on sign-in);
 //   API calls must echo it in X-XSRF-Token.
 // - 401: the session expired, send the user to /login and back.
