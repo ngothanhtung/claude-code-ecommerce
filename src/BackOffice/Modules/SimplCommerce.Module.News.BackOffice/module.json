@@ -1,0 +1,11 @@
+{
+  "id": "SimplCommerce.Module.News.BackOffice",
+  "name": "News BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "SimplCommerce.Module.News",
+    "SimplCommerce.Module.Core.BackOffice"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "simplcommerce-theme-greenstore",
+  "private": true,
+  "description": "Build pipeline for the Green Store theme (Tailwind CSS + vendor assets)",
+  "scripts": {
+    "build": "node scripts/copy-vendor.mjs && tailwindcss -i src/site.css -o ../../SimplCommerce.FrontStoreWeb/wwwroot/themes/GreenStore/site.css --minify",
+    "watch": "tailwindcss -i src/site.css -o ../../SimplCommerce.FrontStoreWeb/wwwroot/themes/GreenStore/site.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "animate.css": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.84.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

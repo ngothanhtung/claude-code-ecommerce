@@ -1,0 +1,17 @@
+{
+  "id": "SimplCommerce.Module.Shipments.BackOffice",
+  "name": "Shipments BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "SimplCommerce.Module.Shipments",
+    "SimplCommerce.Module.Catalog.BackOffice",
+    "SimplCommerce.Module.Core.BackOffice",
+    "SimplCommerce.Module.Inventory.BackOffice",
+    "SimplCommerce.Module.Orders.BackOffice",
+    "SimplCommerce.Module.Pricing.BackOffice",
+    "SimplCommerce.Module.Shipping.BackOffice",
+    "SimplCommerce.Module.Tax.BackOffice"
+  ]
+}

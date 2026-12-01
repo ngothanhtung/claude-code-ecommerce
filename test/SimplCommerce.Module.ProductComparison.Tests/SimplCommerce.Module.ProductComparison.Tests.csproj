@@ -21,8 +21,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\src\Modules\SimplCommerce.Module.ProductComparison\SimplCommerce.Module.ProductComparison.csproj" />
-        <ProjectReference Include="..\..\src\SimplCommerce.Infrastructure\SimplCommerce.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\src\Core\Modules\SimplCommerce.Module.ProductComparison\SimplCommerce.Module.ProductComparison.csproj" />
+    <ProjectReference Include="..\..\src\FrontStore\Modules\SimplCommerce.Module.ProductComparison.FrontStore\SimplCommerce.Module.ProductComparison.FrontStore.csproj" />
+        <ProjectReference Include="..\..\src\Core\SimplCommerce.Infrastructure\SimplCommerce.Infrastructure.csproj" />
     </ItemGroup>
 
 </Project>

@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using SimplCommerce.Infrastructure.Localization;
+using SimplCommerce.Infrastructure.Modules;
+
+namespace SimplCommerce.Infrastructure
+{
+    public static class GlobalConfiguration
+    {
+        public static IList<ModuleInfo> Modules { get; set; } = new List<ModuleInfo>();
+
+        public static IList<Culture> Cultures { get; set; } = new List<Culture>();
+
+        public static string DefaultCulture => "en-US";
+
+        public static string WebRootPath { get; set; }
+
+        public static string ContentRootPath { get; set; }
+
+        /// <summary>
+        /// Kind of the running host. Background jobs (IHostedService) are registered only when it is
+        /// BackOffice, so that they do not run twice when both hosts are up.
+        /// </summary>
+        public static ModuleKind HostKind { get; set; } = ModuleKind.BackOffice;
+
+        public static bool RunsBackgroundJobs => HostKind == ModuleKind.BackOffice;
+
+        /// <summary>Folder holding uploaded media (served at /user-content by both hosts).</summary>
+        public static string UserContentPath { get; set; }
+
+        /// <summary>Content root of SimplCommerce.FrontStoreWeb (its Themes folder). Equals ContentRootPath in the storefront.</summary>
+        public static string StorefrontContentRootPath { get; set; }
+
+        /// <summary>Web root of SimplCommerce.FrontStoreWeb (its wwwroot/themes folder). Equals WebRootPath in the storefront.</summary>
+        public static string StorefrontWebRootPath { get; set; }
+    }
+}

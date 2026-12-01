@@ -1,0 +1,11 @@
+{
+  "id": "SimplCommerce.Module.Localization.FrontStore",
+  "name": "Localization FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "SimplCommerce.Module.Localization",
+    "SimplCommerce.Module.Core.FrontStore"
+  ]
+}

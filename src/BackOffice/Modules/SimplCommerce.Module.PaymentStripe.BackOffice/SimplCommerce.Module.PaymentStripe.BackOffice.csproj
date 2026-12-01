@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Modules\SimplCommerce.Module.PaymentStripe\SimplCommerce.Module.PaymentStripe.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Catalog.BackOffice\SimplCommerce.Module.Catalog.BackOffice.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Core.BackOffice\SimplCommerce.Module.Core.BackOffice.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Orders.BackOffice\SimplCommerce.Module.Orders.BackOffice.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Payments.BackOffice\SimplCommerce.Module.Payments.BackOffice.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Pricing.BackOffice\SimplCommerce.Module.Pricing.BackOffice.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Shipping.BackOffice\SimplCommerce.Module.Shipping.BackOffice.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Tax.BackOffice\SimplCommerce.Module.Tax.BackOffice.csproj" />
+  </ItemGroup>
+
+</Project>

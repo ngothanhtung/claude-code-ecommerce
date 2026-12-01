@@ -1,0 +1,14 @@
+{
+  "id": "SimplCommerce.Module.Orders",
+  "name": "Orders",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "SimplCommerce.Module.Catalog",
+    "SimplCommerce.Module.Core",
+    "SimplCommerce.Module.Pricing",
+    "SimplCommerce.Module.ShippingPrices",
+    "SimplCommerce.Module.Checkouts"
+  ]
+}

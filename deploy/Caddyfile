@@ -1,0 +1,10 @@
+# /etc/caddy/Caddyfile - Caddy obtains and renews the TLS certificates automatically.
+shop.example.vn {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:5100
+}
+
+admin.example.vn {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:5200
+}

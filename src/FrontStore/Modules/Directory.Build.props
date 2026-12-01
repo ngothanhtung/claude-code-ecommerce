@@ -1,0 +1,17 @@
+<Project>
+  <!-- FrontStore modules: MVC controllers, view components, Razor views and static assets of the shop. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- module.json is embedded so the host can check the module kind and dependencies at startup. -->
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" LogicalName="SimplCommerce.ModuleManifest.json" />
+  </ItemGroup>
+</Project>

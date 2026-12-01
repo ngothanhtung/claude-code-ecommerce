@@ -1,0 +1,12 @@
+{
+  "id": "SimplCommerce.Module.WishList.FrontStore",
+  "name": "WishList FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "SimplCommerce.Module.WishList",
+    "SimplCommerce.Module.Catalog.FrontStore",
+    "SimplCommerce.Module.Core.FrontStore"
+  ]
+}

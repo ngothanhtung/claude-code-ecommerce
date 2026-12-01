@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Modules\SimplCommerce.Module.Comments\SimplCommerce.Module.Comments.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Catalog.FrontStore\SimplCommerce.Module.Catalog.FrontStore.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Core.FrontStore\SimplCommerce.Module.Core.FrontStore.csproj" />
+  </ItemGroup>
+
+</Project>

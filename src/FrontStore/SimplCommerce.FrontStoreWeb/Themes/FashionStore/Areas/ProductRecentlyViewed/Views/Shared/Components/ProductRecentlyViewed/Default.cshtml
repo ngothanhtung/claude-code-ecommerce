@@ -1,0 +1,14 @@
+@model IList<SimplCommerce.Module.Catalog.ViewModels.ProductThumbnail>
+
+@if (Model.Any())
+{
+    <section class="tw:mt-16" aria-labelledby="fs-recent-title">
+        <h2 id="fs-recent-title" class="tw:mb-6 tw:text-3xl">Bạn vừa xem</h2>
+        <ul class="product-list tw:m-0 tw:grid tw:list-none tw:grid-cols-2 tw:gap-x-5 tw:gap-y-10 tw:p-0 tw:md:grid-cols-4">
+            @foreach (var product in Model)
+            {
+                <li><partial name="/Themes/FashionStore/Areas/Catalog/Views/Shared/_ProductThumbnail.cshtml" model="product" /></li>
+            }
+        </ul>
+    </section>
+}

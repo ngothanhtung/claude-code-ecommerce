@@ -1,0 +1,13 @@
+{
+  "id": "SimplCommerce.Module.Search.FrontStore",
+  "name": "Search FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "SimplCommerce.Module.Search",
+    "SimplCommerce.Module.Catalog.FrontStore",
+    "SimplCommerce.Module.Core.FrontStore",
+    "SimplCommerce.Module.Localization.FrontStore"
+  ]
+}

@@ -1,0 +1,621 @@
+/*
+  Green Store theme for SimplCommerce.
+  Build: `npm run build` in src/FrontStore/theme-src/GreenStore (outputs wwwroot/themes/GreenStore/site.css).
+
+  Layer order matters: Bootstrap 4 is still required by module pages the theme does not
+  override (cart, checkout, account, admin modals), so it lives in the lowest layer and every
+  Tailwind utility (prefixed `tw:`) and Green Store component rule wins over it.
+*/
+@layer vendor, theme, base, components, utilities;
+
+@import "../../../SimplCommerce.FrontStoreWeb/wwwroot/lib/bootstrap4/css/bootstrap.css" layer(vendor);
+@import "animate.css/animate.css" layer(vendor);
+/* Shared storefront styles that module pages (cart, checkout, account) depend on. */
+@import "../../../Modules/SimplCommerce.Module.Core.FrontStore/wwwroot/site.css" layer(vendor);
+/* Catalog module product page styles (also styles reviews); layered so the theme can override them. */
+@import "../../../Modules/SimplCommerce.Module.Catalog.FrontStore/wwwroot/product-detail.css" layer(vendor);
+@import "../../../SimplCommerce.FrontStoreWeb/wwwroot/lib/smoothproducts/css/smoothproducts.css" layer(vendor);
+@import "../../../SimplCommerce.FrontStoreWeb/wwwroot/lib/nouislider/distribute/nouislider.min.css" layer(vendor);
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
+@source "../../../SimplCommerce.FrontStoreWeb/Themes/GreenStore";
+
+@theme {
+  --color-ink: #1b2e22;
+  --color-ink-soft: #4a5d50;
+  --color-leaf: #2e6b3f;
+  --color-leaf-deep: #23532f;
+  --color-wash: #f4f8f1;
+  --color-cabbage: #dcebd2;
+  --color-line: #c9dcbf;
+  --color-kraft: #e6cfa3;
+  --color-kraft-edge: #b98b4e;
+  --color-chili: #c8361f;
+
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Pangolin", "Bricolage Grotesque", cursive;
+
+  /* Modular scale, ratio 1.25 from a 16px base */
+  --text-xs: 0.8rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+
+  --radius-tag: 0.35rem;
+  --radius-card: 1rem;
+}
+
+/* ---------- Base (applies to theme and module pages alike) ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--tw-font-sans);
+    font-optical-sizing: auto;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--tw-color-ink);
+    background-color: var(--tw-color-wash);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--tw-font-sans);
+    color: var(--tw-color-ink);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  h1 { font-size: var(--tw-text-3xl); }
+  h2 { font-size: var(--tw-text-2xl); }
+  h3 { font-size: var(--tw-text-xl); }
+  h4 { font-size: var(--tw-text-lg); }
+
+  a {
+    color: var(--tw-color-leaf);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--tw-color-leaf-deep);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--tw-color-leaf);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--tw-color-kraft);
+    color: var(--tw-color-ink);
+  }
+
+  [data-lucide] {
+    width: 1.25em;
+    height: 1.25em;
+    stroke-width: 1.75;
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Components ---------- */
+@layer components {
+  /* The one bold idea: hand-lettered cardboard, as on a market stall. */
+  .gs-kraft {
+    background-color: var(--tw-color-kraft);
+    background-image:
+      repeating-linear-gradient(97deg, rgb(185 139 78 / 0.10) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(-8deg, rgb(255 255 255 / 0.18) 0 2px, transparent 2px 11px);
+    color: var(--tw-color-ink);
+    box-shadow: 0 1px 0 rgb(185 139 78 / 0.6), 0 10px 24px -12px rgb(27 46 34 / 0.45);
+  }
+
+  .gs-hand {
+    font-family: var(--tw-font-hand);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* Price tag: cardboard tag with a punched hole, slightly askew. */
+  .gs-tag {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.2rem 0.75rem 0.25rem 1.5rem;
+    border-radius: var(--tw-radius-tag);
+    clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
+    transform: rotate(-3deg);
+  }
+
+  .gs-tag::before {
+    content: "";
+    position: absolute;
+    left: 0.65rem;
+    top: 50%;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-top: -0.2rem;
+    border-radius: 999px;
+    background: var(--tw-color-wash);
+    box-shadow: inset 0 0 0 1px var(--tw-color-kraft-edge);
+  }
+
+  .gs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.25rem;
+    border-radius: 999px;
+    border: 2px solid var(--tw-color-leaf);
+    background: var(--tw-color-leaf);
+    color: #fff;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .gs-btn:hover {
+    background: var(--tw-color-leaf-deep);
+    border-color: var(--tw-color-leaf-deep);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .gs-btn-ghost {
+    background: transparent;
+    color: var(--tw-color-leaf);
+  }
+
+  .gs-btn-ghost:hover {
+    background: var(--tw-color-cabbage);
+    color: var(--tw-color-leaf-deep);
+  }
+
+  .gs-container {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .gs-container { padding-inline: 2rem; }
+  }
+
+  /* Header category menu: children open on hover or keyboard focus. */
+  .gs-nav-item { position: relative; }
+
+  .gs-nav-item > .gs-submenu {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .gs-nav-item:hover > .gs-submenu,
+    .gs-nav-item:focus-within > .gs-submenu {
+      display: block;
+    }
+  }
+
+  .gs-nav[data-open="true"] .gs-submenu {
+    display: block;
+  }
+
+  /* Undo Core/site.css rules written for the generic header. */
+  .cart-badge {
+    top: auto;
+    right: auto;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  /* ---------- Bootstrap reskin for module pages (cart, checkout, account, reviews) ---------- */
+  .container {
+    max-width: 76rem;
+  }
+
+  .btn {
+    border-radius: 999px;
+    font-weight: 600;
+    padding-inline: 1.1rem;
+  }
+
+  .btn-primary,
+  .btn-success,
+  .btn-order,
+  .btn-add-cart {
+    background-color: var(--tw-color-leaf);
+    border-color: var(--tw-color-leaf);
+    color: #fff;
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus,
+  .btn-success:hover,
+  .btn-success:focus,
+  .btn-order:hover,
+  .btn-add-cart:hover {
+    background-color: var(--tw-color-leaf-deep);
+    border-color: var(--tw-color-leaf-deep);
+    color: #fff;
+  }
+
+  .btn-primary:not(:disabled):not(.disabled):active,
+  .btn-success:not(:disabled):not(.disabled):active {
+    background-color: var(--tw-color-leaf-deep);
+    border-color: var(--tw-color-leaf-deep);
+  }
+
+  .btn-default,
+  .btn-secondary,
+  .btn-outline-secondary {
+    background-color: transparent;
+    border: 2px solid var(--tw-color-line);
+    color: var(--tw-color-ink);
+  }
+
+  .btn-default:hover,
+  .btn-secondary:hover,
+  .btn-outline-secondary:hover {
+    background-color: var(--tw-color-cabbage);
+    border-color: var(--tw-color-leaf);
+    color: var(--tw-color-ink);
+  }
+
+  .btn:disabled,
+  .btn.disabled {
+    opacity: 0.45;
+  }
+
+  .btn-order {
+    text-align: center;
+  }
+
+  .text-primary,
+  a.text-primary:hover {
+    color: var(--tw-color-leaf) !important;
+  }
+
+  .form-control,
+  .custom-select {
+    border-radius: 0.6rem;
+    border-color: var(--tw-color-line);
+    background-color: #fff;
+    color: var(--tw-color-ink);
+    min-height: 2.75rem;
+  }
+
+  .form-control:focus,
+  .custom-select:focus {
+    border-color: var(--tw-color-leaf);
+    box-shadow: 0 0 0 3px rgb(46 107 63 / 0.2);
+  }
+
+  .card {
+    border: 1px solid var(--tw-color-line);
+    border-radius: var(--tw-radius-card);
+    background: #fff;
+  }
+
+  .card-header {
+    background: var(--tw-color-wash);
+    border-bottom-color: var(--tw-color-line);
+  }
+
+  .table {
+    color: var(--tw-color-ink);
+    background: #fff;
+  }
+
+  .table th,
+  .table td {
+    border-top-color: var(--tw-color-line);
+    vertical-align: middle;
+  }
+
+  .table thead th {
+    border-bottom-color: var(--tw-color-line);
+    font-weight: 600;
+  }
+
+  .badge-primary,
+  .badge-success {
+    background-color: var(--tw-color-leaf);
+  }
+
+  .alert-success {
+    background: var(--tw-color-cabbage);
+    border-color: var(--tw-color-line);
+    color: var(--tw-color-ink);
+  }
+
+  .modal-content {
+    border: 0;
+    border-radius: var(--tw-radius-card);
+    box-shadow: 0 24px 48px -16px rgb(27 46 34 / 0.4);
+  }
+
+  .modal-header,
+  .modal-footer {
+    border-color: var(--tw-color-line);
+  }
+
+  .btn-light {
+    background-color: transparent;
+    border: 2px solid var(--tw-color-line);
+    color: var(--tw-color-ink);
+  }
+
+  .btn-light:hover {
+    background-color: var(--tw-color-cabbage);
+    border-color: var(--tw-color-leaf);
+    color: var(--tw-color-ink);
+  }
+
+  /* The last footer action in module dialogs ("View cart", "Compare") is the primary one. */
+  .modal-footer .btn:last-child {
+    background-color: var(--tw-color-leaf);
+    border-color: var(--tw-color-leaf);
+    color: #fff;
+  }
+
+  .modal-footer .btn:last-child:hover {
+    background-color: var(--tw-color-leaf-deep);
+    border-color: var(--tw-color-leaf-deep);
+    color: #fff;
+  }
+
+  .breadcrumb {
+    background: transparent;
+    padding-inline: 0;
+  }
+
+  .page-link {
+    color: var(--tw-color-leaf);
+    border-color: var(--tw-color-line);
+    min-width: 2.5rem;
+    text-align: center;
+  }
+
+  .page-item.active .page-link {
+    background-color: var(--tw-color-leaf);
+    border-color: var(--tw-color-leaf);
+  }
+
+  .nav-tabs .nav-link.active {
+    color: var(--tw-color-leaf-deep);
+    border-color: var(--tw-color-line) var(--tw-color-line) #fff;
+  }
+
+  /* Star rating plugin */
+  .rating-container .filled-stars {
+    color: #d98e04;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+
+  .rating-container .empty-stars {
+    color: var(--tw-color-line);
+  }
+
+  .product-ratings .rating-xs {
+    font-size: 0.95rem;
+  }
+
+  /* Product detail hooks kept from the Catalog module markup */
+  .product-quantity {
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid var(--tw-color-line);
+    border-radius: 999px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .product-quantity .quantity-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--tw-color-ink);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .product-quantity .quantity-button:hover {
+    background: var(--tw-color-cabbage);
+  }
+
+  .product-quantity .quantity-field {
+    width: 3rem;
+    border: 0;
+    text-align: center;
+    font-weight: 600;
+    background: transparent;
+    color: var(--tw-color-ink);
+  }
+
+  /* Category price filter (noUiSlider) */
+  .noUi-target {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    background: var(--tw-color-wash);
+  }
+
+  .noUi-connect {
+    background: var(--tw-color-leaf);
+  }
+
+  .noUi-handle {
+    border-color: var(--tw-color-line);
+    box-shadow: none;
+    border-radius: 999px;
+  }
+
+  .noUi-handle:focus-visible {
+    outline: 3px solid var(--tw-color-leaf);
+    outline-offset: 2px;
+  }
+
+  /* Product gallery (smoothproducts): fill the column, no grey frame */
+  .product-images .sp-wrap {
+    float: none;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .product-images .sp-large a img {
+    width: 100%;
+  }
+
+  .product-images .sp-thumbs {
+    padding: 0.75rem;
+  }
+
+  /* Neutralise the generic product-detail.css look */
+  .product-price {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .product-price .product-price-regular {
+    padding-top: 0;
+    font-size: var(--tw-text-base);
+  }
+
+  .product-price .product-price-saving {
+    color: #fff;
+  }
+
+  .product-detail .product-quantity {
+    float: none;
+    margin-right: 0;
+  }
+
+  .product-detail .quantity-button {
+    background: transparent;
+    color: var(--tw-color-ink);
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .product-detail .quantity-field {
+    height: 2.75rem;
+    margin: 0;
+    border: 0;
+    font-size: var(--tw-text-base);
+  }
+
+  .product-detail .btn-add-cart {
+    border-radius: 999px;
+    border: 2px solid var(--tw-color-leaf);
+    background: var(--tw-color-leaf);
+    font-size: var(--tw-text-base);
+    padding: 0.6rem 1.75rem;
+  }
+
+  .product-detail .btn-add-cart:hover:not(:disabled) {
+    background: var(--tw-color-leaf-deep);
+    border-color: var(--tw-color-leaf-deep);
+  }
+
+  .product-attrs label {
+    float: none;
+    width: auto;
+    height: auto;
+    font-size: var(--tw-text-sm);
+  }
+
+  .product-attrs label:hover {
+    border-color: var(--tw-color-leaf);
+  }
+
+  .product-attr-options input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .product-attr-options label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 2px solid var(--tw-color-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--tw-color-ink);
+    font-size: var(--tw-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .product-attr-options label.color {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    padding: 0;
+  }
+
+  .product-attr-options input[type="radio"]:checked + label {
+    color: var(--tw-color-ink);
+    border-color: var(--tw-color-leaf);
+    box-shadow: 0 0 0 2px var(--tw-color-leaf);
+  }
+
+  .product-attr-options input[type="radio"]:focus-visible + label {
+    outline: 3px solid var(--tw-color-leaf);
+    outline-offset: 2px;
+  }
+
+  .gs-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--tw-radius-card);
+  }
+
+  .gs-prose p {
+    max-width: 70ch;
+  }
+
+  .gs-prose table {
+    border-collapse: collapse;
+    min-width: min(100%, 28rem);
+  }
+
+  .gs-prose td {
+    padding: 0.55rem 1.5rem 0.55rem 0;
+    border-bottom: 1px solid var(--tw-color-line);
+    vertical-align: top;
+  }
+
+  .gs-prose td:first-child {
+    color: var(--tw-color-ink-soft);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-tag { transform: none; }
+}

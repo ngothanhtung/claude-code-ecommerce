@@ -1,0 +1,13 @@
+{
+  "id": "SimplCommerce.Module.ProductRecentlyViewed.BackOffice",
+  "name": "ProductRecentlyViewed BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "SimplCommerce.Module.ProductRecentlyViewed",
+    "SimplCommerce.Module.Catalog.BackOffice",
+    "SimplCommerce.Module.Core.BackOffice",
+    "SimplCommerce.Module.Tax.BackOffice"
+  ]
+}

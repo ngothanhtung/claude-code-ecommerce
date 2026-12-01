@@ -1,0 +1,24 @@
+@using SimplCommerce.Module.Core.Models
+@using SimplCommerce.Module.Core.Extensions
+
+@using SimplCommerce.Module.Core.FrontStore.Extensions
+
+@inject IWorkContext WorkContext
+@inject SignInManager<User> SignInManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <a class="tw:text-inherit tw:underline-offset-4 tw:hover:text-inherit tw:hover:underline" asp-area="Core" asp-controller="Manage" asp-action="Index">Chào @((await WorkContext.GetCurrentUser()).FullName)</a>
+    if (User.IsInRole("admin") || User.IsInRole("vendor"))
+    {
+        <a class="tw:text-inherit tw:underline-offset-4 tw:hover:text-inherit tw:hover:underline" asp-area="Core" asp-controller="AdminApp" asp-action="Index">Trang quản trị</a>
+    }
+    <form asp-area="Core" asp-controller="Account" asp-action="LogOff" method="post" id="logoutForm" class="tw:m-0">
+        <button type="submit" class="tw:cursor-pointer tw:border-0 tw:bg-transparent tw:p-0 tw:text-inherit tw:underline-offset-4 tw:hover:underline">Đăng xuất</button>
+    </form>
+}
+else
+{
+    <a class="tw:text-inherit tw:underline-offset-4 tw:hover:text-inherit tw:hover:underline" asp-area="Core" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+    <a class="tw:text-inherit tw:underline-offset-4 tw:hover:text-inherit tw:hover:underline" asp-area="Core" asp-controller="Account" asp-action="Register">Tạo tài khoản</a>
+}

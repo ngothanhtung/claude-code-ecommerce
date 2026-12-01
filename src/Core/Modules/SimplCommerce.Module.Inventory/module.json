@@ -1,0 +1,11 @@
+{
+  "id": "SimplCommerce.Module.Inventory",
+  "name": "Inventory",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "SimplCommerce.Module.Core",
+    "SimplCommerce.Module.Catalog"
+  ]
+}

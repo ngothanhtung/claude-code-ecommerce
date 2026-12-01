@@ -1,0 +1,11 @@
+{
+  "id": "SimplCommerce.Module.SampleData.BackOffice",
+  "name": "SampleData BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "SimplCommerce.Module.SampleData",
+    "SimplCommerce.Module.Core.BackOffice"
+  ]
+}

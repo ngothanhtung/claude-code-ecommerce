@@ -1,0 +1,17 @@
+{
+  "id": "SimplCommerce.Module.PaymentCashfree.BackOffice",
+  "name": "PaymentCashfree BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "SimplCommerce.Module.PaymentCashfree",
+    "SimplCommerce.Module.Catalog.BackOffice",
+    "SimplCommerce.Module.Core.BackOffice",
+    "SimplCommerce.Module.Orders.BackOffice",
+    "SimplCommerce.Module.Payments.BackOffice",
+    "SimplCommerce.Module.Pricing.BackOffice",
+    "SimplCommerce.Module.Shipping.BackOffice",
+    "SimplCommerce.Module.Tax.BackOffice"
+  ]
+}

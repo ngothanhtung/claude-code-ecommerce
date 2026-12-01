@@ -1,0 +1,11 @@
+{
+  "id": "SimplCommerce.Module.Pricing",
+  "name": "Pricing",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "SimplCommerce.Module.Catalog",
+    "SimplCommerce.Module.Core"
+  ]
+}

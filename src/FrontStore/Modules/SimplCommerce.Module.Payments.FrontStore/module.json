@@ -1,0 +1,15 @@
+{
+  "id": "SimplCommerce.Module.Payments.FrontStore",
+  "name": "Payments FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "SimplCommerce.Module.Payments",
+    "SimplCommerce.Module.Catalog.FrontStore",
+    "SimplCommerce.Module.Checkouts.FrontStore",
+    "SimplCommerce.Module.Core.FrontStore",
+    "SimplCommerce.Module.Orders.FrontStore",
+    "SimplCommerce.Module.ShoppingCart.FrontStore"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SimplCommerce.Module.Tax.BackOffice",
+  "name": "Tax BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "SimplCommerce.Module.Tax",
+    "SimplCommerce.Module.Core.BackOffice"
+  ]
+}

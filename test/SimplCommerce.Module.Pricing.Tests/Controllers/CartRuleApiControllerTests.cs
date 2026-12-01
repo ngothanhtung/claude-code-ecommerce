@@ -13,8 +13,8 @@ using Moq;
 using SimplCommerce.Infrastructure.Data;
 using SimplCommerce.Infrastructure.Web.SmartTable;
 using SimplCommerce.Module.Catalog.Models;
-using SimplCommerce.Module.Pricing.Areas.Pricing.Controllers;
-using SimplCommerce.Module.Pricing.Areas.Pricing.ViewModels;
+using SimplCommerce.Module.Pricing.BackOffice.Controllers;
+using SimplCommerce.Module.Pricing.BackOffice.ViewModels;
 using SimplCommerce.Module.Pricing.Models;
 using Xunit;
 

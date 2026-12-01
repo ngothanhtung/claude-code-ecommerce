@@ -1,448 +1,2221 @@
-﻿--INSERT [dbo].[Localization_Culture] ([Id], [Name]) VALUES ('en-US', N'English (US)')
---GO
-
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'A value for the {0} property was not provided.', N'A value for the {0} property was not provided.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'A value is required.', N'A value is required.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Account Dashboard', N'Account Dashboard');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Account Information', N'Account Information');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Actions', N'Actions');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add Address', N'Add Address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add another address', N'Add another address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add another service to log in.', N'Add another service to log in.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add Attribute', N'Add Attribute');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add Comment', N'Add Comment');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add Option', N'Add Option');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add Reply', N'Add Reply');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add Review', N'Add Review');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add to cart', N'Add to cart');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add to Compare', N'Add to Compare');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add to Wishlist', N'Add to Wishlist');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Added Attributes', N'Added Attributes');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Address Book', N'Address Book');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Address', N'Address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'All Categories', N'All Categories');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'All', N'All');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Application Settings', N'Application Settings');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Apply', N'Apply');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Approve', N'Approve');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Approved', N'Approved');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Associate your {0} account.', N'Associate your {0} account.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Attribute Name', N'Attribute Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Available Attributes', N'Available Attributes');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Available Options', N'Available Options');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Back', N'Back');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Billing Address', N'Billing Address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Body', N'Body');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Brand', N'Brand');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Brands', N'Brands');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Cancel Order', N'Cancel Order');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Cancel', N'Cancel');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Cart Price Rule Usages', N'Cart Price Rule Usages');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Cart Price Rule', N'Cart Price Rule');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Cart Price Rules', N'Cart Price Rules');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Cart subtotal', N'Cart subtotal');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Catalog', N'Catalog');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Catalog.IsCommentsRequireApproval', N'Catalog.IsCommentsRequireApproval');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Catalog.IsProductPriceIncludeTax', N'Catalog.IsProductPriceIncludeTax');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Catalog.ProductPageSize', N'Catalog.ProductPageSize');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Categories', N'Categories');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Category Mapping', N'Category Mapping');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Category', N'Category');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Change Password Form', N'Change Password Form');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Change password', N'Change password');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Change', N'Change');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Choose one', N'Choose one');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'City', N'City');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Clone Product', N'Clone Product');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Code', N'Code');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Comment', N'Comment');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Comments', N'Comments');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Configuration', N'Configuration');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Configure', N'Configure');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Confirm new password', N'Confirm new password');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Confirm password', N'Confirm password');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Contact Area', N'Contact Area');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Contact Areas', N'Contact Areas');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Contact name', N'Contact name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Content Management', N'Content Management');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Content', N'Content');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Continue shopping', N'Continue shopping');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Count', N'Count');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Countries', N'Countries');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Country', N'Country');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'CountryId', N'CountryId');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Coupon Code', N'Coupon Code');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create a new account.', N'Create a new account.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Address', N'Create Address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Brand', N'Create Brand');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Cart Price Rule', N'Create Cart Price Rule');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Category', N'Create Category');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Contact Area', N'Create Contact Area');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Country', N'Create Country');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Customer Group', N'Create Customer Group');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Menu', N'Create Menu');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Order', N'Create Order');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Page', N'Create Page');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Product Attribute Group', N'Create Product Attribute Group');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Product Attribute', N'Create Product Attribute');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Product Display Widget', N'Create Product Display Widget');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Product Option', N'Create Product Option');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Product Template', N'Create Product Template');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Product', N'Create Product');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create State or Providence', N'Create State or Providence');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Tax Class', N'Create Tax Class');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Tax Rate', N'Create Tax Rate');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create User', N'Create User');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Vendor', N'Create Vendor');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Warehouse', N'Create Warehouse');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Widget', N'Create Widget');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create', N'Create');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Created On', N'Created On');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'CreatedOn', N'CreatedOn');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Cross-sell Products', N'Cross-sell Products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Current password', N'Current password');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Current Price', N'Current Price');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Current Quantity', N'Current Quantity');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Current theme', N'Current theme');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Customer comments', N'Customer comments');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Customer Groups', N'Customer Groups');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Customer reviews', N'Customer reviews');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Customer Service', N'Customer Service');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Customer', N'Customer');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Dashboard', N'Dashboard');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Date', N'Date');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Default shipping address', N'Default shipping address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Delete Option', N'Delete Option');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Delete', N'Delete');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Description', N'Description');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Discount', N'Discount');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Display City', N'Display City');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Display District', N'Display District');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Display Order', N'Display Order');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Display Postal Code', N'Display Postal Code');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'District', N'District');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Download', N'Download');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Address', N'Edit Address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Brand', N'Edit Brand');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Category', N'Edit Category');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Page', N'Edit Page');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Product Attribute Group', N'Edit Product Attribute Group');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Product Attribute', N'Edit Product Attribute');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Product Display Widget', N'Edit Product Display Widget');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Product Option', N'Edit Product Option');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Product Template', N'Edit Product Template');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Product', N'Edit Product');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit User', N'Edit User');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit Vendor', N'Edit Vendor');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit', N'Edit');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Email', N'Email');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Enable Stock Tracking', N'Enable Stock Tracking');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'End', N'End');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Enjoy and see also', N'Enjoy and see also');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Enjoy and take also', N'Enjoy and take also');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Enter your email.', N'Enter your email.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Entity Name', N'Entity Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Export', N'Export');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'External Logins', N'External Logins');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Filter by', N'Filter by');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'find by commenter', N'find by commenter');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Forgot your password?', N'Forgot your password?');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Full name', N'Full name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'FullName', N'FullName');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'General Information', N'General Information');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Generate Combinations', N'Generate Combinations');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Global.AssetVersion', N'Global.AssetVersion');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Go to shopping', N'Go to shopping');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Group', N'Group');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'GTIN', N'GTIN');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Has Options', N'Has Options');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Hello {0}!', N'Hello {0}!');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Home', N'Home');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'hone Number', N'hone Number');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Id', N'Id');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Images', N'Images');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Import', N'Import');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Include in menu', N'Include in menu');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Incomplete orders', N'Incomplete orders');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Information', N'Information');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Installed themes', N'Installed themes');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Inventory', N'Inventory');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Active', N'Is Active');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Allowed To Order', N'Is Allowed To Order');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Billing Enabled', N'Is Billing Enabled');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Called For Pricing', N'Is Called For Pricing');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Featured', N'Is Featured');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Published', N'Is Published');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Shipping Enabled', N'Is Shipping Enabled');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Visible Individually', N'Is Visible Individually');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'IsEnabled', N'IsEnabled');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Keyword', N'Keyword');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Latest orders', N'Latest orders');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Log in', N'Log in');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Log off', N'Log off');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage address', N'Manage address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage Contact Area', N'Manage Contact Area');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage Contact', N'Manage Contact');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage Cross-sell Products', N'Manage Cross-sell Products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage Related Products', N'Manage Related Products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage Translations', N'Manage Translations');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage warehouse products', N'Manage warehouse products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage', N'Manage');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manager of Vendor', N'Manager of Vendor');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Managers', N'Managers');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Maybe the page was moved or deleted, or perhaps you just mistyped the address.', N'Maybe the page was moved or deleted, or perhaps you just mistyped the address.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Menus', N'Menus');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Meta Description', N'Meta Description');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Meta Keywords', N'Meta Keywords');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Meta Title', N'Meta Title');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Most search keywords', N'Most search keywords');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Most searched keywords', N'Most searched keywords');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Most viewed products', N'Most viewed products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'My Settings', N'My Settings');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Name', N'Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'New Old Price', N'New Old Price');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'New password', N'New password');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'New Price', N'New Price');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'News.PageSize', N'News.PageSize');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'No', N'No');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Not Approved', N'Not Approved');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Not available', N'Not available');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Not Vendor', N'Not Vendor');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Note that the updated translations only be affected after the application is restarted', N'Note that the updated translations only be affected after the application is restarted');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Null value is invalid.', N'Null value is invalid.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Number of Products', N'Number of Products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Old Price', N'Old Price');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Option Combinations', N'Option Combinations');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Option Values', N'Option Values');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order By', N'Order By');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order Detail', N'Order Detail');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order History', N'Order History');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order Id', N'Order Id');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order Information', N'Order Information');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order note', N'Order note');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order Status', N'Order Status');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order summary', N'Order summary');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order Total', N'Order Total');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Order', N'Order');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'OrderId', N'OrderId');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Orders', N'Orders');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Out Of Stock', N'Out Of Stock');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Pages', N'Pages');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Parent Category', N'Parent Category');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Password', N'Password');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Payment Providers', N'Payment Providers');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Payment', N'Payment');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Pending review replies', N'Pending review replies');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Pending reviews', N'Pending reviews');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Pending', N'Pending');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Phone Number', N'Phone Number');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Phone', N'Phone');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Postal Code', N'Postal Code');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Posted by', N'Posted by');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Preview', N'Preview');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Price', N'Price');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Process to Checkout', N'Process to Checkout');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Attribute Groups', N'Product Attribute Groups');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Attribute', N'Product Attribute');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Attributes', N'Product Attributes');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product detail', N'Product detail');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Documents', N'Product Documents');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Images', N'Product Images');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Information', N'Product Information');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Name', N'Product Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Options', N'Product Options');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Price Management', N'Product Price Management');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Prices', N'Product Prices');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Sku', N'Product Sku');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product specification', N'Product specification');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Templates', N'Product Templates');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product Variations', N'Product Variations');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Product', N'Product');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'products in your cart', N'products in your cart');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Products', N'Products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Promotions', N'Promotions');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Publish End', N'Publish End');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Publish Start', N'Publish Start');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Quantity', N'Quantity');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Rate this product', N'Rate this product');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Rate', N'Rate');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Rating average', N'Rating average');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Rating', N'Rating');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Recently viewed products', N'Recently viewed products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Register as a new user?', N'Register as a new user?');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Register', N'Register');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Related Products', N'Related Products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Remember me?', N'Remember me?');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Reply', N'Reply');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'results', N'results');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Review comment', N'Review comment');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Review Replies', N'Review Replies');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Review title', N'Review title');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'reviews', N'reviews');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Roles', N'Roles');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Rule Name', N'Rule Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Sales', N'Sales');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Save', N'Save');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Search here...', N'Search here...');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Security', N'Security');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Select culture', N'Select culture');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'SEO', N'SEO');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Set as default shipping address', N'Set as default shipping address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Settings', N'Settings');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Shipment Id', N'Shipment Id');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Shipments', N'Shipments');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Shipping address', N'Shipping address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Shipping Information', N'Shipping Information');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Shipping methods', N'Shipping methods');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Shipping Providers', N'Shipping Providers');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Shipping', N'Shipping');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Shopping Cart', N'Shopping Cart');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Short content', N'Short content');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Short Description', N'Short Description');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Site', N'Site');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'SKU', N'SKU');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Slug', N'Slug');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Sort by:', N'Sort by:');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Special Price End', N'Special Price End');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Special Price Start', N'Special Price Start');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Special Price', N'Special Price');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Specification', N'Specification');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'stars', N'stars');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Start', N'Start');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'State or Province', N'State or Province');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'States or Provinces', N'States or Provinces');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Status', N'Status');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Stock History', N'Stock History');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Stock management', N'Stock management');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Stock Quantity', N'Stock Quantity');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Stocks', N'Stocks');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Submit comment', N'Submit comment');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Submit review', N'Submit review');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Submit', N'Submit');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Submiting review is only enable for users who have bought this product', N'Submiting review is only enable for users who have bought this product');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Subtotal', N'Subtotal');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'System', N'System');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Tax Class', N'Tax Class');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Tax Classes', N'Tax Classes');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Tax Rates', N'Tax Rates');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Tax.DefaultTaxClassId', N'Tax.DefaultTaxClassId');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Thank you {0} for your review', N'Thank you {0} for your review');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The {0} field is not a valid e-mail address.', N'The {0} field is not a valid e-mail address.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The {0} field is required.', N'The {0} field is required.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The {0} must be at least {2} and at max {1} characters long.', N'The {0} must be at least {2} and at max {1} characters long.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The Email field is not a valid e-mail address.', N'The Email field is not a valid e-mail address.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The Email field is required.', N'The Email field is required.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The new password and confirmation password do not match.', N'The new password and confirmation password do not match.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The page you have requested cannot be found', N'The page you have requested cannot be found');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The password and confirmation password do not match.', N'The password and confirmation password do not match.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The product has been added to your cart', N'The product has been added to your cart');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The supplied value is invalid for {0}.', N'The supplied value is invalid for {0}.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The value {0} is invalid.', N'The value {0} is invalid.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'The value {0} is not valid for {1}.', N'The value {0} is not valid for {1}.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Themes', N'Themes');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'There are currently no items in your wish list.', N'There are currently no items in your wish list.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'There are no items in this cart.', N'There are no items in this cart.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Thumbnail', N'Thumbnail');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Title', N'Title');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Tracking Number', N'Tracking Number');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Translations', N'Translations');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Use a local account to log in.', N'Use a local account to log in.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Use another service to log in.', N'Use another service to log in.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Use Selected Shipping Address As Billing Address', N'Use Selected Shipping Address As Billing Address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Use', N'Use');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'User List', N'User List');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Users', N'Users');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Value', N'Value');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'VAT included', N'VAT included');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Vendor Name', N'Vendor Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Vendors', N'Vendors');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'View cart', N'View cart');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'View History', N'View History');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'View Online Themes', N'View Online Themes');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'View options', N'View options');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Warehouse', N'Warehouse');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Warehouses', N'Warehouses');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'We are sorry!', N'We are sorry!');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Why not try and find your way using the navigation bar above or click on the logo to return our home page.', N'Why not try and find your way using the navigation bar above or click on the logo to return our home page.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Widget Instances', N'Widget Instances');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Widget Name', N'Widget Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Widget Type', N'Widget Type');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Widget Zone', N'Widget Zone');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Widgets', N'Widgets');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Wish List', N'Wish List');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Yes', N'Yes');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'You don''t have any default address', N'You don''t have any default address');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'You have', N'You have');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'You save', N'You save');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Your account', N'Your account');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Your comment should not have personal information. 10 - 300 characters:', N'Your comment should not have personal information. 10 - 300 characters:');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Your comment', N'Your comment');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Your review will be showed within the next 24h.', N'Your review will be showed within the next 24h.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Your review will be shown within the next 24h.', N'Your review will be shown within the next 24h.');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Zip Code', N'Zip Code');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage News Categories', N'Manage News Categories')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage News Items', N'Manage News Items')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'News Item List', N'News Item List')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'News Item Name', N'News Item Name')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create News Item', N'Create News Item')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Edit News Item', N'Edit News Item')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Thumbnail Image', N'Thumbnail Image')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Belong to categories', N'Belong to categories')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'records found', N'records found')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'After vendor is created. Go to user list and create or set users as managers', N'After vendor is created. Go to user list and create or set users as managers')
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Contact Area Name', N'Contact Area Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Thumbnails', N'Thumbnails');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Product Published', N'Is Product Published');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Is Featured in this Category', N'Is Featured in this Category');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Customer Name', N'Customer Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Customer Email', N'Customer Email');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Customer Phone', N'Customer Phone');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Export Orders', N'Export Orders');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Export Orders with Order Lines', N'Export Orders with Order Lines');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Stock management for warehouse', N'Stock management for warehouse');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage products in warehouse', N'Manage products in warehouse');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Adjusted Quantity', N'Adjusted Quantity');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Note', N'Note');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Management products for warehouse', N'Management products for warehouse');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Exist', N'Exist');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Select to add', N'Select to add');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add All Products', N'Add All Products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add selected products', N'Add selected products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Usage limit per coupon', N'Usage limit per coupon');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Usage limit per customer', N'Usage limit per customer');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Discount Amount', N'Discount Amount');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Max Discount Amount', N'Max Discount Amount');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Products Selection', N'Products Selection');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Select products to apply or leave blank for all products', N'Select products to apply or leave blank for all products');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Manage Products Selection', N'Manage Products Selection');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Cart Pricing Rule', N'Create Cart Pricing Rule');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'IsSystem', N'IsSystem');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Items', N'Items');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Caption', N'Caption');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Sub Caption', N'Sub Caption');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Link Url', N'Link Url');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Link Text', N'Link Text');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Image', N'Image');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Add more', N'Add more');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create Carousel Widget', N'Create Carousel Widget');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'News Category List', N'News Category List');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create News Category', N'Create News Category');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'NewsCategory Name', N'NewsCategory Name');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Type', N'Type');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Create State or Province', N'Create State or Province');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'All State or Province', N'All State or Province');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Braintree Settings', N'Braintree Settings');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Public Key', N'Public Key');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Private Key', N'Private Key');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Merchaint Id', N'Merchaint Id');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Production Environment', N'Production Environment');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Payment providers', N'Payment providers');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Global.AssetBundling', N'Global.AssetBundling');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Global.CurrencyCulture', N'Global.CurrencyCulture');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Global.CurrencyDecimalPlace', N'Global.CurrencyDecimalPlace');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Global.DefaultCultureUI', N'Global.DefaultCultureUI');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Global.LocalizedConentEnable', N'Global.LocalizedConentEnable');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Display order', N'Display order');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Include in Menu', N'Include in Menu');
-INSERT [dbo].[Localization_Resource] ([CultureId], [Key], [Value]) VALUES ('en-US', N'Review Title', N'Review Title');
-GO
+-- PostgreSQL. Run with: psql -d <database> -f <this file>
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'A value for the {0} property was not provided.', 'A value for the {0} property was not provided.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'A value is required.', 'A value is required.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Account Dashboard', 'Account Dashboard')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Account Information', 'Account Information')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Actions', 'Actions')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add Address', 'Add Address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add another address', 'Add another address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add another service to log in.', 'Add another service to log in.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add Attribute', 'Add Attribute')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add Comment', 'Add Comment')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add Option', 'Add Option')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add Reply', 'Add Reply')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add Review', 'Add Review')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add to cart', 'Add to cart')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add to Compare', 'Add to Compare')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add to Wishlist', 'Add to Wishlist')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Added Attributes', 'Added Attributes')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Address Book', 'Address Book')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Address', 'Address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'All Categories', 'All Categories')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'All', 'All')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Application Settings', 'Application Settings')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Apply', 'Apply')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Approve', 'Approve')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Approved', 'Approved')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Associate your {0} account.', 'Associate your {0} account.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Attribute Name', 'Attribute Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Available Attributes', 'Available Attributes')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Available Options', 'Available Options')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Back', 'Back')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Billing Address', 'Billing Address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Body', 'Body')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Brand', 'Brand')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Brands', 'Brands')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Cancel Order', 'Cancel Order')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Cancel', 'Cancel')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Cart Price Rule Usages', 'Cart Price Rule Usages')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Cart Price Rule', 'Cart Price Rule')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Cart Price Rules', 'Cart Price Rules')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Cart subtotal', 'Cart subtotal')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Catalog', 'Catalog')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Catalog.IsCommentsRequireApproval', 'Catalog.IsCommentsRequireApproval')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Catalog.IsProductPriceIncludeTax', 'Catalog.IsProductPriceIncludeTax')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Catalog.ProductPageSize', 'Catalog.ProductPageSize')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Categories', 'Categories')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Category Mapping', 'Category Mapping')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Category', 'Category')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Change Password Form', 'Change Password Form')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Change password', 'Change password')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Change', 'Change')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Choose one', 'Choose one')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'City', 'City')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Clone Product', 'Clone Product')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Code', 'Code')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Comment', 'Comment')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Comments', 'Comments')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Configuration', 'Configuration')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Configure', 'Configure')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Confirm new password', 'Confirm new password')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Confirm password', 'Confirm password')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Contact Area', 'Contact Area')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Contact Areas', 'Contact Areas')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Contact name', 'Contact name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Content Management', 'Content Management')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Content', 'Content')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Continue shopping', 'Continue shopping')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Count', 'Count')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Countries', 'Countries')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Country', 'Country')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'CountryId', 'CountryId')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Coupon Code', 'Coupon Code')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create a new account.', 'Create a new account.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Address', 'Create Address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Brand', 'Create Brand')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Cart Price Rule', 'Create Cart Price Rule')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Category', 'Create Category')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Contact Area', 'Create Contact Area')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Country', 'Create Country')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Customer Group', 'Create Customer Group')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Menu', 'Create Menu')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Order', 'Create Order')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Page', 'Create Page')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Product Attribute Group', 'Create Product Attribute Group')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Product Attribute', 'Create Product Attribute')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Product Display Widget', 'Create Product Display Widget')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Product Option', 'Create Product Option')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Product Template', 'Create Product Template')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Product', 'Create Product')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create State or Providence', 'Create State or Providence')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Tax Class', 'Create Tax Class')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Tax Rate', 'Create Tax Rate')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create User', 'Create User')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Vendor', 'Create Vendor')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Warehouse', 'Create Warehouse')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Widget', 'Create Widget')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create', 'Create')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Created On', 'Created On')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'CreatedOn', 'CreatedOn')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Cross-sell Products', 'Cross-sell Products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Current password', 'Current password')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Current Price', 'Current Price')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Current Quantity', 'Current Quantity')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Current theme', 'Current theme')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Customer comments', 'Customer comments')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Customer Groups', 'Customer Groups')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Customer reviews', 'Customer reviews')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Customer Service', 'Customer Service')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Customer', 'Customer')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Dashboard', 'Dashboard')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Date', 'Date')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Default shipping address', 'Default shipping address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Delete Option', 'Delete Option')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Delete', 'Delete')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Description', 'Description')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Discount', 'Discount')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Display City', 'Display City')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Display District', 'Display District')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Display Order', 'Display Order')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Display Postal Code', 'Display Postal Code')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'District', 'District')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Download', 'Download')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Address', 'Edit Address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Brand', 'Edit Brand')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Category', 'Edit Category')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Page', 'Edit Page')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Product Attribute Group', 'Edit Product Attribute Group')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Product Attribute', 'Edit Product Attribute')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Product Display Widget', 'Edit Product Display Widget')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Product Option', 'Edit Product Option')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Product Template', 'Edit Product Template')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Product', 'Edit Product')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit User', 'Edit User')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit Vendor', 'Edit Vendor')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit', 'Edit')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Email', 'Email')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Enable Stock Tracking', 'Enable Stock Tracking')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'End', 'End')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Enjoy and see also', 'Enjoy and see also')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Enjoy and take also', 'Enjoy and take also')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Enter your email.', 'Enter your email.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Entity Name', 'Entity Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Export', 'Export')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'External Logins', 'External Logins')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Filter by', 'Filter by')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'find by commenter', 'find by commenter')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Forgot your password?', 'Forgot your password?')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Full name', 'Full name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'FullName', 'FullName')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'General Information', 'General Information')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Generate Combinations', 'Generate Combinations')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Global.AssetVersion', 'Global.AssetVersion')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Go to shopping', 'Go to shopping')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Group', 'Group')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'GTIN', 'GTIN')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Has Options', 'Has Options')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Hello {0}!', 'Hello {0}!')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Home', 'Home')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'hone Number', 'hone Number')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Id', 'Id')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Images', 'Images')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Import', 'Import')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Include in menu', 'Include in menu')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Incomplete orders', 'Incomplete orders')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Information', 'Information')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Installed themes', 'Installed themes')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Inventory', 'Inventory')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Active', 'Is Active')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Allowed To Order', 'Is Allowed To Order')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Billing Enabled', 'Is Billing Enabled')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Called For Pricing', 'Is Called For Pricing')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Featured', 'Is Featured')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Published', 'Is Published')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Shipping Enabled', 'Is Shipping Enabled')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Visible Individually', 'Is Visible Individually')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'IsEnabled', 'IsEnabled')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Keyword', 'Keyword')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Latest orders', 'Latest orders')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Log in', 'Log in')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Log off', 'Log off')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage address', 'Manage address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage Contact Area', 'Manage Contact Area')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage Contact', 'Manage Contact')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage Cross-sell Products', 'Manage Cross-sell Products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage Related Products', 'Manage Related Products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage Translations', 'Manage Translations')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage warehouse products', 'Manage warehouse products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage', 'Manage')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manager of Vendor', 'Manager of Vendor')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Managers', 'Managers')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Maybe the page was moved or deleted, or perhaps you just mistyped the address.', 'Maybe the page was moved or deleted, or perhaps you just mistyped the address.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Menus', 'Menus')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Meta Description', 'Meta Description')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Meta Keywords', 'Meta Keywords')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Meta Title', 'Meta Title')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Most search keywords', 'Most search keywords')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Most searched keywords', 'Most searched keywords')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Most viewed products', 'Most viewed products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'My Settings', 'My Settings')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Name', 'Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'New Old Price', 'New Old Price')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'New password', 'New password')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'New Price', 'New Price')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'News.PageSize', 'News.PageSize')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'No', 'No')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Not Approved', 'Not Approved')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Not available', 'Not available')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Not Vendor', 'Not Vendor')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Note that the updated translations only be affected after the application is restarted', 'Note that the updated translations only be affected after the application is restarted')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Null value is invalid.', 'Null value is invalid.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Number of Products', 'Number of Products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Old Price', 'Old Price')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Option Combinations', 'Option Combinations')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Option Values', 'Option Values')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order By', 'Order By')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order Detail', 'Order Detail')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order History', 'Order History')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order Id', 'Order Id')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order Information', 'Order Information')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order note', 'Order note')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order Status', 'Order Status')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order summary', 'Order summary')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order Total', 'Order Total')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Order', 'Order')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'OrderId', 'OrderId')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Orders', 'Orders')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Out Of Stock', 'Out Of Stock')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Pages', 'Pages')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Parent Category', 'Parent Category')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Password', 'Password')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Payment Providers', 'Payment Providers')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Payment', 'Payment')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Pending review replies', 'Pending review replies')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Pending reviews', 'Pending reviews')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Pending', 'Pending')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Phone Number', 'Phone Number')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Phone', 'Phone')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Postal Code', 'Postal Code')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Posted by', 'Posted by')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Preview', 'Preview')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Price', 'Price')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Process to Checkout', 'Process to Checkout')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Attribute Groups', 'Product Attribute Groups')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Attribute', 'Product Attribute')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Attributes', 'Product Attributes')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product detail', 'Product detail')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Documents', 'Product Documents')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Images', 'Product Images')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Information', 'Product Information')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Name', 'Product Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Options', 'Product Options')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Price Management', 'Product Price Management')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Prices', 'Product Prices')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Sku', 'Product Sku')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product specification', 'Product specification')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Templates', 'Product Templates')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product Variations', 'Product Variations')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Product', 'Product')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'products in your cart', 'products in your cart')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Products', 'Products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Promotions', 'Promotions')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Publish End', 'Publish End')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Publish Start', 'Publish Start')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Quantity', 'Quantity')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Rate this product', 'Rate this product')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Rate', 'Rate')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Rating average', 'Rating average')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Rating', 'Rating')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Recently viewed products', 'Recently viewed products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Register as a new user?', 'Register as a new user?')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Register', 'Register')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Related Products', 'Related Products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Remember me?', 'Remember me?')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Reply', 'Reply')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'results', 'results')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Review comment', 'Review comment')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Review Replies', 'Review Replies')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Review title', 'Review title')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'reviews', 'reviews')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Roles', 'Roles')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Rule Name', 'Rule Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Sales', 'Sales')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Save', 'Save')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Search here...', 'Search here...')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Security', 'Security')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Select culture', 'Select culture')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'SEO', 'SEO')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Set as default shipping address', 'Set as default shipping address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Settings', 'Settings')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Shipment Id', 'Shipment Id')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Shipments', 'Shipments')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Shipping address', 'Shipping address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Shipping Information', 'Shipping Information')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Shipping methods', 'Shipping methods')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Shipping Providers', 'Shipping Providers')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Shipping', 'Shipping')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Shopping Cart', 'Shopping Cart')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Short content', 'Short content')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Short Description', 'Short Description')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Site', 'Site')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'SKU', 'SKU')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Slug', 'Slug')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Sort by:', 'Sort by:')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Special Price End', 'Special Price End')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Special Price Start', 'Special Price Start')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Special Price', 'Special Price')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Specification', 'Specification')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'stars', 'stars')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Start', 'Start')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'State or Province', 'State or Province')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'States or Provinces', 'States or Provinces')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Status', 'Status')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Stock History', 'Stock History')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Stock management', 'Stock management')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Stock Quantity', 'Stock Quantity')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Stocks', 'Stocks')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Submit comment', 'Submit comment')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Submit review', 'Submit review')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Submit', 'Submit')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Submiting review is only enable for users who have bought this product', 'Submiting review is only enable for users who have bought this product')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Subtotal', 'Subtotal')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'System', 'System')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Tax Class', 'Tax Class')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Tax Classes', 'Tax Classes')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Tax Rates', 'Tax Rates')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Tax.DefaultTaxClassId', 'Tax.DefaultTaxClassId')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Thank you {0} for your review', 'Thank you {0} for your review')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The {0} field is not a valid e-mail address.', 'The {0} field is not a valid e-mail address.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The {0} field is required.', 'The {0} field is required.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The {0} must be at least {2} and at max {1} characters long.', 'The {0} must be at least {2} and at max {1} characters long.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The Email field is not a valid e-mail address.', 'The Email field is not a valid e-mail address.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The Email field is required.', 'The Email field is required.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The new password and confirmation password do not match.', 'The new password and confirmation password do not match.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The page you have requested cannot be found', 'The page you have requested cannot be found')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The password and confirmation password do not match.', 'The password and confirmation password do not match.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The product has been added to your cart', 'The product has been added to your cart')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The supplied value is invalid for {0}.', 'The supplied value is invalid for {0}.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The value {0} is invalid.', 'The value {0} is invalid.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'The value {0} is not valid for {1}.', 'The value {0} is not valid for {1}.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Themes', 'Themes')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'There are currently no items in your wish list.', 'There are currently no items in your wish list.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'There are no items in this cart.', 'There are no items in this cart.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Thumbnail', 'Thumbnail')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Title', 'Title')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Tracking Number', 'Tracking Number')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Translations', 'Translations')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Use a local account to log in.', 'Use a local account to log in.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Use another service to log in.', 'Use another service to log in.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Use Selected Shipping Address As Billing Address', 'Use Selected Shipping Address As Billing Address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Use', 'Use')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'User List', 'User List')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Users', 'Users')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Value', 'Value')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'VAT included', 'VAT included')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Vendor Name', 'Vendor Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Vendors', 'Vendors')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'View cart', 'View cart')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'View History', 'View History')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'View Online Themes', 'View Online Themes')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'View options', 'View options')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Warehouse', 'Warehouse')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Warehouses', 'Warehouses')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'We are sorry!', 'We are sorry!')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Why not try and find your way using the navigation bar above or click on the logo to return our home page.', 'Why not try and find your way using the navigation bar above or click on the logo to return our home page.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Widget Instances', 'Widget Instances')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Widget Name', 'Widget Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Widget Type', 'Widget Type')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Widget Zone', 'Widget Zone')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Widgets', 'Widgets')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Wish List', 'Wish List')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Yes', 'Yes')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'You don''t have any default address', 'You don''t have any default address')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'You have', 'You have')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'You save', 'You save')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Your account', 'Your account')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Your comment should not have personal information. 10 - 300 characters:', 'Your comment should not have personal information. 10 - 300 characters:')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Your comment', 'Your comment')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Your review will be showed within the next 24h.', 'Your review will be showed within the next 24h.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Your review will be shown within the next 24h.', 'Your review will be shown within the next 24h.')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Zip Code', 'Zip Code')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage News Categories', 'Manage News Categories')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage News Items', 'Manage News Items')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'News Item List', 'News Item List')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'News Item Name', 'News Item Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create News Item', 'Create News Item')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Edit News Item', 'Edit News Item')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Thumbnail Image', 'Thumbnail Image')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Belong to categories', 'Belong to categories')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'records found', 'records found')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'After vendor is created. Go to user list and create or set users as managers', 'After vendor is created. Go to user list and create or set users as managers')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Contact Area Name', 'Contact Area Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Thumbnails', 'Thumbnails')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Product Published', 'Is Product Published')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Is Featured in this Category', 'Is Featured in this Category')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Customer Name', 'Customer Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Customer Email', 'Customer Email')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Customer Phone', 'Customer Phone')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Export Orders', 'Export Orders')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Export Orders with Order Lines', 'Export Orders with Order Lines')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Stock management for warehouse', 'Stock management for warehouse')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage products in warehouse', 'Manage products in warehouse')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Adjusted Quantity', 'Adjusted Quantity')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Note', 'Note')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Management products for warehouse', 'Management products for warehouse')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Exist', 'Exist')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Select to add', 'Select to add')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add All Products', 'Add All Products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add selected products', 'Add selected products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Usage limit per coupon', 'Usage limit per coupon')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Usage limit per customer', 'Usage limit per customer')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Discount Amount', 'Discount Amount')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Max Discount Amount', 'Max Discount Amount')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Products Selection', 'Products Selection')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Select products to apply or leave blank for all products', 'Select products to apply or leave blank for all products')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Manage Products Selection', 'Manage Products Selection')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Cart Pricing Rule', 'Create Cart Pricing Rule')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'IsSystem', 'IsSystem')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Items', 'Items')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Caption', 'Caption')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Sub Caption', 'Sub Caption')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Link Url', 'Link Url')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Link Text', 'Link Text')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Image', 'Image')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Add more', 'Add more')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create Carousel Widget', 'Create Carousel Widget')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'News Category List', 'News Category List')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create News Category', 'Create News Category')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'NewsCategory Name', 'NewsCategory Name')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Type', 'Type')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Create State or Province', 'Create State or Province')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'All State or Province', 'All State or Province')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Braintree Settings', 'Braintree Settings')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Public Key', 'Public Key')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Private Key', 'Private Key')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Merchaint Id', 'Merchaint Id')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Production Environment', 'Production Environment')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Payment providers', 'Payment providers')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Global.AssetBundling', 'Global.AssetBundling')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Global.CurrencyCulture', 'Global.CurrencyCulture')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Global.CurrencyDecimalPlace', 'Global.CurrencyDecimalPlace')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Global.DefaultCultureUI', 'Global.DefaultCultureUI')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Global.LocalizedConentEnable', 'Global.LocalizedConentEnable')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Display order', 'Display order')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Include in Menu', 'Include in Menu')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+SELECT "CultureId", "Key", "Value" FROM (VALUES
+('en-US', 'Review Title', 'Review Title')
+) AS v ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");

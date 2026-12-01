@@ -7,8 +7,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using SimplCommerce.Infrastructure.Data;
-using SimplCommerce.Module.Cms.Areas.Cms.Controllers;
-using SimplCommerce.Module.Cms.Areas.Cms.ViewModels;
+using SimplCommerce.Module.Cms.BackOffice.Controllers;
+using SimplCommerce.Module.Cms.FrontStore.Controllers;
+using SimplCommerce.Module.Cms.BackOffice.ViewModels;
+using SimplCommerce.Module.Cms.FrontStore.ViewModels;
+using SimplCommerce.Module.Cms.ViewModels;
 using SimplCommerce.Module.Cms.Models;
 using Xunit;
 

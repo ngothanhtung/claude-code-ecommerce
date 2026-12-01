@@ -1,0 +1,12 @@
+{
+  "id": "SimplCommerce.Module.ShippingTableRate",
+  "name": "Shipping Table Rate",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "SimplCommerce.Module.Core",
+    "SimplCommerce.Module.ShippingPrices",
+    "SimplCommerce.Module.Shipping"
+  ]
+}

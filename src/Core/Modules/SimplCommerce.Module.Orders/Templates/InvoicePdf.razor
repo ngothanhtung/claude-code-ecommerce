@@ -1,0 +1,74 @@
+@* Invoice converted to PDF (IPdfConverter) by the back office. *@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Invoice #@Model.Id</title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222; margin: 24px; }
+        h2 { margin: 0 0 6px; }
+        .muted { color: #555; }
+        .center { text-align: center; }
+        .right { text-align: right; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+        thead th { background: #f2f2f2; }
+        .totals { width: 50%; margin-left: auto; margin-top: 16px; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+    <div class="center">
+        <h2>INVOICE</h2>
+        <p class="muted">#@Model.Id · @Model.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    <p>Customer: <strong>@Model.CustomerName</strong></p>
+    <p>
+        Address: @Model.ShippingAddress.AddressLine1, @Model.ShippingAddress.DistrictName @Model.ShippingAddress.StateOrProvinceName
+        <br />Phone: @Model.ShippingAddress.Phone
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th class="right">Quantity</th>
+                <th class="right">Price</th>
+                <th class="right">Amount</th>
+                <th class="right">VAT rate</th>
+                <th class="right">VAT included amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.OrderItems)
+            {
+                <tr>
+                    <td>
+                        @item.ProductName
+                        @foreach (var opt in item.VariationOptions)
+                        {
+                            <div class="muted">@opt.OptionName: @opt.Value</div>
+                        }
+                    </td>
+                    <td class="right">@item.Quantity</td>
+                    <td class="right">@item.ProductPriceString</td>
+                    <td class="right">@item.TotalString</td>
+                    <td class="right">@item.TaxPercent</td>
+                    <td class="right">@item.TaxIncludedAmountString</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <table class="totals">
+        <tr><td>Subtotal</td><td class="right">@Model.SubtotalString</td></tr>
+        <tr><td>Shipping</td><td class="right">@Model.ShippingAmountString</td></tr>
+        <tr><td>Tax</td><td class="right">@Model.TaxAmountString</td></tr>
+        <tr><td>Discount</td><td class="right">@Model.DiscountAmountString</td></tr>
+        <tr><td>Payment fee</td><td class="right">@Model.PaymentFeeAmountString</td></tr>
+        <tr><td><strong>Order total</strong></td><td class="right"><strong>@Model.OrderTotalString</strong></td></tr>
+    </table>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired] public OrderDetailVm Model { get; set; }
+}

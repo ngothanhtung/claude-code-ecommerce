@@ -1,0 +1,16 @@
+﻿using SimplCommerce.Module.Catalog.ViewModels;
+namespace SimplCommerce.Module.Catalog.BackOffice.ViewModels
+{
+    public class ProductAttributeVm
+    {
+        public long Id { get; set; }
+
+        public long AttributeValueId { get; set; }
+
+        public string Name { get; set; }
+
+        public string Value { get; set; }
+
+        public string GroupName { get; set; }
+    }
+}

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Modules\SimplCommerce.Module.Tax\SimplCommerce.Module.Tax.csproj" />
+    <ProjectReference Include="..\SimplCommerce.Module.Core.BackOffice\SimplCommerce.Module.Core.BackOffice.csproj" />
+  </ItemGroup>
+
+</Project>

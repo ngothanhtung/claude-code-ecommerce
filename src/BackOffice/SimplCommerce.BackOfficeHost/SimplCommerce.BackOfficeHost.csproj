@@ -1,0 +1,88 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The back office: JSON APIs (Core modules + *.BackOffice modules from modules.json) and the
+       admin single-page app built from ../backoffice-web into wwwroot. No Razor views. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <UserSecretsId>simplcommerce-dev</UserSecretsId>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\SimplCommerce.Hosting\SimplCommerce.Hosting.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.ActivityLog\SimplCommerce.Module.ActivityLog.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Catalog\SimplCommerce.Module.Catalog.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Checkouts\SimplCommerce.Module.Checkouts.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Cms\SimplCommerce.Module.Cms.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Comments\SimplCommerce.Module.Comments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Contacts\SimplCommerce.Module.Contacts.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Core\SimplCommerce.Module.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.DinkToPdf\SimplCommerce.Module.DinkToPdf.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.EmailSenderSendgrid\SimplCommerce.Module.EmailSenderSendgrid.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.EmailSenderSmtp\SimplCommerce.Module.EmailSenderSmtp.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Inventory\SimplCommerce.Module.Inventory.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Localization\SimplCommerce.Module.Localization.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.News\SimplCommerce.Module.News.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Orders\SimplCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.PaymentBraintree\SimplCommerce.Module.PaymentBraintree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.PaymentCashfree\SimplCommerce.Module.PaymentCashfree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.PaymentCoD\SimplCommerce.Module.PaymentCoD.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.PaymentMomo\SimplCommerce.Module.PaymentMomo.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.PaymentNganLuong\SimplCommerce.Module.PaymentNganLuong.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.PaymentPaypalExpress\SimplCommerce.Module.PaymentPaypalExpress.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.PaymentStripe\SimplCommerce.Module.PaymentStripe.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Payments\SimplCommerce.Module.Payments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Pricing\SimplCommerce.Module.Pricing.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.ProductComparison\SimplCommerce.Module.ProductComparison.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.ProductRecentlyViewed\SimplCommerce.Module.ProductRecentlyViewed.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Reviews\SimplCommerce.Module.Reviews.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.SampleData\SimplCommerce.Module.SampleData.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Search\SimplCommerce.Module.Search.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Shipments\SimplCommerce.Module.Shipments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Shipping\SimplCommerce.Module.Shipping.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.ShippingFree\SimplCommerce.Module.ShippingFree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.ShippingPrices\SimplCommerce.Module.ShippingPrices.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.ShippingTableRate\SimplCommerce.Module.ShippingTableRate.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.ShoppingCart\SimplCommerce.Module.ShoppingCart.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.StorageAmazonS3\SimplCommerce.Module.StorageAmazonS3.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.StorageAzureBlob\SimplCommerce.Module.StorageAzureBlob.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.StorageLocal\SimplCommerce.Module.StorageLocal.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Tax\SimplCommerce.Module.Tax.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.Vendors\SimplCommerce.Module.Vendors.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\SimplCommerce.Module.WishList\SimplCommerce.Module.WishList.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.ActivityLog.BackOffice\SimplCommerce.Module.ActivityLog.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Catalog.BackOffice\SimplCommerce.Module.Catalog.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Cms.BackOffice\SimplCommerce.Module.Cms.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Comments.BackOffice\SimplCommerce.Module.Comments.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Contacts.BackOffice\SimplCommerce.Module.Contacts.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Core.BackOffice\SimplCommerce.Module.Core.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Inventory.BackOffice\SimplCommerce.Module.Inventory.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Localization.BackOffice\SimplCommerce.Module.Localization.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.News.BackOffice\SimplCommerce.Module.News.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Orders.BackOffice\SimplCommerce.Module.Orders.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.PaymentBraintree.BackOffice\SimplCommerce.Module.PaymentBraintree.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.PaymentCashfree.BackOffice\SimplCommerce.Module.PaymentCashfree.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.PaymentCoD.BackOffice\SimplCommerce.Module.PaymentCoD.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.PaymentMomo.BackOffice\SimplCommerce.Module.PaymentMomo.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.PaymentNganLuong.BackOffice\SimplCommerce.Module.PaymentNganLuong.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.PaymentPaypalExpress.BackOffice\SimplCommerce.Module.PaymentPaypalExpress.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.PaymentStripe.BackOffice\SimplCommerce.Module.PaymentStripe.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Payments.BackOffice\SimplCommerce.Module.Payments.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Pricing.BackOffice\SimplCommerce.Module.Pricing.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.ProductRecentlyViewed.BackOffice\SimplCommerce.Module.ProductRecentlyViewed.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Reviews.BackOffice\SimplCommerce.Module.Reviews.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.SampleData.BackOffice\SimplCommerce.Module.SampleData.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Search.BackOffice\SimplCommerce.Module.Search.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Shipments.BackOffice\SimplCommerce.Module.Shipments.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Shipping.BackOffice\SimplCommerce.Module.Shipping.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.ShippingTableRate.BackOffice\SimplCommerce.Module.ShippingTableRate.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Tax.BackOffice\SimplCommerce.Module.Tax.BackOffice.csproj" />
+    <ProjectReference Include="..\Modules\SimplCommerce.Module.Vendors.BackOffice\SimplCommerce.Module.Vendors.BackOffice.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+  </ItemGroup>
+
+  <Import Project="..\..\Core\Modules\SimplCommerce.Module.DinkToPdf\wkhtmltox.targets" />
+</Project>

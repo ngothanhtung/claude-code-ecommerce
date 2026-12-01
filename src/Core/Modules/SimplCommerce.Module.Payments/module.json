@@ -1,0 +1,12 @@
+{
+  "id": "SimplCommerce.Module.Payments",
+  "name": "Payments",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "SimplCommerce.Module.Checkouts",
+    "SimplCommerce.Module.Core",
+    "SimplCommerce.Module.Orders"
+  ]
+}

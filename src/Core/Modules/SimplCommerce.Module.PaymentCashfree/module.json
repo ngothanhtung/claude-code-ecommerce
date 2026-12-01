@@ -1,0 +1,12 @@
+{
+  "id": "SimplCommerce.Module.PaymentCashfree",
+  "name": "Cashfree Payment",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "SimplCommerce.Module.Core",
+    "SimplCommerce.Module.Orders",
+    "SimplCommerce.Module.Payments"
+  ]
+}

@@ -1,0 +1,35 @@
+@model SimplCommerce.Module.Cms.FrontStore.ViewModels.CarouselWidgetViewComponentVm
+
+@* Lookbook strip: swipeable full-height panels (scroll-snap, no slider library). *@
+@if (Model.Items.Any())
+{
+    <section class="tw:border-b tw:border-line tw:py-8" aria-label="Bộ sưu tập">
+        <div class="fs-container">
+        <ul class="tw:m-0 tw:flex tw:list-none tw:snap-x tw:snap-mandatory tw:gap-4 tw:overflow-x-auto tw:p-0 tw:pb-2">
+            @foreach (var item in Model.Items)
+            {
+                <li class="tw:relative tw:w-[85%] tw:shrink-0 tw:snap-start tw:overflow-hidden tw:rounded tw:bg-ink tw:md:w-[calc(50%-0.5rem)] tw:lg:w-[calc(33.333%-0.667rem)]">
+                    <img src="@item.Image" alt="" loading="lazy" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+                    <div class="tw:absolute tw:inset-0 tw:bg-gradient-to-t tw:from-ink/85 tw:via-ink/20 tw:to-transparent" aria-hidden="true"></div>
+                    <div class="tw:relative tw:flex tw:min-h-[26rem] tw:flex-col tw:justify-end tw:gap-2 tw:p-6 tw:text-white">
+                        @if (!string.IsNullOrWhiteSpace(item.SubCaption))
+                        {
+                            <p class="tw:m-0 tw:text-mist">@item.SubCaption</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Caption))
+                        {
+                            <h2 class="tw:m-0 tw:max-w-[14ch] tw:text-4xl tw:text-white">@item.Caption</h2>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.TargetUrl))
+                        {
+                            <a href="@item.TargetUrl" class="fs-btn tw:mt-3 tw:self-start tw:border-white tw:bg-white tw:text-ink tw:hover:border-tape tw:hover:bg-tape tw:hover:text-ink">
+                                @(string.IsNullOrWhiteSpace(item.LinkText) ? "Xem bộ sưu tập" : item.LinkText)
+                            </a>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+        </div>
+    </section>
+}

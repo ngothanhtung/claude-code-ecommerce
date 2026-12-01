@@ -1,0 +1,16 @@
+<Project>
+  <!-- BackOffice modules: JSON API controllers used by the admin app (backoffice-web). No Razor views. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- module.json is embedded so the host can check the module kind and dependencies at startup. -->
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" LogicalName="SimplCommerce.ModuleManifest.json" />
+  </ItemGroup>
+</Project>

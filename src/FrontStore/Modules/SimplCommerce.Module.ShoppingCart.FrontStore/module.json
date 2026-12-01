@@ -1,0 +1,12 @@
+{
+  "id": "SimplCommerce.Module.ShoppingCart.FrontStore",
+  "name": "ShoppingCart FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "SimplCommerce.Module.ShoppingCart",
+    "SimplCommerce.Module.Catalog.FrontStore",
+    "SimplCommerce.Module.Core.FrontStore"
+  ]
+}

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Moq;
 using SimplCommerce.Module.Core.Data;
 using SimplCommerce.Module.Core.Extensions;
+using SimplCommerce.Module.Core.FrontStore.Extensions;
 using SimplCommerce.Module.Core.Models;
 using Xunit;
 

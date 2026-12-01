@@ -1,0 +1,16 @@
+{
+  "id": "SimplCommerce.Module.PaymentCashfree.FrontStore",
+  "name": "PaymentCashfree FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "SimplCommerce.Module.PaymentCashfree",
+    "SimplCommerce.Module.Catalog.FrontStore",
+    "SimplCommerce.Module.Checkouts.FrontStore",
+    "SimplCommerce.Module.Core.FrontStore",
+    "SimplCommerce.Module.Orders.FrontStore",
+    "SimplCommerce.Module.Payments.FrontStore",
+    "SimplCommerce.Module.ShoppingCart.FrontStore"
+  ]
+}

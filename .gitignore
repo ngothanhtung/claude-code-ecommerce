@@ -158,8 +158,9 @@ $RECYCLE.BIN/
 # Mac desktop service store files
 .DS_Store
 
-src/Modules/**/launchSettings.json
+src/*/Modules/**/launchSettings.json
 PublishProfiles/
 logs/
-src/Modules/**/wwwroot/admin/*.min.js
 .vscode
+# Local dev data shared by FrontStoreWeb and BackOfficeHost (uploaded media, data protection keys)
+/.data/

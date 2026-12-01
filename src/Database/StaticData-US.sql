@@ -1,4 +1,6 @@
-﻿INSERT INTO [Core_StateOrProvince] ([CountryId], [Code], [Name]) VALUES
+-- PostgreSQL. Run with: psql -d <database> -f <this file>
+INSERT INTO "Core_StateOrProvince" ("CountryId", "Code", "Name")
+SELECT "CountryId", "Code", "Name" FROM (VALUES
 ('US', 'AL', 'Alabama'),
 ('US', 'AK', 'Alaska'),
 ('US', 'AS', 'American Samoa'),
@@ -60,8 +62,8 @@
 ('US', 'VT', 'Vermont'),
 ('US', 'VI', 'Virgin Islands'),
 ('US', 'VA', 'Virginia'),
---('US', 'WA', 'Washington'),
 ('US', 'WV', 'West Virginia'),
 ('US', 'WI', 'Wisconsin'),
 ('US', 'WY', 'Wyoming')
-GO
+) AS v ("CountryId", "Code", "Name")
+WHERE NOT EXISTS (SELECT 1 FROM "Core_StateOrProvince" t WHERE t."CountryId" = v."CountryId" AND t."Name" = v."Name");

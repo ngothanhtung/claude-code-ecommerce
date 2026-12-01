@@ -1,0 +1,20 @@
+@* Sent to shoppers who asked to be told when a product is back in stock. *@
+<div style="border:1px solid #ebebeb;max-width:560px;padding:16px 24px;margin:0 auto;font-family:Arial,Helvetica,sans-serif">
+    <p><strong>@Product.Name</strong> is available again. Get it before it sells out.</p>
+    <div>
+        @if (!string.IsNullOrEmpty(ThumbnailUrl))
+        {
+            <img src="@ThumbnailUrl" alt="@Product.Name" style="max-width:240px" />
+        }
+        <h2 style="font-size:18px">@Product.Name</h2>
+        <p style="font-size:16px;color:#2f6b3a"><strong>@Price</strong></p>
+    </div>
+    <a href="@ProductUrl">View product</a>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Product Product { get; set; }
+    [Parameter] public string ThumbnailUrl { get; set; }
+    [Parameter] public string ProductUrl { get; set; }
+    [Parameter] public string Price { get; set; }
+}

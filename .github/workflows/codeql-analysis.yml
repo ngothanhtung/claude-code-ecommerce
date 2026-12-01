@@ -24,7 +24,7 @@ jobs:
         include:
           - language: csharp
             build-mode: manual
-            os: windows-latest
+            os: ubuntu-latest
           - language: javascript-typescript
             build-mode: none
             os: ubuntu-latest

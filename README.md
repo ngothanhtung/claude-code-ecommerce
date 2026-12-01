@@ -1,76 +1,56 @@
 # A simple, cross platform, modulith ecommerce system built on .NET Core [![Join the chat at https://gitter.im/simplcommerce/SimplCommerce](https://badges.gitter.im/simplcommerce/SimplCommerce.svg)](https://gitter.im/simplcommerce/SimplCommerce?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fsimplcommerce%2FSimplCommerce.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fsimplcommerce%2FSimplCommerce?ref=badge_shield)
 
-## High level architecture
+## Architecture of this fork
 
-![SimpleCommerce - Modulith architecture](https://raw.githubusercontent.com/simplcommerce/SimplCommerce/master/modular-architecture.png)
+Shared core modules plus two web hosts, each loading its modules from `modules.json`:
+
+```
+src/
+  Core/        SimplCommerce.Infrastructure, SimplCommerce.Hosting, SimplCommerce.Migrations,
+               Modules/SimplCommerce.Module.*             entities, services, events, templates
+  BackOffice/  SimplCommerce.BackOfficeHost                JSON APIs + admin app (React, shadcn/ui)
+               Modules/SimplCommerce.Module.*.BackOffice  API controllers
+               backoffice-web/                            admin app source
+  FrontStore/  SimplCommerce.FrontStoreWeb                 storefront (MVC + Razor themes)
+               Modules/SimplCommerce.Module.*.FrontStore  MVC controllers, views, view components
+               theme-src/                                 Tailwind sources of the Green Store / Fashion Store themes
+deploy/        publish script, systemd units, Caddyfile for a Linux VPS
+```
+
+Both hosts share one PostgreSQL database and an uploaded-media folder, and keep their in-memory
+configuration in sync through PostgreSQL `LISTEN/NOTIFY`. The layering rules are checked by
+`test/SimplCommerce.ArchitectureTests`.
 
 ## Build Status
 | Build server    | Platform       | Status      |
 |-----------------|----------------|-------------|
-| GitHub Actions  | Windows        |[![Build and test](https://github.com/ngothanhtung/claude-code-ecommerce/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ngothanhtung/claude-code-ecommerce/actions/workflows/build.yml) |
+| GitHub Actions  | Linux + PostgreSQL |[![Build and test](https://github.com/ngothanhtung/claude-code-ecommerce/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ngothanhtung/claude-code-ecommerce/actions/workflows/build.yml) |
 
-## Online demo (Azure Website)
-- Store front: http://demo.simplcommerce.com
-- Administration: http://demo.simplcommerce.com/admin Email: admin@simplcommerce.com Password: 1qazZAQ!
+## Run locally
 
-## Docker
+Requirements: .NET 11 SDK, PostgreSQL 15+ (with `unaccent`), Node 22 only to change the admin app or theme CSS.
 
-For testing purpose only `docker run -p 5000:80 simplcommerce/ci-build`
+```bash
+docker run -d --name simpl-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=simplcommerce -p 5432:5432 postgres:17
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
+  "Host=localhost;Database=simplcommerce;Username=postgres;Password=postgres" --project src/Core/SimplCommerce.Migrations
+dotnet build SimplCommerce.sln
+dotnet run --project src/Core/SimplCommerce.Migrations           # creates the schema
+dotnet run --project src/FrontStore/SimplCommerce.FrontStoreWeb  # https://localhost:7100
+dotnet run --project src/BackOffice/SimplCommerce.BackOfficeHost # https://localhost:7200, admin@simplcommerce.com / 1qazZAQ!
+```
 
-Continuous deployment: https://ci.simplcommerce.com
-
-## Visual Studio 2022 and SQL Server
-
-#### Prerequisites
-
-- SQL Server
-- Visual Studio 2022 and .NET 8
-
-#### Steps to run
-
-- Update the connection string: Open appsettings.json in src/SimplCommerce.WebHost. 
-  The default is configured for a local SQL Server
-    ```json
-    {
-      "DefaultConnection": "Server=.;Database=SimplCommerce;Trusted_Connection=True;TrustServerCertificate=true"
-    }
-    ```
-  If you are using Visual Studio LocalDB, change it to
-    ```json
-    {
-      "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=SimplCommerce;Trusted_Connection=True;TrustServerCertificate=true;MultipleActiveResultSets=true"
-    }
-    ```
-- Ensure you have a database named `SimplCommerce` created in your SQL instance, or change the `Database` name in the connection string to match your environment.
-- Build the whole solution.
-- In Solution Explorer, make sure that SimplCommerce.WebHost is selected as the Startup Project
-- Open the Package Manager Console Window and make sure that SimplCommerce.WebHost is selected as the Default project. Then type "Update-Database" then press "Enter". This action will create the database schema.
-- In Visual Studio, press "Control + F5".
-- The back-office can be accessed via /Admin using the following built-in account: admin@simplcommerce.com, 1qazZAQ!
-
-## Mac/Linux with PostgreSQL
-
-#### Prerequisite
-
-- PostgreSQL
-- [.NET Core SDK 8.0](https://www.microsoft.com/net/download/all)
-- Entity Framework Core Tools (`dotnet tool install --global dotnet-ef`)
-
-#### Steps to run
-
-- Switch the EF Core provider to Npgsql and regenerate migrations as described in section 8 of [RUN.md](RUN.md).
-- Update the connection string in appsettings.json in SimplCommerce.WebHost, then run `dotnet ef database update` in "src/SimplCommerce.WebHost".
-- In the terminal, navigate to "src/SimplCommerce.WebHost" and type "dotnet run" and then hit "Enter".
-- Open http://localhost:49206 in the browser. The back-office can be accessed via /Admin using the following built-in account: admin@simplcommerce.com, 1qazZAQ!
+Load sample data from the admin app (System > Dữ liệu mẫu). Full guide, including deployment to a
+Linux VPS: [RUN.md](RUN.md) (Vietnamese).
 
 ## Technologies and frameworks used:
 
-- ASP.NET Core
-- Entity Framework Core
-- ASP.NET Identity Core
-- Angular 1.6.3
-- MediatR 7.0.0 for domain event
+- ASP.NET Core 11, Entity Framework Core 11, PostgreSQL (Npgsql)
+- ASP.NET Core Identity (cookie authentication)
+- MediatR for domain events
+- Storefront: Razor views, Tailwind CSS v4 themes
+- Back office: React 19, Vite, shadcn/ui, TanStack Query, TanStack Table, react-hook-form + zod, zustand
 
 ## Docs
 

@@ -20,8 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Modules\SimplCommerce.Module.Core\SimplCommerce.Module.Core.csproj" />
-    <ProjectReference Include="..\..\src\SimplCommerce.Infrastructure\SimplCommerce.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Core\Modules\SimplCommerce.Module.Core\SimplCommerce.Module.Core.csproj" />
+    <ProjectReference Include="..\..\src\BackOffice\Modules\SimplCommerce.Module.Core.BackOffice\SimplCommerce.Module.Core.BackOffice.csproj" />
+    <ProjectReference Include="..\..\src\FrontStore\Modules\SimplCommerce.Module.Core.FrontStore\SimplCommerce.Module.Core.FrontStore.csproj" />
+    <ProjectReference Include="..\..\src\Core\SimplCommerce.Infrastructure\SimplCommerce.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

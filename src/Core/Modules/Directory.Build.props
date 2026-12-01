@@ -1,0 +1,17 @@
+<Project>
+  <!-- Core modules: entities, data, services, domain events and email/PDF templates (Razor components).
+       No MVC controllers, view components or .cshtml views here; see test/SimplCommerce.ArchitectureTests. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- module.json is embedded so the host can check the module kind and dependencies at startup. -->
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" LogicalName="SimplCommerce.ModuleManifest.json" />
+  </ItemGroup>
+</Project>

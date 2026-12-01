@@ -1,0 +1,81 @@
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { DatabaseIcon } from "lucide-react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { z } from "zod"
+import { ErrorState, Field, NativeSelect, PageHeader, Section } from "@/components/common"
+import { ConfirmAction } from "@/components/confirm"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { api } from "@/lib/api"
+import { useSession } from "@/lib/session"
+
+const LABELS: Record<string, string> = {
+  GreenStore: "Rau củ quả (Green Store)",
+  FashionStore: "Thời trang (Fashion Store)",
+  Fashion: "Thời trang (mẫu gốc tiếng Anh)",
+  Phones: "Điện thoại (mẫu gốc tiếng Anh)",
+}
+
+const schema = z.object({ industry: z.string().min(1, "Chọn một bộ dữ liệu.") })
+type Values = z.infer<typeof schema>
+
+export default function SampleDataPage() {
+  const session = useSession()
+  const queryClient = useQueryClient()
+  const sets = useQuery({ queryKey: ["sample-data"], queryFn: () => api<{ industries: string[] }>("/api/sample-data") })
+  const form = useForm<Values>({ resolver: zodResolver(schema), values: { industry: sets.data?.industries.includes("GreenStore") ? "GreenStore" : (sets.data?.industries[0] ?? "") } })
+  const reset = useMutation({
+    mutationFn: (values: Values) => api("/api/sample-data/reset", { method: "POST", json: values }),
+    onSuccess: () => {
+      queryClient.invalidateQueries()
+      toast.success("Đã nạp dữ liệu mẫu.")
+    },
+  })
+
+  return (
+    <>
+      <PageHeader
+        title="Dữ liệu mẫu"
+        description="Thay toàn bộ danh mục, sản phẩm, đơn hàng, khách hàng và nội dung hiện có bằng một cửa hàng mẫu. Chỉ dùng trên môi trường thử nghiệm."
+      />
+      {sets.error ? <ErrorState error={sets.error} /> : null}
+      <Section title="Nạp dữ liệu mẫu" description="Ảnh mẫu được chép vào thư mục ảnh dùng chung, cửa hàng thấy ngay sau khi nạp.">
+        {sets.isPending ? (
+          <Skeleton className="h-8 w-64" />
+        ) : (
+          <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => e.preventDefault()} noValidate>
+            <Field label="Bộ dữ liệu" htmlFor="industry" error={form.formState.errors.industry?.message} className="w-full max-w-xs">
+              <NativeSelect id="industry" {...form.register("industry")}>
+                {sets.data?.industries.map((name) => (
+                  <option key={name} value={name}>
+                    {LABELS[name] ?? name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+            <ConfirmAction
+              trigger={
+                <Button type="button" variant="destructive" disabled={reset.isPending || !sets.data?.industries.length}>
+                  <DatabaseIcon aria-hidden /> {reset.isPending ? "Đang nạp…" : "Nạp dữ liệu mẫu"}
+                </Button>
+              }
+              title="Xoá dữ liệu hiện tại?"
+              description="Toàn bộ sản phẩm, danh mục, đơn hàng, khách hàng và nội dung sẽ bị xoá và thay bằng dữ liệu mẫu. Không hoàn tác được."
+              confirmLabel="Xoá và nạp dữ liệu mẫu"
+              onConfirm={() => form.handleSubmit((values) => reset.mutateAsync(values))()}
+            />
+          </form>
+        )}
+        <p className="text-sm text-muted-foreground">
+          Sau khi nạp, mở{" "}
+          <a className="underline underline-offset-4" href={session.storefrontUrl} target="_blank" rel="noreferrer">
+            cửa hàng
+          </a>{" "}
+          để xem kết quả.
+        </p>
+      </Section>
+    </>
+  )
+}

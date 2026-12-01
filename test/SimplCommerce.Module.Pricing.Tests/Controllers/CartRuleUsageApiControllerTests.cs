@@ -9,7 +9,7 @@ using Newtonsoft.Json.Linq;
 using SimplCommerce.Infrastructure.Data;
 using SimplCommerce.Infrastructure.Web.SmartTable;
 using SimplCommerce.Module.Core.Models;
-using SimplCommerce.Module.Pricing.Areas.Pricing.Controllers;
+using SimplCommerce.Module.Pricing.BackOffice.Controllers;
 using SimplCommerce.Module.Pricing.Models;
 using Xunit;
 

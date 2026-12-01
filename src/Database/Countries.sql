@@ -1,247 +1,730 @@
-﻿-- VN, US had already inserted in the seed data
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AD', N'Andorra', N'AND', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AE', N'United Arab Emirates', N'ARE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AF', N'Afghanistan', N'AFG', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AG', N'Antigua &amp; Barbuda', N'ATG', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AI', N'Anguilla', N'AIA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AL', N'Albania', N'ALB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AM', N'Armenia', N'ARM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AN', N'Netherlands Antilles', N'ANT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AO', N'Angola', N'AGO', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AQ', N'Antarctica', N'ATA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AR', N'Argentina', N'ARG', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AS', N'American Samoa', N'ASM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AT', N'Austria', N'AUT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AU', N'Australia', N'AUS', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AW', N'Aruba', N'ABW', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AX', N'Åland Islands', N'ALA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'AZ', N'Azerbaijan', N'AZE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BA', N'Bosnia &amp; Herzegovina', N'BIH', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BB', N'Barbados', N'BRB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BD', N'Bangladesh', N'BGD', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BE', N'Belgium', N'BEL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BF', N'Burkina Faso', N'BFA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BG', N'Bulgaria', N'BGR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BH', N'Bahrain', N'BHR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BI', N'Burundi', N'BDI', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BJ', N'Benin', N'BEN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BL', N'St. Barthélemy', N'BLM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BM', N'Bermuda', N'BMU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BN', N'Brunei', N'BRN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BO', N'Bolivia', N'BOL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BR', N'Brazil', N'BRA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BS', N'Bahamas', N'BHS', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BT', N'Bhutan', N'BTN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BV', N'Bouvet Island', N'BVT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BW', N'Botswana', N'BWA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BY', N'Belarus', N'BLR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'BZ', N'Belize', N'BLZ', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CA', N'Canada', N'CAN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CC', N'Cocos (Keeling) Islands', N'CCK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CD', N'Congo - Kinshasa', N'COD', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CF', N'Central African Republic', N'CAF', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CG', N'Congo - Brazzaville', N'COG', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CH', N'Switzerland', N'CHE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CI', N'Côte d’Ivoire', N'CIV', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CK', N'Cook Islands', N'COK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CL', N'Chile', N'CHL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CM', N'Cameroon', N'CMR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CN', N'China', N'CHN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CO', N'Colombia', N'COL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CR', N'Costa Rica', N'CRI', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CU', N'Cuba', N'CUB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CV', N'Cape Verde', N'CPV', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CX', N'Christmas Island', N'CXR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CY', N'Cyprus', N'CYP', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'CZ', N'Czech Republic', N'CZE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'DE', N'Germany', N'DEU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'DJ', N'Djibouti', N'DJI', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'DK', N'Denmark', N'DNK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'DM', N'Dominica', N'DMA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'DO', N'Dominican Republic', N'DOM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'DZ', N'Algeria', N'DZA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'EC', N'Ecuador', N'ECU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'EE', N'Estonia', N'EST', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'EG', N'Egypt', N'EGY', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'EH', N'Western Sahara', N'ESH', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ER', N'Eritrea', N'ERI', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ES', N'Spain', N'ESP', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ET', N'Ethiopia', N'ETH', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'FI', N'Finland', N'FIN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'FJ', N'Fiji', N'FJI', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'FK', N'Falkland Islands', N'FLK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'FM', N'Micronesia', N'FSM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'FO', N'Faroe Islands', N'FRO', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'FR', N'France', N'FRA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GA', N'Gabon', N'GAB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GB', N'United Kingdom', N'GBR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GD', N'Grenada', N'GRD', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GE', N'Georgia', N'GEO', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GF', N'French Guiana', N'GUF', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GG', N'Guernsey', N'GGY', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GH', N'Ghana', N'GHA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GI', N'Gibraltar', N'GIB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GL', N'Greenland', N'GRL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GM', N'Gambia', N'GMB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GN', N'Guinea', N'GIN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GP', N'Guadeloupe', N'GLP', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GQ', N'Equatorial Guinea', N'GNQ', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GR', N'Greece', N'GRC', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GS', N'South Georgia &amp; South Sandwich Islands', N'SGS', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GT', N'Guatemala', N'GTM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GU', N'Guam', N'GUM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GW', N'Guinea-Bissau', N'GNB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'GY', N'Guyana', N'GUY', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'HK', N'Hong Kong SAR China', N'HKG', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'HM', N'Heard &amp; McDonald Islands', N'HMD', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'HN', N'Honduras', N'HND', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'HR', N'Croatia', N'HRV', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'HT', N'Haiti', N'HTI', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'HU', N'Hungary', N'HUN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ID', N'Indonesia', N'IDN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IE', N'Ireland', N'IRL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IL', N'Israel', N'ISR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IM', N'Isle of Man', N'IMN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IN', N'India', N'IND', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IO', N'British Indian Ocean Territory', N'IOT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IQ', N'Iraq', N'IRQ', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IR', N'Iran', N'IRN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IS', N'Iceland', N'ISL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'IT', N'Italy', N'ITA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'JE', N'Jersey', N'JEY', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'JM', N'Jamaica', N'JAM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'JO', N'Jordan', N'JOR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'JP', N'Japan', N'JPN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KE', N'Kenya', N'KEN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KG', N'Kyrgyzstan', N'KGZ', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KH', N'Cambodia', N'KHM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KI', N'Kiribati', N'KIR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KM', N'Comoros', N'COM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KN', N'St. Kitts &amp; Nevis', N'KNA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KP', N'North Korea', N'PRK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KR', N'South Korea', N'KOR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KW', N'Kuwait', N'KWT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KY', N'Cayman Islands', N'CYM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'KZ', N'Kazakhstan', N'KAZ', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LA', N'Laos', N'LAO', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LB', N'Lebanon', N'LBN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LC', N'St. Lucia', N'LCA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LI', N'Liechtenstein', N'LIE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LK', N'Sri Lanka', N'LKA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LR', N'Liberia', N'LBR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LS', N'Lesotho', N'LSO', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LT', N'Lithuania', N'LTU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LU', N'Luxembourg', N'LUX', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LV', N'Latvia', N'LVA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'LY', N'Libya', N'LBY', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MA', N'Morocco', N'MAR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MC', N'Monaco', N'MCO', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MD', N'Moldova', N'MDA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ME', N'Montenegro', N'MNE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MF', N'St. Martin', N'MAF', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MG', N'Madagascar', N'MDG', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MH', N'Marshall Islands', N'MHL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MK', N'Macedonia', N'MKD', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ML', N'Mali', N'MLI', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MM', N'Myanmar (Burma)', N'MMR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MN', N'Mongolia', N'MNG', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MO', N'Macau SAR China', N'MAC', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MP', N'Northern Mariana Islands', N'MNP', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MQ', N'Martinique', N'MTQ', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MR', N'Mauritania', N'MRT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MS', N'Montserrat', N'MSR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MT', N'Malta', N'MLT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MU', N'Mauritius', N'MUS', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MV', N'Maldives', N'MDV', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MW', N'Malawi', N'MWI', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MX', N'Mexico', N'MEX', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MY', N'Malaysia', N'MYS', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'MZ', N'Mozambique', N'MOZ', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NA', N'Namibia', N'NAM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NC', N'New Caledonia', N'NCL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NE', N'Niger', N'NER', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NF', N'Norfolk Island', N'NFK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NG', N'Nigeria', N'NGA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NI', N'Nicaragua', N'NIC', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NL', N'Netherlands', N'NLD', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NO', N'Norway', N'NOR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NP', N'Nepal', N'NPL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NR', N'Nauru', N'NRU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NU', N'Niue', N'NIU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'NZ', N'New Zealand', N'NZL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'OM', N'Oman', N'OMN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PA', N'Panama', N'PAN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PE', N'Peru', N'PER', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PF', N'French Polynesia', N'PYF', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PG', N'Papua New Guinea', N'PNG', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PH', N'Philippines', N'PHL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PK', N'Pakistan', N'PAK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PL', N'Poland', N'POL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PM', N'St. Pierre &amp; Miquelon', N'SPM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PN', N'Pitcairn Islands', N'PCN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PS', N'Palestinian Territories', N'PSE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PT', N'Portugal', N'PRT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PW', N'Palau', N'PLW', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'PY', N'Paraguay', N'PRY', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'QA', N'Qatar', N'QAT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'RE', N'Réunion', N'REU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'RO', N'Romania', N'ROU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'RS', N'Serbia', N'SRB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'RU', N'Russia', N'RUS', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'RW', N'Rwanda', N'RWA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SA', N'Saudi Arabia', N'SAU', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SB', N'Solomon Islands', N'SLB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SC', N'Seychelles', N'SYC', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SD', N'Sudan', N'SDN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SE', N'Sweden', N'SWE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SG', N'Singapore', N'SGP', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SH', N'St. Helena', N'SHN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SI', N'Slovenia', N'SVN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SJ', N'Svalbard &amp; Jan Mayen', N'SJM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SK', N'Slovakia', N'SVK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SL', N'Sierra Leone', N'SLE', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SM', N'San Marino', N'SMR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SN', N'Senegal', N'SEN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SO', N'Somalia', N'SOM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SR', N'Suriname', N'SUR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ST', N'São Tomé &amp; Príncipe', N'STP', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SV', N'El Salvador', N'SLV', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SY', N'Syria', N'SYR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'SZ', N'Swaziland', N'SWZ', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TC', N'Turks &amp; Caicos Islands', N'TCA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TD', N'Chad', N'TCD', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TF', N'French Southern Territories', N'ATF', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TG', N'Togo', N'TGO', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TH', N'Thailand', N'THA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TJ', N'Tajikistan', N'TJK', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TK', N'Tokelau', N'TKL', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TL', N'Timor-Leste', N'TLS', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TM', N'Turkmenistan', N'TKM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TN', N'Tunisia', N'TUN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TO', N'Tonga', N'TON', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TR', N'Turkey', N'TUR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TT', N'Trinidad &amp; Tobago', N'TTO', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TV', N'Tuvalu', N'TUV', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TW', N'Taiwan', N'TWN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'TZ', N'Tanzania', N'TZA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'UA', N'Ukraine', N'UKR', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'UG', N'Uganda', N'UGA', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'UM', N'U.S. Outlying Islands', N'UMI', 0, 0, 1, 1, 1)
---INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'US', N'United States', N'USA', 1, 1, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'UY', N'Uruguay', N'URY', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'UZ', N'Uzbekistan', N'UZB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'VA', N'Vatican City', N'VAT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'VC', N'St. Vincent &amp; Grenadines', N'VCT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'VE', N'Venezuela', N'VEN', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'VG', N'British Virgin Islands', N'VGB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'VI', N'U.S. Virgin Islands', N'VIR', 0, 0, 1, 1, 1)
---INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'VN', N'Vietnam', N'VNM', 1, 1, 0, 0, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'VU', N'Vanuatu', N'VUT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'WF', N'Wallis &amp; Futuna', N'WLF', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'WS', N'Samoa', N'WSM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'YE', N'Yemen', N'YEM', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'YT', N'Mayotte', N'MYT', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ZA', N'South Africa', N'ZAF', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ZM', N'Zambia', N'ZMB', 0, 0, 1, 1, 1)
-INSERT [dbo].[Core_Country] ([Id], [Name], [Code3], [IsBillingEnabled], [IsShippingEnabled], [IsCityEnabled], [IsZipCodeEnabled], [IsDistrictEnabled]) VALUES (N'ZW', N'Zimbabwe', N'ZWE', 0, 0, 1, 1, 1)
-GO
+-- PostgreSQL. Run with: psql -d <database> -f <this file>
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AD', 'Andorra', 'AND', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AE', 'United Arab Emirates', 'ARE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AF', 'Afghanistan', 'AFG', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AG', 'Antigua &amp; Barbuda', 'ATG', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AI', 'Anguilla', 'AIA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AL', 'Albania', 'ALB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AM', 'Armenia', 'ARM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AN', 'Netherlands Antilles', 'ANT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AO', 'Angola', 'AGO', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AQ', 'Antarctica', 'ATA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AR', 'Argentina', 'ARG', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AS', 'American Samoa', 'ASM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AT', 'Austria', 'AUT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AU', 'Australia', 'AUS', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AW', 'Aruba', 'ABW', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AX', 'Åland Islands', 'ALA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('AZ', 'Azerbaijan', 'AZE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BA', 'Bosnia &amp; Herzegovina', 'BIH', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BB', 'Barbados', 'BRB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BD', 'Bangladesh', 'BGD', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BE', 'Belgium', 'BEL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BF', 'Burkina Faso', 'BFA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BG', 'Bulgaria', 'BGR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BH', 'Bahrain', 'BHR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BI', 'Burundi', 'BDI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BJ', 'Benin', 'BEN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BL', 'St. Barthélemy', 'BLM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BM', 'Bermuda', 'BMU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BN', 'Brunei', 'BRN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BO', 'Bolivia', 'BOL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BR', 'Brazil', 'BRA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BS', 'Bahamas', 'BHS', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BT', 'Bhutan', 'BTN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BV', 'Bouvet Island', 'BVT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BW', 'Botswana', 'BWA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BY', 'Belarus', 'BLR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('BZ', 'Belize', 'BLZ', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CA', 'Canada', 'CAN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CC', 'Cocos (Keeling) Islands', 'CCK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CD', 'Congo - Kinshasa', 'COD', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CF', 'Central African Republic', 'CAF', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CG', 'Congo - Brazzaville', 'COG', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CH', 'Switzerland', 'CHE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CI', 'Côte d’Ivoire', 'CIV', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CK', 'Cook Islands', 'COK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CL', 'Chile', 'CHL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CM', 'Cameroon', 'CMR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CN', 'China', 'CHN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CO', 'Colombia', 'COL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CR', 'Costa Rica', 'CRI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CU', 'Cuba', 'CUB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CV', 'Cape Verde', 'CPV', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CX', 'Christmas Island', 'CXR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CY', 'Cyprus', 'CYP', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('CZ', 'Czech Republic', 'CZE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('DE', 'Germany', 'DEU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('DJ', 'Djibouti', 'DJI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('DK', 'Denmark', 'DNK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('DM', 'Dominica', 'DMA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('DO', 'Dominican Republic', 'DOM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('DZ', 'Algeria', 'DZA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('EC', 'Ecuador', 'ECU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('EE', 'Estonia', 'EST', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('EG', 'Egypt', 'EGY', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('EH', 'Western Sahara', 'ESH', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ER', 'Eritrea', 'ERI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ES', 'Spain', 'ESP', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ET', 'Ethiopia', 'ETH', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('FI', 'Finland', 'FIN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('FJ', 'Fiji', 'FJI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('FK', 'Falkland Islands', 'FLK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('FM', 'Micronesia', 'FSM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('FO', 'Faroe Islands', 'FRO', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('FR', 'France', 'FRA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GA', 'Gabon', 'GAB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GB', 'United Kingdom', 'GBR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GD', 'Grenada', 'GRD', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GE', 'Georgia', 'GEO', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GF', 'French Guiana', 'GUF', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GG', 'Guernsey', 'GGY', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GH', 'Ghana', 'GHA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GI', 'Gibraltar', 'GIB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GL', 'Greenland', 'GRL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GM', 'Gambia', 'GMB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GN', 'Guinea', 'GIN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GP', 'Guadeloupe', 'GLP', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GQ', 'Equatorial Guinea', 'GNQ', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GR', 'Greece', 'GRC', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GS', 'South Georgia &amp; South Sandwich Islands', 'SGS', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GT', 'Guatemala', 'GTM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GU', 'Guam', 'GUM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GW', 'Guinea-Bissau', 'GNB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('GY', 'Guyana', 'GUY', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('HK', 'Hong Kong SAR China', 'HKG', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('HM', 'Heard &amp; McDonald Islands', 'HMD', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('HN', 'Honduras', 'HND', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('HR', 'Croatia', 'HRV', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('HT', 'Haiti', 'HTI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('HU', 'Hungary', 'HUN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ID', 'Indonesia', 'IDN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IE', 'Ireland', 'IRL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IL', 'Israel', 'ISR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IM', 'Isle of Man', 'IMN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IN', 'India', 'IND', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IO', 'British Indian Ocean Territory', 'IOT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IQ', 'Iraq', 'IRQ', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IR', 'Iran', 'IRN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IS', 'Iceland', 'ISL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('IT', 'Italy', 'ITA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('JE', 'Jersey', 'JEY', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('JM', 'Jamaica', 'JAM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('JO', 'Jordan', 'JOR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('JP', 'Japan', 'JPN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KE', 'Kenya', 'KEN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KG', 'Kyrgyzstan', 'KGZ', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KH', 'Cambodia', 'KHM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KI', 'Kiribati', 'KIR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KM', 'Comoros', 'COM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KN', 'St. Kitts &amp; Nevis', 'KNA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KP', 'North Korea', 'PRK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KR', 'South Korea', 'KOR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KW', 'Kuwait', 'KWT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KY', 'Cayman Islands', 'CYM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('KZ', 'Kazakhstan', 'KAZ', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LA', 'Laos', 'LAO', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LB', 'Lebanon', 'LBN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LC', 'St. Lucia', 'LCA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LI', 'Liechtenstein', 'LIE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LK', 'Sri Lanka', 'LKA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LR', 'Liberia', 'LBR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LS', 'Lesotho', 'LSO', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LT', 'Lithuania', 'LTU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LU', 'Luxembourg', 'LUX', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LV', 'Latvia', 'LVA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('LY', 'Libya', 'LBY', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MA', 'Morocco', 'MAR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MC', 'Monaco', 'MCO', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MD', 'Moldova', 'MDA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ME', 'Montenegro', 'MNE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MF', 'St. Martin', 'MAF', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MG', 'Madagascar', 'MDG', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MH', 'Marshall Islands', 'MHL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MK', 'Macedonia', 'MKD', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ML', 'Mali', 'MLI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MM', 'Myanmar (Burma)', 'MMR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MN', 'Mongolia', 'MNG', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MO', 'Macau SAR China', 'MAC', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MP', 'Northern Mariana Islands', 'MNP', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MQ', 'Martinique', 'MTQ', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MR', 'Mauritania', 'MRT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MS', 'Montserrat', 'MSR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MT', 'Malta', 'MLT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MU', 'Mauritius', 'MUS', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MV', 'Maldives', 'MDV', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MW', 'Malawi', 'MWI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MX', 'Mexico', 'MEX', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MY', 'Malaysia', 'MYS', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('MZ', 'Mozambique', 'MOZ', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NA', 'Namibia', 'NAM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NC', 'New Caledonia', 'NCL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NE', 'Niger', 'NER', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NF', 'Norfolk Island', 'NFK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NG', 'Nigeria', 'NGA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NI', 'Nicaragua', 'NIC', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NL', 'Netherlands', 'NLD', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NO', 'Norway', 'NOR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NP', 'Nepal', 'NPL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NR', 'Nauru', 'NRU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NU', 'Niue', 'NIU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('NZ', 'New Zealand', 'NZL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('OM', 'Oman', 'OMN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PA', 'Panama', 'PAN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PE', 'Peru', 'PER', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PF', 'French Polynesia', 'PYF', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PG', 'Papua New Guinea', 'PNG', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PH', 'Philippines', 'PHL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PK', 'Pakistan', 'PAK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PL', 'Poland', 'POL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PM', 'St. Pierre &amp; Miquelon', 'SPM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PN', 'Pitcairn Islands', 'PCN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PS', 'Palestinian Territories', 'PSE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PT', 'Portugal', 'PRT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PW', 'Palau', 'PLW', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('PY', 'Paraguay', 'PRY', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('QA', 'Qatar', 'QAT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('RE', 'Réunion', 'REU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('RO', 'Romania', 'ROU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('RS', 'Serbia', 'SRB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('RU', 'Russia', 'RUS', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('RW', 'Rwanda', 'RWA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SA', 'Saudi Arabia', 'SAU', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SB', 'Solomon Islands', 'SLB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SC', 'Seychelles', 'SYC', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SD', 'Sudan', 'SDN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SE', 'Sweden', 'SWE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SG', 'Singapore', 'SGP', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SH', 'St. Helena', 'SHN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SI', 'Slovenia', 'SVN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SJ', 'Svalbard &amp; Jan Mayen', 'SJM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SK', 'Slovakia', 'SVK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SL', 'Sierra Leone', 'SLE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SM', 'San Marino', 'SMR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SN', 'Senegal', 'SEN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SO', 'Somalia', 'SOM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SR', 'Suriname', 'SUR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ST', 'São Tomé &amp; Príncipe', 'STP', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SV', 'El Salvador', 'SLV', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SY', 'Syria', 'SYR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('SZ', 'Swaziland', 'SWZ', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TC', 'Turks &amp; Caicos Islands', 'TCA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TD', 'Chad', 'TCD', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TF', 'French Southern Territories', 'ATF', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TG', 'Togo', 'TGO', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TH', 'Thailand', 'THA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TJ', 'Tajikistan', 'TJK', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TK', 'Tokelau', 'TKL', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TL', 'Timor-Leste', 'TLS', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TM', 'Turkmenistan', 'TKM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TN', 'Tunisia', 'TUN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TO', 'Tonga', 'TON', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TR', 'Turkey', 'TUR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TT', 'Trinidad &amp; Tobago', 'TTO', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TV', 'Tuvalu', 'TUV', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TW', 'Taiwan', 'TWN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('TZ', 'Tanzania', 'TZA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('UA', 'Ukraine', 'UKR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('UG', 'Uganda', 'UGA', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('UM', 'U.S. Outlying Islands', 'UMI', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('UY', 'Uruguay', 'URY', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('UZ', 'Uzbekistan', 'UZB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('VA', 'Vatican City', 'VAT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('VC', 'St. Vincent &amp; Grenadines', 'VCT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('VE', 'Venezuela', 'VEN', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('VG', 'British Virgin Islands', 'VGB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('VI', 'U.S. Virgin Islands', 'VIR', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('VU', 'Vanuatu', 'VUT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('WF', 'Wallis &amp; Futuna', 'WLF', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('WS', 'Samoa', 'WSM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('YE', 'Yemen', 'YEM', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('YT', 'Mayotte', 'MYT', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ZA', 'South Africa', 'ZAF', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ZM', 'Zambia', 'ZMB', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";
+INSERT INTO "Core_Country" ("Id", "Name", "Code3", "IsBillingEnabled", "IsShippingEnabled", "IsCityEnabled", "IsZipCodeEnabled", "IsDistrictEnabled") VALUES
+('ZW', 'Zimbabwe', 'ZWE', false, false, true, true, true)
+ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Code3" = EXCLUDED."Code3", "IsBillingEnabled" = EXCLUDED."IsBillingEnabled", "IsShippingEnabled" = EXCLUDED."IsShippingEnabled", "IsCityEnabled" = EXCLUDED."IsCityEnabled", "IsZipCodeEnabled" = EXCLUDED."IsZipCodeEnabled", "IsDistrictEnabled" = EXCLUDED."IsDistrictEnabled";

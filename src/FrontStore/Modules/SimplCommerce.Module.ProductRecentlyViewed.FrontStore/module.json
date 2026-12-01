@@ -1,0 +1,12 @@
+{
+  "id": "SimplCommerce.Module.ProductRecentlyViewed.FrontStore",
+  "name": "ProductRecentlyViewed FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "SimplCommerce.Module.ProductRecentlyViewed",
+    "SimplCommerce.Module.Catalog.FrontStore",
+    "SimplCommerce.Module.Core.FrontStore"
+  ]
+}
