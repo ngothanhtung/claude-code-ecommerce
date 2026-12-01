@@ -1,60 +1,31 @@
 import { useQuery } from "@tanstack/react-query"
-import { PackagePlusIcon, ShoppingBagIcon, StarIcon, PackageIcon, UsersIcon } from "lucide-react"
-import { Link } from "react-router"
-import { api, fetchGrid } from "@/lib/api"
-import { formatDateTime, useMoney } from "@/lib/format"
-import { ORDER_STATUS } from "@/lib/labels"
-import { useSession } from "@/lib/session"
-import { DataTable } from "@/components/data-table"
-import { EmptyState, PageHeader, Section } from "@/components/common"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
+import { api } from "@/lib/api"
+import { useMoney } from "@/lib/format"
 import { locale, t } from "@/lib/i18n"
+import { useSession } from "@/lib/session"
+import { ChartAreaInteractive, type SalesDay } from "@/components/chart-area-interactive"
+import { DashboardOrders } from "@/components/dashboard-orders"
+import { ErrorState } from "@/components/common"
+import { SectionCards, type Kpi } from "@/components/section-cards"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
-type OrderRow = { id: number; customerName: string; orderTotal: number; orderStatus: string; createdOn: string }
-
-function useCount(key: string, path: string, search?: Record<string, unknown>, enabled = true) {
-  return useQuery({
-    queryKey: ["count", key, search],
-    queryFn: async () => (await fetchGrid(path, { page: 1, pageSize: 1, search })).totalRecord,
-    enabled,
-  })
+/** GET api/dashboard/sales: store-local days, KPIs of the last period vs the one before, order counts by status. */
+type Sales = {
+  today: string
+  periodDays: number
+  days: SalesDay[]
+  revenue: Kpi
+  orders: Kpi
+  customers: Kpi
+  averageOrder: Kpi
+  statusCounts: Record<string, number>
 }
 
-/** Stat tile following the shadcn dashboard "section cards" pattern; the whole card links to the list. */
-function StatCard({ label, value, icon: Icon, to, hint }: { label: string; value: number | undefined; icon: typeof PackageIcon; to: string; hint?: string }) {
-  return (
-    <Link to={to} className="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-      <Card className="h-full">
-        <CardHeader>
-          <CardDescription>{label}</CardDescription>
-          <CardTitle className="text-3xl tabular-nums">{value === undefined ? <Skeleton className="h-9 w-16" /> : value.toLocaleString(locale)}</CardTitle>
-          <CardAction>
-            <Icon className="size-4 text-muted-foreground" aria-hidden />
-          </CardAction>
-        </CardHeader>
-        {hint ? <CardFooter className="text-sm text-muted-foreground">{hint}</CardFooter> : null}
-      </Card>
-    </Link>
-  )
-}
-
+/** Home page: the shadcn/ui dashboard-01 layout (section cards, interactive area chart, tabbed table) on live store data. */
 export default function DashboardPage() {
   const session = useSession()
   const money = useMoney()
-  const products = useCount("products", "/api/products/grid")
-  const orders = useCount("orders", "/api/orders/grid")
-  const newOrders = useCount("orders-new", "/api/orders/grid", { Status: 1 })
-  const pendingReviews = useCount("reviews-pending", "/api/reviews/grid", { Status: 1 }, session.isAdmin)
-  const customers = useCount("customers", "/api/users/grid", { RoleId: 2 }, session.isAdmin)
-
-  const recent = useQuery({
-    queryKey: ["orders", "recent"],
-    queryFn: () => fetchGrid<OrderRow>("/api/orders/grid", { page: 1, pageSize: 6, sort: { predicate: "CreatedOn", reverse: true } }),
-  })
-
+  const sales = useQuery({ queryKey: ["dashboard", "sales"], queryFn: () => api<Sales>("/api/dashboard/sales") })
   const mostViewed = useQuery({
     queryKey: ["most-viewed"],
     queryFn: () => api<{ entityId: number; name: string; slug: string; viewedCount: number }[]>("/api/activitylog/most-viewed-entities/Product"),
@@ -62,84 +33,71 @@ export default function DashboardPage() {
   })
   const keywords = useQuery({ queryKey: ["search-keywords"], queryFn: () => api<{ keyword: string; count: number }[]>("/api/search/most-search-keywords"), enabled: session.isAdmin })
 
-  const firstName = session.fullName.split(" ").filter(Boolean).at(-1) ?? session.fullName
+  const periodDays = sales.data?.periodDays ?? 30
+  const count = (value: number) => value.toLocaleString(locale)
+  const note = t("{0} ngày gần nhất, không tính đơn huỷ, hoàn tiền, thanh toán lỗi", [periodDays])
 
   return (
-    <>
-      <PageHeader
-        title={t("Chào {0}", [firstName])}
-        description={t("Tình hình cửa hàng hôm nay.")}
-        actions={
-          <Button render={<Link to="/products/new" />}>
-            <PackagePlusIcon aria-hidden /> {t("Thêm sản phẩm")}
-          </Button>
-        }
+    <div className="@container/main flex flex-1 flex-col gap-4 md:gap-6">
+      {sales.error ? <ErrorState error={sales.error} /> : null}
+      <SectionCards
+        periodDays={periodDays}
+        cards={[
+          { label: t("Doanh thu"), kpi: sales.data?.revenue, format: money, note },
+          { label: t("Đơn hàng"), kpi: sales.data?.orders, format: count, note },
+          { label: t("Khách đặt hàng"), kpi: sales.data?.customers, format: count, note: t("Số khách khác nhau đã đặt trong {0} ngày gần nhất", [periodDays]) },
+          { label: t("Giá trị đơn trung bình"), kpi: sales.data?.averageOrder, format: money, note: t("Doanh thu chia số đơn, {0} ngày gần nhất", [periodDays]) },
+        ]}
       />
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label={t("Đơn hàng mới")} value={newOrders.data} icon={ShoppingBagIcon} to="/orders?status=1" hint={orders.data !== undefined ? t("Tổng {0} đơn", [orders.data.toLocaleString(locale)]) : undefined} />
-        <StatCard label={t("Sản phẩm")} value={products.data} icon={PackageIcon} to="/products" />
-        {session.isAdmin ? <StatCard label={t("Khách hàng")} value={customers.data} icon={UsersIcon} to="/customers" /> : null}
-        {session.isAdmin ? <StatCard label={t("Đánh giá chờ duyệt")} value={pendingReviews.data} icon={StarIcon} to="/reviews?status=1" /> : null}
-      </div>
-
-      <div className="mt-8">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-semibold">{t("Đơn hàng gần đây")}</h2>
-          <Button variant="ghost" size="sm" render={<Link to="/orders" />}>
-            {t("Xem tất cả")}
-          </Button>
-        </div>
-        <DataTable
-          caption={t("Đơn hàng gần đây")}
-          rows={recent.data?.items}
-          isLoading={recent.isLoading}
-          getRowKey={(row) => row.id}
-          empty={<EmptyState title={t("Chưa có đơn hàng nào")} description={t("Đơn hàng mới từ cửa hàng sẽ hiện ở đây.")} />}
-          columns={[
-            { key: "id", header: t("Mã đơn"), cell: (o) => <Link className="font-medium text-primary hover:underline" to={`/orders/${o.id}`}>#{o.id}</Link> },
-            { key: "customer", header: t("Khách hàng"), cell: (o) => o.customerName },
-            { key: "status", header: t("Trạng thái"), cell: (o) => <Badge variant={ORDER_STATUS[o.orderStatus]?.tone ?? "outline"}>{ORDER_STATUS[o.orderStatus]?.label ?? o.orderStatus}</Badge> },
-            { key: "total", header: t("Tổng tiền"), className: "text-right", cell: (o) => <span className="tabular-nums">{money(o.orderTotal)}</span> },
-            { key: "created", header: t("Thời gian"), className: "text-right text-muted-foreground", cell: (o) => formatDateTime(o.createdOn) },
-          ]}
-        />
-      </div>
+      <ChartAreaInteractive days={sales.data?.days} today={sales.data?.today} formatMoney={money} />
+      <DashboardOrders statusCounts={sales.data?.statusCounts} />
 
       {session.isAdmin ? (
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <Section title={t("Sản phẩm được xem nhiều")}>
-            {mostViewed.data?.length ? (
-              <ol className="grid gap-1.5 text-sm">
-                {mostViewed.data.map((p) => (
-                  <li key={p.entityId} className="flex justify-between gap-3">
-                    <a className="hover:underline" href={`/${p.slug}`} target="_blank" rel="noreferrer">
-                      {p.name}
-                    </a>
-                    <span className="tabular-nums text-muted-foreground">{p.viewedCount.toLocaleString(locale)}{" "}{t("lượt")}</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t("Chưa có lượt xem nào được ghi nhận.")}</p>
-            )}
-          </Section>
-          <Section title={t("Từ khoá khách tìm nhiều")}>
-            {keywords.data?.length ? (
-              <ol className="grid gap-1.5 text-sm">
-                {keywords.data.map((k) => (
-                  <li key={k.keyword} className="flex justify-between gap-3">
-                    <span>{k.keyword}</span>
-                    <span className="tabular-nums text-muted-foreground">{k.count.toLocaleString(locale)}{" "}{t("lần")}</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t("Chưa có lượt tìm kiếm nào.")}</p>
-            )}
-          </Section>
+        <div className="grid gap-4 @3xl/main:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("Sản phẩm được xem nhiều")}</CardTitle>
+              <CardDescription>{t("Theo lượt xem trang sản phẩm trên cửa hàng.")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {mostViewed.data?.length ? (
+                <ol className="grid gap-1.5 text-sm">
+                  {mostViewed.data.map((p) => (
+                    <li key={p.entityId} className="flex justify-between gap-3">
+                      <a className="hover:underline" href={`${session.storefrontUrl.replace(/\/$/, "")}/${p.slug}`} target="_blank" rel="noreferrer">
+                        {p.name}
+                      </a>
+                      <span className="tabular-nums text-muted-foreground">{t("{0} lượt", [count(p.viewedCount)])}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t("Chưa có lượt xem nào được ghi nhận.")}</p>
+              )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("Từ khoá khách tìm nhiều")}</CardTitle>
+              <CardDescription>{t("Từ ô tìm kiếm trên cửa hàng.")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {keywords.data?.length ? (
+                <ol className="grid gap-1.5 text-sm">
+                  {keywords.data.map((k) => (
+                    <li key={k.keyword} className="flex justify-between gap-3">
+                      <span>{k.keyword}</span>
+                      <span className="tabular-nums text-muted-foreground">{t("{0} lần", [count(k.count)])}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t("Chưa có lượt tìm kiếm nào.")}</p>
+              )}
+            </CardContent>
+          </Card>
         </div>
       ) : null}
-    </>
+    </div>
   )
 }
