@@ -1,12 +1,12 @@
 ﻿@model VibeCommerce.Module.Cms.FrontStore.ViewModels.SpaceBarWidgetComponentVm
 
-<div align="center" class="row">
+<div align="center" class="tw:flex tw:flex-wrap tw:-mx-3">
     @foreach (var item in Model.Items)
     {
-        <div class="col-md-4 col-sm-6 col-xs-12">
+        <div class="tw:w-full tw:px-3 tw:sm:w-6/12 tw:md:w-4/12">
             @if (!string.IsNullOrEmpty(item.ImageUrl))
             {
-                <img src="@item.ImageUrl" alt="@item.Title" class="img-fluid" />
+                <img src="@item.ImageUrl" alt="@item.Title" class="tw:max-w-full tw:h-auto" />
             }
             else if(!(string.IsNullOrEmpty(item.IconHtml)))
             {

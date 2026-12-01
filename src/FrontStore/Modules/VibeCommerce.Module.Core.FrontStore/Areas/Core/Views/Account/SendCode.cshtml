@@ -7,11 +7,11 @@
 
 <form asp-area="Core" asp-controller="Account" asp-action="SendCode" asp-route-returnurl="@Model.ReturnUrl" method="post">
     <input asp-for="RememberMe" type="hidden" />
-    <div class="form group row">
-        <div class="col-md-8">
+    <div class="form group tw:flex tw:flex-wrap tw:-mx-3">
+        <div class="tw:w-full tw:px-3 tw:md:w-8/12">
             @Localizer["Select Two-Factor Authentication Provider:"]
             <select asp-for="SelectedProvider" asp-items="Model.Providers"></select>
-            <button type="submit" class="btn btn-primary">@Localizer["Submit"]</button>
+            <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Submit"]</button>
         </div>
     </div>
 </form>

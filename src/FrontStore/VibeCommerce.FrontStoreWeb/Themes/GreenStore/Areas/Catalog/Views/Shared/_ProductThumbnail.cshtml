@@ -21,7 +21,7 @@
         @if (Model.ReviewsCount > 0)
         {
             <ul class="product-ratings tw:m-0 tw:mt-1 tw:flex tw:list-none tw:items-center tw:gap-1 tw:p-0 tw:text-sm tw:text-ink-soft">
-                <li><input type="hidden" value="@Model.RatingAverage" readonly="readonly" class="rating-loading" step="1" data-size="xs" data-show-clear="false" data-show-caption="false" /></li>
+                <li><input type="hidden" value="@Model.RatingAverage" readonly="readonly" class="ui-rating" step="1" /></li>
                 <li>(@Model.ReviewsCount)</li>
             </ul>
         }

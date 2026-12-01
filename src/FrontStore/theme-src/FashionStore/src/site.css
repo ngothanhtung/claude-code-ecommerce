@@ -2,16 +2,12 @@
   Fashion Store theme for VibeCommerce.
   Build: `npm run build` in src/FrontStore/theme-src/FashionStore (outputs wwwroot/themes/FashionStore/site.css).
 
-  Layer order matters: Bootstrap 4 is still required by module pages the theme does not
-  override (cart, checkout, account, admin modals), so it lives in the lowest layer and every
-  Tailwind utility (prefixed `tw:`) and Fashion Store component rule wins over it.
-
-  Visual idea: a tailor's workroom. Indigo (chàm) cloth, a yellow measuring tape, and prices
-  printed on woven garment labels.
+  Module pages (cart, checkout, account, reviews…) use Tailwind utilities and the shared ui-*
+  components from ../../shared/ui.css, coloured by the semantic tokens below. Layers:
+  vendor (third-party CSS) < theme < base (shared reboot + theme base) < components < utilities.
 */
 @layer vendor, theme, base, components, utilities;
 
-@import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/bootstrap4/css/bootstrap.css" layer(vendor);
 @import "animate.css/animate.css" layer(vendor);
 /* Shared storefront styles that module pages (cart, checkout, account) depend on. */
 @import "../../../Modules/VibeCommerce.Module.Core.FrontStore/wwwroot/site.css" layer(vendor);
@@ -19,10 +15,15 @@
 @import "../../../Modules/VibeCommerce.Module.Catalog.FrontStore/wwwroot/product-detail.css" layer(vendor);
 @import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/smoothproducts/css/smoothproducts.css" layer(vendor);
 @import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/nouislider/distribute/nouislider.min.css" layer(vendor);
+@import "../../shared/reboot.css" layer(base);
+@import "../../shared/ui.css" layer(components);
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
 @source "../../../VibeCommerce.FrontStoreWeb/Themes/FashionStore";
+/* Module views and scripts, and the host partials, also use tw: utilities. */
+@source "../../../Modules";
+@source "../../../VibeCommerce.FrontStoreWeb/Views";
 
 @theme {
   --color-porcelain: #f6f7fb;
@@ -52,6 +53,17 @@
   /* Cloth is cut, not rounded: small radii everywhere, pills only for chips. */
   --radius-cut: 0.25rem;
   --radius-panel: 0.5rem;
+
+  /* Semantic tokens used by the shared module UI (../../shared/ui.css) and module views. */
+  --color-action: #14172b;
+  --color-action-hover: #283c8f;
+  --color-accent: #283c8f;
+  --color-tint: #e5e9f6;
+  --color-page: #f6f7fb;
+  --color-danger: #c42a5a;
+  --radius-control: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
 }
 
 /* ---------- Base (applies to theme and module pages alike) ---------- */
@@ -291,189 +303,6 @@
     right: auto;
     margin-left: 0;
     padding: 0;
-  }
-
-  /* ---------- Bootstrap reskin for module pages (cart, checkout, account, reviews) ---------- */
-  .container {
-    max-width: 80rem;
-  }
-
-  .btn {
-    border-radius: var(--tw-radius-cut);
-    font-weight: 600;
-    padding-inline: 1.1rem;
-  }
-
-  .btn-primary,
-  .btn-success,
-  .btn-order,
-  .btn-add-cart {
-    background-color: var(--tw-color-ink);
-    border-color: var(--tw-color-ink);
-    color: #fff;
-  }
-
-  .btn-primary:hover,
-  .btn-primary:focus,
-  .btn-success:hover,
-  .btn-success:focus,
-  .btn-order:hover,
-  .btn-add-cart:hover {
-    background-color: var(--tw-color-indigo);
-    border-color: var(--tw-color-indigo);
-    color: #fff;
-  }
-
-  .btn-primary:not(:disabled):not(.disabled):active,
-  .btn-success:not(:disabled):not(.disabled):active {
-    background-color: var(--tw-color-indigo-deep);
-    border-color: var(--tw-color-indigo-deep);
-  }
-
-  .btn-default,
-  .btn-secondary,
-  .btn-outline-secondary,
-  .btn-light {
-    background-color: transparent;
-    border: 2px solid var(--tw-color-line);
-    color: var(--tw-color-ink);
-  }
-
-  .btn-default:hover,
-  .btn-secondary:hover,
-  .btn-outline-secondary:hover,
-  .btn-light:hover {
-    background-color: var(--tw-color-mist);
-    border-color: var(--tw-color-ink);
-    color: var(--tw-color-ink);
-  }
-
-  .btn:disabled,
-  .btn.disabled {
-    opacity: 0.45;
-  }
-
-  .btn-order {
-    text-align: center;
-  }
-
-  .text-primary,
-  a.text-primary:hover {
-    color: var(--tw-color-indigo) !important;
-  }
-
-  .form-control,
-  .custom-select {
-    border-radius: var(--tw-radius-cut);
-    border-color: var(--tw-color-line);
-    background-color: #fff;
-    color: var(--tw-color-ink);
-    min-height: 2.75rem;
-  }
-
-  .form-control:focus,
-  .custom-select:focus {
-    border-color: var(--tw-color-indigo);
-    box-shadow: 0 0 0 3px rgb(40 60 143 / 0.2);
-  }
-
-  .card {
-    border: 1px solid var(--tw-color-line);
-    border-radius: var(--tw-radius-panel);
-    background: #fff;
-  }
-
-  .card-header {
-    background: var(--tw-color-mist);
-    border-bottom-color: var(--tw-color-line);
-  }
-
-  .table {
-    color: var(--tw-color-ink);
-    background: #fff;
-  }
-
-  .table th,
-  .table td {
-    border-top-color: var(--tw-color-line);
-    vertical-align: middle;
-  }
-
-  .table thead th {
-    border-bottom-color: var(--tw-color-line);
-    font-weight: 600;
-  }
-
-  .badge-primary,
-  .badge-success {
-    background-color: var(--tw-color-indigo);
-  }
-
-  .alert-success {
-    background: var(--tw-color-mist);
-    border-color: var(--tw-color-line);
-    color: var(--tw-color-ink);
-  }
-
-  .modal-content {
-    border: 0;
-    border-radius: var(--tw-radius-panel);
-    box-shadow: 0 24px 48px -16px rgb(20 23 43 / 0.4);
-  }
-
-  .modal-header,
-  .modal-footer {
-    border-color: var(--tw-color-line);
-  }
-
-  /* The last footer action in module dialogs ("View cart", "Compare") is the primary one. */
-  .modal-footer .btn:last-child {
-    background-color: var(--tw-color-ink);
-    border-color: var(--tw-color-ink);
-    color: #fff;
-  }
-
-  .modal-footer .btn:last-child:hover {
-    background-color: var(--tw-color-indigo);
-    border-color: var(--tw-color-indigo);
-    color: #fff;
-  }
-
-  .breadcrumb {
-    background: transparent;
-    padding-inline: 0;
-  }
-
-  .page-link {
-    color: var(--tw-color-ink);
-    border-color: var(--tw-color-line);
-    min-width: 2.5rem;
-    text-align: center;
-  }
-
-  .page-item.active .page-link {
-    background-color: var(--tw-color-ink);
-    border-color: var(--tw-color-ink);
-  }
-
-  .nav-tabs .nav-link.active {
-    color: var(--tw-color-indigo-deep);
-    border-color: var(--tw-color-line) var(--tw-color-line) #fff;
-  }
-
-  /* Star rating plugin */
-  .rating-container .filled-stars {
-    color: var(--tw-color-tape-edge);
-    -webkit-text-stroke: 0;
-    text-shadow: none;
-  }
-
-  .rating-container .empty-stars {
-    color: var(--tw-color-line);
-  }
-
-  .product-ratings .rating-xs {
-    font-size: 0.95rem;
   }
 
   /* Product detail hooks kept from the Catalog module markup */

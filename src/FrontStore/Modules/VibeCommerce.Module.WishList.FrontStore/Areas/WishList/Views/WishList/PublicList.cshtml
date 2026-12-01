@@ -9,19 +9,19 @@
     <link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Module.WishList.FrontStore/public-list.css" />
 }
 
-<div class="row">
-    <div class="wishlist col-md-12">
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="wishlist tw:w-full tw:px-3 tw:md:w-full">
         <h2>@Localizer["Wish List"]</h2>
         <hr />
         @if (Model.Items.TotalItems > 0)
         {
             foreach (var item in Model.Items.Data)
             {
-                <div class="row item">
-                    <div class="col-md-4">
-                        <img alt="@item.ProductName" class="img-fluid" src="@item.ProductImage">
+                <div class="tw:flex tw:flex-wrap tw:-mx-3 item">
+                    <div class="tw:w-full tw:px-3 tw:md:w-4/12">
+                        <img alt="@item.ProductName" class="tw:max-w-full tw:h-auto" src="@item.ProductImage">
                     </div>
-                    <div class="col-md-8">
+                    <div class="tw:w-full tw:px-3 tw:md:w-8/12">
                         <h4>@item.ProductName</h4>
                         <p>@item.Description</p>
                         <form>
@@ -29,7 +29,7 @@
                             <input type="hidden" name="itemId" value="@item.Id" />
                             <input type="hidden" name="productId" value="@item.ProductId" />
                             <input type="hidden" name="quantity" class="quantity-field" value="@item.Quantity" />
-                            <button type="button" class="btn btn-lg btn-add-cart">@Localizer["Add to cart"]</button>
+                            <button type="button" class="ui-btn ui-btn-lg btn-add-cart">@Localizer["Add to cart"]</button>
                         </form>
                     </div>
                 </div>

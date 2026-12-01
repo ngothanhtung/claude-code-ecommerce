@@ -19,32 +19,32 @@
 }
 
 <nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">@Localizer["Home"]</a></li>
-        <li class="breadcrumb-item"><a href="/@Model.EntitySlug">@Model.EntityName</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@Localizer["Customer Reviews"]</li>
+    <ol class="ui-breadcrumb">
+        <li class=""><a href="/">@Localizer["Home"]</a></li>
+        <li class=""><a href="/@Model.EntitySlug">@Model.EntityName</a></li>
+        <li class="active" aria-current="page">@Localizer["Customer Reviews"]</li>
     </ol>
 </nav>
 
 <div>
     <h1 class=""><a href="/@Model.EntitySlug">@Model.EntityName</a></h1>
     <h3>@Localizer["Customer reviews"]</h3>
-    <div class="container">
-        <div class="row">
+    <div class="ui-container">
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
             @if (Model.ReviewsCount > 0)
             {
-                <div class="col-md-5 rating-summary">
-                    <div class="row">
-                        <div class="col-md-5">
+                <div class="tw:w-full tw:px-3 tw:md:w-5/12 rating-summary">
+                    <div class="tw:flex tw:flex-wrap tw:-mx-3">
+                        <div class="tw:w-full tw:px-3 tw:md:w-5/12">
                             <h4>@Localizer["Rating average"]</h4>
                             <p class="rating-average">@(Math.Round(Model.RatingAverage, 1))/5</p>
                             <p>(@Model.ReviewsCount @Localizer["reviews"])</p>
                         </div>
-                        <div class="col-md-7">
+                        <div class="tw:w-full tw:px-3 tw:md:w-7/12">
                             <div class="rating-item">
                                 <span>5 @Localizer["stars"]</span>
                                 <div class="progress">
-                                    <div class="progress-bar bg-warning" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating5Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating5Count)%">
+                                    <div class="progress-bar" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating5Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating5Count)%">
                                     </div>
                                 </div>
                                 <span>@Model.Rating5Count</span>
@@ -52,7 +52,7 @@
                             <div class="rating-item">
                                 <span>4 @Localizer["stars"]</span>
                                 <div class="progress">
-                                    <div class="progress-bar bg-warning" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating4Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating4Count)%">
+                                    <div class="progress-bar" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating4Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating4Count)%">
                                     </div>
                                 </div>
                                 <span>@Model.Rating4Count</span>
@@ -60,7 +60,7 @@
                             <div class="rating-item">
                                 <span>3 @Localizer["stars"]</span>
                                 <div class="progress">
-                                    <div class="progress-bar bg-warning" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating3Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating3Count)%">
+                                    <div class="progress-bar" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating3Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating3Count)%">
                                     </div>
                                 </div>
                                 <span>@Model.Rating3Count</span>
@@ -68,7 +68,7 @@
                             <div class="rating-item">
                                 <span>2 @Localizer["stars"]</span>
                                 <div class="progress">
-                                    <div class="progress-bar bg-warning" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating2Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating2Count)%">
+                                    <div class="progress-bar" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating2Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating2Count)%">
                                     </div>
                                 </div>
                                 <span>@Model.Rating2Count</span>
@@ -76,7 +76,7 @@
                             <div class="rating-item">
                                 <span>1 @Localizer["stars"]</span>
                                 <div class="progress">
-                                    <div class="progress-bar bg-warning" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating1Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating1Count)%">
+                                    <div class="progress-bar" role="progressbar" aria-valuenow="@Model.GetRatingPercent(Model.Rating1Count)" aria-valuemin="0" aria-valuemax="100" style="width: @Model.GetRatingPercent(Model.Rating1Count)%">
                                     </div>
                                 </div>
                                 <span>@Model.Rating1Count</span>
@@ -85,7 +85,7 @@
                     </div>
                 </div>
             }
-            <div class="col-md-7">
+            <div class="tw:w-full tw:px-3 tw:md:w-7/12">
                 <div id="addreview">
                     <partial name="/Areas/Reviews/Views/Review/_ReviewForm.cshtml" model="new ReviewForm { EntityTypeId = Model.EntityTypeId, EntityId = Model.EntityId, HasBoughtProduct = Model.HasBoughtProduct,  LoggedUserName = Model.LoggedUserName  }   " />
                 </div>
@@ -98,8 +98,8 @@
                 foreach (var review in Model.Items.Data)
                 {
                     <div>
-                        <ul class="list-inline product-ratings">
-                            <li><input type="hidden" value="@review.Rating" readonly="readonly" class="rating-loading" step="1" data-size="xs" data-show-clear="false" data-show-caption="false" /></li>
+                        <ul class="tw:flex tw:flex-wrap tw:gap-x-3 tw:gap-y-1 tw:list-none tw:pl-0 product-ratings">
+                            <li><input type="hidden" value="@review.Rating" readonly="readonly" class="ui-rating" step="1" /></li>
                             <li class="review-title">
                                 @review.Title
                             </li>
@@ -108,9 +108,9 @@
                         <p>By: <strong>@review.ReviewerName</strong> on <span>@review.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")</span></p>
                         @if (review.Replies.Count > 0)
                         {
-                            <button class="btn-review-replies btn-view-review-replies btn btn-link">@Localizer["View Replies"]<i class="arrow-down"></i></button>
-                            <button class="btn-review-replies btn-hide-review-replies btn btn-link d-none">@Localizer["Hide Replies"]<i class="arrow-up"></i></button>
-                            <ul class="review-replies d-none">
+                            <button class="btn-review-replies btn-view-review-replies ui-btn ui-btn-link">@Localizer["View Replies"]<i class="arrow-down"></i></button>
+                            <button class="btn-review-replies btn-hide-review-replies ui-btn ui-btn-link tw:hidden">@Localizer["Hide Replies"]<i class="arrow-up"></i></button>
+                            <ul class="review-replies tw:hidden">
                                 @foreach (var reply in review.Replies)
                                 {
                                     <li class="review-reply">
@@ -121,8 +121,8 @@
                             </ul>
                         }
                         <div>
-                            <button class="btn-add-review-reply btn btn-link">@Localizer["Add Reply"]</button>
-                            <div class="add-review-reply d-none">
+                            <button class="btn-add-review-reply ui-btn ui-btn-link">@Localizer["Add Reply"]</button>
+                            <div class="add-review-reply tw:hidden">
                                 <partial name="/Areas/Reviews/Views/Reply/_ReplyForm.cshtml" model="new ReplyForm { ReviewId = review.Id }" />
                             </div>
                         </div>

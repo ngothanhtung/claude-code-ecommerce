@@ -4,95 +4,95 @@
     ViewData["Title"] = Localizer["Order detail"];
 }
 
-<div class="row">
-    <div class="col-md-3">
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
         <partial name="_AccountMenu" />
     </div>
-    <div class="col-md-9">
-        <div class="row">
-            <div class="col-md-7">
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-7/12">
                 <h5>@ViewData["Title"] @Model.Id - @Localizer[Model.OrderStatusString]</h5>
             </div>
-            <div class="col-md-5 text-right">
+            <div class="tw:w-full tw:px-3 tw:md:w-5/12 tw:text-right">
                 @Localizer["Order date"] @Model.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")
             </div>
         </div>
-        <div class="row mt-4">
-            <div class="col-md-4"><strong>@Localizer["Shipping address"]</strong></div>
-            <div class="col-md-4"><strong>@Localizer["Shipping method"]</strong></div>
-            <div class="col-md-4"><strong>@Localizer["Payment method"]</strong></div>
+        <div class="tw:flex tw:flex-wrap tw:-mx-3 tw:mt-6">
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Shipping address"]</strong></div>
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Shipping method"]</strong></div>
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Payment method"]</strong></div>
         </div>
-        <div class="row">
-            <div class="col-md-4">
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12">
                 <strong>@Model.ShippingAddress.ContactName</strong> <br />
                 @Model.ShippingAddress.AddressLine1 <br />
                 @Model.ShippingAddress.AddressLine2 <br />
                 @Localizer["Phone"]: @Model.ShippingAddress.Phone
             </div>
-            <div class="col-md-4">@Model.ShippingMethod</div>
-            <div class="col-md-4">@Localizer[Model.PaymentMethod]</div>
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12">@Model.ShippingMethod</div>
+            <div class="tw:w-full tw:px-3 tw:md:w-4/12">@Localizer[Model.PaymentMethod]</div>
         </div>
 
-        <table class="table table-borderless mt-4">
+        <table class="ui-table ui-table-borderless tw:mt-6">
             <thead>
                 <tr>
-                    <th class="pl-0">@Localizer["Product"]</th>
-                    <th class="text-right">@Localizer["Price"]</th>
-                    <th class="text-right">@Localizer["Quantity"]</th>
-                    <th class="text-right">@Localizer["Discount"]</th>
-                    <th class="text-right text-nowrap pr-0">@Localizer["Row Total"]</th>
+                    <th class="tw:pl-0">@Localizer["Product"]</th>
+                    <th class="tw:text-right">@Localizer["Price"]</th>
+                    <th class="tw:text-right">@Localizer["Quantity"]</th>
+                    <th class="tw:text-right">@Localizer["Discount"]</th>
+                    <th class="tw:text-right tw:whitespace-nowrap tw:pr-0">@Localizer["Row Total"]</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var item in Model.OrderItems)
                 {
                     <tr>
-                        <td class="pl-0">
-                            <div class="row">
-                                <div class="col-md-3">
-                                    <img class="img-fluid" src="@item.ProductImage" />
+                        <td class="tw:pl-0">
+                            <div class="tw:flex tw:flex-wrap tw:-mx-3">
+                                <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+                                    <img class="tw:max-w-full tw:h-auto" src="@item.ProductImage" />
                                 </div>
-                                <div class="col-md-9">
+                                <div class="tw:w-full tw:px-3 tw:md:w-9/12">
                                     <p>@item.ProductName</p>
                                     <p>@Localizer["Quantity"] @item.Quantity</p>
                                 </div>
                             </div>
                         </td>
-                        <td class="text-right">@item.ProductPriceString</td>
-                        <td class="text-right">@item.Quantity</td>
-                        <td class="text-right">@item.DiscountAmountString</td>
-                        <td class="text-right pr-0">@item.RowTotalString</td>
+                        <td class="tw:text-right">@item.ProductPriceString</td>
+                        <td class="tw:text-right">@item.Quantity</td>
+                        <td class="tw:text-right">@item.DiscountAmountString</td>
+                        <td class="tw:text-right tw:pr-0">@item.RowTotalString</td>
                     </tr>
                 }
             </tbody>
         </table>
-        <div class="row">
-            <div class="col-md-6"></div>
-            <div class="col-md-6">
-                <table class="table table-borderless">
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
+            <div class="tw:w-full tw:px-3 tw:md:w-6/12"></div>
+            <div class="tw:w-full tw:px-3 tw:md:w-6/12">
+                <table class="ui-table ui-table-borderless">
                     <tr>
                         <td>@Localizer["Subtotal"]</td>
-                        <td class="text-right pr-0">@Model.SubtotalString</td>
+                        <td class="tw:text-right tw:pr-0">@Model.SubtotalString</td>
                     </tr>
                     <tr>
                         <td>@Localizer["Shipping"]</td>
-                        <td class="text-right pr-0">@Model.ShippingAmountString</td>
+                        <td class="tw:text-right tw:pr-0">@Model.ShippingAmountString</td>
                     </tr>
                     <tr>
                         <td>@Localizer["Tax"]</td>
-                        <td class="text-right pr-0">@Model.TaxAmountString</td>
+                        <td class="tw:text-right tw:pr-0">@Model.TaxAmountString</td>
                     </tr>
                     <tr>
                         <td>@Localizer["Discount"]</td>
-                        <td class="text-right pr-0">@Model.DiscountAmountString</td>
+                        <td class="tw:text-right tw:pr-0">@Model.DiscountAmountString</td>
                     </tr>
                     <tr>
                         <td>@Localizer["Payment Fee"]</td>
-                        <td class="text-right pr-0">@Model.PaymentFeeAmountString</td>
+                        <td class="tw:text-right tw:pr-0">@Model.PaymentFeeAmountString</td>
                     </tr>
                     <tr>
                         <td><strong>@Localizer["Order Total"]</strong></td>
-                        <td class="text-right pr-0"><strong>@Model.OrderTotalString</strong></td>
+                        <td class="tw:text-right tw:pr-0"><strong>@Model.OrderTotalString</strong></td>
                     </tr>
                 </table>
             </div>

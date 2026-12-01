@@ -8,24 +8,20 @@
 
 @if (showBanner)
 {
-    <nav id="cookieConsent" class="navbar fixed-top navbar-light bg-light" role="alert">
-        <div class="container">
-            <div class="navbar-collapse">
-                <p class="navbar-text">
-                    Use this space to summarize your privacy and cookie use policy.
-                </p>
-                <div class="navbar-text">
-                    <a href="/privacy" class="btn btn-info navbar-btn">Learn More</a>
-                    <button type="button" class="btn btn-default navbar-btn" data-cookie-string="@cookieString">Accept</button>
-                </div>
+    <div id="cookieConsent" class="tw:fixed tw:inset-x-0 tw:bottom-0 tw:z-40 tw:border-t tw:border-line tw:bg-white tw:py-4 tw:shadow-md" role="region" aria-label="Cookie">
+        <div class="ui-container tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
+            <p class="tw:m-0">Cửa hàng dùng cookie để ghi nhớ giỏ hàng và đăng nhập của bạn.</p>
+            <div class="tw:flex tw:gap-2">
+                <a href="/privacy" class="ui-btn">Tìm hiểu thêm</a>
+                <button type="button" class="ui-btn ui-btn-primary" data-cookie-string="@cookieString">Đồng ý</button>
             </div>
         </div>
-    </nav>
+    </div>
     <script>
         (function () {
             document.querySelector("#cookieConsent button[data-cookie-string]").addEventListener("click", function (el) {
                 document.cookie = el.target.dataset.cookieString;
-                document.querySelector("#cookieConsent").classList.add("d-none");
+                document.querySelector("#cookieConsent").hidden = true;
             }, false);
         })();
     </script>

@@ -3,11 +3,11 @@
     ViewData["Title"] = Localizer["Create address"];
 }
 
-<div class="row">
-    <div class="col-md-3">
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
         <partial name="_AccountMenu" />
     </div>
-    <div class="col-md-9">
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
         <h2>@Localizer["Create Address"]</h2>
         <hr />
         <form asp-area="Core" asp-controller="UserAddress" asp-action="Create" method="POST">

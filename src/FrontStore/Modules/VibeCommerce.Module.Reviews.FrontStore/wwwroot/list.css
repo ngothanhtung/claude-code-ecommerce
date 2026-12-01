@@ -6,7 +6,7 @@
 .rating-summary .rating-average {
     margin: 10px 0 0;
     font-size: 35px;
-    color: #f63;
+    color: var(--tw-color-accent, #f63);
     font-weight: 700;
 }
 
@@ -21,14 +21,18 @@
     height: 17px;
     vertical-align: middle;
     margin: 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
 .rating-item .progress-bar {
     height: 100%;
+    background: #e7a41b;
 }
 
 #addreview {
-    border-left: solid 1px #e2e2e2;
+    border-left: solid 1px var(--tw-color-line, #e2e2e2);
     padding-left: 15px;
 }
 
@@ -38,7 +42,7 @@
 
 .review-item-list > div {
     margin-bottom: 13px;
-    border-bottom: solid 1px #e2e2e2;
+    border-bottom: solid 1px var(--tw-color-line, #e2e2e2);
 }
 
 .review-item-list > div:last-child {
@@ -61,7 +65,7 @@
 }
 
 .btn-review-replies > i {
-    border: solid #007bff;
+    border: solid currentColor;
     border-width: 0 2px 2px 0;
     display: inline-block;
     padding: 3px;

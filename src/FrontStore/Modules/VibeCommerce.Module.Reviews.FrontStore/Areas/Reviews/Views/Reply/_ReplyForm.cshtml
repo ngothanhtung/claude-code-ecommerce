@@ -13,12 +13,12 @@
 {
     <form class="form-add-review-reply" asp-area="Reviews" asp-controller="Reply" asp-action="AddReply" method="post" role="form">
         <input asp-for="ReviewId" type="hidden" />
-        <div class="form-group">
-            <textarea asp-for="Comment" rows="3" placeholder="@Localizer["Your reply"]" maxlength="300" class="form-control"></textarea>
-            <span asp-validation-for="Comment" class="text-danger"></span>
+        <div class="tw:mb-4">
+            <textarea asp-for="Comment" rows="3" placeholder="@Localizer["Your reply"]" maxlength="300" class="ui-input"></textarea>
+            <span asp-validation-for="Comment" class="tw:text-danger"></span>
         </div>
-        <div class="form-group text-right">
-             <button class="btn btn-secondary btn-submit-review-reply" type="submit">@Localizer["Submit reply"]</button>
+        <div class="tw:mb-4 tw:text-right">
+             <button class="ui-btn btn-submit-review-reply" type="submit">@Localizer["Submit reply"]</button>
         </div>
     </form>
 }

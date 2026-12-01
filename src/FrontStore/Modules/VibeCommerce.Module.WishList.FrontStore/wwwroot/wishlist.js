@@ -1,7 +1,6 @@
-﻿/*global $ */
+﻿/*global $, vibeUi */
 $(function () {
     $('body').on('click', '.add-to-wishlist', function (e) {
-        $('#productOverview').modal('hide');
         var $form = $(this).closest("form");
         var productId = $form.find('input[name=productId]').val();
         var quantity = $form.find('input[name=qty]').val();
@@ -13,19 +12,19 @@ $(function () {
             data: JSON.stringify({ productId: productId, quantity: quantity }),
             contentType: "application/json"  
         }).done(function (data) {
-            $('#shopModal').find('.modal-content').html(data);
-            $('#shopModal').modal('show');
+            $('#shopModal').find('.ui-modal-content').html(data);
+            vibeUi.showModal('shopModal');
         }).fail(function () {
             /*jshint multistr: true */
-            $('#shopModal').find('.modal-content').html(' \
-                <div class="modal-header"> \
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> \
-                    <h4 class="modal-title" id="myModalLabel">Oops</h4> \
+            $('#shopModal').find('.ui-modal-content').html(' \
+                <div class="ui-modal-header"> \
+                    <button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> \
+                    <h4 class="ui-modal-title" id="myModalLabel">Oops</h4> \
                 </div> \
-                <div class="modal-body"> \
+                <div class="ui-modal-body"> \
                     Something went wrong. \
                 </div>');
-            $('#shopModal').modal('show');
+            vibeUi.showModal('shopModal');
         });
     });
 
@@ -42,19 +41,19 @@ $(function () {
             data: JSON.stringify({ itemId: itemId, description: description, quantity: quantity }),
             contentType: "application/json"
         }).done(function (data) {
-            $('#shopModal').find('.modal-content').html(data);
-            $('#shopModal').modal('show');
+            $('#shopModal').find('.ui-modal-content').html(data);
+            vibeUi.showModal('shopModal');
         }).fail(function () {
             /*jshint multistr: true */
-            $('#shopModal').find('.modal-content').html(' \
-                <div class="modal-header"> \
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> \
-                    <h4 class="modal-title" id="myModalLabel">Oops</h4> \
+            $('#shopModal').find('.ui-modal-content').html(' \
+                <div class="ui-modal-header"> \
+                    <button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> \
+                    <h4 class="ui-modal-title" id="myModalLabel">Oops</h4> \
                 </div> \
-                <div class="modal-body"> \
+                <div class="ui-modal-body"> \
                     Something went wrong. \
                 </div>');
-            $('#shopModal').modal('show');
+            vibeUi.showModal('shopModal');
         });
     });
 

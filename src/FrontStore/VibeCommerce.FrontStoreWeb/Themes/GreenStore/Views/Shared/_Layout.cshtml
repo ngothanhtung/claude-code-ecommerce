@@ -15,7 +15,6 @@
 
     <link vibe-append-version="true" rel="stylesheet" href="~/themes/GreenStore/site.css" />
     <link vibe-append-version="true" rel="stylesheet" href="~/lib/font-awesome/css/font-awesome.css" />
-    <link vibe-append-version="true" rel="stylesheet" href="~/lib/bootstrap-star-rating/css/star-rating.css" />
     <link vibe-append-version="true" rel="stylesheet" href="~/lib/toastr/build/toastr.min.css" />
 
     <script vibe-append-version="true" src="~/lib/angular/angular.min.js"></script>
@@ -121,32 +120,18 @@
         </div>
     </footer>
 
-    <div id="shopModal" class="modal fade" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-            </div>
-        </div>
-    </div>
-    <div id="productOverview" class="modal fade" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content modal-padding">
-            </div>
-        </div>
-    </div>
+    @* Shared dialog for "added to cart", wishlist and comparison results (opened with vibeUi.showModal). *@
+    <dialog id="shopModal" class="ui-modal" aria-label="Thông báo">
+        <div class="ui-modal-content"></div>
+    </dialog>
 
     <script>
         window.vibeGlobalSetting = {};
         window.vibeGlobalSetting.lang = '@CultureInfo.CurrentCulture.Name';
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
-    <script vibe-append-version="true" src="~/lib/bootstrap4/js/bootstrap.min.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStore/ui.js"></script>
     <script vibe-append-version="true" src="~/lib/matchheight/jquery.matchHeight.js"></script>
     <script vibe-append-version="true" src="~/lib/toastr/build/toastr.min.js"></script>
-    <script vibe-append-version="true" src="~/lib/bootstrap-star-rating/js/star-rating.js"></script>
-    @if (CultureInfo.CurrentCulture.Name != VibeCommerce.Infrastructure.GlobalConfiguration.DefaultCulture)
-    {
-        <script vibe-append-version="true" src="~/lib/bootstrap-star-rating/js/locales/@(CultureInfo.CurrentCulture.Name).js"></script>
-    }
     <script vibe-append-version="true" src="~/themes/GreenStore/vendor/lucide.min.js"></script>
     <script vibe-append-version="true" src="~/themes/GreenStore/greenstore.js"></script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStore/main.js"></script>

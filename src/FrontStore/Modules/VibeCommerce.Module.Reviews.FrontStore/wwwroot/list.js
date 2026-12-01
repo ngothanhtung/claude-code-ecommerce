@@ -7,11 +7,7 @@ $(document).ready(function () {
             $.post($form.attr('action'), $form.serializeArray())
                 .done(function (result) {
                     $('#addreview').html(result);
-                    $('input.rating-loading').rating({
-                        language: window.vibeGlobalSetting.lang,
-                        filledStar: '<i class="fa fa-star"></i>',
-                        emptyStar: '<i class="fa fa-star-o"></i>'
-                    });
+                    vibeUi.initRatings();
                 });
         }
     });
@@ -30,20 +26,20 @@ $(document).ready(function () {
 
     $('#reviews').on('click', '.btn-view-review-replies', function (e) {
         var $parent = $(this).parent();
-        $(this).addClass('d-none');
-        $parent.find('.review-replies').removeClass('d-none');
-        $parent.find('.btn-hide-review-replies').removeClass('d-none');
+        $(this).addClass('tw:hidden');
+        $parent.find('.review-replies').removeClass('tw:hidden');
+        $parent.find('.btn-hide-review-replies').removeClass('tw:hidden');
     });
 
     $('#reviews').on('click', '.btn-hide-review-replies', function (e) {
         var $parent = $(this).parent();
-        $(this).addClass('d-none');
-        $parent.find('.review-replies').addClass('d-none');
-        $parent.find('.btn-view-review-replies').removeClass('d-none');
+        $(this).addClass('tw:hidden');
+        $parent.find('.review-replies').addClass('tw:hidden');
+        $parent.find('.btn-view-review-replies').removeClass('tw:hidden');
     });
 
     $('#reviews').on('click', '.btn-add-review-reply', function (e) {
-        $('.add-review-reply').addClass('d-none');
-        $(this).parent().find('.add-review-reply').removeClass('d-none');
+        $('.add-review-reply').addClass('tw:hidden');
+        $(this).parent().find('.add-review-reply').removeClass('tw:hidden');
     });
 });

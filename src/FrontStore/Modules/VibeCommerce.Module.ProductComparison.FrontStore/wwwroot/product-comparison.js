@@ -1,7 +1,6 @@
-﻿/*global $ */
+﻿/*global $, vibeUi */
 $(function () {
     $('body').on('click', '.add-to-comparison', function (e) {
-        $('#productOverview').modal('hide');
         var productId = $(this).closest("form").find('input[name=productId]').val();
         e.preventDefault();
 
@@ -11,24 +10,24 @@ $(function () {
             data: JSON.stringify({ productId: productId }),
             contentType: "application/json"  
         }).done(function (data) {
-            $('#shopModal').find('.modal-content').html(data);
-            $('#shopModal').modal('show');
+            $('#shopModal').find('.ui-modal-content').html(data);
+            vibeUi.showModal('shopModal');
         }).fail(function () {
             /*jshint multistr: true */
-            $('#shopModal').find('.modal-content').html(' \
-                <div class="modal-header"> \
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> \
-                    <h4 class="modal-title" id="myModalLabel">Opps</h4> \
+            $('#shopModal').find('.ui-modal-content').html(' \
+                <div class="ui-modal-header"> \
+                    <button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> \
+                    <h4 class="ui-modal-title" id="myModalLabel">Opps</h4> \
                 </div> \
-                <div class="modal-body"> \
+                <div class="ui-modal-body"> \
                     Something went wrong. \
                 </div>');
-            $('#shopModal').modal('show');
+            vibeUi.showModal('shopModal');
         });
     });
 
     $('body').on('click', '.remove-item-comparison', function (e) {
-        var $row = $(this).closest(".row"),
+        var $row = $(this).closest(".comparison-item"),
             productId = $(this).attr("data-product-id"),
             reload = $(this).attr("data-reload");
         e.preventDefault();

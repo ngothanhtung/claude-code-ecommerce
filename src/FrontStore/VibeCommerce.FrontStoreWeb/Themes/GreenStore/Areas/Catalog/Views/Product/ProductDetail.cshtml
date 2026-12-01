@@ -81,7 +81,7 @@
         <h1 class="tw:m-0 tw:text-[clamp(2rem,4vw,2.75rem)] tw:font-extrabold tw:leading-tight tw:tracking-tight">@Model.Name</h1>
 
         <ul class="product-ratings tw:m-0 tw:mt-3 tw:flex tw:list-none tw:flex-wrap tw:items-center tw:gap-2 tw:p-0 tw:text-sm tw:text-ink-soft">
-            <li><input type="hidden" value="@Model.RatingAverage" readonly="readonly" class="rating-loading" step="1" data-size="xs" data-show-clear="false" data-show-caption="false" /></li>
+            <li><input type="hidden" value="@Model.RatingAverage" readonly="readonly" class="ui-rating" step="1" /></li>
             <li><a href="#reviews">@Model.ReviewsCount đánh giá</a></li>
             <li aria-hidden="true">/</li>
             <li><a href="#addreview">Viết đánh giá</a></li>
@@ -132,7 +132,7 @@
 
             foreach (var variant in Model.Variations)
             {
-                var hidden = variant != Model.Variations.First() ? "collapse" : "";
+                var hidden = variant != Model.Variations.First() ? "tw:hidden" : "";
                 var outOfStock = variant.StockTrackingIsEnabled && variant.StockQuantity <= 0;
                 <div class="product-variation @hidden tw:mt-8" data-variation-name="@variant.NormalizedName">
                     <div class="product-price">@PriceBlock(variant.IsCallForPricing, variant.CalculatedProductPrice)</div>
@@ -143,7 +143,7 @@
                     <partial name="_GreenStoreAddToCart" model="(variant.Id, variant.IsAllowToOrder && !outOfStock)" />
                 </div>
             }
-            <p class="product-variation-notavailable collapse tw:mt-8 tw:font-semibold tw:text-chili">Lựa chọn này hiện không có.</p>
+            <p class="product-variation-notavailable ui-collapse tw:mt-8 tw:font-semibold tw:text-chili">Lựa chọn này hiện không có.</p>
         }
         else
         {
@@ -183,7 +183,7 @@
         }
         @if (Model.Attributes.Any())
         {
-            <table class="table tw:mt-4 tw:overflow-hidden tw:rounded-2xl">
+            <table class="ui-table tw:mt-4 tw:overflow-hidden tw:rounded-2xl">
                 <tbody>
                     @foreach (var attr in Model.Attributes)
                     {

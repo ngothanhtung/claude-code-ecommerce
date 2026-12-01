@@ -51,11 +51,7 @@ $(document).ready(function () {
             $.post($form.attr('action'), $form.serializeArray())
                 .done(function (result) {
                     $('#addreview').html(result);
-                    $('input.rating-loading').rating({
-                        language: window.vibeGlobalSetting.lang,
-                        filledStar: '<i class="fa fa-star"></i>',
-                        emptyStar: '<i class="fa fa-star-o"></i>'
-                    });
+                    vibeUi.initRatings();
                 });
         }
     });

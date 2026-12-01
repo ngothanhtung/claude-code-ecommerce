@@ -174,23 +174,23 @@
         }
 </style>
 
-<form asp-area="PaymentNganLuong" asp-controller="NganLuong" asp-action="SubmitPayment" method="POST" class="form-horizontal">
-    <div class="modal-header">
-        <h5 class="modal-title"><img style="width:200px" src="https://www.nganluong.vn/css/newlanding/img//nganluong-logo-color.svg" /></h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+<form asp-area="PaymentNganLuong" asp-controller="NganLuong" asp-action="SubmitPayment" method="POST" class="">
+    <div class="ui-modal-header">
+        <h5 class="ui-modal-title"><img style="width:200px" src="https://www.nganluong.vn/css/newlanding/img//nganluong-logo-color.svg" /></h5>
+        <button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="modal-body">
-        <div id="nganluong-checkout" class="p-3">
+    <div class="ui-modal-body">
+        <div id="nganluong-checkout" class="tw:p-4">
             <div>
-                <div class="form-group form-check">
-                    <input type="radio" value="ATM_ONLINE" checked="checked" name="paymentOption" class="form-check-input" id="domesticBank">
-                    <label class="form-check-label" for="domesticBank">Thanh toán online bằng thẻ ngân hàng nội địa</label>
+                <div class="tw:mb-4 tw:flex tw:items-center tw:gap-2 tw:mb-2">
+                    <input type="radio" value="ATM_ONLINE" checked="checked" name="paymentOption" class="ui-checkbox" id="domesticBank">
+                    <label class="tw:mb-0" for="domesticBank">Thanh toán online bằng thẻ ngân hàng nội địa</label>
                 </div>
-                <div class="form-group nl-banks">
+                <div class="tw:mb-4 nl-banks">
                     <p>Lưu ý: Bạn cần đăng ký Internet-Banking hoặc dịch vụ thanh toán trực tuyến tại ngân hàng trước khi thực hiện.</p>
-                    <ul class="cardList list-unstyled clearfix">
+                    <ul class="cardList tw:list-none tw:pl-0 tw:flow-root">
                         <li class="bank-online-methods">
                             <label for="vcb_bank">
                                 <i class="VCB" title="Ngân hàng TMCP Ngoại Thương Việt Nam"></i>
@@ -328,9 +328,9 @@
                 </div>
             </div>
             <div>
-                <div class="form-group form-check">
-                    <input type="radio" value="NL" name="paymentOption" class="form-check-input" id="viNganLuong">
-                    <label class="form-check-label" for="viNganLuong">Thanh toán bằng Ví điện tử NgânLượng</label>
+                <div class="tw:mb-4 tw:flex tw:items-center tw:gap-2 tw:mb-2">
+                    <input type="radio" value="NL" name="paymentOption" class="ui-checkbox" id="viNganLuong">
+                    <label class="tw:mb-0" for="viNganLuong">Thanh toán bằng Ví điện tử NgânLượng</label>
                 </div>
                 @*<div class="nl-visa-info">
                         Thanh toán trực tuyến AN TOÀN và ĐƯỢC BẢO VỆ, sử dụng thẻ ngân hàng trong và ngoài nước hoặc nhiều hình thức tiện lợi khác.
@@ -339,17 +339,17 @@
                     </div>*@
             </div>
             <div>
-                <div class="form-group form-check">
-                    <input type="radio" value="VISA" name="paymentOption" class="form-check-input" id="nganLuongVisa">
-                    <label class="form-check-label" for="nganLuongVisa">Thanh toán bằng thẻ Visa hoặc MasterCard</label>
+                <div class="tw:mb-4 tw:flex tw:items-center tw:gap-2 tw:mb-2">
+                    <input type="radio" value="VISA" name="paymentOption" class="ui-checkbox" id="nganLuongVisa">
+                    <label class="tw:mb-0" for="nganLuongVisa">Thanh toán bằng thẻ Visa hoặc MasterCard</label>
                 </div>
             </div>
         </div>
     </div>
     <input name="checkoutId" value="" type="hidden"/>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary">Thanh toán</button>
+    <div class="ui-modal-footer">
+        <button type="button" class="ui-btn" data-ui-dismiss="modal">Close</button>
+        <button type="submit" class="ui-btn ui-btn-primary">Thanh toán</button>
     </div>
 </form>
 

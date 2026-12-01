@@ -4,18 +4,18 @@
     ViewBag.Title = "Payment Information";
 }
 
-<div class="row">
-    <div class="col-md-8">
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-8/12">
         @if (TempData["Error"] != null)
         {
-            <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
+            <div class="ui-alert ui-alert-danger" role="alert">@TempData["Error"]</div>
         }
-        <div id="paymentError" class="alert alert-danger d-none" role="alert"></div>
+        <div id="paymentError" class="ui-alert ui-alert-danger tw:hidden" role="alert"></div>
         <h3>@Localizer["Choose a payment methods"]</h3>
-        <div class="row">
+        <div class="tw:flex tw:flex-wrap tw:-mx-3">
             @foreach (var paymentProvider in Model.PaymentProviders)
             {
-                <div class="col-sm-12 col-md-6">
+                <div class="tw:w-full tw:px-3 tw:sm:w-full tw:md:w-6/12">
                     <div class="payment-method paymentProvider-@paymentProvider.Id">
                         @if (!string.IsNullOrWhiteSpace(paymentProvider.LandingViewComponentName))
                         {
@@ -26,7 +26,7 @@
             }
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="tw:w-full tw:px-3 tw:md:w-4/12">
         @await Component.InvokeAsync("OrderSummary", Model.CheckoutId)
     </div>
 </div>

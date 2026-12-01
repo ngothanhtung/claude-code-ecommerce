@@ -1,23 +1,6 @@
-﻿.flexslider .slides img {
-    height: 500px;
-}
-#carousel img {
+﻿#carousel img {
     width: 120px;
     height: 120px;
-}
-
-.product-detail .product-name {
-    margin-bottom: 12px;
-    border-bottom: 1px solid #dedede;
-}
-.product-ratings li .rating  {
-    color: #dedddc;
-    font-size: 14px;
-}
-
-.product-ratings li .rating-selected{
-    color: #f0c808;
-    font-size: 14px;
 }
 
 .product-detail .product-short-desc {
@@ -136,24 +119,6 @@
     font-size: 18px;
 }
 
-.product-detail .add-to-lists {
-    padding-bottom: 10px;
-    border-bottom: 1px solid #dedede;
-    margin-top: 40px;
-}
-
-.product-detail .add-to-lists li {
-    padding-left: 20px;
-    margin-right: 10px;
-    border-left: 1px solid #dedede;
-}
-
-.add-to-lists i {
-    color: #8bdccd;
-    font-size: 16px;
-    margin-right: 7px;
-}
-
 .sp-wrap {
     background: none;
     border: none;
@@ -167,7 +132,7 @@
 .rating-summary .rating-average {
     margin: 10px 0 0;
     font-size: 35px;
-    color: #f63;
+    color: var(--tw-color-accent, #f63);
     font-weight: 700;
 }
 
@@ -182,14 +147,19 @@
     height: 17px;
     vertical-align: middle;
     margin: 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
-    .rating-item .progress-bar{
-        height: 100%;
-    }
+.rating-item .progress-bar {
+    height: 100%;
+    background: #e7a41b;
+}
 
 #reviews .review-star {
-    margin-left: -7px;
+    display: inline-block;
+    margin-right: .25rem;
 }
 
 #addreview input, #addreview textarea {
@@ -198,7 +168,7 @@
 
 .review-item-list > div {
     margin-bottom: 13px;
-    border-bottom: solid 1px #e2e2e2;
+    border-bottom: solid 1px var(--tw-color-line, #e2e2e2);
 }
 
 .review-item-list > div:last-child {

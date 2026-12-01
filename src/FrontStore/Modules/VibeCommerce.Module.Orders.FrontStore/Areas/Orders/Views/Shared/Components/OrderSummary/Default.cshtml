@@ -1,11 +1,11 @@
 ﻿@model VibeCommerce.Module.Checkouts.ViewModels.CheckoutVm
 
 <h3>@Localizer["Order summary"] </h3>
-<table class="table">
+<table class="ui-table">
     <tr>
         <th>@Localizer["Product"]</th>
-        <th class="text-center">@Localizer["Quantity"]</th>
-        <th class="text-right">@Localizer["Price"]</th>
+        <th class="tw:text-center">@Localizer["Quantity"]</th>
+        <th class="tw:text-right">@Localizer["Price"]</th>
     </tr>
     @foreach (var item in Model.Items)
     {
@@ -14,7 +14,7 @@
                 @item.ProductName
                 @if (item.VariationOptions.Any())
                 {
-                    <ul class="list-unstyled">
+                    <ul class="tw:list-none tw:pl-0">
                         @foreach (var attr in item.VariationOptions)
                         {
                             <li><span>@attr.OptionName:</span> @attr.Value</li>
@@ -22,8 +22,8 @@
                     </ul>
                 }
             </td>
-            <td class="text-center">@item.Quantity</td>
-            <td class="text-right">
+            <td class="tw:text-center">@item.Quantity</td>
+            <td class="tw:text-right tw:whitespace-nowrap">
                 @if(item.CalculatedProductPrice.OldPrice.HasValue)
                 {
                     <text>@item.CalculatedProductPrice.OldPriceString</text>
@@ -37,22 +37,22 @@
     }
     <tr>
         <td>@Localizer["Subtotal"]</td>
-        <td colspan="2" class="text-right">@Model.SubTotalString<input type="hidden" id="orderSubtotal" value="@Model.SubTotal" /></td>
+        <td colspan="2" class="tw:text-right">@Model.SubTotalString<input type="hidden" id="orderSubtotal" value="@Model.SubTotal" /></td>
     </tr>
     <tr>
         <td>@Localizer["Shipping"]</td>
-        <td colspan="2" id="orderSummaryShipping" class="text-right">@Model.ShippingAmountString</td>
+        <td colspan="2" id="orderSummaryShipping" class="tw:text-right">@Model.ShippingAmountString</td>
     </tr>
     @if (!Model.IsProductPriceIncludeTax)
     {
         <tr>
             <td>@Localizer["Tax"]</td>
-            <td colspan="2" id="orderSummaryTax" class="text-right">@Model.TaxAmountString</td>
+            <td colspan="2" id="orderSummaryTax" class="tw:text-right">@Model.TaxAmountString</td>
         </tr>
     }
     <tr>
         <td>@Localizer["Discount"]</td>
-        <td colspan="2" class="text-right">@Model.DiscountString</td>
+        <td colspan="2" class="tw:text-right">@Model.DiscountString</td>
     </tr>
     <tr>
         <td>
@@ -62,6 +62,6 @@
                 <span> (@Localizer["VAT included"])</span>
             }
         </td>
-        <td colspan="2" class="text-right"><strong id="orderTotal">@Model.OrderTotalString</strong></td>
+        <td colspan="2" class="tw:text-right"><strong id="orderTotal">@Model.OrderTotalString</strong></td>
     </tr>
 </table>

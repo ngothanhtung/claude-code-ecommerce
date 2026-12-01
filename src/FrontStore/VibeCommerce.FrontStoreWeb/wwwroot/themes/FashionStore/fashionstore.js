@@ -55,8 +55,8 @@
         if (window.jQuery) {
             var $ = window.jQuery;
 
-            // Content injected into Bootstrap modals (add to cart, compare) may contain icons.
-            $(document).on('shown.bs.modal', renderIcons);
+            // Content injected into the shared dialog (add to cart, compare) may contain icons.
+            document.addEventListener('ui:modal-shown', renderIcons);
 
             // product-detail.js only reacts to clicks on `.product-attrs li`; forward keyboard
             // (arrow-key) radio changes so variant switching works without a mouse.

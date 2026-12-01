@@ -2,35 +2,29 @@
 
 <label>Braintree</label>
 
-<div class="form-group">
-    <div class="col-md-12">
-        <button type="button" class="btn btn-order" data-toggle="modal" data-target="#braintreeModal">Pay with Braintree</button>
+<div class="tw:mb-4">
+    <div class="tw:w-full tw:px-3 tw:md:w-full">
+        <button type="button" class="ui-btn ui-btn-primary btn-order" data-ui-toggle="modal" data-ui-target="#braintreeModal">Pay with Braintree</button>
     </div>
 </div>
 
-<!-- Trigger the modal with a button -->
-<!-- Modal -->
-<div id="braintreeModal" class="modal fade" role="dialog">
-    <div class="modal-dialog">
-        <!-- Modal content-->
-        <div class="modal-content">
-            <div class="modal-body">
-                <div class="alert alert-success alert-dismissible" style='display:none;'>
+<dialog id="braintreeModal" class="ui-modal ui-modal-sm" aria-label="Braintree">
+        <div class="ui-modal-content">
+            <div class="ui-modal-body">
+                <div class="ui-alert ui-alert-success tw:pr-12" style='display:none;'>
                     <span id="alertBraintree"></span>
-                    <button data-dismiss="alert" type="button" class="close" aria-label="Close">
+                    <button data-ui-dismiss="alert" type="button" class="ui-close" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div id="dropin-container"></div>
-                <button id="braintree-submit-button" class="btn btn-order">Pay</button>
+                <button id="braintree-submit-button" class="ui-btn ui-btn-primary btn-order">Pay</button>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            <div class="ui-modal-footer">
+                <button type="button" class="ui-btn" data-ui-dismiss="modal">Close</button>
             </div>
         </div>
-
-    </div>
-</div>
+</dialog>
 
 <script src="https://js.braintreegateway.com/web/dropin/1.14.1/js/dropin.min.js"></script>
 <script>

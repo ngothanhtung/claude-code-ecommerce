@@ -77,16 +77,19 @@ namespace VibeCommerce.Module.Contacts.FrontStore.Controllers
         private IList<ContactAreaVm> GetContactArea()
         {
             var getContactAreaName = _contentLocalizationService.GetLocalizationFunction<ContactArea>();
-            var categories = _contactAreaRepository.Query()
+            // Load first: the localization delegate cannot be translated to SQL.
+            var areas = _contactAreaRepository.Query()
                 .Where(x => !x.IsDeleted)
-                .Select(x => new ContactAreaVm()
-                {
-                    Id = x.Id,
-                    Name = getContactAreaName(x.Id, nameof(x.Name), x.Name)
-                })
+                .Select(x => new { x.Id, x.Name })
                 .ToList();
 
-            return categories;
+            return areas
+                .Select(x => new ContactAreaVm
+                {
+                    Id = x.Id,
+                    Name = getContactAreaName(x.Id, nameof(ContactArea.Name), x.Name)
+                })
+                .ToList();
         }
     }
 }
