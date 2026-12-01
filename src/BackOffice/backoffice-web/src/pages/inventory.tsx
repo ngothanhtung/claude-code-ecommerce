@@ -4,11 +4,13 @@ import { useEffect, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
-import { DataTable } from "@/components/data-table"
+import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, PageHeader } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { usePageSize } from "@/lib/ui-store"
 
 type Warehouse = { id: number; name: string }
 type StockRow = { id: number; productId: number; productName: string; productSku: string | null; quantity: number }
@@ -26,9 +28,12 @@ export default function InventoryPage() {
   const warehouses = useQuery({ queryKey: ["warehouses"], queryFn: () => api<Warehouse[]>("/api/warehouses") })
   const warehouseId = Number(params.get("warehouse") ?? warehouses.data?.[0]?.id ?? 0)
 
+  const [sort, setSort] = useUrlSort()
+  const pageSize = usePageSize()
+
   const stock = useQuery({
-    queryKey: ["stocks", warehouseId, page, q],
-    queryFn: () => fetchGrid<StockRow>(`/api/stocks/grid?warehouseId=${warehouseId}`, { page, pageSize: 20, search: { ProductName: q || undefined } }),
+    queryKey: ["stocks", warehouseId, page, pageSize, sort, q],
+    queryFn: () => fetchGrid<StockRow>(`/api/stocks/grid?warehouseId=${warehouseId}`, { page, pageSize, sort, search: { ProductName: q || undefined } }),
     enabled: warehouseId > 0,
     placeholderData: keepPreviousData,
   })
@@ -85,10 +90,12 @@ export default function InventoryPage() {
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <div className="relative w-full max-w-sm">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Tìm theo tên sản phẩm" placeholder="Tên sản phẩm…" className="pl-8" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        </div>
+        <InputGroup className="w-full max-w-sm">
+          <InputGroupInput aria-label="Tìm theo tên sản phẩm" placeholder="Tên sản phẩm…" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
         <Button type="submit" variant="secondary">
           Tìm
         </Button>
@@ -98,6 +105,8 @@ export default function InventoryPage() {
       ) : (
         <DataTable
           caption="Tồn kho theo sản phẩm"
+          sort={sort}
+          onSortChange={setSort}
           rows={stock.data?.items}
           isLoading={stock.isLoading}
           getRowKey={(s) => s.productId}
@@ -108,7 +117,7 @@ export default function InventoryPage() {
           empty={<EmptyState title="Kho chưa có sản phẩm" description="Thêm sản phẩm vào kho ở mục Kho." action={<Button variant="outline" render={<Link to={`/warehouses/${warehouseId}/products`} />}>Thêm sản phẩm vào kho</Button>} />}
           columns={[
             {
-              key: "name",
+              key: "name", sortKey: "Product.Name",
               header: "Sản phẩm",
               cell: (s) => (
                 <div className="grid">
@@ -122,7 +131,7 @@ export default function InventoryPage() {
                 </div>
               ),
             },
-            { key: "qty", header: "Tồn hiện tại", className: "text-right tabular-nums", cell: (s) => s.quantity.toLocaleString("vi-VN") },
+            { key: "qty", sortKey: "Quantity", header: "Tồn hiện tại", className: "text-right tabular-nums", cell: (s) => s.quantity.toLocaleString("vi-VN") },
             {
               key: "adjust",
               header: "Điều chỉnh",

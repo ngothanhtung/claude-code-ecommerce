@@ -1,26 +1,29 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon, AlertTriangleIcon } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
-import { Link, useNavigate, useParams, useSearchParams } from "react-router"
+import { Link, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { ApiError, api, fetchGrid } from "@/lib/api"
 import { formatDate } from "@/lib/format"
 import { ROLE_LABEL } from "@/lib/labels"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components/common"
+import { DataTable, useUrlSort } from "@/components/data-table"
+import { EmptyState, ErrorState, Field, PageHeader, Section, CheckboxField } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Field as UiField, FieldContent, FieldLabel, FieldTitle, FieldError, FieldLegend, FieldSet } from "@/components/ui/field"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
+import { usePageSize } from "@/lib/ui-store"
 
 type UserRow = { id: number; email: string; fullName: string; createdOn: string; roles: string[]; customerGroups: string[] }
 type Role = { id: number; name: string }
 type UserForm = { id: number; fullName: string; email: string; phoneNumber: string | null; password: string | null; vendorId: number | null; roleIds: number[]; customerGroupIds: number[] }
 
-const PAGE_SIZE = 20
 
 function useRoles() {
   return useQuery({ queryKey: ["roles"], queryFn: () => api<Role[]>("/api/roles"), staleTime: Infinity })
@@ -37,14 +40,17 @@ export function CustomerListPage() {
   const [draft, setDraft] = useState(q)
   useEffect(() => setDraft(q), [q])
 
+  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true })
+  const pageSize = usePageSize()
+
   const query = useQuery({
-    queryKey: ["users", page, q, role],
+    queryKey: ["users", page, pageSize, sort, q, role],
     queryFn: () =>
       fetchGrid<UserRow>("/api/users/grid", {
         page,
-        pageSize: PAGE_SIZE,
+        pageSize,
         search: { FullName: q || undefined, RoleId: role === "all" ? undefined : Number(role) },
-        sort: { predicate: "CreatedOn", reverse: true },
+        sort,
       }),
     placeholderData: keepPreviousData,
   })
@@ -85,10 +91,12 @@ export function CustomerListPage() {
           update({ q: draft.trim(), page: 1 })
         }}
       >
-        <div className="relative w-full max-w-sm">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Tìm theo họ tên" placeholder="Họ tên…" className="pl-8" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        </div>
+        <InputGroup className="w-full max-w-sm">
+          <InputGroupInput aria-label="Tìm theo họ tên" placeholder="Họ tên…" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
         <NativeSelect aria-label="Lọc theo vai trò" className="w-48" value={role} onChange={(e) => update({ role: e.target.value, page: 1 })}>
           <NativeSelectOption value="all">Tất cả vai trò</NativeSelectOption>
           {roles.data?.map((r) => (
@@ -106,6 +114,8 @@ export function CustomerListPage() {
       ) : (
         <DataTable
           caption="Danh sách tài khoản"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(u) => u.id}
@@ -116,7 +126,7 @@ export function CustomerListPage() {
           empty={<EmptyState title="Không có tài khoản phù hợp" description="Thử vai trò khác hoặc xoá từ khoá tìm kiếm." />}
           columns={[
             {
-              key: "name",
+              key: "name", sortKey: "FullName",
               header: "Họ tên",
               cell: (u) => (
                 <div className="grid">
@@ -140,7 +150,7 @@ export function CustomerListPage() {
                 </div>
               ),
             },
-            { key: "created", header: "Ngày tạo", className: "text-muted-foreground", cell: (u) => formatDate(u.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: "Ngày tạo", className: "text-muted-foreground", cell: (u) => formatDate(u.createdOn) },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,
@@ -176,7 +186,7 @@ const EMPTY: UserForm = { id: 0, fullName: "", email: "", phoneNumber: null, pas
 export function CustomerFormPage() {
   const { id } = useParams()
   const isNew = !id || id === "new"
-  const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const roles = useRoles()
   const groups = useQuery({ queryKey: ["customergroups-all"], queryFn: () => api<{ id: number; name: string }[]>("/api/customergroups") })
@@ -197,7 +207,7 @@ export function CustomerFormPage() {
       toast.success(isNew ? `Đã tạo tài khoản ${form.email}` : `Đã lưu tài khoản ${form.email}`)
       queryClient.invalidateQueries({ queryKey: ["users"] })
       queryClient.invalidateQueries({ queryKey: ["user", id] })
-      navigate("/customers")
+      close()
     },
     onError: (error) => {
       if (error instanceof ApiError) setErrors({ form: error.message })
@@ -214,29 +224,20 @@ export function CustomerFormPage() {
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-
-  if (!isNew && detail.error) return <ErrorState error={detail.error} />
-  if (!isNew && !detail.data) return <Skeleton className="h-64 w-full" />
+  if (!isNew && !detail.data) return <DialogLoading title="Sửa tài khoản" error={detail.error} />
 
   return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader
-        title={isNew ? "Thêm tài khoản" : form.fullName}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/customers" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Tạo tài khoản" : "Lưu thay đổi"}
-            </Button>
-          </>
-        }
-      />
+    <DialogForm
+      title={isNew ? "Thêm tài khoản" : form.fullName}
+      onSubmit={submit}
+      submitting={save.isPending}
+      submitLabel={isNew ? "Tạo tài khoản" : "Lưu thay đổi"}
+    >
       {errors.form ? (
-        <p role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-          {errors.form}
-        </p>
+        <Alert variant="destructive" className="mb-4">
+          <AlertTriangleIcon />
+          <AlertDescription>{errors.form}</AlertDescription>
+        </Alert>
       ) : null}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Section title="Thông tin tài khoản">
@@ -256,31 +257,28 @@ export function CustomerFormPage() {
           </div>
         </Section>
         <Section title="Vai trò">
-          <fieldset className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
-            <legend className="sr-only">Vai trò</legend>
+          <FieldSet className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+            <FieldLegend className="sr-only">Vai trò</FieldLegend>
             {roles.data?.map((r) => (
-              <label key={r.id} className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm">
-                <Checkbox
-                  checked={form.roleIds.includes(r.id)}
-                  onCheckedChange={(checked) => set("roleIds", checked ? [...form.roleIds, r.id] : form.roleIds.filter((x) => x !== r.id))}
-                />
-                {ROLE_LABEL[r.name] ?? r.name}
-              </label>
+              <FieldLabel key={r.id} htmlFor={`role-${r.id}`}>
+                <UiField orientation="horizontal">
+                  <Checkbox id={`role-${r.id}`} checked={form.roleIds.includes(r.id)}
+                  onCheckedChange={(checked) => set("roleIds", checked ? [...form.roleIds, r.id] : form.roleIds.filter((x) => x !== r.id))} />
+                  <FieldContent>
+                    <FieldTitle>{ROLE_LABEL[r.name] ?? r.name}</FieldTitle>
+                  </FieldContent>
+                </UiField>
+              </FieldLabel>
             ))}
-          </fieldset>
-          {errors.roles ? <p className="text-sm text-destructive">{errors.roles}</p> : null}
+          </FieldSet>
+          {errors.roles ? <FieldError>{errors.roles}</FieldError> : null}
         </Section>
         <Section title="Nhóm khách hàng">
           {groups.data?.length ? (
             <div className="grid gap-1.5">
               {groups.data.map((g) => (
-                <label key={g.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={form.customerGroupIds.includes(g.id)}
-                    onCheckedChange={(checked) => set("customerGroupIds", checked ? [...form.customerGroupIds, g.id] : form.customerGroupIds.filter((x) => x !== g.id))}
-                  />
-                  {g.name}
-                </label>
+                <CheckboxField key={g.id} label={g.name} checked={form.customerGroupIds.includes(g.id)}
+                    onCheckedChange={(checked) => set("customerGroupIds", checked ? [...form.customerGroupIds, g.id] : form.customerGroupIds.filter((x) => x !== g.id))} />
               ))}
             </div>
           ) : (
@@ -302,6 +300,6 @@ export function CustomerFormPage() {
           </Field>
         </Section>
       </div>
-    </form>
+    </DialogForm>
   )
 }

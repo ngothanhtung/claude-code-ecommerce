@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, CheckIcon, ImagePlusIcon, MailIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react"
+import { CheckIcon, ImagePlusIcon, MailIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react"
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -7,18 +7,23 @@ import { api, fetchGrid, toFormData } from "@/lib/api"
 import { formatDateTime, slugify } from "@/lib/format"
 import { REVIEW_STATUS } from "@/lib/labels"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { DataTable, useUrlSort } from "@/components/data-table"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField, CheckboxField } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { FieldError } from "@/components/ui/field"
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
+import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
+import { dialogHeaderBar } from "@/lib/dialog"
+import { usePageSize } from "@/lib/ui-store"
 
 type Named = { id: number; name: string }
 
@@ -40,10 +45,12 @@ function SearchBox({ placeholder, onSearch }: { placeholder: string; onSearch: (
         onSearch(term.trim())
       }}
     >
-      <div className="relative w-full max-w-sm">
-        <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input aria-label={placeholder} placeholder={placeholder} className="pl-8" value={term} onChange={(e) => setTerm(e.target.value)} />
-      </div>
+      <InputGroup className="w-full max-w-sm">
+        <InputGroupInput aria-label={placeholder} placeholder={placeholder} value={term} onChange={(e) => setTerm(e.target.value)} />
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+      </InputGroup>
       <Button type="submit" variant="secondary">
         Tìm
       </Button>
@@ -98,10 +105,12 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
   const [params, setParams] = useSearchParams()
   const page = Number(params.get("page") ?? 1)
   const status = params.get("status") ?? ""
+  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true })
+  const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: [kind, page, status],
+    queryKey: [kind, page, pageSize, sort, status],
     queryFn: async () => {
-      const result = await fetchGrid<Record<string, unknown>>(spec.grid, { page, pageSize: 20, search: { Status: status ? Number(status) : undefined }, sort: { predicate: "CreatedOn", reverse: true } })
+      const result = await fetchGrid<Record<string, unknown>>(spec.grid, { page, pageSize, search: { Status: status ? Number(status) : undefined }, sort })
       return { ...result, items: result.items.map(spec.map) }
     },
     placeholderData: keepPreviousData,
@@ -137,6 +146,8 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
       ) : (
         <DataTable
           caption={spec.title}
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -161,7 +172,7 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
               ),
             },
             {
-              key: "entity",
+              key: "entity", sortKey: "EntityName",
               header: "Sản phẩm",
               cell: (r) => (
                 <a className="hover:underline" href={`/${r.entitySlug}`} target="_blank" rel="noreferrer">
@@ -170,14 +181,14 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
               ),
             },
             {
-              key: "status",
+              key: "status", sortKey: "Status",
               header: "Trạng thái",
               cell: (r) => {
                 const meta = REVIEW_STATUS[r.status]
                 return <Badge variant={meta?.tone ?? "outline"}>{meta?.label ?? r.status}</Badge>
               },
             },
-            { key: "created", header: "Gửi lúc", className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: "Gửi lúc", className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,
@@ -212,9 +223,11 @@ export function ContactListPage() {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
   const [open, setOpen] = useState<number | null>(null)
+  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true }, () => setPage(1))
+  const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["contacts", page, search],
-    queryFn: () => fetchGrid<ContactRow>("/api/contacts/grid", { page, pageSize: 20, search: { FullName: search }, sort: { predicate: "CreatedOn", reverse: true } }),
+    queryKey: ["contacts", page, pageSize, sort, search],
+    queryFn: () => fetchGrid<ContactRow>("/api/contacts/grid", { page, pageSize, search: { FullName: search }, sort }),
     placeholderData: keepPreviousData,
   })
   const detail = useQuery({ queryKey: ["contacts", "detail", open], queryFn: () => api<ContactDetail>(`/api/contacts/${open}`), enabled: open !== null })
@@ -249,6 +262,8 @@ export function ContactListPage() {
       ) : (
         <DataTable
           caption="Liên hệ"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -259,17 +274,17 @@ export function ContactListPage() {
           onPageChange={setPage}
           columns={[
             {
-              key: "name",
+              key: "name", sortKey: "FullName",
               header: "Người gửi",
               cell: (r) => (
-                <button type="button" className="font-medium text-primary hover:underline" onClick={() => setOpen(r.id)}>
+                <Button variant="link" onClick={() => setOpen(r.id)}>
                   {r.fullName}
-                </button>
+                </Button>
               ),
             },
-            { key: "area", header: "Chủ đề", cell: (r) => r.contactArea ?? "—" },
+            { key: "area", sortKey: "ContactArea.Name", header: "Chủ đề", cell: (r) => r.contactArea ?? "—" },
             { key: "content", header: "Nội dung", className: "max-w-md truncate text-muted-foreground", cell: (r) => r.content },
-            { key: "created", header: "Gửi lúc", className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: "Gửi lúc", className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,
@@ -293,7 +308,7 @@ export function ContactListPage() {
       )}
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
+          <DialogHeader className={dialogHeaderBar}>
             <DialogTitle>{d?.fullName ?? "Liên hệ"}</DialogTitle>
             <DialogDescription>{d ? `${d.contactArea ?? "Không chủ đề"}, gửi lúc ${formatDateTime(d.createdOn)}` : "Đang tải…"}</DialogDescription>
           </DialogHeader>
@@ -324,15 +339,18 @@ export function ContactListPage() {
                 ) : null}
               </dl>
               <p className="whitespace-pre-line rounded-lg bg-muted p-3">{d.content}</p>
-              {d.emailAddress ? (
-                <Button render={<a href={`mailto:${d.emailAddress}`} />} className="justify-self-start">
-                  <MailIcon aria-hidden /> Trả lời qua email
-                </Button>
-              ) : null}
             </div>
           ) : (
             <Skeleton className="h-32 w-full" />
           )}
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>Đóng</DialogClose>
+            {d?.emailAddress ? (
+              <Button render={<a href={`mailto:${d.emailAddress}`} />}>
+                <MailIcon aria-hidden /> Trả lời qua email
+              </Button>
+            ) : null}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
@@ -395,7 +413,7 @@ export function WidgetListPage() {
           empty={<EmptyState title="Trang chủ chưa có khối nào" action={<Button onClick={() => setPicking(true)}>Thêm khối</Button>} />}
           columns={[
             {
-              key: "name",
+              key: "name", sortValue: (w) => w.name,
               header: "Tên",
               cell: (w) => {
                 const type = typeFromEditUrl(w.editUrl)
@@ -408,9 +426,9 @@ export function WidgetListPage() {
                 )
               },
             },
-            { key: "type", header: "Loại", cell: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType },
-            { key: "zone", header: "Vị trí", cell: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone },
-            { key: "order", header: "Thứ tự", className: "text-right", cell: (w) => w.displayOrder },
+            { key: "type", sortValue: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType, header: "Loại", cell: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType },
+            { key: "zone", sortValue: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone, header: "Vị trí", cell: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone },
+            { key: "order", sortValue: (w) => w.displayOrder, header: "Thứ tự", className: "text-right", cell: (w) => w.displayOrder },
             {
               key: "publish",
               header: "Hiển thị",
@@ -453,20 +471,25 @@ export function WidgetListPage() {
       )}
       <Dialog open={picking} onOpenChange={setPicking}>
         <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
+          <DialogHeader className={dialogHeaderBar}>
             <DialogTitle>Chọn loại khối</DialogTitle>
             <DialogDescription>Mỗi loại hiển thị một kiểu nội dung trên trang chủ.</DialogDescription>
           </DialogHeader>
           <ul className="grid gap-2 sm:grid-cols-2">
             {Object.entries(WIDGET_TYPES).map(([id, t]) => (
               <li key={id}>
-                <Link to={`/widgets/${id}/new`} className="grid h-full gap-0.5 rounded-lg border p-3 text-sm hover:border-primary hover:bg-muted/40">
-                  <span className="font-medium">{t.label}</span>
-                  <span className="text-muted-foreground">{t.description}</span>
-                </Link>
+                <Item variant="outline" className="h-full" render={<Link to={`/widgets/${id}/new`} />}>
+                  <ItemContent>
+                    <ItemTitle>{t.label}</ItemTitle>
+                    <ItemDescription>{t.description}</ItemDescription>
+                  </ItemContent>
+                </Item>
               </li>
             ))}
           </ul>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>Đóng</DialogClose>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
@@ -533,7 +556,7 @@ export function WidgetFormPage() {
   const { type = "", id } = useParams()
   const spec = WIDGET_TYPES[type]
   const isNew = !id || id === "new"
-  const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const zones = useQuery({ queryKey: ["widget-zones"], queryFn: () => api<{ id: number; name: string }[]>("/api/widget-zones") })
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<{ id: number; name: string }[]>("/api/categories"), enabled: type === "ProductWidget" || type === "CategoryWidget" })
@@ -562,7 +585,7 @@ export function WidgetFormPage() {
     onSuccess: () => {
       toast.success(isNew ? `Đã thêm khối “${form.name}”` : `Đã lưu khối “${form.name}”`)
       queryClient.invalidateQueries({ queryKey: ["widgets"] })
-      navigate("/widgets")
+      close()
     },
   })
 
@@ -580,9 +603,8 @@ export function WidgetFormPage() {
     if (!Object.keys(next).length) save.mutate()
   }
 
-  if (!spec) return <ErrorState error={new Error("Loại khối không tồn tại.")} />
-  if (!isNew && detail.error) return <ErrorState error={detail.error} />
-  if (!isNew && !detail.data) return <Skeleton className="h-64 w-full" />
+  if (!spec) return <DialogLoading title="Không tìm thấy khối" error={new Error("Loại khối không tồn tại.")} />
+  if (!isNew && !detail.data) return <DialogLoading title="Sửa khối trang chủ" error={detail.error} />
 
   let body: ReactNode = null
   if (type === "CarouselWidget") {
@@ -611,7 +633,7 @@ export function WidgetFormPage() {
             </Button>
           </div>
         ))}
-        {errors.items ? <p className="text-sm text-destructive" role="alert">{errors.items}</p> : null}
+        {errors.items ? <FieldError>{errors.items}</FieldError> : null}
         <div>
           <Button type="button" variant="outline" size="sm" onClick={() => set("items", [...items, { image: null, imageUrl: null, caption: "", subCaption: "", linkText: "", targetUrl: "" }])}>
             <PlusIcon aria-hidden /> Thêm ảnh
@@ -719,21 +741,13 @@ export function WidgetFormPage() {
   }
 
   return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader
-        title={isNew ? `Thêm ${spec.label.toLowerCase()}` : form.name}
-        description={spec.description}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/widgets" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Thêm khối" : "Lưu thay đổi"}
-            </Button>
-          </>
-        }
-      />
+    <DialogForm
+      title={isNew ? `Thêm ${spec.label.toLowerCase()}` : form.name}
+      description={spec.description}
+      onSubmit={submit}
+      submitting={save.isPending}
+      submitLabel={isNew ? "Thêm khối" : "Lưu thay đổi"}
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">{body}</div>
         <Section title="Hiển thị" className="content-start">
@@ -761,7 +775,7 @@ export function WidgetFormPage() {
           </Field>
         </Section>
       </div>
-    </form>
+    </DialogForm>
   )
 }
 
@@ -820,9 +834,9 @@ export function MenuListPage() {
           getRowKey={(m) => m.id}
           empty={<EmptyState title="Chưa có menu nào" />}
           columns={[
-            { key: "name", header: "Tên", cell: (m) => <Link className="font-medium hover:underline" to={`/menus/${m.id}`}>{m.name}</Link> },
-            { key: "pub", header: "Trạng thái", cell: (m) => (m.isPublished ? <Badge>Đang hiện</Badge> : <Badge variant="outline">Đang ẩn</Badge>) },
-            { key: "sys", header: "Loại", cell: (m) => (m.isSystem ? "Hệ thống" : "Tự tạo") },
+            { key: "name", sortValue: (m) => m.name, header: "Tên", cell: (m) => <Link className="font-medium hover:underline" to={`/menus/${m.id}`}>{m.name}</Link> },
+            { key: "pub", sortValue: (m) => m.isPublished, header: "Trạng thái", cell: (m) => (m.isPublished ? <Badge>Đang hiện</Badge> : <Badge variant="outline">Đang ẩn</Badge>) },
+            { key: "sys", sortValue: (m) => m.isSystem, header: "Loại", cell: (m) => (m.isSystem ? "Hệ thống" : "Tự tạo") },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,
@@ -857,6 +871,7 @@ export function MenuListPage() {
 
 export function MenuFormPage() {
   const { id } = useParams()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ["menus", id], queryFn: () => api<Menu>(`/api/menus/${id}`) })
   const entityTypes = useQuery({ queryKey: ["entity-types-menuable"], queryFn: () => api<{ id: string; name: string }[]>("/api/entity-types/menuable") })
@@ -879,6 +894,7 @@ export function MenuFormPage() {
     onSuccess: () => {
       toast.success("Đã lưu menu")
       queryClient.invalidateQueries({ queryKey: ["menus"] })
+      close()
     },
   })
   const addItems = useMutation({
@@ -891,8 +907,7 @@ export function MenuFormPage() {
     },
   })
 
-  if (detail.error) return <ErrorState error={detail.error} />
-  if (!menu) return <Skeleton className="h-64 w-full" />
+  if (!menu) return <DialogLoading title="Sửa menu" error={detail.error} />
 
   const updateItem = (itemId: number, patch: Partial<MenuItem>) => setMenu({ ...menu, items: menu.items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)) })
   const roots = menu.items.filter((i) => !i.parentId).sort((a, b) => a.displayOrder - b.displayOrder)
@@ -917,7 +932,7 @@ export function MenuFormPage() {
         {item.entityId ? (
           <span className="text-xs text-muted-foreground">{entityName(item.entityId)}. Tên đổi theo mục này.</span>
         ) : (
-          <Input aria-label="Đường dẫn" className="h-7 text-xs" placeholder="https://… hoặc /duong-dan" value={item.customLink ?? ""} onChange={(e) => updateItem(item.id, { customLink: e.target.value })} />
+          <Input aria-label="Đường dẫn" placeholder="https://… hoặc /duong-dan" value={item.customLink ?? ""} onChange={(e) => updateItem(item.id, { customLink: e.target.value })} />
         )}
       </div>
       <NativeSelect className="w-full" aria-label="Mục cha" value={item.parentId ?? ""} onChange={(e) => updateItem(item.id, { parentId: e.target.value ? Number(e.target.value) : null })}>
@@ -945,21 +960,16 @@ export function MenuFormPage() {
   )
 
   return (
-    <>
-      <PageHeader
-        title={menu.name}
-        description="Sửa tên, thứ tự, mục cha rồi bấm lưu. Mục mới được thêm ngay vào menu."
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/menus" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button disabled={save.isPending} onClick={() => save.mutate()}>
-              {save.isPending ? "Đang lưu…" : "Lưu menu"}
-            </Button>
-          </>
-        }
-      />
+    <DialogForm
+      title={menu.name}
+      description="Sửa tên, thứ tự, mục cha rồi bấm lưu. Mục mới được thêm ngay vào menu."
+      onSubmit={(e) => {
+        e.preventDefault()
+        save.mutate()
+      }}
+      submitting={save.isPending}
+      submitLabel="Lưu menu"
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section title="Menu">
@@ -1012,10 +1022,7 @@ export function MenuFormPage() {
                 {entities.isLoading ? <p className="text-sm text-muted-foreground">Đang tải…</p> : null}
                 {entities.data?.length === 0 ? <p className="text-sm text-muted-foreground">Không có mục nào.</p> : null}
                 {entities.data?.map((e) => (
-                  <label key={e.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                    <Checkbox checked={picked.includes(e.id)} onCheckedChange={(v) => setPicked(v ? [...picked, e.id] : picked.filter((x) => x !== e.id))} />
-                    {e.name}
-                  </label>
+                  <CheckboxField key={e.id} label={e.name} checked={picked.includes(e.id)} onCheckedChange={(v) => setPicked(v ? [...picked, e.id] : picked.filter((x) => x !== e.id))} />
                 ))}
               </div>
               <Button
@@ -1037,7 +1044,7 @@ export function MenuFormPage() {
           )}
         </Section>
       </div>
-    </>
+    </DialogForm>
   )
 }
 
@@ -1065,9 +1072,11 @@ export function NewsListPage() {
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
+  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true }, () => setPage(1))
+  const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["news-items", page, search],
-    queryFn: () => fetchGrid<NewsRow>("/api/news-items/grid", { page, pageSize: 20, search: { Name: search }, sort: { predicate: "CreatedOn", reverse: true } }),
+    queryKey: ["news-items", page, pageSize, sort, search],
+    queryFn: () => fetchGrid<NewsRow>("/api/news-items/grid", { page, pageSize, search: { Name: search }, sort }),
     placeholderData: keepPreviousData,
   })
   const remove = useMutation({
@@ -1105,6 +1114,8 @@ export function NewsListPage() {
       ) : (
         <DataTable
           caption="Tin tức"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(n) => n.id}
@@ -1114,9 +1125,9 @@ export function NewsListPage() {
           total={query.data?.totalRecord}
           onPageChange={setPage}
           columns={[
-            { key: "name", header: "Tiêu đề", cell: (n) => <Link className="font-medium hover:underline" to={`/news/${n.id}`}>{n.name}</Link> },
-            { key: "pub", header: "Trạng thái", cell: (n) => (n.isPublished ? <Badge>Đã đăng</Badge> : <Badge variant="outline">Bản nháp</Badge>) },
-            { key: "created", header: "Ngày tạo", className: "text-muted-foreground", cell: (n) => formatDateTime(n.createdOn) },
+            { key: "name", sortKey: "Name", header: "Tiêu đề", cell: (n) => <Link className="font-medium hover:underline" to={`/news/${n.id}`}>{n.name}</Link> },
+            { key: "pub", sortKey: "IsPublished", header: "Trạng thái", cell: (n) => (n.isPublished ? <Badge>Đã đăng</Badge> : <Badge variant="outline">Bản nháp</Badge>) },
+            { key: "created", sortKey: "CreatedOn", header: "Ngày tạo", className: "text-muted-foreground", cell: (n) => formatDateTime(n.createdOn) },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,
@@ -1152,7 +1163,7 @@ const EMPTY_NEWS: NewsForm = { id: 0, name: "", slug: "", metaTitle: null, metaK
 export function NewsFormPage() {
   const { id } = useParams()
   const isNew = !id || id === "new"
-  const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ["news-items", "detail", id], queryFn: () => api<NewsForm>(`/api/news-items/${id}`), enabled: !isNew })
   const categories = useQuery({ queryKey: ["news-categories"], queryFn: () => api<Named[]>("/api/news-categories") })
@@ -1173,7 +1184,7 @@ export function NewsFormPage() {
     onSuccess: () => {
       toast.success(isNew ? `Đã đăng “${form.name}”` : `Đã lưu “${form.name}”`)
       queryClient.invalidateQueries({ queryKey: ["news-items"] })
-      navigate("/news")
+      close()
     },
   })
 
@@ -1187,26 +1198,16 @@ export function NewsFormPage() {
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-
-  if (!isNew && detail.error) return <ErrorState error={detail.error} />
-  if (!isNew && !detail.data) return <Skeleton className="h-64 w-full" />
+  if (!isNew && !detail.data) return <DialogLoading title="Sửa bài viết" error={detail.error} />
   const thumbUrl = thumb ? URL.createObjectURL(thumb) : form.thumbnailImageUrl
 
   return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader
-        title={isNew ? "Viết bài mới" : form.name}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/news" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Đăng bài" : "Lưu thay đổi"}
-            </Button>
-          </>
-        }
-      />
+    <DialogForm
+      title={isNew ? "Viết bài mới" : form.name}
+      onSubmit={submit}
+      submitting={save.isPending}
+      submitLabel={isNew ? "Đăng bài" : "Lưu thay đổi"}
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section title="Bài viết">
@@ -1252,13 +1253,8 @@ export function NewsFormPage() {
             {categories.data?.length ? (
               <div className="grid gap-1.5">
                 {categories.data.map((c) => (
-                  <label key={c.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={form.newsCategoryIds.includes(c.id)}
-                      onCheckedChange={(v) => set("newsCategoryIds", v ? [...form.newsCategoryIds, c.id] : form.newsCategoryIds.filter((x) => x !== c.id))}
-                    />
-                    {c.name}
-                  </label>
+                  <CheckboxField key={c.id} label={c.name} checked={form.newsCategoryIds.includes(c.id)}
+                      onCheckedChange={(v) => set("newsCategoryIds", v ? [...form.newsCategoryIds, c.id] : form.newsCategoryIds.filter((x) => x !== c.id))} />
                 ))}
               </div>
             ) : (
@@ -1280,7 +1276,7 @@ export function NewsFormPage() {
           </Section>
         </div>
       </div>
-    </form>
+    </DialogForm>
   )
 }
 
@@ -1331,12 +1327,11 @@ export function LocalizationPage() {
       {cultures.isLoading ? (
         <Skeleton className="h-48 w-full" />
       ) : !cultures.data?.length ? (
-        <div className="rounded-xl border bg-card">
-          <EmptyState
+        <EmptyState
+          className="border border-dashed"
             title="Chưa có ngôn ngữ nào để dịch"
-            description="Cửa hàng mới chỉ có ngôn ngữ mặc định. Thêm ngôn ngữ (ví dụ vi-VN) vào bảng Localization_Culture rồi khởi động lại ứng dụng."
-          />
-        </div>
+          description="Cửa hàng mới chỉ có ngôn ngữ mặc định. Thêm ngôn ngữ (ví dụ vi-VN) vào bảng Localization_Culture rồi khởi động lại ứng dụng."
+        />
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -1348,9 +1343,7 @@ export function LocalizationPage() {
               ))}
             </NativeSelect>
             <Input aria-label="Lọc chuỗi" placeholder="Lọc theo nội dung…" className="max-w-xs" value={filter} onChange={(e) => setFilter(e.target.value)} />
-            <label className="flex items-center gap-2 text-sm">
-              <Checkbox checked={onlyMissing} onCheckedChange={(v) => setOnlyMissing(Boolean(v))} /> Chỉ chuỗi chưa dịch
-            </label>
+            <CheckboxField className="w-auto" label="Chỉ chuỗi chưa dịch" checked={onlyMissing} onCheckedChange={(v) => setOnlyMissing(Boolean(v))} />
           </div>
           {resources.error ? (
             <ErrorState error={resources.error} />

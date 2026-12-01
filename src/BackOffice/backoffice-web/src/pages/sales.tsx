@@ -6,15 +6,20 @@ import { toast } from "sonner"
 import { api, ApiError, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable } from "@/components/data-table"
+import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Field as UiField, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@/components/ui/field"
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle, ItemActions } from "@/components/ui/item"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { DialogForm, DialogLoading, useRouteDialog, DialogView } from "@/components/form-dialog"
+import { usePageSize } from "@/lib/ui-store"
 
 type Named = { id: number; name: string }
 
@@ -35,14 +40,16 @@ export function ShipmentListPage() {
   const [page, setPage] = useState(1)
   const [term, setTerm] = useState("")
   const [search, setSearch] = useState("")
+  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true }, () => setPage(1))
+  const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["shipments", page, search],
+    queryKey: ["shipments", page, pageSize, sort, search],
     queryFn: () =>
       fetchGrid<ShipmentRow>("/api/shipments/grid", {
         page,
-        pageSize: 20,
+        pageSize,
         search: /^\d+$/.test(search) ? { OrderId: search } : { TrackingNumber: search },
-        sort: { predicate: "CreatedOn", reverse: true },
+        sort,
       }),
     placeholderData: keepPreviousData,
   })
@@ -58,10 +65,12 @@ export function ShipmentListPage() {
           setSearch(term.trim())
         }}
       >
-        <div className="relative w-full max-w-sm">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Tìm vận đơn" placeholder="Mã đơn hàng hoặc mã vận đơn…" className="pl-8" value={term} onChange={(e) => setTerm(e.target.value)} />
-        </div>
+        <InputGroup className="w-full max-w-sm">
+          <InputGroupInput aria-label="Tìm vận đơn" placeholder="Mã đơn hàng hoặc mã vận đơn…" value={term} onChange={(e) => setTerm(e.target.value)} />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
         <Button type="submit" variant="secondary">
           Tìm
         </Button>
@@ -71,6 +80,8 @@ export function ShipmentListPage() {
       ) : (
         <DataTable
           caption="Vận đơn"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -80,11 +91,11 @@ export function ShipmentListPage() {
           total={query.data?.totalRecord}
           onPageChange={setPage}
           columns={[
-            { key: "id", header: "Vận đơn", cell: (r) => <Link className="font-medium text-primary hover:underline" to={`/shipments/${r.id}`}>#{r.id}</Link> },
-            { key: "order", header: "Đơn hàng", cell: (r) => <Link className="hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },
-            { key: "tracking", header: "Mã vận đơn", cell: (r) => r.trackingNumber ?? <span className="text-muted-foreground">—</span> },
-            { key: "warehouse", header: "Kho", cell: (r) => r.warehouseName },
-            { key: "created", header: "Tạo lúc", className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "id", sortKey: "Id", header: "Vận đơn", cell: (r) => <Link className="font-medium text-primary hover:underline" to={`/shipments/${r.id}`}>#{r.id}</Link> },
+            { key: "order", sortKey: "OrderId", header: "Đơn hàng", cell: (r) => <Link className="hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },
+            { key: "tracking", sortKey: "TrackingNumber", header: "Mã vận đơn", cell: (r) => r.trackingNumber ?? <span className="text-muted-foreground">—</span> },
+            { key: "warehouse", sortKey: "Warehouse.Name", header: "Kho", cell: (r) => r.warehouseName },
+            { key: "created", sortKey: "CreatedOn", header: "Tạo lúc", className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
           ]}
         />
       )}
@@ -105,26 +116,21 @@ type ShipmentDetail = {
 export function ShipmentDetailPage() {
   const { id } = useParams()
   const query = useQuery({ queryKey: ["shipments", id], queryFn: () => api<ShipmentDetail>(`/api/shipments/${id}`) })
-  if (query.error) return <ErrorState error={query.error} />
-  if (!query.data) return <Skeleton className="h-64 w-full" />
+  if (!query.data) return <DialogLoading title="Vận đơn" error={query.error} />
   const s = query.data
   const a = s.shippingAddress
   return (
-    <>
-      <PageHeader
-        title={`Vận đơn #${s.id}`}
-        description={`Tạo lúc ${formatDateTime(s.createdOn)}`}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/shipments" />}>
-              <ArrowLeftIcon aria-hidden /> Tất cả vận đơn
-            </Button>
-            <Button variant="outline" render={<Link to={`/orders/${s.orderId}`} />}>
+    <DialogView
+      title={`Vận đơn #${s.id}`}
+      description={`Tạo lúc ${formatDateTime(s.createdOn)}`}
+      actions={
+        <>
+          <Button variant="outline" render={<Link to={`/orders/${s.orderId}`} />}>
               Đơn hàng #{s.orderId}
             </Button>
-          </>
-        }
-      />
+        </>
+      }
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Section title="Sản phẩm trong vận đơn">
           <ul className="divide-y">
@@ -157,15 +163,15 @@ export function ShipmentDetailPage() {
           </Section>
         </div>
       </div>
-    </>
+    </DialogView>
   )
 }
 
 type ItemToShip = { productId: number; productName: string; productSku: string | null; orderItemId: number; orderedQuantity: number; shippedQuantity: number; availableQuantity: number; quantityToShip: number }
 
 export function ShipmentCreatePage() {
-  const { orderId } = useParams()
-  const navigate = useNavigate()
+  const { id: orderId } = useParams()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const warehouses = useQuery({ queryKey: ["warehouses-list"], queryFn: () => api<Named[]>("/api/warehouses/") })
   const [warehouseId, setWarehouseId] = useState("")
@@ -194,26 +200,22 @@ export function ShipmentCreatePage() {
       toast.success("Đã tạo vận đơn")
       queryClient.invalidateQueries({ queryKey: ["order", orderId] })
       queryClient.invalidateQueries({ queryKey: ["shipments"] })
-      navigate(`/orders/${orderId}`)
+      close()
     },
   })
 
   return (
-    <>
-      <PageHeader
-        title={`Tạo vận đơn cho đơn #${orderId}`}
-        description="Chọn kho xuất và số lượng giao lần này. Có thể giao một đơn thành nhiều lần."
-        actions={
-          <>
-            <Button variant="outline" render={<Link to={`/orders/${orderId}`} />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button disabled={!total || create.isPending} onClick={() => create.mutate()}>
-              {create.isPending ? "Đang tạo…" : "Tạo vận đơn"}
-            </Button>
-          </>
-        }
-      />
+    <DialogForm
+      title={`Tạo vận đơn cho đơn #${orderId}`}
+      description="Chọn kho xuất và số lượng giao lần này. Có thể giao một đơn thành nhiều lần."
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (total) create.mutate()
+      }}
+      submitting={create.isPending}
+      submitLabel="Tạo vận đơn"
+      submitDisabled={!total}
+    >
       <div className="grid gap-6">
         <Section title="Kho và mã vận đơn">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -261,7 +263,7 @@ export function ShipmentCreatePage() {
           ]}
         />
       </div>
-    </>
+    </DialogForm>
   )
 }
 
@@ -302,29 +304,31 @@ function CustomerSearch({ onPick }: { onPick: (c: Customer) => void }) {
   })
   return (
     <div className="grid gap-2">
-      <div className="relative">
-        <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input aria-label="Tìm khách hàng" placeholder="Tên, email hoặc số điện thoại…" className="pl-8" value={term} onChange={(e) => setTerm(e.target.value)} />
-      </div>
+      <InputGroup>
+        <InputGroupInput aria-label="Tìm khách hàng" placeholder="Tên, email hoặc số điện thoại…" value={term} onChange={(e) => setTerm(e.target.value)} />
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+      </InputGroup>
       {debounced.length > 1 ? (
-        <ul className="grid gap-1" aria-label="Kết quả tìm khách hàng">
-          {results.isLoading ? <li className="text-sm text-muted-foreground">Đang tìm…</li> : null}
-          {results.data?.length === 0 ? <li className="text-sm text-muted-foreground">Không tìm thấy khách hàng.</li> : null}
+        <ItemGroup aria-label="Kết quả tìm khách hàng">
+          {results.isLoading ? <p className="text-sm text-muted-foreground">Đang tìm…</p> : null}
+          {results.data?.length === 0 ? <p className="text-sm text-muted-foreground">Không tìm thấy khách hàng.</p> : null}
           {results.data?.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm hover:border-primary hover:bg-muted/40" onClick={() => onPick(c)}>
-                <UserRoundIcon className="size-4 text-muted-foreground" aria-hidden />
-                <span>
-                  <span className="font-medium">{c.fullName}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    {c.email}
-                    {c.phoneNumber ? `, ${c.phoneNumber}` : ""}
-                  </span>
-                </span>
-              </button>
-            </li>
+            <Item key={c.id} variant="outline" size="sm" render={<button type="button" onClick={() => onPick(c)} />}>
+              <ItemMedia variant="icon">
+                <UserRoundIcon />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{c.fullName}</ItemTitle>
+                <ItemDescription>
+                  {c.email}
+                  {c.phoneNumber ? `, ${c.phoneNumber}` : ""}
+                </ItemDescription>
+              </ItemContent>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       ) : null}
     </div>
   )
@@ -417,7 +421,8 @@ export function OrderCreatePage() {
     onSuccess: (result) => {
       toast.success(`Đã tạo đơn hàng #${result.id}`)
       queryClient.invalidateQueries({ queryKey: ["orders"] })
-      navigate(`/orders/${result.id}`)
+      // Open the new order instead of returning to the list.
+      navigate(`/orders/${result.id}`, { replace: true })
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 400) toast.error(error.message)
@@ -429,29 +434,32 @@ export function OrderCreatePage() {
   const setAddr = (patch: Partial<NewAddress>) => setAddress((a) => ({ ...a, ...patch }))
 
   return (
-    <>
-      <PageHeader
-        title="Tạo đơn hàng"
-        description="Đặt hàng thay khách, ví dụ đơn qua điện thoại. Đơn được tạo với hình thức thanh toán khi nhận hàng."
-        actions={
-          <Button variant="outline" render={<Link to="/orders" />}>
-            <ArrowLeftIcon aria-hidden /> Quay lại
-          </Button>
-        }
-      />
+    <DialogForm
+      title="Tạo đơn hàng"
+      description="Đặt hàng thay khách, ví dụ đơn qua điện thoại. Đơn được tạo với hình thức thanh toán khi nhận hàng."
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (checkout && shippingMethod) place.mutate()
+      }}
+      submitting={place.isPending}
+      submitLabel="Tạo đơn hàng"
+      submitDisabled={!checkout || !shippingMethod}
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section title="1. Khách hàng">
             {customer ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
-                <span>
-                  <span className="font-medium">{customer.fullName}</span>
-                  <span className="block text-muted-foreground">{customer.email}</span>
-                </span>
-                <Button variant="outline" size="sm" onClick={() => setCustomer(null)}>
-                  Đổi khách
-                </Button>
-              </div>
+              <Item variant="outline">
+                <ItemContent>
+                  <ItemTitle>{customer.fullName}</ItemTitle>
+                  <ItemDescription>{customer.email}</ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button variant="outline" size="sm" onClick={() => setCustomer(null)}>
+                    Đổi khách
+                  </Button>
+                </ItemActions>
+              </Item>
             ) : (
               <CustomerSearch onPick={setCustomer} />
             )}
@@ -496,23 +504,30 @@ export function OrderCreatePage() {
             ) : (
               <>
                 {addresses.data?.addresses.length ? (
-                  <fieldset className="grid gap-2">
-                    <legend className="sr-only">Chọn địa chỉ</legend>
+                  <RadioGroup aria-label="Chọn địa chỉ" value={addressId} onValueChange={(value) => setAddressId(String(value))}>
                     {addresses.data.addresses.map((a) => (
-                      <label key={a.userAddressId} className="flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm has-checked:border-primary">
-                        <input type="radio" name="addr" className="mt-1 accent-primary" checked={addressId === String(a.userAddressId)} onChange={() => setAddressId(String(a.userAddressId))} />
-                        <span>
-                          <span className="font-medium">{a.contactName}</span>
-                          {a.phone ? `, ${a.phone}` : ""}
-                          <span className="block text-muted-foreground">{[a.addressLine1, a.districtName, a.stateOrProvinceName, a.countryName].filter(Boolean).join(", ")}</span>
-                        </span>
-                      </label>
+                      <FieldLabel key={a.userAddressId} htmlFor={`addr-${a.userAddressId}`}>
+                        <UiField orientation="horizontal">
+                          <RadioGroupItem value={String(a.userAddressId)} id={`addr-${a.userAddressId}`} />
+                          <FieldContent>
+                            <FieldTitle>
+                              {a.contactName}
+                              {a.phone ? `, ${a.phone}` : ""}
+                            </FieldTitle>
+                            <FieldDescription>{[a.addressLine1, a.districtName, a.stateOrProvinceName, a.countryName].filter(Boolean).join(", ")}</FieldDescription>
+                          </FieldContent>
+                        </UiField>
+                      </FieldLabel>
                     ))}
-                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm has-checked:border-primary">
-                      <input type="radio" name="addr" className="accent-primary" checked={usingNewAddress} onChange={() => setAddressId("0")} />
-                      Giao tới địa chỉ khác
-                    </label>
-                  </fieldset>
+                    <FieldLabel htmlFor="addr-new">
+                      <UiField orientation="horizontal">
+                        <RadioGroupItem value="0" id="addr-new" />
+                        <FieldContent>
+                          <FieldTitle>Giao tới địa chỉ khác</FieldTitle>
+                        </FieldContent>
+                      </UiField>
+                    </FieldLabel>
+                  </RadioGroup>
                 ) : null}
                 {usingNewAddress ? (
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -614,9 +629,6 @@ export function OrderCreatePage() {
                 <Field label="Ghi chú đơn hàng" htmlFor="note">
                   <Textarea id="note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
                 </Field>
-                <Button disabled={!shippingMethod || place.isPending} onClick={() => place.mutate()}>
-                  {place.isPending ? "Đang tạo đơn…" : "Tạo đơn hàng"}
-                </Button>
               </>
             ) : (
               <p className="text-sm text-muted-foreground">Chọn khách, sản phẩm và địa chỉ rồi bấm tính tiền để xem phí vận chuyển.</p>
@@ -624,7 +636,7 @@ export function OrderCreatePage() {
           </Section>
         </div>
       </div>
-    </>
+    </DialogForm>
   )
 }
 
@@ -638,7 +650,9 @@ export function CartRuleListPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
-  const query = useQuery({ queryKey: ["cart-rules", page], queryFn: () => fetchGrid<CartRuleRow>("/api/cart-rules/grid", { page, pageSize: 20 }), placeholderData: keepPreviousData })
+  const [sort, setSort] = useUrlSort(undefined, () => setPage(1))
+  const pageSize = usePageSize()
+  const query = useQuery({ queryKey: ["cart-rules", page, pageSize, sort], queryFn: () => fetchGrid<CartRuleRow>("/api/cart-rules/grid", { page, pageSize, sort }), placeholderData: keepPreviousData })
   const remove = useMutation({
     mutationFn: (r: CartRuleRow) => api(`/api/cart-rules/${r.id}`, { method: "DELETE" }),
     onSuccess: (_, r) => {
@@ -667,6 +681,8 @@ export function CartRuleListPage() {
       ) : (
         <DataTable
           caption="Khuyến mãi"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -676,10 +692,10 @@ export function CartRuleListPage() {
           total={query.data?.totalRecord}
           onPageChange={setPage}
           columns={[
-            { key: "name", header: "Tên", cell: (r) => <Link className="font-medium hover:underline" to={`/cart-rules/${r.id}`}>{r.name}</Link> },
-            { key: "start", header: "Bắt đầu", className: "text-muted-foreground", cell: (r) => formatDateTime(r.startOn) },
-            { key: "end", header: "Kết thúc", className: "text-muted-foreground", cell: (r) => formatDateTime(r.endOn) },
-            { key: "active", header: "Trạng thái", cell: (r) => (r.isActive ? <Badge>Đang chạy</Badge> : <Badge variant="outline">Tắt</Badge>) },
+            { key: "name", sortKey: "Name", header: "Tên", cell: (r) => <Link className="font-medium hover:underline" to={`/cart-rules/${r.id}`}>{r.name}</Link> },
+            { key: "start", sortKey: "StartOn", header: "Bắt đầu", className: "text-muted-foreground", cell: (r) => formatDateTime(r.startOn) },
+            { key: "end", sortKey: "EndOn", header: "Kết thúc", className: "text-muted-foreground", cell: (r) => formatDateTime(r.endOn) },
+            { key: "active", sortKey: "IsActive", header: "Trạng thái", cell: (r) => (r.isActive ? <Badge>Đang chạy</Badge> : <Badge variant="outline">Tắt</Badge>) },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,
@@ -751,7 +767,7 @@ const intOrNull = (v: string) => (v === "" ? null : Number(v))
 export function CartRuleFormPage() {
   const { id } = useParams()
   const isNew = !id || id === "new"
-  const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ["cart-rules", "detail", id], queryFn: () => api<CartRuleForm>(`/api/cart-rules/${id}`), enabled: !isNew })
   const [form, setForm] = useState<CartRuleForm>(EMPTY_RULE)
@@ -766,7 +782,7 @@ export function CartRuleFormPage() {
     onSuccess: () => {
       toast.success(isNew ? `Đã thêm “${form.name}”` : `Đã lưu “${form.name}”`)
       queryClient.invalidateQueries({ queryKey: ["cart-rules"] })
-      navigate("/cart-rules")
+      close()
     },
   })
 
@@ -780,26 +796,16 @@ export function CartRuleFormPage() {
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-
-  if (!isNew && detail.error) return <ErrorState error={detail.error} />
-  if (!isNew && !detail.data) return <Skeleton className="h-64 w-full" />
+  if (!isNew && !detail.data) return <DialogLoading title="Sửa khuyến mãi" error={detail.error} />
   const percent = form.ruleToApply === "by_percent"
 
   return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader
-        title={isNew ? "Thêm khuyến mãi" : form.name}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/cart-rules" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Thêm" : "Lưu thay đổi"}
-            </Button>
-          </>
-        }
-      />
+    <DialogForm
+      title={isNew ? "Thêm khuyến mãi" : form.name}
+      onSubmit={submit}
+      submitting={save.isPending}
+      submitLabel={isNew ? "Thêm" : "Lưu thay đổi"}
+    >
       <div className="grid gap-6 xl:grid-cols-2">
         <Section title="Thông tin">
           <Field label="Tên khuyến mãi" htmlFor="cr-name" required error={errors.name}>
@@ -860,7 +866,7 @@ export function CartRuleFormPage() {
           ) : null}
         </Section>
       </div>
-    </form>
+    </DialogForm>
   )
 }
 
@@ -870,9 +876,11 @@ export function CartRuleUsagePage() {
   const [page, setPage] = useState(1)
   const [term, setTerm] = useState("")
   const [search, setSearch] = useState("")
+  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true }, () => setPage(1))
+  const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["cart-rule-usages", page, search],
-    queryFn: () => fetchGrid<UsageRow>("/api/cart-rule-usages/grid", { page, pageSize: 20, search: { CouponCode: search }, sort: { predicate: "CreatedOn", reverse: true } }),
+    queryKey: ["cart-rule-usages", page, pageSize, sort, search],
+    queryFn: () => fetchGrid<UsageRow>("/api/cart-rule-usages/grid", { page, pageSize, search: { CouponCode: search }, sort }),
     placeholderData: keepPreviousData,
   })
   return (
@@ -905,6 +913,8 @@ export function CartRuleUsagePage() {
       ) : (
         <DataTable
           caption="Lịch sử dùng mã"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -914,11 +924,11 @@ export function CartRuleUsagePage() {
           total={query.data?.totalRecord}
           onPageChange={setPage}
           columns={[
-            { key: "rule", header: "Khuyến mãi", cell: (r) => <Link className="hover:underline" to={`/cart-rules/${r.cartRuleId}`}>{r.cartRuleName}</Link> },
-            { key: "code", header: "Mã", className: "font-mono", cell: (r) => r.couponCode ?? "—" },
-            { key: "user", header: "Khách hàng", cell: (r) => <Link className="hover:underline" to={`/customers/${r.userId}`}>{r.fullName}</Link> },
-            { key: "order", header: "Đơn hàng", cell: (r) => <Link className="text-primary hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },
-            { key: "created", header: "Thời gian", className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "rule", sortKey: "CartRule.Name", header: "Khuyến mãi", cell: (r) => <Link className="hover:underline" to={`/cart-rules/${r.cartRuleId}`}>{r.cartRuleName}</Link> },
+            { key: "code", sortKey: "Coupon.Code", header: "Mã", className: "font-mono", cell: (r) => r.couponCode ?? "—" },
+            { key: "user", sortKey: "User.FullName", header: "Khách hàng", cell: (r) => <Link className="hover:underline" to={`/customers/${r.userId}`}>{r.fullName}</Link> },
+            { key: "order", sortKey: "OrderId", header: "Đơn hàng", cell: (r) => <Link className="text-primary hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },
+            { key: "created", sortKey: "CreatedOn", header: "Thời gian", className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
           ]}
         />
       )}

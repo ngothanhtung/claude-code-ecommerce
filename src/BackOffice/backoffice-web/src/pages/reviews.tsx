@@ -5,11 +5,12 @@ import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
 import { formatDate } from "@/lib/format"
 import { REVIEW_STATUS } from "@/lib/labels"
-import { DataTable } from "@/components/data-table"
+import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, PageHeader } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { usePageSize } from "@/lib/ui-store"
 
 type ReviewRow = {
   id: number
@@ -39,14 +40,17 @@ export default function ReviewsPage() {
   const page = Number(params.get("page") ?? 1)
   const status = params.get("status") ?? ""
 
+  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true })
+  const pageSize = usePageSize()
+
   const query = useQuery({
-    queryKey: ["reviews", page, status],
+    queryKey: ["reviews", page, pageSize, sort, status],
     queryFn: () =>
       fetchGrid<ReviewRow>("/api/reviews/grid", {
         page,
-        pageSize: 20,
+        pageSize,
         search: { Status: status ? Number(status) : undefined },
-        sort: { predicate: "CreatedOn", reverse: true },
+        sort,
       }),
     placeholderData: keepPreviousData,
   })
@@ -91,6 +95,8 @@ export default function ReviewsPage() {
       ) : (
         <DataTable
           caption="Danh sách đánh giá"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -101,7 +107,7 @@ export default function ReviewsPage() {
           empty={<EmptyState title={status ? "Không có đánh giá ở trạng thái này" : "Chưa có đánh giá nào"} />}
           columns={[
             {
-              key: "review",
+              key: "review", sortKey: "Rating",
               header: "Đánh giá",
               className: "max-w-md whitespace-normal",
               cell: (r) => (
@@ -113,7 +119,7 @@ export default function ReviewsPage() {
               ),
             },
             {
-              key: "product",
+              key: "product", sortKey: "EntityName",
               header: "Sản phẩm",
               className: "whitespace-normal",
               cell: (r) => (
@@ -123,7 +129,7 @@ export default function ReviewsPage() {
               ),
             },
             {
-              key: "by",
+              key: "by", sortKey: "ReviewerName",
               header: "Người viết",
               cell: (r) => (
                 <div className="grid">
@@ -132,7 +138,7 @@ export default function ReviewsPage() {
                 </div>
               ),
             },
-            { key: "status", header: "Trạng thái", cell: (r) => <Badge variant={REVIEW_STATUS[r.status]?.tone ?? "outline"}>{REVIEW_STATUS[r.status]?.label ?? r.status}</Badge> },
+            { key: "status", sortKey: "Status", header: "Trạng thái", cell: (r) => <Badge variant={REVIEW_STATUS[r.status]?.tone ?? "outline"}>{REVIEW_STATUS[r.status]?.label ?? r.status}</Badge> },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,

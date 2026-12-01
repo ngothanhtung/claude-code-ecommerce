@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, ExternalLinkIcon, LanguagesIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { ExternalLinkIcon, LanguagesIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
-import { Link, useNavigate, useParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { formatDate, slugify } from "@/lib/format"
@@ -11,9 +11,9 @@ import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { RichTextEditor } from "@/components/rich-text-editor"
+import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 
 type PageRow = { id: number; name: string; slug: string; createdOn: string; isPublished: boolean }
 type PageForm = { id: number; name: string; slug: string; metaTitle: string | null; metaKeywords: string | null; metaDescription: string | null; body: string; isPublished: boolean }
@@ -50,9 +50,9 @@ export function PageListPage() {
           getRowKey={(p) => p.id}
           empty={<EmptyState title="Chưa có trang nào" action={<Button render={<Link to="/pages/new" />}>Thêm trang</Button>} />}
           columns={[
-            { key: "name", header: "Tiêu đề", cell: (p) => <Link to={`/pages/${p.id}`} className="font-medium hover:text-primary hover:underline">{p.name}</Link> },
+            { key: "name", sortValue: (p) => p.name, header: "Tiêu đề", cell: (p) => <Link to={`/pages/${p.id}`} className="font-medium hover:text-primary hover:underline">{p.name}</Link> },
             {
-              key: "slug",
+              key: "slug", sortValue: (p) => p.slug,
               header: "Đường dẫn",
               cell: (p) => (
                 <a href={`/${p.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary">
@@ -60,8 +60,8 @@ export function PageListPage() {
                 </a>
               ),
             },
-            { key: "status", header: "Trạng thái", cell: (p) => (p.isPublished ? <Badge>Đã đăng</Badge> : <Badge variant="outline">Bản nháp</Badge>) },
-            { key: "created", header: "Ngày tạo", className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
+            { key: "status", sortValue: (p) => p.isPublished, header: "Trạng thái", cell: (p) => (p.isPublished ? <Badge>Đã đăng</Badge> : <Badge variant="outline">Bản nháp</Badge>) },
+            { key: "created", sortValue: (p) => p.createdOn, header: "Ngày tạo", className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,
@@ -97,7 +97,7 @@ const EMPTY: PageForm = { id: 0, name: "", slug: "", metaTitle: null, metaKeywor
 export function PageFormPage() {
   const { id } = useParams()
   const isNew = !id || id === "new"
-  const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ["page", id], queryFn: () => api<PageForm>(`/api/pages/${id}`), enabled: !isNew })
   const [form, setForm] = useState<PageForm>(EMPTY)
@@ -116,7 +116,7 @@ export function PageFormPage() {
       toast.success(isNew ? `Đã thêm trang “${form.name}”` : `Đã lưu trang “${form.name}”`)
       queryClient.invalidateQueries({ queryKey: ["pages"] })
       queryClient.invalidateQueries({ queryKey: ["page", id] })
-      navigate("/pages")
+      close()
     },
   })
 
@@ -129,30 +129,24 @@ export function PageFormPage() {
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-
-  if (!isNew && detail.error) return <ErrorState error={detail.error} />
-  if (!isNew && !detail.data) return <Skeleton className="h-64 w-full" />
+  if (!isNew && !detail.data) return <DialogLoading title="Sửa trang" error={detail.error} />
 
   return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader
-        title={isNew ? "Thêm trang" : form.name}
-        actions={
+    <DialogForm
+      title={isNew ? "Thêm trang" : form.name}
+      onSubmit={submit}
+      submitting={save.isPending}
+      submitLabel={isNew ? "Thêm trang" : "Lưu thay đổi"}
+      extra={
           <>
-            <Button variant="outline" render={<Link to="/pages" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
             {!isNew ? (
               <Button variant="outline" render={<Link to={`/translations/page/${form.id}`} />}>
                 <LanguagesIcon aria-hidden /> Bản dịch
               </Button>
             ) : null}
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Thêm trang" : "Lưu thay đổi"}
-            </Button>
           </>
         }
-      />
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Section title="Nội dung">
           <Field label="Tiêu đề" htmlFor="name" required error={errors.name}>
@@ -195,6 +189,6 @@ export function PageFormPage() {
           </Section>
         </div>
       </div>
-    </form>
+    </DialogForm>
   )
 }

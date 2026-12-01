@@ -1,8 +1,26 @@
-import { cn } from "@/lib/utils"
 import { AlertTriangleIcon, InboxIcon } from "lucide-react"
-import type { ReactNode } from "react"
-import { Label } from "@/components/ui/label"
+import { useId, type CSSProperties, type ReactNode } from "react"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import {
+  Field as UiField,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field"
+import { useInDialog } from "@/components/form-dialog"
 import { Switch } from "@/components/ui/switch"
+
+/*
+  Thin app wrappers over the original shadcn/ui components (Empty, Alert, Field, Card).
+  They only fix the props the admin uses everywhere; all markup and styling come from components/ui.
+*/
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
@@ -16,27 +34,29 @@ export function PageHeader({ title, description, actions }: { title: string; des
   )
 }
 
-export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+export function EmptyState({ title, description, action, className }: { title: string; description?: string; action?: ReactNode; className?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-      <InboxIcon className="size-8 text-muted-foreground" aria-hidden />
-      <p className="font-medium">{title}</p>
-      {description ? <p className="max-w-[48ch] text-sm text-muted-foreground">{description}</p> : null}
-      {action ? <div className="mt-2">{action}</div> : null}
-    </div>
+    <Empty className={className}>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <InboxIcon />
+        </EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        {description ? <EmptyDescription>{description}</EmptyDescription> : null}
+      </EmptyHeader>
+      {action ? <EmptyContent>{action}</EmptyContent> : null}
+    </Empty>
   )
 }
 
 export function ErrorState({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : "Không tải được dữ liệu."
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-      <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <div>
-        <p className="font-medium">Không tải được dữ liệu</p>
-        <p>{message}</p>
-      </div>
-    </div>
+    <Alert variant="destructive">
+      <AlertTriangleIcon />
+      <AlertTitle>Không tải được dữ liệu</AlertTitle>
+      <AlertDescription>{message}</AlertDescription>
+    </Alert>
   )
 }
 
@@ -58,23 +78,43 @@ export function Field({
   children: ReactNode
 }) {
   return (
-    <div className={cn("grid gap-1.5", className)}>
-      <Label htmlFor={htmlFor}>
+    <UiField data-invalid={error ? true : undefined} className={className}>
+      <FieldLabel htmlFor={htmlFor}>
         {label}
-        {required ? <span className="text-destructive" aria-hidden> *</span> : null}
-      </Label>
+        {required ? <span className="text-destructive" aria-hidden>*</span> : null}
+      </FieldLabel>
       {children}
-      {error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      ) : null}
-    </div>
+      {error ? <FieldError>{error}</FieldError> : hint ? <FieldDescription>{hint}</FieldDescription> : null}
+    </UiField>
   )
 }
 
+/** Checkbox with its label (shadcn Field pattern: horizontal Field, Checkbox, then FieldLabel). */
+export function CheckboxField({
+  label,
+  checked,
+  onCheckedChange,
+  className,
+  style,
+}: {
+  label: ReactNode
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  className?: string
+  style?: CSSProperties
+}) {
+  const id = useId()
+  return (
+    <UiField orientation="horizontal" className={className} style={style}>
+      <Checkbox id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
+      <FieldLabel htmlFor={id} className="font-normal">
+        {label}
+      </FieldLabel>
+    </UiField>
+  )
+}
+
+/** shadcn "choice card": the whole bordered row is the label of the switch. */
 export function SwitchField({
   id,
   label,
@@ -89,24 +129,37 @@ export function SwitchField({
   onCheckedChange: (checked: boolean) => void
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
-      <div className="grid gap-0.5">
-        <Label htmlFor={id}>{label}</Label>
-        {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
-    </div>
+    <FieldLabel htmlFor={id}>
+      <UiField orientation="horizontal">
+        <FieldContent>
+          <FieldTitle>{label}</FieldTitle>
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+        </FieldContent>
+        <Switch id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
+      </UiField>
+    </FieldLabel>
   )
 }
 
+/** A titled block of a form: a Card on a page, a FieldSet inside a dialog form (shadcn forms pattern). */
 export function Section({ title, description, children, className }: { title: string; description?: string; children: ReactNode; className?: string }) {
+  const inDialog = useInDialog()
+  if (inDialog) {
+    return (
+      <FieldSet className={className}>
+        <FieldLegend>{title}</FieldLegend>
+        {description ? <FieldDescription>{description}</FieldDescription> : null}
+        <div className="grid gap-4">{children}</div>
+      </FieldSet>
+    )
+  }
   return (
-    <section className={cn("rounded-xl border bg-card p-5", className)}>
-      <div className="mb-4">
-        <h2 className="font-semibold">{title}</h2>
-        {description ? <p className="mt-0.5 text-sm text-muted-foreground">{description}</p> : null}
-      </div>
-      <div className="grid gap-4">{children}</div>
-    </section>
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        {description ? <CardDescription>{description}</CardDescription> : null}
+      </CardHeader>
+      <CardContent className="grid gap-4">{children}</CardContent>
+    </Card>
   )
 }

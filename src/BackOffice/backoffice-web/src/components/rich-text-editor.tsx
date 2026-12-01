@@ -26,10 +26,14 @@ import {
   Undo2Icon,
   UnlinkIcon,
 } from "lucide-react"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from "react"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { InputGroupTextarea } from "@/components/ui/input-group"
+import { Separator } from "@/components/ui/separator"
+import { Toggle } from "@/components/ui/toggle"
 
 /**
  * WYSIWYG editor for product descriptions, CMS pages, news and HTML widgets.
@@ -60,6 +64,10 @@ async function uploadImage(file: File) {
   return api<string>("/api/common/upload", { method: "POST", form })
 }
 
+/**
+ * Formatting buttons are shadcn Toggles (pressed = active mark/block); one-shot actions
+ * (undo, insert image…) are ghost icon Buttons. mousedown is cancelled so the editor keeps its selection.
+ */
 function ToolButton({
   label,
   active,
@@ -73,27 +81,23 @@ function ToolButton({
   onClick: () => void
   children: ReactNode
 }) {
+  const keepSelection = (e: MouseEvent<HTMLElement>) => e.preventDefault()
+  if (active === undefined) {
+    return (
+      <Button type="button" variant="ghost" size="icon-sm" title={label} aria-label={label} disabled={disabled} onMouseDown={keepSelection} onClick={onClick}>
+        {children}
+      </Button>
+    )
+  }
   return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      aria-pressed={active}
-      disabled={disabled}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
-      className={cn(
-        "grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4",
-        active && "bg-primary/10 text-primary"
-      )}
-    >
+    <Toggle size="sm" title={label} aria-label={label} pressed={active} disabled={disabled} onMouseDown={keepSelection} onPressedChange={() => onClick()}>
       {children}
-    </button>
+    </Toggle>
   )
 }
 
 function Divider() {
-  return <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+  return <Separator orientation="vertical" className="mx-1 h-5" />
 }
 
 function Toolbar({ editor, sourceMode, onToggleSource }: { editor: Editor; sourceMode: boolean; onToggleSource: () => void }) {
@@ -320,9 +324,9 @@ export function RichTextEditor({
     >
       <Toolbar editor={editor} sourceMode={sourceMode} onToggleSource={toggleSource} />
       {sourceMode ? (
-        <textarea
+        <InputGroupTextarea
           aria-label="Mã HTML"
-          className="block w-full resize-y bg-muted/20 px-4 py-3 font-mono text-xs outline-none"
+          className="resize-y px-4 py-3 font-mono text-xs"
           style={{ minHeight }}
           value={source}
           spellCheck={false}

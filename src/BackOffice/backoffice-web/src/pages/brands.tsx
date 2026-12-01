@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { dialogHeaderBar } from "@/lib/dialog"
 
 type Brand = { id: number; name: string; slug: string; isPublished: boolean }
 
@@ -47,7 +48,7 @@ function BrandDialog({ brand, open, onOpenChange }: { brand: Brand | null; open:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <form onSubmit={submit} noValidate className="grid gap-4">
-          <DialogHeader>
+          <DialogHeader className={dialogHeaderBar}>
             <DialogTitle>{brand ? "Sửa nhà vườn / thương hiệu" : "Thêm nhà vườn / thương hiệu"}</DialogTitle>
             <DialogDescription>Khách có thể lọc sản phẩm theo nhà vườn trên trang danh mục.</DialogDescription>
           </DialogHeader>
@@ -127,9 +128,9 @@ export default function BrandsPage() {
           getRowKey={(b) => b.id}
           empty={<EmptyState title="Chưa có nhà vườn nào" action={<Button onClick={() => openDialog(null)}>Thêm mới</Button>} />}
           columns={[
-            { key: "name", header: "Tên", cell: (b) => <span className="font-medium">{b.name}</span> },
-            { key: "slug", header: "Đường dẫn", className: "text-muted-foreground", cell: (b) => `/${b.slug}` },
-            { key: "status", header: "Trạng thái", cell: (b) => (b.isPublished ? <Badge>Đang hiển thị</Badge> : <Badge variant="outline">Đang ẩn</Badge>) },
+            { key: "name", sortValue: (b) => b.name, header: "Tên", cell: (b) => <span className="font-medium">{b.name}</span> },
+            { key: "slug", sortValue: (b) => b.slug, header: "Đường dẫn", className: "text-muted-foreground", cell: (b) => `/${b.slug}` },
+            { key: "status", sortValue: (b) => b.isPublished, header: "Trạng thái", cell: (b) => (b.isPublished ? <Badge>Đang hiển thị</Badge> : <Badge variant="outline">Đang ẩn</Badge>) },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,

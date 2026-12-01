@@ -1,17 +1,21 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
 import { slugify, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable } from "@/components/data-table"
+import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
+import { FieldGroup } from "@/components/ui/field"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
+import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
+import { usePageSize } from "@/lib/ui-store"
 
 /* ---------- Clone ---------- */
 
@@ -35,31 +39,26 @@ export function ProductClonePage() {
     mutationFn: () => api<{ id: number }>("/api/product-clone", { method: "POST", json: { id: Number(id), name, slug } }),
     onSuccess: (result) => {
       toast.success(`Đã tạo bản sao “${name}”`)
-      navigate(`/products/${result.id}`)
+      // Continue in the new product's edit dialog; Back then returns to where the clone was started.
+      navigate(`/products/${result.id}`, { replace: true })
     },
   })
 
-  if (source.error) return <ErrorState error={source.error} />
-  if (!source.data) return <Skeleton className="h-48 w-full" />
+  if (!source.data) return <DialogLoading title="Nhân bản sản phẩm" error={source.error} />
 
   return (
-    <form
+    <DialogForm
+      title="Nhân bản sản phẩm"
+      description={`Tạo sản phẩm mới từ “${source.data.name}”, giữ nguyên giá, mô tả, danh mục, thuộc tính và biến thể. Ảnh không được sao chép.`}
       onSubmit={(e) => {
         e.preventDefault()
         if (name.trim() && slug.trim()) clone.mutate()
       }}
-      className="max-w-2xl"
+      submitting={clone.isPending}
+      submitLabel="Tạo bản sao"
+      submitDisabled={!name.trim() || !slug.trim()}
     >
-      <PageHeader
-        title="Nhân bản sản phẩm"
-        description={`Tạo sản phẩm mới từ “${source.data.name}”, giữ nguyên giá, mô tả, danh mục, thuộc tính và biến thể. Ảnh không được sao chép.`}
-        actions={
-          <Button variant="outline" render={<Link to={`/products/${id}`} />}>
-            <ArrowLeftIcon aria-hidden /> Quay lại
-          </Button>
-        }
-      />
-      <Section title="Sản phẩm mới">
+      <FieldGroup>
         <Field label="Tên" htmlFor="clone-name" required>
           <Input
             id="clone-name"
@@ -80,13 +79,8 @@ export function ProductClonePage() {
             }}
           />
         </Field>
-        <div>
-          <Button type="submit" disabled={clone.isPending || !name.trim() || !slug.trim()}>
-            {clone.isPending ? "Đang tạo…" : "Tạo bản sao"}
-          </Button>
-        </div>
-      </Section>
-    </form>
+      </FieldGroup>
+    </DialogForm>
   )
 }
 
@@ -102,9 +96,11 @@ export function ProductPricesPage() {
   const [term, setTerm] = useState("")
   const [search, setSearch] = useState("")
   const [edits, setEdits] = useState<Record<number, PriceEdit>>({})
+  const [sort, setSort] = useUrlSort(undefined, () => setPage(1))
+  const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["product-prices", page, search],
-    queryFn: () => fetchGrid<PriceRow>("/api/product-prices/grid", { page, pageSize: 20, search: { ProductName: search } }),
+    queryKey: ["product-prices", page, pageSize, sort, search],
+    queryFn: () => fetchGrid<PriceRow>("/api/product-prices/grid", { page, pageSize, sort, search: { ProductName: search } }),
     placeholderData: keepPreviousData,
   })
   const changed = Object.entries(edits).filter(([, e]) => e.newPrice !== undefined || e.newOldPrice !== undefined)
@@ -146,10 +142,12 @@ export function ProductPricesPage() {
           setSearch(term.trim())
         }}
       >
-        <div className="relative w-full max-w-sm">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Tìm sản phẩm" placeholder="Tìm theo tên…" className="pl-8" value={term} onChange={(e) => setTerm(e.target.value)} />
-        </div>
+        <InputGroup className="w-full max-w-sm">
+          <InputGroupInput aria-label="Tìm sản phẩm" placeholder="Tìm theo tên…" value={term} onChange={(e) => setTerm(e.target.value)} />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
         <Button type="submit" variant="secondary">
           Tìm
         </Button>
@@ -159,6 +157,8 @@ export function ProductPricesPage() {
       ) : (
         <DataTable
           caption="Giá sản phẩm"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -169,7 +169,7 @@ export function ProductPricesPage() {
           onPageChange={setPage}
           columns={[
             {
-              key: "name",
+              key: "name", sortKey: "Name",
               header: "Sản phẩm",
               cell: (r) => (
                 <div>
@@ -180,7 +180,7 @@ export function ProductPricesPage() {
                 </div>
               ),
             },
-            { key: "price", header: "Giá hiện tại", cell: (r) => money(r.price) },
+            { key: "price", sortKey: "Price", header: "Giá hiện tại", cell: (r) => money(r.price) },
             {
               key: "newPrice",
               header: "Giá mới",
@@ -196,7 +196,7 @@ export function ProductPricesPage() {
                 />
               ),
             },
-            { key: "old", header: "Giá gốc hiện tại", cell: (r) => money(r.oldPrice) },
+            { key: "old", sortKey: "OldPrice", header: "Giá gốc hiện tại", cell: (r) => money(r.oldPrice) },
             {
               key: "newOld",
               header: "Giá gốc mới",
@@ -256,7 +256,7 @@ export function ProductTemplateListPage() {
           getRowKey={(t) => t.id}
           empty={<EmptyState title="Chưa có mẫu nào" action={<Button render={<Link to="/product-templates/new" />}>Thêm mẫu</Button>} />}
           columns={[
-            { key: "name", header: "Tên mẫu", cell: (t) => <span className="font-medium">{t.name}</span> },
+            { key: "name", sortValue: (t) => t.name, header: "Tên mẫu", cell: (t) => <span className="font-medium">{t.name}</span> },
             {
               key: "actions",
               header: <span className="sr-only">Thao tác</span>,
@@ -290,7 +290,7 @@ export function ProductTemplateListPage() {
 export function ProductTemplateFormPage() {
   const { id } = useParams()
   const isNew = !id || id === "new"
-  const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ["product-templates", id], queryFn: () => api<{ id: number; name: string; attributes: Attr[] }>(`/api/product-templates/${id}`), enabled: !isNew })
   const attrs = useQuery({ queryKey: ["product-attributes"], queryFn: () => api<Attr[]>("/api/product-attributes") })
@@ -314,55 +314,44 @@ export function ProductTemplateFormPage() {
     onSuccess: () => {
       toast.success(isNew ? `Đã thêm mẫu “${name}”` : `Đã lưu mẫu “${name}”`)
       queryClient.invalidateQueries({ queryKey: ["product-templates"] })
-      navigate("/product-templates")
+      close()
     },
   })
-
-  if (!isNew && detail.error) return <ErrorState error={detail.error} />
-  if (!isNew && !detail.data) return <Skeleton className="h-48 w-full" />
+  if (!isNew && !detail.data) return <DialogLoading title="Sửa mẫu sản phẩm" error={detail.error} />
   const available = (attrs.data ?? []).filter((a) => !selected.some((s) => s.id === a.id))
 
   return (
-    <form
+    <DialogForm
+      title={isNew ? "Thêm mẫu sản phẩm" : name}
       onSubmit={(e) => {
         e.preventDefault()
         if (!name.trim()) return setError("Nhập tên mẫu.")
         save.mutate()
       }}
-      noValidate
-      className="max-w-3xl"
+      submitting={save.isPending}
+      submitLabel={isNew ? "Thêm" : "Lưu thay đổi"}
     >
-      <PageHeader
-        title={isNew ? "Thêm mẫu sản phẩm" : name}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/product-templates" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Thêm" : "Lưu thay đổi"}
-            </Button>
-          </>
-        }
-      />
       <Section title="Mẫu">
         <Field label="Tên mẫu" htmlFor="tpl-name" required error={error}>
           <Input id="tpl-name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label="Thuộc tính trong mẫu">
-          <ul className="grid gap-1.5">
+          <ItemGroup>
             {selected.map((a) => (
-              <li key={a.id} className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm">
-                <span>
-                  <span className="font-medium">{a.name}</span> <span className="text-muted-foreground">({a.groupName})</span>
-                </span>
-                <Button type="button" variant="ghost" size="icon-xs" aria-label={`Bỏ ${a.name}`} onClick={() => setSelected(selected.filter((s) => s.id !== a.id))}>
+              <Item key={a.id} variant="outline" size="sm" role="listitem">
+                <ItemContent>
+                  <ItemTitle>{a.name}</ItemTitle>
+                  <ItemDescription>{a.groupName}</ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button type="button" variant="ghost" size="icon-xs" aria-label={`Bỏ ${a.name}`} onClick={() => setSelected(selected.filter((s) => s.id !== a.id))}>
                   <Trash2Icon />
                 </Button>
-              </li>
+                </ItemActions>
+              </Item>
             ))}
             {selected.length === 0 ? <li className="text-sm text-muted-foreground">Chưa có thuộc tính.</li> : null}
-          </ul>
+          </ItemGroup>
           <div className="mt-2 flex gap-2">
             <NativeSelect aria-label="Chọn thuộc tính" className="w-64" value={adding} onChange={(e) => setAdding(e.target.value)}>
               <NativeSelectOption value="">{attrs.data?.length === 0 ? "Chưa tạo thuộc tính nào" : "— Chọn thuộc tính —"}</NativeSelectOption>
@@ -388,6 +377,6 @@ export function ProductTemplateFormPage() {
           </div>
         </Field>
       </Section>
-    </form>
+    </DialogForm>
   )
 }

@@ -1,24 +1,29 @@
 import type { RowData } from "@tanstack/react-table"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { Link, useNavigate, useParams, type Params } from "react-router"
+import { useParams, type Params } from "react-router"
 import { toast } from "sonner"
 import { api, ApiError, fetchGrid, type GridResult } from "@/lib/api"
 import { slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable, type Column } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { DataTable, type Column, useUrlSort } from "@/components/data-table"
+import { EmptyState, ErrorState, Field, PageHeader, SwitchField } from "@/components/common"
+import { cn } from "cn"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FieldDescription, FieldGroup as UiFieldGroup, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { dialogHeaderBar } from "@/lib/dialog"
+import { usePageSize } from "@/lib/ui-store"
 
 /*
  * Config-driven list + form screens for the many small admin entities (tax classes, vendors,
@@ -77,9 +82,6 @@ export type ResourceConfig<Row = Record<string, unknown>> = {
   fromModel?: (model: Record<string, unknown>) => FormState
   toPayload?: (form: FormState, params: Params) => unknown
   validate?: (form: FormState) => Record<string, string>
-  form: "dialog" | "page"
-  /** Base path used for links (defaults to `/${path}`), for nested resources like /countries/VN/states. */
-  basePath?: (params: Params) => string
   headerExtra?: (params: Params) => ReactNode
   rowActions?: (row: Row, params: Params) => ReactNode
   deleteDescription?: string
@@ -300,59 +302,34 @@ function useResourceForm<Row>(config: ResourceConfig<Row>, id: string | undefine
   return { isNew, detail, form, setForm, errors, save, submit }
 }
 
-export function ResourceFormPage<Row>({ config }: { config: ResourceConfig<Row> }) {
-  const params = useParams()
-  const navigate = useNavigate()
-  const id = params.id === "new" ? undefined : params.id
-  const base = config.basePath?.(params) ?? `/${config.path}`
-  const { isNew, detail, form, setForm, errors, save, submit } = useResourceForm(config, id, params, () => navigate(base))
-
-  if (!isNew && detail.error) return <ErrorState error={detail.error} />
-  if (!isNew && !detail.data) return <Skeleton className="h-64 w-full" />
-
-  const title = isNew ? `Thêm ${config.singular}` : String(form.name ?? form.title ?? config.title)
-  return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader
-        title={title}
-        description={config.title}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to={base} />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Thêm" : "Lưu thay đổi"}
-            </Button>
-          </>
-        }
-      />
-      <div className="grid gap-6 xl:grid-cols-2">
-        {config.groups.map((group) => (
-          <Section key={group.title} title={group.title} description={group.description} className={config.groups.length === 1 ? "xl:col-span-2" : undefined}>
-            <FieldGrid fields={group.fields} form={form} setForm={setForm} params={params} errors={errors} />
-          </Section>
-        ))}
-      </div>
-    </form>
-  )
-}
-
 function ResourceDialog<Row>({ config, id, params, onClose }: { config: ResourceConfig<Row>; id: string | undefined; params: Params; onClose: () => void }) {
   const { isNew, detail, form, setForm, errors, save, submit } = useResourceForm(config, id, params, onClose)
+  const grouped = config.groups.length > 1
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        <form onSubmit={submit} noValidate className="grid gap-4">
-          <DialogHeader>
+      <DialogContent className={cn("max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]", grouped ? "sm:max-w-3xl" : "sm:max-w-lg")}>
+        <form onSubmit={submit} noValidate className="contents">
+          <DialogHeader className={dialogHeaderBar}>
             <DialogTitle>{isNew ? `Thêm ${config.singular}` : `Sửa ${config.singular}`}</DialogTitle>
             {config.description ? <DialogDescription>{config.description}</DialogDescription> : null}
           </DialogHeader>
-          {!isNew && !detail.data ? (
-            detail.error ? <ErrorState error={detail.error} /> : <Skeleton className="h-32 w-full" />
-          ) : (
-            config.groups.map((g) => <FieldGrid key={g.title} fields={g.fields} form={form} setForm={setForm} params={params} errors={errors} />)
-          )}
+          <div className="-mx-4 min-h-0 overflow-y-auto px-4 py-1">
+            {!isNew && !detail.data ? (
+              detail.error ? <ErrorState error={detail.error} /> : <Skeleton className="h-32 w-full" />
+            ) : grouped ? (
+              <UiFieldGroup>
+                {config.groups.map((g) => (
+                  <FieldSet key={g.title}>
+                    <FieldLegend>{g.title}</FieldLegend>
+                    {g.description ? <FieldDescription>{g.description}</FieldDescription> : null}
+                    <FieldGrid fields={g.fields} form={form} setForm={setForm} params={params} errors={errors} />
+                  </FieldSet>
+                ))}
+              </UiFieldGroup>
+            ) : (
+              config.groups.map((g) => <FieldGrid key={g.title} fields={g.fields} form={form} setForm={setForm} params={params} errors={errors} />)
+            )}
+          </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               Huỷ
@@ -367,24 +344,25 @@ function ResourceDialog<Row>({ config, id, params, onClose }: { config: Resource
   )
 }
 
-const PAGE_SIZE = 20
 
 export function ResourceListPage<Row extends RowData>({ config }: { config: ResourceConfig<Row> }) {
   const params = useParams()
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [term, setTerm] = useState("")
   const [submitted, setSubmitted] = useState("")
   const [dialog, setDialog] = useState<{ id?: string } | null>(null)
-  const base = config.basePath?.(params) ?? `/${config.path}`
   const rowId = (row: Row) => String(config.rowId ? config.rowId(row) : (row as Record<string, unknown>).id)
 
+  const pageSize = usePageSize()
+  // Grid resources sort on the server (column sortKey, ?sort= in the URL); plain lists sort in the browser (sortValue).
+  const [sort, setSort] = useUrlSort(undefined, () => setPage(1))
+
   const query = useQuery({
-    queryKey: [config.path, "list", params, config.grid ? { page, submitted } : null],
+    queryKey: [config.path, "list", params, config.grid ? { page, pageSize, sort, submitted } : null],
     queryFn: async (): Promise<GridResult<Row>> => {
       if (config.grid) {
-        return fetchGrid<Row>(config.list(params), { page, pageSize: PAGE_SIZE, search: config.search && submitted ? { [config.search]: submitted } : {} })
+        return fetchGrid<Row>(config.list(params), { page, pageSize, sort, search: config.search && submitted ? { [config.search]: submitted } : {} })
       }
       const items = await api<Row[]>(config.list(params))
       return { items, totalRecord: items.length, numberOfPages: 1 }
@@ -408,8 +386,8 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
     },
   })
 
-  const openCreate = () => (config.form === "dialog" ? setDialog({}) : navigate(`${base}/new`))
-  const openEdit = (row: Row) => (config.form === "dialog" ? setDialog({ id: rowId(row) }) : navigate(`${base}/${rowId(row)}`))
+  const openCreate = () => setDialog({})
+  const openEdit = (row: Row) => setDialog({ id: rowId(row) })
 
   const columns: Column<Row>[] = [
     ...config.columns,
@@ -469,10 +447,12 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
           }}
           role="search"
         >
-          <div className="relative w-full max-w-sm">
-            <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input aria-label={`Tìm ${config.singular}`} placeholder="Tìm theo tên…" className="pl-8" value={term} onChange={(e) => setTerm(e.target.value)} />
-          </div>
+          <InputGroup className="w-full max-w-sm">
+            <InputGroupInput aria-label={`Tìm ${config.singular}`} placeholder="Tìm theo tên…" value={term} onChange={(e) => setTerm(e.target.value)} />
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+          </InputGroup>
           <Button type="submit" variant="secondary">
             Tìm
           </Button>
@@ -497,6 +477,8 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
           onPageChange={setPage}
+          sort={config.grid ? sort : undefined}
+          onSortChange={config.grid ? setSort : undefined}
         />
       )}
       {dialog ? <ResourceDialog key={dialog.id ?? "new"} config={config} id={dialog.id} params={params} onClose={() => setDialog(null)} /> : null}

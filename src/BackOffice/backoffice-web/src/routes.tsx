@@ -1,9 +1,10 @@
-import { lazy, Suspense, type ComponentType } from "react"
-import type { RouteObject } from "react-router"
+import { lazy, Suspense, useState, type ComponentType, type ReactNode } from "react"
+import { Route, Routes, useLocation, useOutlet, useResolvedPath, type RouteObject } from "react-router"
 import { AppLayout } from "@/components/layout"
 import { RequireSession } from "@/lib/session"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ResourceFormPage, ResourceListPage, type ResourceConfig } from "@/components/resource"
+import { RouteDialog } from "@/components/form-dialog"
+import { ResourceListPage, type ResourceConfig } from "@/components/resource"
 import { RESOURCES, states } from "@/resources"
 
 function page(load: () => Promise<{ default: ComponentType }>) {
@@ -19,10 +20,43 @@ const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, 
   page(() => load().then((m) => ({ default: m[name] })))
 
 function resourceRoutes(config: ResourceConfig, base = config.path): RouteObject[] {
-  const routes: RouteObject[] = [{ path: base, element: <ResourceListPage config={config} /> }]
-  if (config.form === "page") routes.push({ path: `${base}/:id`, element: <ResourceFormPage config={config} /> })
-  return routes
+  return [{ path: base, element: <ResourceListPage config={config} /> }]
 }
+
+/**
+ * A list page whose add/edit screens are child routes shown as dialogs (React Router "background location"
+ * pattern): while a dialog is open the list keeps rendering against its last own URL, so its page, filters
+ * and sort (kept in the query string) stay put behind the dialog.
+ */
+function ListWithDialogs({ children }: { children: ReactNode }) {
+  const location = useLocation()
+  const outlet = useOutlet()
+  const listPath = useResolvedPath(".").pathname
+  const [saved, setSaved] = useState(location)
+  if (!outlet && saved !== location) setSaved(location)
+  // The saved location only counts if it is this list's own URL: the element is reused across list routes,
+  // and a dialog opened from a direct link has no list URL yet (then the list shows its defaults).
+  const listLocation = !outlet ? location : saved.pathname === listPath ? saved : { ...location, pathname: listPath, search: "", hash: "" }
+  return (
+    <>
+      <Routes location={listLocation}>
+        <Route path="*" element={children} />
+      </Routes>
+      {outlet}
+    </>
+  )
+}
+
+const withDialogs = (list: ReactNode, children: RouteObject[]) => ({ element: <ListWithDialogs>{list}</ListWithDialogs>, children })
+const dialog = (path: string, element: ReactNode, options: { size?: "md" | "lg" | "xl" | "full"; up?: number; children?: RouteObject[] } = {}): RouteObject => ({
+  path,
+  element: (
+    <RouteDialog size={options.size ?? "xl"} up={options.up ?? 1}>
+      {element}
+    </RouteDialog>
+  ),
+  children: options.children,
+})
 
 const content = () => import("@/pages/content")
 const sales = () => import("@/pages/sales")
@@ -47,63 +81,78 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: page(() => import("@/pages/dashboard")) },
-      { path: "products", element: page(() => import("@/pages/products/list")) },
-      { path: "products/new", element: page(() => import("@/pages/products/form")) },
-      { path: "products/:id", element: page(() => import("@/pages/products/form")) },
-      { path: "categories", element: named(() => import("@/pages/categories"), "CategoryListPage") },
-      { path: "categories/new", element: named(() => import("@/pages/categories"), "CategoryFormPage") },
-      { path: "categories/:id", element: named(() => import("@/pages/categories"), "CategoryFormPage") },
+      {
+        path: "products",
+        ...withDialogs(page(() => import("@/pages/products/list")), [
+          dialog("new", page(() => import("@/pages/products/form")), { size: "full" }),
+          dialog(":id", page(() => import("@/pages/products/form")), { size: "full" }),
+          dialog(":id/clone", named(catalog, "ProductClonePage"), { size: "md", up: 2 }),
+        ]),
+      },
+      {
+        path: "categories",
+        ...withDialogs(named(() => import("@/pages/categories"), "CategoryListPage"), [
+          dialog("new", named(() => import("@/pages/categories"), "CategoryFormPage"), { size: "full" }),
+          dialog(":id", named(() => import("@/pages/categories"), "CategoryFormPage"), { size: "full" }),
+        ]),
+      },
       { path: "brands", element: page(() => import("@/pages/brands")) },
-      { path: "orders", element: named(() => import("@/pages/orders"), "OrderListPage") },
-      { path: "orders/:id", element: named(() => import("@/pages/orders"), "OrderDetailPage") },
-      { path: "customers", element: named(() => import("@/pages/customers"), "CustomerListPage") },
-      { path: "customers/new", element: named(() => import("@/pages/customers"), "CustomerFormPage") },
-      { path: "customers/:id", element: named(() => import("@/pages/customers"), "CustomerFormPage") },
+      {
+        path: "orders",
+        ...withDialogs(named(() => import("@/pages/orders"), "OrderListPage"), [
+          dialog("new", named(sales, "OrderCreatePage"), { size: "full" }),
+          // Order detail is a dialog; creating a shipment opens a nested dialog on top of it.
+          dialog(":id", named(() => import("@/pages/orders"), "OrderDetailPage"), { size: "full", children: [dialog("ship", named(sales, "ShipmentCreatePage"))] }),
+        ]),
+      },
+      {
+        path: "customers",
+        ...withDialogs(named(() => import("@/pages/customers"), "CustomerListPage"), [
+          dialog("new", named(() => import("@/pages/customers"), "CustomerFormPage")),
+          dialog(":id", named(() => import("@/pages/customers"), "CustomerFormPage")),
+        ]),
+      },
       { path: "reviews", element: page(() => import("@/pages/reviews")) },
-      { path: "pages", element: named(() => import("@/pages/cms-pages"), "PageListPage") },
-      { path: "pages/new", element: named(() => import("@/pages/cms-pages"), "PageFormPage") },
-      { path: "pages/:id", element: named(() => import("@/pages/cms-pages"), "PageFormPage") },
-      { path: "inventory", element: page(() => import("@/pages/inventory")) },
+      {
+        path: "pages",
+        ...withDialogs(named(() => import("@/pages/cms-pages"), "PageListPage"), [
+          dialog("new", named(() => import("@/pages/cms-pages"), "PageFormPage"), { size: "full" }),
+          dialog(":id", named(() => import("@/pages/cms-pages"), "PageFormPage"), { size: "full" }),
+        ]),
+      },
+      {
+        path: "inventory",
+        ...withDialogs(page(() => import("@/pages/inventory")), [dialog("history/:warehouseId/:productId", named(system, "StockHistoryPage"), { size: "lg", up: 3 })]),
+      },
       { path: "themes", element: page(() => import("@/pages/themes")) },
       { path: "settings", element: page(() => import("@/pages/settings")) },
       { path: "sample-data", element: page(() => import("@/pages/sample-data")) },
 
       // Catalog
-      { path: "products/:id/clone", element: named(catalog, "ProductClonePage") },
       { path: "product-prices", element: named(catalog, "ProductPricesPage") },
-      { path: "product-templates", element: named(catalog, "ProductTemplateListPage") },
-      { path: "product-templates/:id", element: named(catalog, "ProductTemplateFormPage") },
+      { path: "product-templates", ...withDialogs(named(catalog, "ProductTemplateListPage"), [dialog(":id", named(catalog, "ProductTemplateFormPage"), { size: "lg" })]) },
       { path: "translations/:type/:id", element: page(() => import("@/pages/translations")) },
 
       // Sales
-      { path: "orders/new", element: named(sales, "OrderCreatePage") },
-      { path: "orders/:orderId/ship", element: named(sales, "ShipmentCreatePage") },
-      { path: "shipments", element: named(sales, "ShipmentListPage") },
-      { path: "shipments/:id", element: named(sales, "ShipmentDetailPage") },
-      { path: "cart-rules", element: named(sales, "CartRuleListPage") },
-      { path: "cart-rules/:id", element: named(sales, "CartRuleFormPage") },
+      { path: "shipments", ...withDialogs(named(sales, "ShipmentListPage"), [dialog(":id", named(sales, "ShipmentDetailPage"))]) },
+      { path: "cart-rules", ...withDialogs(named(sales, "CartRuleListPage"), [dialog(":id", named(sales, "CartRuleFormPage"), { size: "full" })]) },
       { path: "cart-rule-usages", element: named(sales, "CartRuleUsagePage") },
 
       // Content
-      { path: "widgets", element: named(content, "WidgetListPage") },
-      { path: "widgets/:type/:id", element: named(content, "WidgetFormPage") },
-      { path: "menus", element: named(content, "MenuListPage") },
-      { path: "menus/:id", element: named(content, "MenuFormPage") },
-      { path: "news", element: named(content, "NewsListPage") },
-      { path: "news/:id", element: named(content, "NewsFormPage") },
+      { path: "widgets", ...withDialogs(named(content, "WidgetListPage"), [dialog(":type/:id", named(content, "WidgetFormPage"), { size: "full", up: 2 })]) },
+      { path: "menus", ...withDialogs(named(content, "MenuListPage"), [dialog(":id", named(content, "MenuFormPage"), { size: "full" })]) },
+      { path: "news", ...withDialogs(named(content, "NewsListPage"), [dialog(":id", named(content, "NewsFormPage"), { size: "full" })]) },
       { path: "comments", element: page(() => content().then((m) => ({ default: () => <m.ModerationPage kind="comments" /> }))) },
       { path: "review-replies", element: page(() => content().then((m) => ({ default: () => <m.ModerationPage kind="replies" /> }))) },
       { path: "contacts", element: named(content, "ContactListPage") },
       { path: "localization", element: named(content, "LocalizationPage") },
 
       // System
-      { path: "payments", element: named(system, "PaymentProvidersPage") },
-      { path: "payments/:provider", element: named(system, "PaymentConfigPage") },
+      { path: "payments", ...withDialogs(named(system, "PaymentProvidersPage"), [dialog(":provider", named(system, "PaymentConfigPage"), { size: "lg" })]) },
       { path: "shipping", element: named(system, "ShippingProvidersPage") },
       { path: "shipping/table-rate", element: named(system, "TableRatePage") },
       { path: "tax-rates/import", element: named(system, "TaxRateImportPage") },
       { path: "warehouses/:warehouseId/products", element: named(system, "WarehouseProductsPage") },
-      { path: "inventory/history/:warehouseId/:productId", element: named(system, "StockHistoryPage") },
 
       // Simple config-driven entities
       ...RESOURCES.flatMap((r) => resourceRoutes(r)),

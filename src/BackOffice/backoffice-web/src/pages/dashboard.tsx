@@ -9,6 +9,7 @@ import { DataTable } from "@/components/data-table"
 import { EmptyState, PageHeader, Section } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
 type OrderRow = { id: number; customerName: string; orderTotal: number; orderStatus: string; createdOn: string }
@@ -21,17 +22,20 @@ function useCount(key: string, path: string, search?: Record<string, unknown>, e
   })
 }
 
+/** Stat tile following the shadcn dashboard "section cards" pattern; the whole card links to the list. */
 function StatCard({ label, value, icon: Icon, to, hint }: { label: string; value: number | undefined; icon: typeof PackageIcon; to: string; hint?: string }) {
   return (
-    <Link to={to} className="group rounded-xl border bg-card p-5 transition-colors hover:border-primary/40 hover:bg-accent/40">
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>{label}</span>
-        <Icon className="size-4" aria-hidden />
-      </div>
-      <div className="mt-3 text-3xl font-semibold tabular-nums">
-        {value === undefined ? <Skeleton className="h-9 w-16" /> : value.toLocaleString("vi-VN")}
-      </div>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+    <Link to={to} className="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+      <Card className="h-full">
+        <CardHeader>
+          <CardDescription>{label}</CardDescription>
+          <CardTitle className="text-3xl tabular-nums">{value === undefined ? <Skeleton className="h-9 w-16" /> : value.toLocaleString("vi-VN")}</CardTitle>
+          <CardAction>
+            <Icon className="size-4 text-muted-foreground" aria-hidden />
+          </CardAction>
+        </CardHeader>
+        {hint ? <CardFooter className="text-sm text-muted-foreground">{hint}</CardFooter> : null}
+      </Card>
     </Link>
   )
 }

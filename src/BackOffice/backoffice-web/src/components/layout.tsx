@@ -35,7 +35,7 @@ import {
   WarehouseIcon,
   BlocksIcon,
 } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, type CSSProperties } from "react"
 import { Link, Outlet, useLocation } from "react-router"
 import { api } from "@/lib/api"
 import { useSession } from "@/lib/session"
@@ -180,7 +180,7 @@ function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="h-(--header-height) justify-center border-b">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link to="/" />}>
@@ -266,12 +266,13 @@ export function AppLayout() {
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen)
 
   return (
-    <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
+    // --header-height is shared by the top bar and the sidebar logo row so their bottom borders form one line.
+    <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen} style={{ "--header-height": "calc(var(--spacing) * 16)" } as CSSProperties}>
       <AppSidebar />
-      <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
+      <SidebarInset className="min-w-0">
+        <header className="sticky top-0 z-20 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
           <SidebarTrigger className="-ml-1" aria-label="Thu gọn hoặc mở thanh bên" />
-          <Separator orientation="vertical" className="mx-1 h-4" />
+          <Separator orientation="vertical" className="mx-2 h-4 data-vertical:self-auto" />
           <span className="mr-auto truncate text-sm font-medium">{currentTitle(location.pathname)}</span>
           <ThemeSwitcher />
           <a

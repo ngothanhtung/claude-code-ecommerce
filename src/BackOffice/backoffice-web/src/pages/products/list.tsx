@@ -11,8 +11,9 @@ import { EmptyState, ErrorState, PageHeader } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Switch } from "@/components/ui/switch"
+import { usePageSize } from "@/lib/ui-store"
 
 type ProductRow = {
   id: number
@@ -27,7 +28,6 @@ type ProductRow = {
   stockQuantity: number | null
 }
 
-const PAGE_SIZE = 20
 
 export default function ProductListPage() {
   const [params, setParams] = useSearchParams()
@@ -46,9 +46,11 @@ export default function ProductListPage() {
     IsVisibleIndividually: true,
   }
 
+  const pageSize = usePageSize()
+
   const query = useQuery({
-    queryKey: ["products", page, name, status, sort],
-    queryFn: () => fetchGrid<ProductRow>("/api/products/grid", { page, pageSize: PAGE_SIZE, search, sort }),
+    queryKey: ["products", page, pageSize, name, status, sort],
+    queryFn: () => fetchGrid<ProductRow>("/api/products/grid", { page, pageSize, search, sort }),
     placeholderData: keepPreviousData,
   })
 
@@ -97,10 +99,12 @@ export default function ProductListPage() {
           update({ q: draft.trim(), page: 1 })
         }}
       >
-        <div className="relative w-full max-w-sm">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Tìm theo tên sản phẩm" placeholder="Tìm theo tên…" className="pl-8" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        </div>
+        <InputGroup className="w-full max-w-sm">
+          <InputGroupInput aria-label="Tìm theo tên sản phẩm" placeholder="Tìm theo tên…" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
         <NativeSelect aria-label="Lọc theo trạng thái" className="w-44" value={status} onChange={(e) => update({ status: e.target.value, page: 1 })}>
           <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
           <NativeSelectOption value="published">Đang hiển thị</NativeSelectOption>
@@ -170,6 +174,7 @@ export default function ProductListPage() {
             { key: "created", sortKey: "CreatedOn", header: "Ngày tạo", className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
             {
               key: "published",
+              sortKey: "IsPublished",
               header: "Hiển thị",
               cell: (p) => (
                 <Switch

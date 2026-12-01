@@ -1,21 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, ImagePlusIcon, LanguagesIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { ImagePlusIcon, LanguagesIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-import { Link, useNavigate, useParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid, toFormData } from "@/lib/api"
 import { slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable } from "@/components/data-table"
+import { DataTable, type SortValue } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { Checkbox } from "@/components/ui/checkbox"
+import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
+import { usePageSize } from "@/lib/ui-store"
 
 type CategoryRow = { id: number; name: string; displayOrder: number; includeInMenu: boolean; isPublished: boolean; parentId: number | null }
 type CategoryForm = {
@@ -89,7 +90,7 @@ export function CategoryListPage() {
           empty={<EmptyState title="Chưa có danh mục" action={<Button render={<Link to="/categories/new" />}>Thêm danh mục</Button>} />}
           columns={[
             {
-              key: "name",
+              key: "name", sortValue: (c) => c.name,
               header: "Tên danh mục",
               cell: (c) => (
                 <Link to={`/categories/${c.id}`} className="font-medium hover:text-primary hover:underline" style={{ paddingLeft: c.depth * 20 }}>
@@ -149,7 +150,7 @@ const EMPTY: CategoryForm = {
 export function CategoryFormPage() {
   const { id } = useParams()
   const isNew = !id || id === "new"
-  const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ["category", id], queryFn: () => api<CategoryForm>(`/api/categories/${id}`), enabled: !isNew })
   const all = useQuery({ queryKey: ["categories"], queryFn: () => api<CategoryRow[]>("/api/categories") })
@@ -176,7 +177,7 @@ export function CategoryFormPage() {
       toast.success(isNew ? `Đã thêm danh mục “${form.name}”` : `Đã lưu danh mục “${form.name}”`)
       queryClient.invalidateQueries({ queryKey: ["categories"] })
       queryClient.invalidateQueries({ queryKey: ["category", id] })
-      navigate("/categories")
+      close()
     },
   })
 
@@ -188,32 +189,26 @@ export function CategoryFormPage() {
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-
-  if (!isNew && detail.error) return <ErrorState error={detail.error} />
-  if (!isNew && !detail.data) return <Skeleton className="h-64 w-full" />
+  if (!isNew && !detail.data) return <DialogLoading title="Sửa danh mục" error={detail.error} />
 
   const parents = treeRows(all.data ?? []).filter((c) => c.id !== form.id)
 
   return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader
-        title={isNew ? "Thêm danh mục" : form.name}
-        actions={
+    <DialogForm
+      title={isNew ? "Thêm danh mục" : form.name}
+      onSubmit={submit}
+      submitting={save.isPending}
+      submitLabel={isNew ? "Thêm danh mục" : "Lưu thay đổi"}
+      extra={
           <>
-            <Button variant="outline" render={<Link to="/categories" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
             {!isNew ? (
               <Button variant="outline" render={<Link to={`/translations/category/${form.id}`} />}>
                 <LanguagesIcon aria-hidden /> Bản dịch
               </Button>
             ) : null}
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Thêm danh mục" : "Lưu thay đổi"}
-            </Button>
           </>
         }
-      />
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 gap-6">
           <Section title="Thông tin chung">
@@ -289,7 +284,7 @@ export function CategoryFormPage() {
           </Section>
         </div>
       </div>
-    </form>
+    </DialogForm>
   )
 }
 
@@ -299,9 +294,12 @@ type CategoryProduct = { id: number; productName: string; isFeaturedProduct: boo
 function CategoryProducts({ categoryId }: { categoryId: number }) {
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
+  // Inside the category dialog: sort lives in state, not in the URL of the dialog route.
+  const [sort, setSort] = useState<SortValue>()
+  const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["category-products", categoryId, page],
-    queryFn: () => fetchGrid<CategoryProduct>(`/api/categories/${categoryId}/products`, { page, pageSize: 10 }),
+    queryKey: ["category-products", categoryId, page, pageSize, sort],
+    queryFn: () => fetchGrid<CategoryProduct>(`/api/categories/${categoryId}/products`, { page, pageSize, sort }),
   })
   const update = useMutation({
     mutationFn: (row: CategoryProduct) => api(`/api/categories/update-product/${row.id}`, { method: "PUT", json: { isFeaturedProduct: row.isFeaturedProduct, displayOrder: row.displayOrder } }),
@@ -315,6 +313,11 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
     <Section title="Sản phẩm trong danh mục" description="Đánh dấu nổi bật và sắp xếp sản phẩm trong riêng danh mục này. Thêm sản phẩm vào danh mục từ form sản phẩm.">
       <DataTable
         caption="Sản phẩm trong danh mục"
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next)
+          setPage(1)
+        }}
         rows={query.data?.items}
         isLoading={query.isLoading}
         getRowKey={(r) => r.id}
@@ -325,7 +328,7 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
         onPageChange={setPage}
         columns={[
           {
-            key: "name",
+            key: "name", sortKey: "Product.Name",
             header: "Sản phẩm",
             cell: (r) => (
               <span className={r.isProductPublished ? "font-medium" : "text-muted-foreground"}>
@@ -335,7 +338,7 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
             ),
           },
           {
-            key: "featured",
+            key: "featured", sortKey: "IsFeaturedProduct",
             header: "Nổi bật",
             cell: (r) => (
               <Checkbox
@@ -346,7 +349,7 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
             ),
           },
           {
-            key: "order",
+            key: "order", sortKey: "DisplayOrder",
             header: "Thứ tự",
             cell: (r) => (
               <Input

@@ -6,14 +6,16 @@ import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable } from "@/components/data-table"
+import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
+import { Checkbox } from "@/components/ui/checkbox"
+import { DialogForm, DialogLoading, useRouteDialog, DialogView } from "@/components/form-dialog"
+import { usePageSize } from "@/lib/ui-store"
 
 type Named = { id: number; name: string }
 
@@ -59,7 +61,7 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
       empty={<EmptyState title="Chưa cài module nào" />}
       columns={[
         {
-          key: "name",
+          key: "name", sortValue: (p) => (kind === "payments" ? PAYMENT_CONFIG[p.id]?.label : SHIPPING_LABEL[p.id]?.label) ?? p.name,
           header: "Tên",
           cell: (p) => {
             const label = kind === "payments" ? PAYMENT_CONFIG[p.id]?.label : SHIPPING_LABEL[p.id]?.label
@@ -71,7 +73,7 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
             )
           },
         },
-        { key: "status", header: "Trạng thái", cell: (p) => (p.isEnabled ? <Badge>Đang bật</Badge> : <Badge variant="outline">Đang tắt</Badge>) },
+        { key: "status", sortValue: (p) => p.isEnabled, header: "Trạng thái", cell: (p) => (p.isEnabled ? <Badge>Đang bật</Badge> : <Badge variant="outline">Đang tắt</Badge>) },
         {
           key: "actions",
           header: <span className="sr-only">Thao tác</span>,
@@ -153,6 +155,7 @@ function SecretInput({ id, value, onChange }: { id: string; value: string; onCha
 
 export function PaymentConfigPage() {
   const { provider = "" } = useParams()
+  const { close } = useRouteDialog()
   const spec = PAYMENT_CONFIG[provider]
   const query = useQuery({ queryKey: ["payment-config", provider], queryFn: () => api<Record<string, unknown>>(spec.api), enabled: !!spec })
   const [values, setValues] = useState<Record<string, unknown>>({})
@@ -161,35 +164,26 @@ export function PaymentConfigPage() {
   }, [query.data])
   const save = useMutation({
     mutationFn: () => api(spec.api, { method: "PUT", json: Object.fromEntries(Object.entries(values).filter(([k]) => !READ_ONLY.has(k))) }),
-    onSuccess: () => toast.success(`Đã lưu cấu hình ${spec.label}`),
+    onSuccess: () => {
+      toast.success(`Đã lưu cấu hình ${spec.label}`)
+      close()
+    },
   })
-  if (!spec) return <ErrorState error={new Error("Cổng thanh toán không tồn tại.")} />
-  if (query.error) return <ErrorState error={query.error} />
-  if (!query.data) return <Skeleton className="h-48 w-full" />
+  if (!spec) return <DialogLoading title="Không tìm thấy cổng thanh toán" error={new Error("Cổng thanh toán không tồn tại.")} />
+  if (!query.data) return <DialogLoading title={spec.label} error={query.error} />
   const keys = Object.keys(query.data).filter((k) => !READ_ONLY.has(k))
 
   return (
-    <form
+    <DialogForm
+      title={spec.label}
+      description="Thông tin kết nối lấy từ trang quản lý của cổng thanh toán. Khoá bí mật được lưu trong cài đặt của cửa hàng."
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate()
       }}
-      className="max-w-3xl"
+      submitting={save.isPending}
+      submitLabel="Lưu cấu hình"
     >
-      <PageHeader
-        title={spec.label}
-        description="Thông tin kết nối lấy từ trang quản lý của cổng thanh toán. Khoá bí mật được lưu trong cài đặt của cửa hàng."
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/payments" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : "Lưu cấu hình"}
-            </Button>
-          </>
-        }
-      />
       <Section title="Cấu hình">
         <div className="grid gap-4 sm:grid-cols-2">
           {keys.map((key) => {
@@ -222,7 +216,7 @@ export function PaymentConfigPage() {
           })}
         </div>
       </Section>
-    </form>
+    </DialogForm>
   )
 }
 
@@ -296,9 +290,9 @@ export function TableRatePage() {
             getRowKey={(r) => r.id}
             empty={<EmptyState title="Chưa có mức phí nào" description="Thêm mức phí ở khung bên cạnh." />}
             columns={[
-              { key: "area", header: "Khu vực", cell: (r) => [r.districtName, r.stateOrProvinceName, r.countryName].filter(Boolean).join(", ") + (r.zipCode ? ` (${r.zipCode})` : "") },
-              { key: "min", header: "Đơn từ", className: "text-right", cell: (r) => money(r.minOrderSubtotal) },
-              { key: "price", header: "Phí", className: "text-right font-medium", cell: (r) => money(r.shippingPrice) },
+              { key: "area", sortValue: (r) => [r.countryName, r.stateOrProvinceName, r.districtName].filter(Boolean).join(" "), header: "Khu vực", cell: (r) => [r.districtName, r.stateOrProvinceName, r.countryName].filter(Boolean).join(", ") + (r.zipCode ? ` (${r.zipCode})` : "") },
+              { key: "min", sortValue: (r) => r.minOrderSubtotal, header: "Đơn từ", className: "text-right", cell: (r) => money(r.minOrderSubtotal) },
+              { key: "price", sortValue: (r) => r.shippingPrice, header: "Phí", className: "text-right font-medium", cell: (r) => money(r.shippingPrice) },
               { key: "note", header: "Ghi chú", className: "text-muted-foreground", cell: (r) => r.note ?? "" },
               {
                 key: "actions",
@@ -489,9 +483,11 @@ export function WarehouseProductsPage() {
   const [search, setSearch] = useState("")
   const [selected, setSelected] = useState<number[]>([])
   const warehouse = useQuery({ queryKey: ["warehouses", "detail", warehouseId], queryFn: () => api<{ name: string }>(`/api/warehouses/${warehouseId}`) })
+  const [sort, setSort] = useUrlSort(undefined, () => setPage(1))
+  const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["warehouse-products", warehouseId, page, search],
-    queryFn: () => fetchGrid<WarehouseProduct>(`/api/warehouses/${warehouseId}/products`, { page, pageSize: 20, search: { Name: search } }),
+    queryKey: ["warehouse-products", warehouseId, page, pageSize, sort, search],
+    queryFn: () => fetchGrid<WarehouseProduct>(`/api/warehouses/${warehouseId}/products`, { page, pageSize, sort, search: { Name: search } }),
     placeholderData: keepPreviousData,
   })
   const add = useMutation({
@@ -542,6 +538,8 @@ export function WarehouseProductsPage() {
       ) : (
         <DataTable
           caption="Sản phẩm trong kho"
+          sort={sort}
+          onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
@@ -557,19 +555,17 @@ export function WarehouseProductsPage() {
               className: "w-10",
               cell: (r) =>
                 r.isExistInWarehouse ? null : (
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-primary"
+                  <Checkbox
                     aria-label={`Chọn ${r.name}`}
                     checked={selected.includes(r.id)}
-                    onChange={(e) => setSelected(e.target.checked ? [...selected, r.id] : selected.filter((x) => x !== r.id))}
+                    onCheckedChange={(checked) => setSelected(checked ? [...selected, r.id] : selected.filter((x) => x !== r.id))}
                   />
                 ),
             },
-            { key: "name", header: "Sản phẩm", cell: (r) => <span className="font-medium">{r.name}</span> },
-            { key: "sku", header: "SKU", className: "text-muted-foreground", cell: (r) => r.sku ?? "—" },
+            { key: "name", sortKey: "Name", header: "Sản phẩm", cell: (r) => <span className="font-medium">{r.name}</span> },
+            { key: "sku", sortKey: "Sku", header: "SKU", className: "text-muted-foreground", cell: (r) => r.sku ?? "—" },
             { key: "in", header: "Trong kho", cell: (r) => (r.isExistInWarehouse ? <Badge>Có</Badge> : <Badge variant="outline">Chưa có</Badge>) },
-            { key: "qty", header: "Tồn", className: "text-right tabular-nums", cell: (r) => (r.isExistInWarehouse ? r.quantity ?? 0 : "—") },
+            { key: "qty", sortKey: "Quantity", header: "Tồn", className: "text-right tabular-nums", cell: (r) => (r.isExistInWarehouse ? r.quantity ?? 0 : "—") },
           ]}
         />
       )}
@@ -587,16 +583,10 @@ export function StockHistoryPage() {
   const { warehouseId, productId } = useParams()
   const query = useQuery({ queryKey: ["stock-history", warehouseId, productId], queryFn: () => api<StockHistory[]>(`/api/stocks/history?warehouseId=${warehouseId}&productId=${productId}`) })
   return (
-    <>
-      <PageHeader
-        title={`Lịch sử tồn kho${query.data?.[0] ? `: ${query.data[0].name}` : ""}`}
-        description="Mỗi lần điều chỉnh số lượng, kèm người thực hiện và ghi chú."
-        actions={
-          <Button variant="outline" render={<Link to={`/inventory?warehouse=${warehouseId}`} />}>
-            <ArrowLeftIcon aria-hidden /> Kho hàng
-          </Button>
-        }
-      />
+    <DialogView
+      title={`Lịch sử tồn kho${query.data?.[0] ? `: ${query.data[0].name}` : ""}`}
+      description="Mỗi lần điều chỉnh số lượng, kèm người thực hiện và ghi chú."
+    >
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
@@ -607,13 +597,13 @@ export function StockHistoryPage() {
           getRowKey={(r) => `${r.createdOn}-${r.adjustedQuantity}-${r.note}`}
           empty={<EmptyState title="Chưa có điều chỉnh nào" />}
           columns={[
-            { key: "time", header: "Thời gian", cell: (r) => formatDateTime(r.createdOn) },
-            { key: "qty", header: "Thay đổi", className: "tabular-nums font-medium", cell: (r) => (r.adjustedQuantity > 0 ? `+${r.adjustedQuantity}` : r.adjustedQuantity) },
-            { key: "by", header: "Người thực hiện", cell: (r) => r.fullName },
+            { key: "time", sortValue: (r) => r.createdOn, header: "Thời gian", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "qty", sortValue: (r) => r.adjustedQuantity, header: "Thay đổi", className: "tabular-nums font-medium", cell: (r) => (r.adjustedQuantity > 0 ? `+${r.adjustedQuantity}` : r.adjustedQuantity) },
+            { key: "by", sortValue: (r) => r.fullName, header: "Người thực hiện", cell: (r) => r.fullName },
             { key: "note", header: "Ghi chú", className: "text-muted-foreground", cell: (r) => r.note ?? "" },
           ]}
         />
       )}
-    </>
+    </DialogView>
   )
 }

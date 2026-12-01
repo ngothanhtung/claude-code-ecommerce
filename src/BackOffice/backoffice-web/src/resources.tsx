@@ -1,5 +1,5 @@
 import { MapPinnedIcon, PackagePlusIcon } from "lucide-react"
-import { Link, type Params } from "react-router"
+import { Link } from "react-router"
 import { api } from "@/lib/api"
 import { formatDateTime } from "@/lib/format"
 import { loaders, type FormState, type Option, type ResourceConfig } from "@/components/resource"
@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button"
 type Row = Record<string, unknown>
 const text = (key: string) => (row: Row) => (row[key] === null || row[key] === undefined || row[key] === "" ? <span className="text-muted-foreground">—</span> : String(row[key]))
 const name = (row: Row) => String(row.name ?? "")
+/** Client-side sort value for plain (non-grid) lists. */
+const field = (key: string) => (row: Row) => row[key] as string | number | boolean | null | undefined
 const activeBadge = (key: string, on = "Đang dùng", offLabel = "Tắt") => (row: Row) => (row[key] ? <Badge>{on}</Badge> : <Badge variant="outline">{offLabel}</Badge>)
 
 const countryOptions = async (): Promise<Option[]> => (await api<Row[]>("/api/countries")).map((c) => ({ value: String(c.id), label: String(c.name) }))
@@ -31,7 +33,7 @@ export const productAttributeGroups: ResourceConfig = {
   description: "Gom các thuộc tính sản phẩm thành nhóm khi hiển thị bảng thông số.",
   singular: "nhóm thuộc tính",
   list: () => "/api/product-attribute-groups",
-  columns: [{ key: "name", header: "Tên nhóm", cell: (r) => <span className="font-medium">{name(r)}</span> }],
+  columns: [{ key: "name", sortValue: name, header: "Tên nhóm", cell: (r) => <span className="font-medium">{name(r)}</span> }],
   rowLabel: name,
   api: {
     get: (id) => `/api/product-attribute-groups/${id}`,
@@ -41,7 +43,6 @@ export const productAttributeGroups: ResourceConfig = {
   },
   groups: [{ title: "Thông tin", fields: [{ name: "name", label: "Tên nhóm", type: "text", required: true }] }],
   defaults: () => ({ name: "" }),
-  form: "dialog",
 }
 
 export const productAttributes: ResourceConfig = {
@@ -51,8 +52,8 @@ export const productAttributes: ResourceConfig = {
   singular: "thuộc tính",
   list: () => "/api/product-attributes",
   columns: [
-    { key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
-    { key: "group", header: "Nhóm", cell: text("groupName") },
+    { key: "name", sortValue: name, header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "group", sortValue: field("groupName"), header: "Nhóm", cell: text("groupName") },
   ],
   rowLabel: name,
   api: {
@@ -71,7 +72,6 @@ export const productAttributes: ResourceConfig = {
     },
   ],
   defaults: () => ({ name: "", groupId: null }),
-  form: "dialog",
 }
 
 export const productOptions: ResourceConfig = {
@@ -80,7 +80,7 @@ export const productOptions: ResourceConfig = {
   description: "Loại biến thể như Kích cỡ, Màu sắc. Giá trị cụ thể nhập trong từng sản phẩm.",
   singular: "tuỳ chọn",
   list: () => "/api/product-options",
-  columns: [{ key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> }],
+  columns: [{ key: "name", sortValue: name, header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> }],
   rowLabel: name,
   api: {
     get: (id) => `/api/product-options/${id}`,
@@ -90,7 +90,6 @@ export const productOptions: ResourceConfig = {
   },
   groups: [{ title: "Thông tin", fields: [{ name: "name", label: "Tên tuỳ chọn", type: "text", required: true }] }],
   defaults: () => ({ name: "" }),
-  form: "dialog",
   deleteDescription: "Chỉ xoá được khi chưa có sản phẩm nào dùng tuỳ chọn này.",
 }
 
@@ -100,12 +99,11 @@ export const taxClasses: ResourceConfig = {
   description: "Mỗi sản phẩm thuộc một nhóm thuế; thuế suất đặt theo khu vực trong mục Thuế suất.",
   singular: "nhóm thuế",
   list: () => "/api/tax-classes",
-  columns: [{ key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> }],
+  columns: [{ key: "name", sortValue: name, header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> }],
   rowLabel: name,
   api: { get: (id) => `/api/tax-classes/${id}`, create: () => "/api/tax-classes", update: (id) => `/api/tax-classes/${id}`, remove: (id) => `/api/tax-classes/${id}` },
   groups: [{ title: "Thông tin", fields: [{ name: "name", label: "Tên nhóm thuế", type: "text", required: true }] }],
   defaults: () => ({ name: "" }),
-  form: "dialog",
 }
 
 export const taxRates: ResourceConfig = {
@@ -115,11 +113,11 @@ export const taxRates: ResourceConfig = {
   singular: "thuế suất",
   list: () => "/api/tax-rates",
   columns: [
-    { key: "class", header: "Nhóm thuế", cell: (r) => <span className="font-medium">{String(r.tagClassName ?? "")}</span> },
-    { key: "country", header: "Quốc gia", cell: text("countryName") },
-    { key: "state", header: "Tỉnh / thành", cell: text("stateOrProvinceName") },
-    { key: "zip", header: "Mã bưu chính", cell: text("zipCode") },
-    { key: "rate", header: "Thuế suất", className: "text-right", cell: (r) => `${Number(r.rate)}%` },
+    { key: "class", sortValue: field("tagClassName"), header: "Nhóm thuế", cell: (r) => <span className="font-medium">{String(r.tagClassName ?? "")}</span> },
+    { key: "country", sortValue: field("countryName"), header: "Quốc gia", cell: text("countryName") },
+    { key: "state", sortValue: field("stateOrProvinceName"), header: "Tỉnh / thành", cell: text("stateOrProvinceName") },
+    { key: "zip", sortValue: field("zipCode"), header: "Mã bưu chính", cell: text("zipCode") },
+    { key: "rate", sortValue: (r) => Number(r.rate), header: "Thuế suất", className: "text-right", cell: (r) => `${Number(r.rate)}%` },
   ],
   rowLabel: (r) => `${r.tagClassName} ${r.countryName}`,
   api: { get: (id) => `/api/tax-rates/${id}`, create: () => "/api/tax-rates", update: (id) => `/api/tax-rates/${id}`, remove: (id) => `/api/tax-rates/${id}` },
@@ -136,7 +134,6 @@ export const taxRates: ResourceConfig = {
     },
   ],
   defaults: () => ({ taxClassId: null, countryId: "VN", stateOrProvinceId: null, rate: 0, zipCode: "" }),
-  form: "dialog",
   headerExtra: () => (
     <Button variant="outline" render={<Link to="/tax-rates/import" />}>
       Nhập từ CSV
@@ -150,9 +147,9 @@ export const newsCategories: ResourceConfig = {
   singular: "chuyên mục",
   list: () => "/api/news-categories",
   columns: [
-    { key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
-    { key: "slug", header: "Đường dẫn", className: "text-muted-foreground", cell: (r) => `/${r.slug}` },
-    { key: "pub", header: "Trạng thái", cell: activeBadge("isPublished", "Đang hiển thị", "Đang ẩn") },
+    { key: "name", sortValue: name, header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "slug", sortValue: field("slug"), header: "Đường dẫn", className: "text-muted-foreground", cell: (r) => `/${r.slug}` },
+    { key: "pub", sortValue: field("isPublished"), header: "Trạng thái", cell: activeBadge("isPublished", "Đang hiển thị", "Đang ẩn") },
   ],
   rowLabel: name,
   api: { get: (id) => `/api/news-categories/${id}`, create: () => "/api/news-categories", update: (id) => `/api/news-categories/${id}`, remove: (id) => `/api/news-categories/${id}` },
@@ -168,7 +165,6 @@ export const newsCategories: ResourceConfig = {
     { title: "SEO", fields: seoFields },
   ],
   defaults: () => ({ name: "", slug: "", isPublished: true, metaTitle: "", metaKeywords: "", metaDescription: "" }),
-  form: "page",
 }
 
 export const contactAreas: ResourceConfig = {
@@ -177,12 +173,11 @@ export const contactAreas: ResourceConfig = {
   description: "Khách chọn chủ đề khi gửi form liên hệ trên cửa hàng.",
   singular: "chủ đề",
   list: () => "/api/contact-area",
-  columns: [{ key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> }],
+  columns: [{ key: "name", sortValue: name, header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> }],
   rowLabel: name,
   api: { get: (id) => `/api/contact-area/${id}`, create: () => "/api/contact-area", update: (id) => `/api/contact-area/${id}`, remove: (id) => `/api/contact-area/${id}` },
   groups: [{ title: "Thông tin", fields: [{ name: "name", label: "Tên chủ đề", type: "text", required: true }] }],
   defaults: () => ({ name: "" }),
-  form: "dialog",
   rowActions: (r) => (
     <Button variant="ghost" size="sm" render={<Link to={`/translations/contact-area/${r.id}`} />}>
       Bản dịch
@@ -199,10 +194,10 @@ export const customerGroups: ResourceConfig = {
   grid: true,
   search: "Name",
   columns: [
-    { key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "name", sortKey: "Name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
     { key: "desc", header: "Mô tả", className: "max-w-md truncate", cell: text("description") },
-    { key: "active", header: "Trạng thái", cell: activeBadge("isActive") },
-    { key: "created", header: "Ngày tạo", className: "text-muted-foreground", cell: (r) => formatDateTime(String(r.createdOn)) },
+    { key: "active", sortKey: "IsActive", header: "Trạng thái", cell: activeBadge("isActive") },
+    { key: "created", sortKey: "CreatedOn", header: "Ngày tạo", className: "text-muted-foreground", cell: (r) => formatDateTime(String(r.createdOn)) },
   ],
   rowLabel: name,
   api: { get: (id) => `/api/customergroups/${id}`, create: () => "/api/customergroups", update: (id) => `/api/customergroups/${id}`, remove: (id) => `/api/customergroups/${id}` },
@@ -217,7 +212,6 @@ export const customerGroups: ResourceConfig = {
     },
   ],
   defaults: () => ({ name: "", description: "", isActive: true }),
-  form: "dialog",
 }
 
 export const vendors: ResourceConfig = {
@@ -229,10 +223,10 @@ export const vendors: ResourceConfig = {
   grid: true,
   search: "Name",
   columns: [
-    { key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
-    { key: "email", header: "Email", cell: text("email") },
-    { key: "active", header: "Trạng thái", cell: activeBadge("isActive") },
-    { key: "created", header: "Ngày tạo", className: "text-muted-foreground", cell: (r) => formatDateTime(String(r.createdOn)) },
+    { key: "name", sortKey: "Name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "email", sortKey: "Email", header: "Email", cell: text("email") },
+    { key: "active", sortKey: "IsActive", header: "Trạng thái", cell: activeBadge("isActive") },
+    { key: "created", sortKey: "CreatedOn", header: "Ngày tạo", className: "text-muted-foreground", cell: (r) => formatDateTime(String(r.createdOn)) },
   ],
   rowLabel: name,
   api: { get: (id) => `/api/vendors/${id}`, create: () => "/api/vendors", update: (id) => `/api/vendors/${id}`, remove: (id) => `/api/vendors/${id}` },
@@ -271,7 +265,6 @@ export const vendors: ResourceConfig = {
     },
   ],
   defaults: () => ({ name: "", slug: "", email: "", description: "", isActive: true, managers: [] }),
-  form: "page",
 }
 
 export const countries: ResourceConfig = {
@@ -283,10 +276,10 @@ export const countries: ResourceConfig = {
   grid: true,
   search: "Name",
   columns: [
-    { key: "id", header: "Mã", className: "font-mono text-xs", cell: (r) => String(r.id) },
-    { key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
-    { key: "ship", header: "Giao hàng", cell: activeBadge("isShippingEnabled", "Có", "Không") },
-    { key: "bill", header: "Thanh toán", cell: activeBadge("isBillingEnabled", "Có", "Không") },
+    { key: "id", sortKey: "Id", header: "Mã", className: "font-mono text-xs", cell: (r) => String(r.id) },
+    { key: "name", sortKey: "Name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "ship", sortKey: "IsShippingEnabled", header: "Giao hàng", cell: activeBadge("isShippingEnabled", "Có", "Không") },
+    { key: "bill", sortKey: "IsBillingEnabled", header: "Thanh toán", cell: activeBadge("isBillingEnabled", "Có", "Không") },
   ],
   rowLabel: name,
   api: { get: (id) => `/api/countries/${id}`, create: () => "/api/countries", update: (id) => `/api/countries/${id}`, remove: (id) => `/api/countries/${id}` },
@@ -312,7 +305,6 @@ export const countries: ResourceConfig = {
     },
   ],
   defaults: () => ({ id: "", code3: "", name: "", isShippingEnabled: true, isBillingEnabled: true, isDistrictEnabled: false, isCityEnabled: true, isZipCodeEnabled: true }),
-  form: "page",
   rowActions: (r) => (
     <Button variant="ghost" size="sm" render={<Link to={`/countries/${r.id}/states`} />}>
       <MapPinnedIcon aria-hidden /> Tỉnh / thành
@@ -325,13 +317,12 @@ export const states: ResourceConfig = {
   path: "states",
   title: "Tỉnh / thành",
   singular: "tỉnh / thành",
-  basePath: (p: Params) => `/countries/${p.countryId}/states`,
   list: (p) => `/api/states-provinces/grid?countryId=${p.countryId}`,
   grid: true,
   search: "Name",
   columns: [
-    { key: "name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
-    { key: "code", header: "Mã", cell: text("code") },
+    { key: "name", sortKey: "Name", header: "Tên", cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "code", sortKey: "Code", header: "Mã", cell: text("code") },
   ],
   rowLabel: name,
   api: { get: (id) => `/api/states-provinces/${id}`, create: () => "/api/states-provinces", update: (id) => `/api/states-provinces/${id}`, remove: (id) => `/api/states-provinces/${id}` },
@@ -347,7 +338,6 @@ export const states: ResourceConfig = {
   ],
   defaults: (p) => ({ name: "", code: "", type: "", countryId: p.countryId }),
   toPayload: (f, p) => ({ ...f, countryId: p.countryId }),
-  form: "dialog",
   headerExtra: () => (
     <Button variant="outline" render={<Link to="/countries" />}>
       Tất cả quốc gia
@@ -364,8 +354,8 @@ export const warehouses: ResourceConfig = {
   grid: true,
   search: "Name",
   columns: [
-    { key: "name", header: "Tên kho", cell: (r) => <span className="font-medium">{name(r)}</span> },
-    { key: "vendor", header: "Nhà cung cấp", cell: text("vendorName") },
+    { key: "name", sortKey: "Name", header: "Tên kho", cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "vendor", sortKey: "Vendor.Name", header: "Nhà cung cấp", cell: text("vendorName") },
   ],
   rowLabel: name,
   api: { get: (id) => `/api/warehouses/${id}`, create: () => "/api/warehouses", update: (id) => `/api/warehouses/${id}`, remove: (id) => `/api/warehouses/${id}` },
@@ -387,7 +377,6 @@ export const warehouses: ResourceConfig = {
     },
   ],
   defaults: () => ({ name: "", contactName: "", phone: "", addressLine1: "", addressLine2: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "" }),
-  form: "page",
   rowActions: (r) => (
     <Button variant="ghost" size="sm" render={<Link to={`/warehouses/${r.id}/products`} />}>
       <PackagePlusIcon aria-hidden /> Sản phẩm

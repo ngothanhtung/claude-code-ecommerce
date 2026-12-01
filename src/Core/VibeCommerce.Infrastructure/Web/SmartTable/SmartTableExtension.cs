@@ -55,13 +55,22 @@ namespace VibeCommerce.Infrastructure.Web.SmartTable
                 param.Pagination.Number = 10;
             }
 
-            if (!string.IsNullOrWhiteSpace(param.Sort.Predicate))
+            // The predicate comes from the client: a property path of TModel ("Name", "Customer.FullName").
+            // Unknown paths fall back to the default order instead of failing the request. Id is the
+            // tie-breaker, so paging stays stable when many rows share the sorted value.
+            var predicate = param.Sort?.Predicate;
+            if (!string.IsNullOrWhiteSpace(predicate) && query.TryOrderByName(predicate, param.Sort.Reverse, out var ordered))
             {
-                query = query.OrderByName(param.Sort.Predicate, param.Sort.Reverse);
+                if (!string.Equals(predicate, "Id", StringComparison.OrdinalIgnoreCase) && ordered.TryThenByName("Id", true, out var withTieBreaker))
+                {
+                    ordered = withTieBreaker;
+                }
+
+                query = ordered;
             }
-            else
+            else if (query.TryOrderByName("Id", true, out var byId))
             {
-                query = query.OrderByName("Id", true);
+                query = byId;
             }
 
             query = query

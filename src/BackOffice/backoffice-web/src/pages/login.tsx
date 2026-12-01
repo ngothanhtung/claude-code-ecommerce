@@ -8,7 +8,9 @@ import { Field } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field as UiField, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { api, ApiError } from "@/lib/api"
 import { sessionQueryKey } from "@/lib/session"
 
@@ -68,50 +70,50 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <form
-          noValidate
-          onSubmit={form.handleSubmit((values) => login.mutate(values))}
-          className="grid gap-4 rounded-xl border bg-card p-6 shadow-xs"
-          aria-labelledby="login-title"
-        >
-          <h1 id="login-title" className="text-xl font-semibold tracking-tight">
-            Đăng nhập
-          </h1>
+        <Card>
+          <CardHeader>
+            <CardTitle id="login-title">Đăng nhập</CardTitle>
+            <CardDescription>Chỉ tài khoản quản trị viên hoặc nhà cung cấp mới đăng nhập được.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form noValidate onSubmit={form.handleSubmit((values) => login.mutate(values))} aria-labelledby="login-title">
+              <FieldGroup>
+                {serverError ? (
+                  <Alert variant="destructive">
+                    <AlertTriangleIcon />
+                    <AlertDescription>{serverError}</AlertDescription>
+                  </Alert>
+                ) : null}
 
-          {serverError ? (
-            <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-              <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>{serverError}</span>
-            </div>
-          ) : null}
+                <Field label="Email" htmlFor="email" error={errors.email?.message} required>
+                  <Input id="email" type="email" autoComplete="username" autoFocus aria-invalid={!!errors.email} {...form.register("email")} />
+                </Field>
 
-          <Field label="Email" htmlFor="email" error={errors.email?.message} required>
-            <Input id="email" type="email" autoComplete="username" autoFocus aria-invalid={!!errors.email} {...form.register("email")} />
-          </Field>
+                <Field label="Mật khẩu" htmlFor="password" error={errors.password?.message} required>
+                  <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...form.register("password")} />
+                </Field>
 
-          <Field label="Mật khẩu" htmlFor="password" error={errors.password?.message} required>
-            <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...form.register("password")} />
-          </Field>
+                <UiField orientation="horizontal">
+                  <Controller
+                    control={form.control}
+                    name="rememberMe"
+                    render={({ field }) => (
+                      <Checkbox id="rememberMe" checked={field.value} onCheckedChange={(checked) => field.onChange(Boolean(checked))} />
+                    )}
+                  />
+                  <FieldLabel htmlFor="rememberMe" className="font-normal">
+                    Ghi nhớ đăng nhập trên máy này
+                  </FieldLabel>
+                </UiField>
 
-          <div className="flex items-center gap-2">
-            <Controller
-              control={form.control}
-              name="rememberMe"
-              render={({ field }) => (
-                <Checkbox id="rememberMe" checked={field.value} onCheckedChange={(checked) => field.onChange(Boolean(checked))} />
-              )}
-            />
-            <Label htmlFor="rememberMe" className="font-normal">
-              Ghi nhớ đăng nhập trên máy này
-            </Label>
-          </div>
+                <Button type="submit" disabled={login.isPending || xsrf.isPending}>
+                  {login.isPending ? "Đang đăng nhập…" : "Đăng nhập"}
+                </Button>
+              </FieldGroup>
+            </form>
+          </CardContent>
+        </Card>
 
-          <Button type="submit" disabled={login.isPending || xsrf.isPending}>
-            {login.isPending ? "Đang đăng nhập…" : "Đăng nhập"}
-          </Button>
-        </form>
-
-        <p className="mt-4 text-center text-xs text-muted-foreground">Chỉ tài khoản quản trị viên hoặc nhà cung cấp mới đăng nhập được.</p>
       </div>
     </main>
   )

@@ -1,14 +1,26 @@
 import { useQuery } from "@tanstack/react-query"
-import { ImagePlusIcon, PlusIcon, SearchIcon, SparklesIcon, Trash2Icon, XIcon } from "lucide-react"
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
+import { ImagePlusIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
+import { Fragment, useEffect, useMemo, useState, type KeyboardEvent } from "react"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { useMoney } from "@/lib/format"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { Badge } from "@/components/ui/badge"
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@/components/ui/combobox"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Field as UiField, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
 
 /* ---------- Types mirroring the Catalog view models ---------- */
 
@@ -39,6 +51,11 @@ const confirmReset = (hasVariations: boolean) =>
 
 /* ---------- Options and variations ---------- */
 
+/** Base UI clears a multiple combobox on Escape; in these forms Escape should only close the popup. */
+function keepOnEscape(reason: string, apply: () => void) {
+  if (reason !== "escape-key") apply()
+}
+
 function ValueChips({ option, onChange }: { option: ProductOption; onChange: (values: OptionValue[]) => void }) {
   const [draft, setDraft] = useState("")
   const [color, setColor] = useState("#1f2937")
@@ -57,39 +74,42 @@ function ValueChips({ option, onChange }: { option: ProductOption; onChange: (va
 
   return (
     <div className="grid gap-2">
-      <ul className="flex flex-wrap gap-1.5" aria-label={`Giá trị của ${option.name}`}>
-        {option.values.map((v) => (
-          <li key={v.key}>
-            <Badge variant="secondary" className="gap-1.5 py-1 pr-1 pl-2 text-sm">
-              {isColor ? <span className="size-3.5 rounded-full border" style={{ background: v.display ?? undefined }} aria-hidden /> : null}
-              {v.key}
-              <button
-                type="button"
-                className="grid size-4 place-items-center rounded-full hover:bg-foreground/10"
-                aria-label={`Bỏ ${v.key}`}
-                onClick={() => onChange(option.values.filter((x) => x.key !== v.key))}
-              >
-                <XIcon className="size-3" />
-              </button>
-            </Badge>
-          </li>
-        ))}
-        {option.values.length === 0 ? <li className="text-sm text-muted-foreground">Chưa có giá trị.</li> : null}
-      </ul>
+      <Combobox
+        multiple
+        items={option.values}
+        value={option.values}
+        onValueChange={(next: OptionValue[], details) => keepOnEscape(details.reason, () => onChange(next))}
+        inputValue={draft}
+        onInputValueChange={setDraft}
+        itemToStringLabel={(v: OptionValue) => v.key}
+        isItemEqualToValue={(x: OptionValue, y: OptionValue) => x.key === y.key}
+      >
+        <ComboboxChips className="w-full">
+          <ComboboxValue>
+            {(values: OptionValue[]) => (
+              <Fragment>
+                {values.map((v) => (
+                  <ComboboxChip key={v.key}>
+                    {isColor ? <span className="size-3 rounded-full border" style={{ background: v.display ?? undefined }} aria-hidden /> : null}
+                    {v.key}
+                  </ComboboxChip>
+                ))}
+                <ComboboxChipsInput
+                  aria-label={`Thêm giá trị cho ${option.name}`}
+                  placeholder={isColor ? "Tên màu, ví dụ Đen" : "Ví dụ S, M, L"}
+                  onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      add()
+                    }
+                  }}
+                />
+              </Fragment>
+            )}
+          </ComboboxValue>
+        </ComboboxChips>
+      </Combobox>
       <div className="flex flex-wrap gap-2">
-        <Input
-          className="w-48"
-          aria-label={`Thêm giá trị cho ${option.name}`}
-          placeholder={isColor ? "Tên màu, ví dụ Đen" : "Ví dụ S, M, L"}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-            if (e.key === "Enter") {
-              e.preventDefault()
-              add()
-            }
-          }}
-        />
         {isColor ? <input type="color" aria-label="Mã màu" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-10 cursor-pointer rounded border bg-transparent" /> : null}
         <Button type="button" variant="outline" size="sm" onClick={add}>
           Thêm
@@ -247,9 +267,9 @@ export function VariationsEditor({
         <div className="grid gap-3">
           <div className="flex flex-wrap items-end gap-2 rounded-lg bg-muted/40 p-3">
             {options.map((o) => (
-              <label key={o.id} className="grid gap-1 text-sm">
-                <span className="text-muted-foreground">{o.name}</span>
-                <NativeSelect className="w-36" value={manual[o.name] ?? ""} onChange={(e) => setManual({ ...manual, [o.name]: e.target.value })}>
+              <UiField key={o.id} className="w-auto">
+                <FieldLabel htmlFor={`manual-${o.id}`}>{o.name}</FieldLabel>
+                <NativeSelect id={`manual-${o.id}`} className="w-36" value={manual[o.name] ?? ""} onChange={(e) => setManual({ ...manual, [o.name]: e.target.value })}>
                   <NativeSelectOption value="">— Chọn —</NativeSelectOption>
                   {o.values.map((v) => (
                     <NativeSelectOption key={v.key} value={v.key}>
@@ -257,7 +277,7 @@ export function VariationsEditor({
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
-              </label>
+              </UiField>
             ))}
             <Button type="button" variant="outline" size="sm" onClick={addManual}>
               Thêm biến thể này
@@ -377,10 +397,10 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
         <ul className="grid gap-2">
           {attributes.map((a, index) => (
             <li key={a.id} className="grid items-center gap-2 sm:grid-cols-[12rem_minmax(0,1fr)_auto]">
-              <label htmlFor={`attr-${a.id}`} className="text-sm">
-                <span className="font-medium">{a.name}</span>
-                {a.groupName ? <span className="block text-xs text-muted-foreground">{a.groupName}</span> : null}
-              </label>
+              <FieldContent>
+                <FieldLabel htmlFor={`attr-${a.id}`}>{a.name}</FieldLabel>
+                {a.groupName ? <FieldDescription>{a.groupName}</FieldDescription> : null}
+              </FieldContent>
               <Input id={`attr-${a.id}`} value={a.value ?? ""} placeholder="Giá trị" onChange={(e) => onChange(attributes.map((x, i) => (i === index ? { ...x, value: e.target.value } : x)))} />
               <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Bỏ thuộc tính ${a.name}`} onClick={() => onChange(attributes.filter((_, i) => i !== index))}>
                 <Trash2Icon />
@@ -442,81 +462,59 @@ export function ProductPicker({
   onChange: (next: ProductLink[]) => void
   excludeId?: number
 }) {
+  const anchor = useComboboxAnchor()
   const [term, setTerm] = useState("")
   const [debounced, setDebounced] = useState("")
-  const [open, setOpen] = useState(false)
-  const boxRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const t = setTimeout(() => setDebounced(term.trim()), 250)
     return () => clearTimeout(t)
   }, [term])
-  useEffect(() => {
-    const close = (e: MouseEvent) => boxRef.current && !boxRef.current.contains(e.target as Node) && setOpen(false)
-    document.addEventListener("mousedown", close)
-    return () => document.removeEventListener("mousedown", close)
-  }, [])
   const results = useQuery({
     queryKey: ["product-quick-search", debounced],
     queryFn: () => api<Named[]>(`/api/products/quick-search?name=${encodeURIComponent(debounced)}`),
     enabled: debounced.length > 1,
   })
-  const choices = (results.data ?? []).filter((p) => p.id !== excludeId && !value.some((v) => v.id === p.id))
+  // Selected products stay in the list so their chips resolve; the server does the filtering.
+  const found: ProductLink[] = (results.data ?? [])
+    .filter((p) => p.id !== excludeId && !value.some((v) => v.id === p.id))
+    .map((p) => ({ id: p.id, name: p.name, isPublished: true }))
+  const empty = debounced.length < 2 ? "Gõ ít nhất 2 ký tự để tìm." : results.isLoading ? "Đang tìm…" : "Không tìm thấy sản phẩm phù hợp."
 
   return (
-    <div className="grid gap-2">
-      <div ref={boxRef} className="relative">
-        <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input
-          aria-label={label}
-          placeholder="Gõ tên sản phẩm để tìm…"
-          className="pl-8"
-          value={term}
-          onFocus={() => setOpen(true)}
-          onChange={(e) => {
-            setTerm(e.target.value)
-            setOpen(true)
-          }}
-        />
-        {open && debounced.length > 1 ? (
-          <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border bg-popover p-1 shadow-md" role="listbox" aria-label="Kết quả tìm sản phẩm">
-            {results.isLoading ? <li className="px-2 py-1.5 text-sm text-muted-foreground">Đang tìm…</li> : null}
-            {!results.isLoading && choices.length === 0 ? <li className="px-2 py-1.5 text-sm text-muted-foreground">Không tìm thấy sản phẩm phù hợp.</li> : null}
-            {choices.map((p) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={false}
-                  className="w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
-                  onClick={() => {
-                    onChange([...value, { id: p.id, name: p.name, isPublished: true }])
-                    setTerm("")
-                    setOpen(false)
-                  }}
-                >
-                  {p.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-      {value.length ? (
-        <ul className="flex flex-wrap gap-1.5">
-          {value.map((p) => (
-            <li key={p.id}>
-              <Badge variant="secondary" className="gap-1 py-1 pr-1 pl-2 text-sm">
-                {p.name}
-                <button type="button" className="grid size-4 place-items-center rounded-full hover:bg-foreground/10" aria-label={`Bỏ ${p.name}`} onClick={() => onChange(value.filter((x) => x.id !== p.id))}>
-                  <XIcon className="size-3" />
-                </button>
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-muted-foreground">Chưa chọn sản phẩm nào.</p>
-      )}
-    </div>
+    <Combobox
+      multiple
+      autoHighlight
+      items={[...value, ...found]}
+      filter={null}
+      value={value}
+      onValueChange={(next: ProductLink[], details) => keepOnEscape(details.reason, () => onChange(next))}
+      inputValue={term}
+      onInputValueChange={setTerm}
+      itemToStringLabel={(p: ProductLink) => p.name}
+      isItemEqualToValue={(a: ProductLink, b: ProductLink) => a.id === b.id}
+    >
+      <ComboboxChips ref={anchor} className="w-full">
+        <ComboboxValue>
+          {(selected: ProductLink[]) => (
+            <Fragment>
+              {selected.map((p) => (
+                <ComboboxChip key={p.id}>{p.name}</ComboboxChip>
+              ))}
+              <ComboboxChipsInput aria-label={label} placeholder={selected.length ? "" : "Gõ tên sản phẩm để tìm…"} />
+            </Fragment>
+          )}
+        </ComboboxValue>
+      </ComboboxChips>
+      <ComboboxContent anchor={anchor}>
+        <ComboboxEmpty>{empty}</ComboboxEmpty>
+        <ComboboxList>
+          {(p: ProductLink) => (
+            <ComboboxItem key={p.id} value={p}>
+              {p.name}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   )
 }

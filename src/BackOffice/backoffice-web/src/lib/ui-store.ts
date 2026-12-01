@@ -24,6 +24,9 @@ type UiState = {
   setBaseColor: (baseColor: BaseColor) => void
   radius: number
   setRadius: (radius: number) => void
+  /** Rows per page of every paged grid (DataTable). */
+  pageSize: number
+  setPageSize: (pageSize: number) => void
 }
 
 export const UI_STORE_KEY = "vibe-backoffice-ui"
@@ -37,10 +40,18 @@ export const useUiStore = create<UiState>()(
       setBaseColor: (baseColor) => set({ baseColor }),
       radius: 0.625,
       setRadius: (radius) => set({ radius }),
+      pageSize: 20,
+      setPageSize: (pageSize) => set({ pageSize }),
     }),
     { name: UI_STORE_KEY }
   )
 )
+
+/** Choices for "Số dòng mỗi trang". */
+export const PAGE_SIZES = [10, 20, 50, 100] as const
+
+/** Rows per page chosen in the grid pager; list queries pass it to the server (and their query key). */
+export const usePageSize = () => useUiStore((state) => state.pageSize)
 
 /** Applies the chosen base color and radius to <html> (tokens in base-colors.css / index.css). */
 export function applyThemePrefs(baseColor: string, radius: number) {

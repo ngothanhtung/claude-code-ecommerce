@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, DownloadIcon, PlusIcon, PrinterIcon, SearchIcon, TruckIcon } from "lucide-react"
+import { DownloadIcon, PlusIcon, PrinterIcon, SearchIcon, TruckIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -11,9 +11,10 @@ import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Textarea } from "@/components/ui/textarea"
+import { DialogLoading, DialogView } from "@/components/form-dialog"
+import { usePageSize } from "@/lib/ui-store"
 
 type OrderRow = { id: number; customerName: string; orderTotal: number; orderTotalString: string; orderStatus: string; createdOn: string }
 type Status = { id: number; name: string }
@@ -27,7 +28,6 @@ function useStatuses() {
   return useQuery({ queryKey: ["order-statuses"], queryFn: () => api<Status[]>("/api/orders/order-status"), staleTime: Infinity })
 }
 
-const PAGE_SIZE = 20
 
 export function OrderListPage() {
   const money = useMoney()
@@ -40,12 +40,14 @@ export function OrderListPage() {
   useEffect(() => setDraft(customer), [customer])
   const statuses = useStatuses()
 
+  const pageSize = usePageSize()
+
   const query = useQuery({
-    queryKey: ["orders", page, status, customer, sort],
+    queryKey: ["orders", page, pageSize, status, customer, sort],
     queryFn: () =>
       fetchGrid<OrderRow>("/api/orders/grid", {
         page,
-        pageSize: PAGE_SIZE,
+        pageSize,
         search: { Status: status ? Number(status) : undefined, CustomerName: customer || undefined },
         sort,
       }),
@@ -103,10 +105,12 @@ export function OrderListPage() {
           update({ q: draft.trim(), page: 1 })
         }}
       >
-        <div className="relative w-full max-w-sm">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Tìm theo tên khách hàng" placeholder="Tên khách hàng…" className="pl-8" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        </div>
+        <InputGroup className="w-full max-w-sm">
+          <InputGroupInput aria-label="Tìm theo tên khách hàng" placeholder="Tên khách hàng…" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
         <NativeSelect aria-label="Lọc theo trạng thái" className="w-48" value={status} onChange={(e) => update({ status: e.target.value, page: 1 })}>
           <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
           {statuses.data?.map((s) => (
@@ -142,8 +146,8 @@ export function OrderListPage() {
           }
           columns={[
             { key: "id", sortKey: "Id", header: "Mã đơn", cell: (o) => <Link className="font-medium text-primary hover:underline" to={`/orders/${o.id}`}>#{o.id}</Link> },
-            { key: "customer", header: "Khách hàng", cell: (o) => o.customerName },
-            { key: "status", header: "Trạng thái", cell: (o) => <StatusBadge status={o.orderStatus} /> },
+            { key: "customer", sortKey: "Customer.FullName", header: "Khách hàng", cell: (o) => o.customerName },
+            { key: "status", sortKey: "OrderStatus", header: "Trạng thái", cell: (o) => <StatusBadge status={o.orderStatus} /> },
             { key: "total", sortKey: "OrderTotal", header: "Tổng tiền", className: "text-right tabular-nums", cell: (o) => money(o.orderTotal) },
             { key: "created", sortKey: "CreatedOn", header: "Đặt lúc", className: "text-right text-muted-foreground", cell: (o) => formatDateTime(o.createdOn) },
           ]}
@@ -220,28 +224,23 @@ export function OrderDetailPage() {
     },
   })
 
-  if (order.error) return <ErrorState error={order.error} />
-  if (!order.data) return <Skeleton className="h-96 w-full" />
+  if (!order.data) return <DialogLoading title="Đơn hàng" error={order.error} />
   const o = order.data
   const address = o.shippingAddress
   const addressLine = [address?.addressLine1, address?.districtName, address?.cityName, address?.stateOrProvinceName].filter(Boolean).join(", ")
 
   return (
-    <>
-      <PageHeader
-        title={`Đơn hàng #${o.id}`}
-        description={`Đặt lúc ${formatDateTime(o.createdOn)}`}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/orders" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
-            <Button variant="outline" render={<a href={`/api/invoices/print/${o.id}`} target="_blank" rel="noreferrer" />}>
+    <DialogView
+      title={`Đơn hàng #${o.id}`}
+      description={`Đặt lúc ${formatDateTime(o.createdOn)}`}
+      actions={
+        <>
+          <Button variant="outline" render={<a href={`/api/invoices/print/${o.id}`} target="_blank" rel="noreferrer" />}>
               <PrinterIcon aria-hidden /> In hoá đơn
             </Button>
-          </>
-        }
-      />
+        </>
+      }
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 gap-6">
           <Section title="Sản phẩm">
@@ -348,7 +347,7 @@ export function OrderDetailPage() {
           </Section>
         </div>
       </div>
-    </>
+    </DialogView>
   )
 }
 

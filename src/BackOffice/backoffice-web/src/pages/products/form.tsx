@@ -1,20 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftIcon, CopyIcon, FileIcon, ImagePlusIcon, LanguagesIcon, XIcon } from "lucide-react"
+import { CopyIcon, FileIcon, ImagePlusIcon, LanguagesIcon, XIcon } from "lucide-react"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-import { Link, useNavigate, useParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { ApiError, api, toFormData } from "@/lib/api"
 import { slugify } from "@/lib/format"
-import { ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { Field, Section, SwitchField, CheckboxField } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { AttributesEditor, ProductPicker, VariationsEditor, type ProductAttribute, type ProductLink, type ProductOption, type ProductVariation } from "./parts"
+import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 
 type Media = { id: number; caption: string | null; mediaUrl: string }
 
@@ -131,7 +131,7 @@ function numberOrNull(value: string) {
 export default function ProductFormPage() {
   const { id } = useParams()
   const isNew = !id || id === "new"
-  const navigate = useNavigate()
+  const { close } = useRouteDialog()
   const queryClient = useQueryClient()
 
   const product = useQuery({ queryKey: ["product", id], queryFn: () => api<ProductVm>(`/api/products/${id}`), enabled: !isNew })
@@ -184,7 +184,7 @@ export default function ProductFormPage() {
       toast.success(isNew ? `Đã thêm “${form.name}”` : `Đã lưu “${form.name}”`)
       queryClient.invalidateQueries({ queryKey: ["products"] })
       queryClient.invalidateQueries({ queryKey: ["product", id] })
-      navigate("/products")
+      close()
     },
     onError: (error) => {
       if (error instanceof ApiError) {
@@ -207,29 +207,19 @@ export default function ProductFormPage() {
     }
     save.mutate()
   }
-
-  if (!isNew && product.error) return <ErrorState error={product.error} />
-  if (!isNew && !product.data) {
-    return (
-      <div className="grid gap-4" aria-busy>
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    )
-  }
+  if (!isNew && !product.data) return <DialogLoading title="Sửa sản phẩm" error={product.error} />
 
   const tree = flattenTree(categories.data ?? [])
 
   return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader
-        title={isNew ? "Thêm sản phẩm" : form.name || "Sửa sản phẩm"}
-        description={isNew ? "Điền thông tin cơ bản, giá và ảnh. Có thể chỉnh thêm sau." : `Mã sản phẩm #${form.id}`}
-        actions={
+    <DialogForm
+      title={isNew ? "Thêm sản phẩm" : form.name || "Sửa sản phẩm"}
+      description={isNew ? "Điền thông tin cơ bản, giá và ảnh. Có thể chỉnh thêm sau." : `Mã sản phẩm #${form.id}`}
+      onSubmit={submit}
+      submitting={save.isPending}
+      submitLabel={isNew ? "Thêm sản phẩm" : "Lưu thay đổi"}
+      extra={
           <>
-            <Button variant="outline" render={<Link to="/products" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
-            </Button>
             {!isNew ? (
               <>
                 <Button variant="outline" render={<Link to={`/products/${form.id}/clone`} />}>
@@ -240,12 +230,9 @@ export default function ProductFormPage() {
                 </Button>
               </>
             ) : null}
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Thêm sản phẩm" : "Lưu thay đổi"}
-            </Button>
           </>
         }
-      />
+    >
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 gap-6">
@@ -395,11 +382,7 @@ export default function ProductFormPage() {
               variations={form.variations}
               onChange={(next) => setForm((f) => ({ ...f, ...next }))}
             />
-            {errors.variations ? (
-              <p className="text-sm text-destructive" role="alert">
-                {errors.variations}
-              </p>
-            ) : null}
+            {errors.variations ? <FieldError>{errors.variations}</FieldError> : null}
           </Section>
 
           <Section title="Thuộc tính" description="Thông số dạng bảng như Xuất xứ, Chất liệu. Quản lý danh sách thuộc tính ở mục Thuộc tính sản phẩm.">
@@ -498,26 +481,26 @@ export default function ProductFormPage() {
                 ))}
               </NativeSelect>
             </Field>
-            <fieldset className="grid gap-2">
-              <legend className="mb-1 text-sm font-medium">Danh mục</legend>
+            <FieldSet>
+              <FieldLegend variant="label">Danh mục</FieldLegend>
               <div className="grid max-h-64 gap-1.5 overflow-y-auto rounded-lg border p-3">
                 {tree.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có danh mục.</p> : null}
                 {tree.map(({ category, depth }) => {
                   const checked = form.categoryIds.includes(category.id)
                   return (
-                    <label key={category.id} className="flex cursor-pointer items-center gap-2 text-sm" style={{ paddingLeft: depth * 16 }}>
-                      <Checkbox
-                        checked={checked}
-                        onCheckedChange={(value) =>
-                          set("categoryIds", value ? [...form.categoryIds, category.id] : form.categoryIds.filter((c) => c !== category.id))
-                        }
-                      />
-                      {category.name.split(" >> ").at(-1)}
-                    </label>
+                    <CheckboxField
+                      key={category.id}
+                      label={category.name.split(" >> ").at(-1)}
+                      style={{ paddingLeft: depth * 16 }}
+                      checked={checked}
+                      onCheckedChange={(value) =>
+                        set("categoryIds", value ? [...form.categoryIds, category.id] : form.categoryIds.filter((c) => c !== category.id))
+                      }
+                    />
                   )
                 })}
               </div>
-            </fieldset>
+            </FieldSet>
           </Section>
 
           <Section title="Kho hàng">
@@ -537,6 +520,6 @@ export default function ProductFormPage() {
           </Section>
         </div>
       </div>
-    </form>
+    </DialogForm>
   )
 }

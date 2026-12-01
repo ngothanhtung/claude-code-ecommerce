@@ -11,6 +11,7 @@ import { SafeHtml } from "@/components/safe-html"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Label } from "@/components/ui/label"
 
 type Culture = { id: string; name: string }
 type FieldSpec = { name: string; label: string; rich?: boolean }
@@ -107,19 +108,16 @@ export default function TranslationPage() {
       {cultures.isLoading ? (
         <Skeleton className="h-48 w-full" />
       ) : !cultures.data?.length ? (
-        <div className="rounded-xl border bg-card">
-          <EmptyState
+        <EmptyState
+          className="border border-dashed"
             title="Chưa có ngôn ngữ nào để dịch"
-            description="Cửa hàng mới chỉ có ngôn ngữ mặc định. Thêm ngôn ngữ (ví dụ vi-VN) vào bảng Localization_Culture rồi khởi động lại ứng dụng để bật bản dịch."
-          />
-        </div>
+          description="Cửa hàng mới chỉ có ngôn ngữ mặc định. Thêm ngôn ngữ (ví dụ vi-VN) vào bảng Localization_Culture rồi khởi động lại ứng dụng để bật bản dịch."
+        />
       ) : (
         <div className="grid gap-6">
           <div className="flex flex-wrap items-center gap-3">
             <LanguagesIcon className="size-4 text-muted-foreground" aria-hidden />
-            <label htmlFor="culture" className="text-sm font-medium">
-              Ngôn ngữ
-            </label>
+            <Label htmlFor="culture">Ngôn ngữ</Label>
             <NativeSelect id="culture" className="w-56" value={culture} onChange={(e) => setCulture(e.target.value)}>
               {cultures.data.map((c) => (
                 <NativeSelectOption key={c.id} value={c.id}>
