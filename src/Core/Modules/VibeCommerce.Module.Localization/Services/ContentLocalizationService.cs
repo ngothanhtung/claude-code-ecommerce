@@ -5,6 +5,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Localization;
 using VibeCommerce.Infrastructure.Models;
@@ -49,7 +50,8 @@ namespace VibeCommerce.Module.Localization.Services
 
         public string GetLocalizedProperty(string entityType, long entityId, string propertyName, string propertyValue, string cultureId)
         {
-            if (!_isLocalizedConentEnable)
+            // Entity content is written in the store's default language: nothing to look up for it.
+            if (!_isLocalizedConentEnable || IsDefaultCulture(cultureId))
             {
                 return propertyValue;
             }
@@ -107,7 +109,7 @@ namespace VibeCommerce.Module.Localization.Services
 
         private List<LocalizedContentProperty> GetLocalizationFromDb(string entityType, string cultureId)
         {
-            if (!_isLocalizedConentEnable)
+            if (!_isLocalizedConentEnable || IsDefaultCulture(cultureId))
             {
                 return new List<LocalizedContentProperty>();
             }
@@ -116,6 +118,9 @@ namespace VibeCommerce.Module.Localization.Services
 
             return localizedProperties;
         }
+
+        private static bool IsDefaultCulture(string cultureId) =>
+            string.Equals(cultureId, GlobalConfiguration.DefaultCulture, StringComparison.OrdinalIgnoreCase);
 
         private List<LocalizedContentProperty> GetLocalizedPropertiesFromDb(string entityType, long? entityId, string cultureId)
         {

@@ -1,19 +1,6 @@
 ﻿/*global jQuery, window*/
 $(function () {
-    $('.lang-selector li').on('click', function (e) {
-        var lang = $(this).find('a').attr('data-value'),
-            $langForm = $('#lang-form'),
-            $cultureInput = $langForm.find('input[name=culture]');
-
-        if ($cultureInput.val() === lang) {
-            e.preventDefault();
-            return;
-        }
-        else {
-            $cultureInput.val(lang);
-            $langForm.submit();
-        }
-    });
+    // The language switcher (.lang-selector) uses plain links to each language's URL; nothing to do here.
 
         $('.product-list .card').matchHeight({
             byRow: true,

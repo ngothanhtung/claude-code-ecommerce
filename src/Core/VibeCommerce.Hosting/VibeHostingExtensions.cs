@@ -126,23 +126,22 @@ namespace VibeCommerce.Hosting
             return services;
         }
 
-        /// <summary>Request localization (cultures from Localization_Culture) and module Configure hooks.</summary>
-        public static WebApplication UseVibeRequestLocalization(this WebApplication app)
+        /// <summary>
+        /// Request localization over the enabled languages (see <see cref="LocalizationRuntime"/>).
+        /// <paramref name="firstProviders"/> run before the signed-in user's saved language (the storefront puts its
+        /// URL language prefix there).
+        /// </summary>
+        public static WebApplication UseVibeRequestLocalization(this WebApplication app, params Microsoft.AspNetCore.Localization.IRequestCultureProvider[] firstProviders)
         {
-            string defaultCultureUi;
-            using (var scope = app.Services.CreateScope())
+            LocalizationRuntime.Reload(app.Services);
+            var options = LocalizationRuntime.Options;
+            options.RequestCultureProviders.Insert(0, new EfRequestCultureProvider());
+            for (var i = firstProviders.Length - 1; i >= 0; i--)
             {
-                var cultureRepository = scope.ServiceProvider.GetRequiredService<IRepositoryWithTypedId<Culture, string>>();
-                GlobalConfiguration.Cultures = cultureRepository.Query().ToList();
-                defaultCultureUi = scope.ServiceProvider.GetRequiredService<IConfiguration>()["Global.DefaultCultureUI"];
+                options.RequestCultureProviders.Insert(0, firstProviders[i]);
             }
 
-            var supportedCultures = GlobalConfiguration.Cultures.Select(c => c.Id).ToArray();
-            app.UseRequestLocalization(options => options
-                .AddSupportedCultures(supportedCultures)
-                .AddSupportedUICultures(supportedCultures)
-                .SetDefaultCulture(defaultCultureUi ?? GlobalConfiguration.DefaultCulture)
-                .RequestCultureProviders.Insert(0, new EfRequestCultureProvider()));
+            app.UseRequestLocalization(options);
             return app;
         }
 

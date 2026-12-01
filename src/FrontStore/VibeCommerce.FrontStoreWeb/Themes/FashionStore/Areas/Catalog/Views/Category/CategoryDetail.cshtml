@@ -16,10 +16,10 @@
 
 @* nouislider.min.css is bundled into the theme CSS (vendor layer). *@
 
-<nav aria-label="Đường dẫn">
+<nav aria-label="@Localizer["Breadcrumb"]">
     <ol class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:p-0 tw:text-sm tw:list-none">
         <li class="tw:flex tw:items-center tw:gap-2">
-            <a href="~/" class="tw:text-ink-soft tw:hover:text-indigo">Trang chủ</a>
+            <a href="~/" class="tw:text-ink-soft tw:hover:text-indigo">@Localizer["Home"]</a>
             <i data-lucide="chevron-right" class="tw:text-line" aria-hidden="true"></i>
         </li>
         @if (Model.ParentCategorId.HasValue)
@@ -33,21 +33,21 @@
 <div class="tw:mt-6 tw:flex tw:flex-wrap tw:items-end tw:justify-between tw:gap-4 tw:border-b tw:border-line tw:pb-6">
     <div>
         <h1 class="tw:m-0 tw:text-[clamp(2.6rem,6vw,4rem)]">@Model.CategoryName</h1>
-        <p class="tw:m-0 tw:mt-1 tw:text-ink-soft">@Model.TotalProduct sản phẩm</p>
+        <p class="tw:m-0 tw:mt-1 tw:text-ink-soft">@Localizer["{0} products", Model.TotalProduct]</p>
     </div>
     <div class="sort-by tw:flex tw:items-center tw:gap-3">
-        <label for="CurrentSearchOption_Sort" class="tw:m-0 tw:text-sm tw:text-ink-soft">Sắp xếp</label>
+        <label for="CurrentSearchOption_Sort" class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Sort by"]</label>
         <select asp-for="CurrentSearchOption.Sort" asp-items="Model.AvailableSortOptions" class="ui-input tw:w-auto"></select>
     </div>
 </div>
 
 <div class="tw:mt-8 tw:grid tw:gap-10 tw:lg:grid-cols-[16rem_1fr]">
-    <aside aria-label="Bộ lọc">
+    <aside aria-label="@Localizer["Filters"]">
         <form id="productFilter" name="productFilter" method="GET" action="~/@Model.CategorySlug" class="tw:space-y-4">
             @if (childCategories.Any())
             {
                 <details open class="tw:rounded-md tw:border tw:border-line tw:bg-white tw:p-4">
-                    <summary class="tw:cursor-pointer tw:font-semibold">Dòng sản phẩm</summary>
+                    <summary class="tw:cursor-pointer tw:font-semibold">@Localizer["Product line"]</summary>
                     <ul id="collapse-category" class="tw:mt-3 tw:list-none tw:space-y-2 tw:p-0">
                         @foreach (var category in childCategories)
                         {
@@ -82,7 +82,7 @@
             @if (Model.FilterOption.Brands.Any())
             {
                 <details open class="tw:rounded-md tw:border tw:border-line tw:bg-white tw:p-4">
-                    <summary class="tw:cursor-pointer tw:font-semibold">Thương hiệu</summary>
+                    <summary class="tw:cursor-pointer tw:font-semibold">@Localizer["Brands"]</summary>
                     <ul id="collapse-brand" class="tw:mt-3 tw:list-none tw:space-y-2 tw:p-0">
                         @foreach (var brand in Model.FilterOption.Brands)
                         {
@@ -101,7 +101,7 @@
             @if (hasPriceRange)
             {
                 <details open class="tw:rounded-md tw:border tw:border-line tw:bg-white tw:p-4">
-                    <summary class="tw:cursor-pointer tw:font-semibold">Khoảng giá</summary>
+                    <summary class="tw:cursor-pointer tw:font-semibold">@Localizer["Price range"]</summary>
                     <div class="tw:mt-5 tw:px-2">
                         <div id="priceSlider"></div>
                         <input type="hidden" id="originMinPrice" value="@Model.FilterOption.Price.MinPrice.ToString("F0")" />
@@ -129,9 +129,9 @@
         else
         {
             <div class="tw:rounded-md tw:border tw:border-dashed tw:border-line tw:p-10 tw:text-center">
-                <p class="tw:m-0 tw:text-lg tw:font-semibold">Không có sản phẩm khớp bộ lọc.</p>
-                <p class="tw:mt-1 tw:mb-5 tw:text-ink-soft">Bỏ bớt bộ lọc để xem thêm mẫu trong mục này.</p>
-                <a href="~/@Model.CategorySlug" class="fs-btn fs-btn-ghost">Xoá bộ lọc</a>
+                <p class="tw:m-0 tw:text-lg tw:font-semibold">@Localizer["No products match these filters."]</p>
+                <p class="tw:mt-1 tw:mb-5 tw:text-ink-soft">@Localizer["Remove some filters to see more styles in this category."]</p>
+                <a href="~/@Model.CategorySlug" class="fs-btn fs-btn-ghost">@Localizer["Clear filters"]</a>
             </div>
         }
 

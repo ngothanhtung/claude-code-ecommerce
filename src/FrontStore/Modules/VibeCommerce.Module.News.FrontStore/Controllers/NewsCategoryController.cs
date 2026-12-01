@@ -15,14 +15,17 @@ namespace VibeCommerce.Module.News.FrontStore.Controllers
         private int _pageSize;
         private readonly IRepository<NewsItem> _newsItemRepository;
         private readonly IMediaService _mediaService;
+        private readonly IContentLocalizationService _contentLocalizationService;
         private readonly IRepository<NewsCategory> _newsCategoryRepository;
 
         public NewsCategoryController(IRepository<NewsItem> newsItemRepository,
             IMediaService mediaService, IRepository<NewsCategory> newsCategoryRepository,
-            IConfiguration config)
+            IConfiguration config,
+            IContentLocalizationService contentLocalizationService)
         {
             _newsItemRepository = newsItemRepository;
             _mediaService = mediaService;
+            _contentLocalizationService = contentLocalizationService;
             _newsCategoryRepository = newsCategoryRepository;
             _pageSize = config.GetValue<int>("News.PageSize");
         }
@@ -84,9 +87,28 @@ namespace VibeCommerce.Module.News.FrontStore.Controllers
             .Take(_pageSize)
             .ToList();
 
+            Localize(model);
             model.PageSize = _pageSize;
             model.Page = currentPageNum;
             return View(model);
+        }
+            /// <summary>Category names and item summaries in the request language (content translations).</summary>
+        private void Localize(NewsVm model)
+        {
+            foreach (var category in model.NewsCategory ?? Enumerable.Empty<NewsCategoryVm>())
+            {
+                category.Name = _contentLocalizationService.GetLocalizedProperty(nameof(NewsCategory), category.Id, nameof(NewsCategory.Name), category.Name);
+            }
+
+            if (model.CurrentNewsCategory != null)
+            {
+                model.CurrentNewsCategory.Name = _contentLocalizationService.GetLocalizedProperty(nameof(NewsCategory), model.CurrentNewsCategory.Id, nameof(NewsCategory.Name), model.CurrentNewsCategory.Name);
+            }
+
+            foreach (var item in model.NewsItem ?? Enumerable.Empty<NewsItemThumbnail>())
+            {
+                item.ShortContent = _contentLocalizationService.GetLocalizedProperty(nameof(NewsItem), item.Id, nameof(NewsItem.ShortContent), item.ShortContent);
+            }
         }
     }
 }

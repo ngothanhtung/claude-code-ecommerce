@@ -9,7 +9,7 @@
     @if (!Model.IsCallForPricing && Model.CalculatedProductPrice.PercentOfSaving > 0)
     {
         <span class="fs-label fs-label-sale tw:absolute tw:left-3 tw:top-3 tw:text-sm">
-            Giảm @(Model.CalculatedProductPrice.PercentOfSaving)%
+            @Localizer["{0}% off", Model.CalculatedProductPrice.PercentOfSaving]
         </span>
     }
 
@@ -29,7 +29,7 @@
         <div class="tw:mt-auto tw:flex tw:flex-wrap tw:items-center tw:gap-x-3 tw:gap-y-1 tw:pt-2">
             @if (Model.IsCallForPricing)
             {
-                <span class="fs-label tw:text-base">Liên hệ báo giá</span>
+                <span class="fs-label tw:text-base">@Localizer["Contact us for a price"]</span>
             }
             else
             {

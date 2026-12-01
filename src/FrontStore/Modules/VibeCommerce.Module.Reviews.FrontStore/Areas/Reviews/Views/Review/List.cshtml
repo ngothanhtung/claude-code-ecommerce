@@ -20,14 +20,14 @@
 
 <nav aria-label="breadcrumb">
     <ol class="ui-breadcrumb">
-        <li class=""><a href="/">@Localizer["Home"]</a></li>
-        <li class=""><a href="/@Model.EntitySlug">@Model.EntityName</a></li>
+        <li class=""><a href="~/">@Localizer["Home"]</a></li>
+        <li class=""><a href="@Url.Content("~/" + Model.EntitySlug)">@Model.EntityName</a></li>
         <li class="active" aria-current="page">@Localizer["Customer Reviews"]</li>
     </ol>
 </nav>
 
 <div>
-    <h1 class=""><a href="/@Model.EntitySlug">@Model.EntityName</a></h1>
+    <h1 class=""><a href="@Url.Content("~/" + Model.EntitySlug)">@Model.EntityName</a></h1>
     <h3>@Localizer["Customer reviews"]</h3>
     <div class="ui-container">
         <div class="tw:flex tw:flex-wrap tw:-mx-3">

@@ -10,10 +10,10 @@
 {
     <div id="cookieConsent" class="tw:fixed tw:inset-x-0 tw:bottom-0 tw:z-40 tw:border-t tw:border-line tw:bg-white tw:py-4 tw:shadow-md" role="region" aria-label="Cookie">
         <div class="ui-container tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
-            <p class="tw:m-0">Cửa hàng dùng cookie để ghi nhớ giỏ hàng và đăng nhập của bạn.</p>
+            <p class="tw:m-0">@Localizer["This store uses cookies to remember your cart and sign-in."]</p>
             <div class="tw:flex tw:gap-2">
-                <a href="/privacy" class="ui-btn">Tìm hiểu thêm</a>
-                <button type="button" class="ui-btn ui-btn-primary" data-cookie-string="@cookieString">Đồng ý</button>
+                <a href="~/privacy" class="ui-btn">@Localizer["Learn more"]</a>
+                <button type="button" class="ui-btn ui-btn-primary" data-cookie-string="@cookieString">@Localizer["Accept"]</button>
             </div>
         </div>
     </div>

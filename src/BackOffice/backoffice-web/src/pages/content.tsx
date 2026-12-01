@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CheckIcon, ImagePlusIcon, MailIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react"
+import { CheckIcon, ImagePlusIcon, LanguagesIcon, MailIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react"
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -24,6 +24,7 @@ import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/i
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { dialogHeaderBar } from "@/lib/dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 type Named = { id: number; name: string }
 
@@ -52,7 +53,7 @@ function SearchBox({ placeholder, onSearch }: { placeholder: string; onSearch: (
         </InputGroupAddon>
       </InputGroup>
       <Button type="submit" variant="secondary">
-        Tìm
+        {t("Tìm")}
       </Button>
     </form>
   )
@@ -66,8 +67,8 @@ type ModerationRow = { id: number; status: string; createdOn: string; entityName
 
 const MODERATION = {
   comments: {
-    title: "Hỏi đáp sản phẩm",
-    description: "Câu hỏi và trả lời khách gửi ở trang sản phẩm. Chỉ nội dung đã duyệt mới hiện trên cửa hàng.",
+    title: t("Hỏi đáp sản phẩm"),
+    description: t("Câu hỏi và trả lời khách gửi ở trang sản phẩm. Chỉ nội dung đã duyệt mới hiện trên cửa hàng."),
     grid: "/api/comments/grid",
     change: (id: number) => `/api/comments/change-status/${id}`,
     map: (r: Record<string, unknown>): ModerationRow => ({
@@ -78,12 +79,12 @@ const MODERATION = {
       entitySlug: String(r.entitySlug ?? ""),
       name: String(r.commenterName ?? ""),
       text: String(r.commentText ?? ""),
-      context: r.type === "Reply" ? "Trả lời" : "Câu hỏi",
+      context: r.type === "Reply" ? t("Trả lời") : t("Câu hỏi"),
     }),
   },
   replies: {
-    title: "Trả lời đánh giá",
-    description: "Phản hồi khách viết dưới các đánh giá sản phẩm.",
+    title: t("Trả lời đánh giá"),
+    description: t("Phản hồi khách viết dưới các đánh giá sản phẩm."),
     grid: "/api/review-replies/grid",
     change: (id: number) => `/api/review-replies/change-status/${id}`,
     map: (r: Record<string, unknown>): ModerationRow => ({
@@ -94,7 +95,7 @@ const MODERATION = {
       entitySlug: String(r.entitySlug ?? ""),
       name: String(r.replierName ?? ""),
       text: String(r.comment ?? ""),
-      context: r.reviewTitle ? `Về đánh giá “${r.reviewTitle}”` : undefined,
+      context: r.reviewTitle ? t("Về đánh giá “{0}”", [r.reviewTitle]) : undefined,
     }),
   },
 }
@@ -118,7 +119,7 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
   const change = useMutation({
     mutationFn: ({ row, statusId }: { row: ModerationRow; statusId: number }) => api(spec.change(row.id), { method: "POST", json: statusId }),
     onSuccess: (_, { statusId }) => {
-      toast.success(statusId === REVIEW_STATUS.Approved.id ? "Đã duyệt" : "Đã từ chối")
+      toast.success(statusId === REVIEW_STATUS.Approved.id ? t("Đã duyệt") : t("Đã từ chối"))
       queryClient.invalidateQueries({ queryKey: [kind] })
     },
   })
@@ -132,8 +133,8 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
     <>
       <PageHeader title={spec.title} description={spec.description} />
       <div className="mb-4">
-        <NativeSelect aria-label="Lọc theo trạng thái" className="w-48" value={status} onChange={(e) => setFilter({ status: e.target.value, page: "" })}>
-          <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
+        <NativeSelect aria-label={t("Lọc theo trạng thái")} className="w-48" value={status} onChange={(e) => setFilter({ status: e.target.value, page: "" })}>
+          <NativeSelectOption value="">{t("Tất cả trạng thái")}</NativeSelectOption>
           {Object.values(REVIEW_STATUS).map((s) => (
             <NativeSelectOption key={s.id} value={s.id}>
               {s.label}
@@ -151,7 +152,7 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
-          empty={<EmptyState title={status ? "Không có nội dung ở trạng thái này" : "Chưa có nội dung nào"} />}
+          empty={<EmptyState title={status ? t("Không có nội dung ở trạng thái này") : t("Chưa có nội dung nào")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
@@ -159,7 +160,7 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
           columns={[
             {
               key: "text",
-              header: "Nội dung",
+              header: t("Nội dung"),
               className: "max-w-xl whitespace-normal",
               cell: (r) => (
                 <div className="grid gap-1">
@@ -173,7 +174,7 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
             },
             {
               key: "entity", sortKey: "EntityName",
-              header: "Sản phẩm",
+              header: t("Sản phẩm"),
               cell: (r) => (
                 <a className="hover:underline" href={`/${r.entitySlug}`} target="_blank" rel="noreferrer">
                   {r.entityName}
@@ -182,24 +183,24 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
             },
             {
               key: "status", sortKey: "Status",
-              header: "Trạng thái",
+              header: t("Trạng thái"),
               cell: (r) => {
                 const meta = REVIEW_STATUS[r.status]
                 return <Badge variant={meta?.tone ?? "outline"}>{meta?.label ?? r.status}</Badge>
               },
             },
-            { key: "created", sortKey: "CreatedOn", header: "Gửi lúc", className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: t("Gửi lúc"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "w-px whitespace-nowrap text-right",
               cell: (r) => (
                 <div className="flex justify-end gap-1">
                   <Button variant="outline" size="sm" disabled={r.status === "Approved" || change.isPending} onClick={() => change.mutate({ row: r, statusId: REVIEW_STATUS.Approved.id })}>
-                    <CheckIcon aria-hidden /> Duyệt
+                    <CheckIcon aria-hidden /> {t("Duyệt")}
                   </Button>
                   <Button variant="ghost" size="sm" disabled={r.status === "NotApproved" || change.isPending} onClick={() => change.mutate({ row: r, statusId: REVIEW_STATUS.NotApproved.id })}>
-                    <XIcon aria-hidden /> Từ chối
+                    <XIcon aria-hidden /> {t("Từ chối")}
                   </Button>
                 </div>
               ),
@@ -234,7 +235,7 @@ export function ContactListPage() {
   const remove = useMutation({
     mutationFn: (r: ContactRow) => api(`/api/contacts/${r.id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success("Đã xoá liên hệ")
+      toast.success(t("Đã xoá liên hệ"))
       queryClient.invalidateQueries({ queryKey: ["contacts"] })
     },
   })
@@ -242,32 +243,32 @@ export function ContactListPage() {
   return (
     <>
       <PageHeader
-        title="Liên hệ từ khách"
-        description="Tin nhắn gửi qua form liên hệ trên cửa hàng."
+        title={t("Liên hệ từ khách")}
+        description={t("Tin nhắn gửi qua form liên hệ trên cửa hàng.")}
         actions={
           <Button variant="outline" render={<Link to="/contact-areas" />}>
-            Chủ đề liên hệ
+            {t("Chủ đề liên hệ")}
           </Button>
         }
       />
       <SearchBox
-        placeholder="Tìm theo tên người gửi…"
-        onSearch={(t) => {
+        placeholder={t("Tìm theo tên người gửi…")}
+        onSearch={(term) => {
           setPage(1)
-          setSearch(t)
+          setSearch(term)
         }}
       />
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Liên hệ"
+          caption={t("Liên hệ")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
-          empty={<EmptyState title="Chưa có liên hệ nào" />}
+          empty={<EmptyState title={t("Chưa có liên hệ nào")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
@@ -275,30 +276,30 @@ export function ContactListPage() {
           columns={[
             {
               key: "name", sortKey: "FullName",
-              header: "Người gửi",
+              header: t("Người gửi"),
               cell: (r) => (
                 <Button variant="link" onClick={() => setOpen(r.id)}>
                   {r.fullName}
                 </Button>
               ),
             },
-            { key: "area", sortKey: "ContactArea.Name", header: "Chủ đề", cell: (r) => r.contactArea ?? "—" },
-            { key: "content", header: "Nội dung", className: "max-w-md truncate text-muted-foreground", cell: (r) => r.content },
-            { key: "created", sortKey: "CreatedOn", header: "Gửi lúc", className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "area", sortKey: "ContactArea.Name", header: t("Chủ đề"), cell: (r) => r.contactArea ?? "—" },
+            { key: "content", header: t("Nội dung"), className: "max-w-md truncate text-muted-foreground", cell: (r) => r.content },
+            { key: "created", sortKey: "CreatedOn", header: t("Gửi lúc"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "w-px text-right",
               cell: (r) => (
                 <ConfirmAction
                   trigger={
-                    <Button variant="ghost" size="icon-sm" aria-label={`Xoá liên hệ của ${r.fullName}`} className="text-destructive hover:text-destructive">
+                    <Button variant="ghost" size="icon-sm" aria-label={t("Xoá liên hệ của {0}", [r.fullName])} className="text-destructive hover:text-destructive">
                       <Trash2Icon />
                     </Button>
                   }
-                  title="Xoá liên hệ này?"
-                  description="Tin nhắn sẽ bị xoá vĩnh viễn."
-                  confirmLabel="Xoá"
+                  title={t("Xoá liên hệ này?")}
+                  description={t("Tin nhắn sẽ bị xoá vĩnh viễn.")}
+                  confirmLabel={t("Xoá")}
                   onConfirm={() => remove.mutateAsync(r)}
                 />
               ),
@@ -309,8 +310,8 @@ export function ContactListPage() {
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader className={dialogHeaderBar}>
-            <DialogTitle>{d?.fullName ?? "Liên hệ"}</DialogTitle>
-            <DialogDescription>{d ? `${d.contactArea ?? "Không chủ đề"}, gửi lúc ${formatDateTime(d.createdOn)}` : "Đang tải…"}</DialogDescription>
+            <DialogTitle>{d?.fullName ?? t("Liên hệ")}</DialogTitle>
+            <DialogDescription>{d ? t("{0}, gửi lúc {1}", [d.contactArea ?? "Không chủ đề", formatDateTime(d.createdOn)]) : t("Đang tải…")}</DialogDescription>
           </DialogHeader>
           {d ? (
             <div className="grid gap-3 text-sm">
@@ -327,13 +328,13 @@ export function ContactListPage() {
                 ) : null}
                 {d.phoneNumber ? (
                   <div className="flex gap-2">
-                    <dt className="w-24 text-muted-foreground">Điện thoại</dt>
+                    <dt className="w-24 text-muted-foreground">{t("Điện thoại")}</dt>
                     <dd>{d.phoneNumber}</dd>
                   </div>
                 ) : null}
                 {d.address ? (
                   <div className="flex gap-2">
-                    <dt className="w-24 text-muted-foreground">Địa chỉ</dt>
+                    <dt className="w-24 text-muted-foreground">{t("Địa chỉ")}</dt>
                     <dd>{d.address}</dd>
                   </div>
                 ) : null}
@@ -344,10 +345,10 @@ export function ContactListPage() {
             <Skeleton className="h-32 w-full" />
           )}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Đóng</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>{t("Đóng")}</DialogClose>
             {d?.emailAddress ? (
               <Button render={<a href={`mailto:${d.emailAddress}`} />}>
-                <MailIcon aria-hidden /> Trả lời qua email
+                <MailIcon aria-hidden /> {t("Trả lời qua email")}
               </Button>
             ) : null}
           </DialogFooter>
@@ -365,17 +366,17 @@ type WidgetRow = { id: number; name: string; widgetType: string; widgetZone: str
 
 /** Widget type id (from /api/widgets) -> API path and Vietnamese label. */
 const WIDGET_TYPES: Record<string, { api: string; label: string; description: string; legacyEdit: string; multipart?: boolean }> = {
-  CarouselWidget: { api: "/api/carousel-widgets", label: "Băng ảnh quảng cáo", description: "Nhiều ảnh lớn có tiêu đề và nút bấm.", legacyEdit: "widget-carousel-edit", multipart: true },
-  ProductWidget: { api: "/api/product-widgets", label: "Danh sách sản phẩm tự động", description: "Sản phẩm mới, bán chạy hoặc đang giảm giá, có thể lọc theo danh mục.", legacyEdit: "widget-product-edit" },
-  SimpleProductWidget: { api: "/api/simple-product-widgets", label: "Sản phẩm chọn tay", description: "Danh sách sản phẩm bạn tự chọn.", legacyEdit: "widget-simple-product-edit" },
-  CategoryWidget: { api: "/api/category-widgets", label: "Danh mục nổi bật", description: "Ảnh lớn dẫn tới một danh mục.", legacyEdit: "widget-category-edit" },
-  HtmlWidget: { api: "/api/html-widgets", label: "Khối nội dung", description: "Nội dung tự soạn bằng trình soạn thảo.", legacyEdit: "widget-html-edit" },
-  RecentlyViewedWidget: { api: "/api/recently-viewed-widgets", label: "Sản phẩm vừa xem", description: "Các sản phẩm khách vừa xem.", legacyEdit: "widget-recently-viewed-edit" },
-  SpaceBarWidget: { api: "/api/spacebar-widgets", label: "Dải cam kết", description: "Hàng biểu tượng kèm tiêu đề ngắn, ví dụ giao nhanh, đổi trả.", legacyEdit: "widget-spacebar-edit", multipart: true },
+  CarouselWidget: { api: "/api/carousel-widgets", label: t("Băng ảnh quảng cáo"), description: t("Nhiều ảnh lớn có tiêu đề và nút bấm."), legacyEdit: "widget-carousel-edit", multipart: true },
+  ProductWidget: { api: "/api/product-widgets", label: t("Danh sách sản phẩm tự động"), description: t("Sản phẩm mới, bán chạy hoặc đang giảm giá, có thể lọc theo danh mục."), legacyEdit: "widget-product-edit" },
+  SimpleProductWidget: { api: "/api/simple-product-widgets", label: t("Sản phẩm chọn tay"), description: t("Danh sách sản phẩm bạn tự chọn."), legacyEdit: "widget-simple-product-edit" },
+  CategoryWidget: { api: "/api/category-widgets", label: t("Danh mục nổi bật"), description: t("Ảnh lớn dẫn tới một danh mục."), legacyEdit: "widget-category-edit" },
+  HtmlWidget: { api: "/api/html-widgets", label: t("Khối nội dung"), description: t("Nội dung tự soạn bằng trình soạn thảo."), legacyEdit: "widget-html-edit" },
+  RecentlyViewedWidget: { api: "/api/recently-viewed-widgets", label: t("Sản phẩm vừa xem"), description: t("Các sản phẩm khách vừa xem."), legacyEdit: "widget-recently-viewed-edit" },
+  SpaceBarWidget: { api: "/api/spacebar-widgets", label: t("Dải cam kết"), description: t("Hàng biểu tượng kèm tiêu đề ngắn, ví dụ giao nhanh, đổi trả."), legacyEdit: "widget-spacebar-edit", multipart: true },
 }
 const typeFromEditUrl = (url: string) => Object.entries(WIDGET_TYPES).find(([, t]) => t.legacyEdit === url)?.[0]
 
-const ZONE_LABEL: Record<string, string> = { "Home Featured": "Đầu trang chủ", "Home Main Content": "Giữa trang chủ", "Home After Main Content": "Cuối trang chủ" }
+const ZONE_LABEL: Record<string, string> = { "Home Featured": t("Đầu trang chủ"), "Home Main Content": t("Giữa trang chủ"), "Home After Main Content": t("Cuối trang chủ") }
 
 export function WidgetListPage() {
   const queryClient = useQueryClient()
@@ -385,7 +386,7 @@ export function WidgetListPage() {
   const remove = useMutation({
     mutationFn: (w: WidgetRow) => api(`/api/widget-instances/${w.id}`, { method: "DELETE" }),
     onSuccess: (_, w) => {
-      toast.success(`Đã xoá “${w.name}”`)
+      toast.success(t("Đã xoá “{0}”", [w.name]))
       queryClient.invalidateQueries({ queryKey: ["widgets"] })
     },
   })
@@ -394,11 +395,11 @@ export function WidgetListPage() {
   return (
     <>
       <PageHeader
-        title="Khối trang chủ (widget)"
-        description="Các khối hiển thị trên trang chủ cửa hàng, sắp theo vị trí và thứ tự."
+        title={t("Khối trang chủ (widget)")}
+        description={t("Các khối hiển thị trên trang chủ cửa hàng, sắp theo vị trí và thứ tự.")}
         actions={
           <Button onClick={() => setPicking(true)}>
-            <PlusIcon aria-hidden /> Thêm khối
+            <PlusIcon aria-hidden /> {t("Thêm khối")}
           </Button>
         }
       />
@@ -410,11 +411,11 @@ export function WidgetListPage() {
           rows={rows}
           isLoading={query.isLoading}
           getRowKey={(w) => w.id}
-          empty={<EmptyState title="Trang chủ chưa có khối nào" action={<Button onClick={() => setPicking(true)}>Thêm khối</Button>} />}
+          empty={<EmptyState title={t("Trang chủ chưa có khối nào")} action={<Button onClick={() => setPicking(true)}>{t("Thêm khối")}</Button>} />}
           columns={[
             {
               key: "name", sortValue: (w) => w.name,
-              header: "Tên",
+              header: t("Tên"),
               cell: (w) => {
                 const type = typeFromEditUrl(w.editUrl)
                 return type ? (
@@ -426,40 +427,40 @@ export function WidgetListPage() {
                 )
               },
             },
-            { key: "type", sortValue: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType, header: "Loại", cell: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType },
-            { key: "zone", sortValue: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone, header: "Vị trí", cell: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone },
-            { key: "order", sortValue: (w) => w.displayOrder, header: "Thứ tự", className: "text-right", cell: (w) => w.displayOrder },
+            { key: "type", sortValue: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType, header: t("Loại"), cell: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType },
+            { key: "zone", sortValue: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone, header: t("Vị trí"), cell: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone },
+            { key: "order", sortValue: (w) => w.displayOrder, header: t("Thứ tự"), className: "text-right", cell: (w) => w.displayOrder },
             {
               key: "publish",
-              header: "Hiển thị",
+              header: t("Hiển thị"),
               cell: (w) => {
                 const now = Date.now()
                 const live = w.publishStart && new Date(w.publishStart).getTime() <= now && (!w.publishEnd || new Date(w.publishEnd).getTime() > now)
-                return live ? <Badge>Đang hiện</Badge> : <Badge variant="outline">{w.publishStart ? "Hết hạn hoặc chưa tới giờ" : "Bản nháp"}</Badge>
+                return live ? <Badge>{t("Đang hiện")}</Badge> : <Badge variant="outline">{w.publishStart ? t("Hết hạn hoặc chưa tới giờ") : t("Bản nháp")}</Badge>
               },
             },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "w-24 text-right",
               cell: (w) => {
                 const type = typeFromEditUrl(w.editUrl)
                 return (
                   <div className="flex justify-end gap-1">
                     {type ? (
-                      <Button variant="ghost" size="icon-sm" aria-label={`Sửa ${w.name}`} onClick={() => navigate(`/widgets/${type}/${w.id}`)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [w.name])} onClick={() => navigate(`/widgets/${type}/${w.id}`)}>
                         <PencilIcon />
                       </Button>
                     ) : null}
                     <ConfirmAction
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label={`Xoá ${w.name}`} className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [w.name])} className="text-destructive hover:text-destructive">
                           <Trash2Icon />
                         </Button>
                       }
-                      title={`Xoá “${w.name}”?`}
-                      description="Khối sẽ biến mất khỏi trang chủ."
-                      confirmLabel="Xoá"
+                      title={t("Xoá “{0}”?", [w.name])}
+                      description={t("Khối sẽ biến mất khỏi trang chủ.")}
+                      confirmLabel={t("Xoá")}
                       onConfirm={() => remove.mutateAsync(w)}
                     />
                   </div>
@@ -472,8 +473,8 @@ export function WidgetListPage() {
       <Dialog open={picking} onOpenChange={setPicking}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader className={dialogHeaderBar}>
-            <DialogTitle>Chọn loại khối</DialogTitle>
-            <DialogDescription>Mỗi loại hiển thị một kiểu nội dung trên trang chủ.</DialogDescription>
+            <DialogTitle>{t("Chọn loại khối")}</DialogTitle>
+            <DialogDescription>{t("Mỗi loại hiển thị một kiểu nội dung trên trang chủ.")}</DialogDescription>
           </DialogHeader>
           <ul className="grid gap-2 sm:grid-cols-2">
             {Object.entries(WIDGET_TYPES).map(([id, t]) => (
@@ -488,7 +489,7 @@ export function WidgetListPage() {
             ))}
           </ul>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Đóng</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>{t("Đóng")}</DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -545,7 +546,7 @@ function ImageSlot({ url, file, onPick, label }: { url: string | null; file?: Fi
   const src = preview ?? url
   return (
     <label htmlFor={id} className="grid aspect-video w-40 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed bg-muted/40 hover:border-primary">
-      {src ? <img src={src} alt="" className="size-full object-cover" /> : <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground"><ImagePlusIcon className="size-5" aria-hidden /> Chọn ảnh</span>}
+      {src ? <img src={src} alt="" className="size-full object-cover" /> : <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground"><ImagePlusIcon className="size-5" aria-hidden /> {t("Chọn ảnh")}</span>}
       <span className="sr-only">{label}</span>
       <input id={id} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && onPick(e.target.files[0])} />
     </label>
@@ -583,7 +584,7 @@ export function WidgetFormPage() {
       return spec.multipart ? api(url, { method, form: toFormData(body as Record<string, unknown>) }) : api(url, { method, json: body })
     },
     onSuccess: () => {
-      toast.success(isNew ? `Đã thêm khối “${form.name}”` : `Đã lưu khối “${form.name}”`)
+      toast.success(isNew ? t("Đã thêm khối “{0}”", [form.name]) : t("Đã lưu khối “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["widgets"] })
       close()
     },
@@ -592,43 +593,43 @@ export function WidgetFormPage() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = "Nhập tên khối."
-    if (!form.widgetZoneId) next.widgetZoneId = "Chọn vị trí."
+    if (!form.name.trim()) next.name = t("Nhập tên khối.")
+    if (!form.widgetZoneId) next.widgetZoneId = t("Chọn vị trí.")
     if (type === "CarouselWidget") {
-      if (!form.items?.length) next.items = "Thêm ít nhất một ảnh."
-      else if ((form.items as CarouselItem[]).some((it) => !it.image && !it.uploadImage)) next.items = "Mỗi mục cần có ảnh."
+      if (!form.items?.length) next.items = t("Thêm ít nhất một ảnh.")
+      else if ((form.items as CarouselItem[]).some((it) => !it.image && !it.uploadImage)) next.items = t("Mỗi mục cần có ảnh.")
     }
-    if (type === "CategoryWidget" && !form.settings?.categoryId) next.category = "Chọn danh mục."
+    if (type === "CategoryWidget" && !form.settings?.categoryId) next.category = t("Chọn danh mục.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
 
-  if (!spec) return <DialogLoading title="Không tìm thấy khối" error={new Error("Loại khối không tồn tại.")} />
-  if (!isNew && !detail.data) return <DialogLoading title="Sửa khối trang chủ" error={detail.error} />
+  if (!spec) return <DialogLoading title={t("Không tìm thấy khối")} error={new Error(t("Loại khối không tồn tại."))} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa khối trang chủ")} error={detail.error} />
 
   let body: ReactNode = null
   if (type === "CarouselWidget") {
     const items = (form.items ?? []) as CarouselItem[]
     body = (
-      <Section title="Ảnh trong băng" description="Ảnh ngang tỉ lệ khoảng 16:9 hiển thị đẹp nhất.">
+      <Section title={t("Ảnh trong băng")} description={t("Ảnh ngang tỉ lệ khoảng 16:9 hiển thị đẹp nhất.")}>
         {items.map((it, index) => (
           <div key={index} className="flex flex-wrap gap-4 rounded-lg border p-3">
-            <ImageSlot url={it.imageUrl} file={it.uploadImage} label={`Ảnh mục ${index + 1}`} onPick={(f) => setItem(index, { uploadImage: f })} />
+            <ImageSlot url={it.imageUrl} file={it.uploadImage} label={t("Ảnh mục {0}", [index + 1])} onPick={(f) => setItem(index, { uploadImage: f })} />
             <div className="grid min-w-64 flex-1 gap-3 sm:grid-cols-2">
-              <Field label="Tiêu đề" htmlFor={`c-cap-${index}`}>
+              <Field label={t("Tiêu đề")} htmlFor={`c-cap-${index}`}>
                 <Input id={`c-cap-${index}`} value={it.caption ?? ""} onChange={(e) => setItem(index, { caption: e.target.value })} />
               </Field>
-              <Field label="Dòng phụ" htmlFor={`c-sub-${index}`}>
+              <Field label={t("Dòng phụ")} htmlFor={`c-sub-${index}`}>
                 <Input id={`c-sub-${index}`} value={it.subCaption ?? ""} onChange={(e) => setItem(index, { subCaption: e.target.value })} />
               </Field>
-              <Field label="Chữ trên nút" htmlFor={`c-link-${index}`}>
+              <Field label={t("Chữ trên nút")} htmlFor={`c-link-${index}`}>
                 <Input id={`c-link-${index}`} value={it.linkText ?? ""} onChange={(e) => setItem(index, { linkText: e.target.value })} />
               </Field>
-              <Field label="Đường dẫn khi bấm" htmlFor={`c-url-${index}`}>
+              <Field label={t("Đường dẫn khi bấm")} htmlFor={`c-url-${index}`}>
                 <Input id={`c-url-${index}`} placeholder="/trai-cay" value={it.targetUrl ?? ""} onChange={(e) => setItem(index, { targetUrl: e.target.value })} />
               </Field>
             </div>
-            <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Xoá mục ${index + 1}`} onClick={() => set("items", items.filter((_, i) => i !== index))}>
+            <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={t("Xoá mục {0}", [index + 1])} onClick={() => set("items", items.filter((_, i) => i !== index))}>
               <Trash2Icon />
             </Button>
           </div>
@@ -636,7 +637,7 @@ export function WidgetFormPage() {
         {errors.items ? <FieldError>{errors.items}</FieldError> : null}
         <div>
           <Button type="button" variant="outline" size="sm" onClick={() => set("items", [...items, { image: null, imageUrl: null, caption: "", subCaption: "", linkText: "", targetUrl: "" }])}>
-            <PlusIcon aria-hidden /> Thêm ảnh
+            <PlusIcon aria-hidden /> {t("Thêm ảnh")}
           </Button>
         </div>
       </Section>
@@ -644,43 +645,43 @@ export function WidgetFormPage() {
   } else if (type === "SpaceBarWidget") {
     const items = (form.items ?? []) as SpaceBarItem[]
     body = (
-      <Section title="Các mục" description="Mỗi mục gồm biểu tượng (ảnh nhỏ hoặc mã biểu tượng), tiêu đề và mô tả ngắn.">
+      <Section title={t("Các mục")} description={t("Mỗi mục gồm biểu tượng (ảnh nhỏ hoặc mã biểu tượng), tiêu đề và mô tả ngắn.")}>
         {items.map((it, index) => (
           <div key={index} className="flex flex-wrap gap-4 rounded-lg border p-3">
-            <ImageSlot url={it.imageUrl} file={it.uploadImage} label={`Ảnh mục ${index + 1}`} onPick={(f) => setItem(index, { uploadImage: f })} />
+            <ImageSlot url={it.imageUrl} file={it.uploadImage} label={t("Ảnh mục {0}", [index + 1])} onPick={(f) => setItem(index, { uploadImage: f })} />
             <div className="grid min-w-64 flex-1 gap-3 sm:grid-cols-2">
-              <Field label="Tiêu đề" htmlFor={`s-title-${index}`}>
+              <Field label={t("Tiêu đề")} htmlFor={`s-title-${index}`}>
                 <Input id={`s-title-${index}`} value={it.title ?? ""} onChange={(e) => setItem(index, { title: e.target.value })} />
               </Field>
-              <Field label="Mã biểu tượng (HTML)" htmlFor={`s-icon-${index}`} hint='Ví dụ <i class="fa fa-truck"></i>'>
+              <Field label={t("Mã biểu tượng (HTML)")} htmlFor={`s-icon-${index}`} hint={t("Ví dụ <i class=\"fa fa-truck\"></i>")}>
                 <Input id={`s-icon-${index}`} className="font-mono text-xs" value={it.iconHtml ?? ""} onChange={(e) => setItem(index, { iconHtml: e.target.value })} />
               </Field>
-              <Field label="Mô tả" htmlFor={`s-desc-${index}`} className="sm:col-span-2">
+              <Field label={t("Mô tả")} htmlFor={`s-desc-${index}`} className="sm:col-span-2">
                 <Input id={`s-desc-${index}`} value={it.description ?? ""} onChange={(e) => setItem(index, { description: e.target.value })} />
               </Field>
             </div>
-            <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Xoá mục ${index + 1}`} onClick={() => set("items", items.filter((_, i) => i !== index))}>
+            <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={t("Xoá mục {0}", [index + 1])} onClick={() => set("items", items.filter((_, i) => i !== index))}>
               <Trash2Icon />
             </Button>
           </div>
         ))}
         <div>
           <Button type="button" variant="outline" size="sm" onClick={() => set("items", [...items, { iconHtml: "", title: "", description: "", image: null, imageUrl: null }])}>
-            <PlusIcon aria-hidden /> Thêm mục
+            <PlusIcon aria-hidden /> {t("Thêm mục")}
           </Button>
         </div>
       </Section>
     )
   } else if (type === "HtmlWidget") {
     body = (
-      <Section title="Nội dung">
+      <Section title={t("Nội dung")}>
         <RichTextEditor id="w-html" minHeight="16rem" value={form.htmlContent ?? ""} onChange={(v) => set("htmlContent", v)} />
       </Section>
     )
   } else if (type === "RecentlyViewedWidget") {
     body = (
-      <Section title="Cài đặt">
-        <Field label="Số sản phẩm hiển thị" htmlFor="w-count">
+      <Section title={t("Cài đặt")}>
+        <Field label={t("Số sản phẩm hiển thị")} htmlFor="w-count">
           <Input id="w-count" type="number" min={1} max={24} className="w-32" value={form.itemCount ?? 4} onChange={(e) => set("itemCount", Number(e.target.value))} />
         </Field>
       </Section>
@@ -688,23 +689,23 @@ export function WidgetFormPage() {
   } else if (type === "ProductWidget") {
     const s = form.setting ?? {}
     body = (
-      <Section title="Cách chọn sản phẩm">
+      <Section title={t("Cách chọn sản phẩm")}>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Số sản phẩm" htmlFor="w-num">
+          <Field label={t("Số sản phẩm")} htmlFor="w-num">
             <Input id="w-num" type="number" min={1} max={48} value={s.numberOfProducts ?? 8} onChange={(e) => set("setting", { ...s, numberOfProducts: Number(e.target.value) })} />
           </Field>
-          <Field label="Sắp xếp theo" htmlFor="w-order">
+          <Field label={t("Sắp xếp theo")} htmlFor="w-order">
             <NativeSelect className="w-full" id="w-order" value={s.orderBy ?? "Newest"} onChange={(e) => set("setting", { ...s, orderBy: e.target.value })}>
               {(orderBys.data ?? [{ id: "Newest", name: "Newest" }]).map((o) => (
                 <NativeSelectOption key={o.id} value={o.id}>
-                  {{ Newest: "Mới nhất", BestSelling: "Bán chạy", Discount: "Đang giảm giá" }[o.id] ?? o.name}
+                  {{ Newest: t("Mới nhất"), BestSelling: t("Bán chạy"), Discount: t("Đang giảm giá") }[o.id] ?? o.name}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Chỉ trong danh mục" htmlFor="w-cat">
+          <Field label={t("Chỉ trong danh mục")} htmlFor="w-cat">
             <NativeSelect className="w-full" id="w-cat" value={s.categoryId ?? ""} onChange={(e) => set("setting", { ...s, categoryId: e.target.value ? Number(e.target.value) : null })}>
-              <NativeSelectOption value="">Tất cả danh mục</NativeSelectOption>
+              <NativeSelectOption value="">{t("Tất cả danh mục")}</NativeSelectOption>
               {categories.data?.map((c) => (
                 <NativeSelectOption key={c.id} value={c.id}>
                   {c.name}
@@ -713,22 +714,22 @@ export function WidgetFormPage() {
             </NativeSelect>
           </Field>
         </div>
-        <SwitchField id="w-featured" label="Chỉ sản phẩm nổi bật" checked={!!s.featuredOnly} onCheckedChange={(v) => set("setting", { ...s, featuredOnly: v })} />
+        <SwitchField id="w-featured" label={t("Chỉ sản phẩm nổi bật")} checked={!!s.featuredOnly} onCheckedChange={(v) => set("setting", { ...s, featuredOnly: v })} />
       </Section>
     )
   } else if (type === "SimpleProductWidget") {
     const s = form.setting ?? {}
     body = (
-      <Section title="Sản phẩm">
-        <ProductPicker label="Tìm sản phẩm cho khối" value={s.products ?? []} onChange={(products) => set("setting", { ...s, products })} />
+      <Section title={t("Sản phẩm")}>
+        <ProductPicker label={t("Tìm sản phẩm cho khối")} value={s.products ?? []} onChange={(products) => set("setting", { ...s, products })} />
       </Section>
     )
   } else if (type === "CategoryWidget") {
     body = (
-      <Section title="Danh mục">
-        <Field label="Danh mục hiển thị" htmlFor="w-category" required error={errors.category}>
+      <Section title={t("Danh mục")}>
+        <Field label={t("Danh mục hiển thị")} htmlFor="w-category" required error={errors.category}>
           <NativeSelect className="w-full" id="w-category" value={form.settings?.categoryId ?? ""} onChange={(e) => set("settings", { categoryId: e.target.value ? Number(e.target.value) : null })}>
-            <NativeSelectOption value="">— Chọn danh mục —</NativeSelectOption>
+            <NativeSelectOption value="">{t("— Chọn danh mục —")}</NativeSelectOption>
             {categories.data?.map((c) => (
               <NativeSelectOption key={c.id} value={c.id}>
                 {c.name}
@@ -742,21 +743,28 @@ export function WidgetFormPage() {
 
   return (
     <DialogForm
-      title={isNew ? `Thêm ${spec.label.toLowerCase()}` : form.name}
+      title={isNew ? t("Thêm {0}", [spec.label.toLowerCase()]) : form.name}
       description={spec.description}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? "Thêm khối" : "Lưu thay đổi"}
+      submitLabel={isNew ? t("Thêm khối") : t("Lưu thay đổi")}
+      extra={
+        isNew ? undefined : (
+          <Button variant="outline" render={<Link to={`/translations/widget/${id}?back=${encodeURIComponent(`/widgets/${type}/${id}`)}`} />}>
+            <LanguagesIcon aria-hidden /> {t("Bản dịch")}
+          </Button>
+        )
+      }
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">{body}</div>
-        <Section title="Hiển thị" className="content-start">
-          <Field label="Tên khối" htmlFor="w-name" required error={errors.name} hint="Hiện làm tiêu đề với khối sản phẩm và danh mục.">
+        <Section title={t("Hiển thị")} className="content-start">
+          <Field label={t("Tên khối")} htmlFor="w-name" required error={errors.name} hint={t("Hiện làm tiêu đề với khối sản phẩm và danh mục.")}>
             <Input id="w-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
-          <Field label="Vị trí" htmlFor="w-zone" required error={errors.widgetZoneId}>
+          <Field label={t("Vị trí")} htmlFor="w-zone" required error={errors.widgetZoneId}>
             <NativeSelect className="w-full" id="w-zone" value={form.widgetZoneId ?? ""} onChange={(e) => set("widgetZoneId", e.target.value ? Number(e.target.value) : null)}>
-              <NativeSelectOption value="">— Chọn vị trí —</NativeSelectOption>
+              <NativeSelectOption value="">{t("— Chọn vị trí —")}</NativeSelectOption>
               {zones.data?.map((z) => (
                 <NativeSelectOption key={z.id} value={z.id}>
                   {ZONE_LABEL[z.name] ?? z.name}
@@ -764,13 +772,13 @@ export function WidgetFormPage() {
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Thứ tự" htmlFor="w-order-n" hint="Số nhỏ hiện trước trong cùng vị trí.">
+          <Field label={t("Thứ tự")} htmlFor="w-order-n" hint={t("Số nhỏ hiện trước trong cùng vị trí.")}>
             <Input id="w-order-n" type="number" value={form.displayOrder} onChange={(e) => set("displayOrder", Number(e.target.value))} />
           </Field>
-          <Field label="Bắt đầu hiện" htmlFor="w-start" hint="Để trống để lưu nháp.">
+          <Field label={t("Bắt đầu hiện")} htmlFor="w-start" hint={t("Để trống để lưu nháp.")}>
             <Input id="w-start" type="datetime-local" value={toLocalInput(form.publishStart)} onChange={(e) => set("publishStart", fromLocalInput(e.target.value))} />
           </Field>
-          <Field label="Ngừng hiện" htmlFor="w-end">
+          <Field label={t("Ngừng hiện")} htmlFor="w-end">
             <Input id="w-end" type="datetime-local" value={toLocalInput(form.publishEnd)} onChange={(e) => set("publishEnd", fromLocalInput(e.target.value))} />
           </Field>
         </Section>
@@ -787,7 +795,7 @@ type MenuItem = { id: number; parentId: number | null; entityId: number | null; 
 type Menu = { id: number; name: string; isPublished: boolean; isSystem?: boolean; items: MenuItem[] }
 type Entity = { id: number; name: string; slug: string; entityTypeId: string }
 
-const ENTITY_LABEL: Record<string, string> = { Category: "Danh mục", Page: "Trang nội dung", Brand: "Thương hiệu", NewsCategory: "Chuyên mục tin" }
+const ENTITY_LABEL: Record<string, string> = { Category: t("Danh mục"), Page: t("Trang nội dung"), Brand: t("Thương hiệu"), NewsCategory: t("Chuyên mục tin") }
 
 export function MenuListPage() {
   const queryClient = useQueryClient()
@@ -797,7 +805,7 @@ export function MenuListPage() {
   const create = useMutation({
     mutationFn: () => api<{ id: number }>("/api/menus", { method: "POST", json: { name, isPublished: true, items: [] } }),
     onSuccess: () => {
-      toast.success(`Đã tạo menu “${name}”`)
+      toast.success(t("Đã tạo menu “{0}”", [name]))
       setName("")
       queryClient.invalidateQueries({ queryKey: ["menus"] })
     },
@@ -805,13 +813,13 @@ export function MenuListPage() {
   const remove = useMutation({
     mutationFn: (m: Menu) => api(`/api/menus/${m.id}`, { method: "DELETE" }),
     onSuccess: (_, m) => {
-      toast.success(`Đã xoá menu “${m.name}”`)
+      toast.success(t("Đã xoá menu “{0}”", [m.name]))
       queryClient.invalidateQueries({ queryKey: ["menus"] })
     },
   })
   return (
     <>
-      <PageHeader title="Menu" description="Menu ở chân trang cửa hàng. Menu hệ thống không xoá được nhưng sửa được các mục." />
+      <PageHeader title="Menu" description={t("Menu ở chân trang cửa hàng. Menu hệ thống không xoá được nhưng sửa được các mục.")} />
       <form
         className="mb-4 flex flex-wrap gap-2"
         onSubmit={(e) => {
@@ -819,9 +827,9 @@ export function MenuListPage() {
           if (name.trim()) create.mutate()
         }}
       >
-        <Input aria-label="Tên menu mới" placeholder="Tên menu mới…" className="max-w-xs" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input aria-label={t("Tên menu mới")} placeholder={t("Tên menu mới…")} className="max-w-xs" value={name} onChange={(e) => setName(e.target.value)} />
         <Button type="submit" disabled={!name.trim() || create.isPending}>
-          <PlusIcon aria-hidden /> Tạo menu
+          <PlusIcon aria-hidden /> {t("Tạo menu")}
         </Button>
       </form>
       {query.error ? (
@@ -832,30 +840,30 @@ export function MenuListPage() {
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(m) => m.id}
-          empty={<EmptyState title="Chưa có menu nào" />}
+          empty={<EmptyState title={t("Chưa có menu nào")} />}
           columns={[
-            { key: "name", sortValue: (m) => m.name, header: "Tên", cell: (m) => <Link className="font-medium hover:underline" to={`/menus/${m.id}`}>{m.name}</Link> },
-            { key: "pub", sortValue: (m) => m.isPublished, header: "Trạng thái", cell: (m) => (m.isPublished ? <Badge>Đang hiện</Badge> : <Badge variant="outline">Đang ẩn</Badge>) },
-            { key: "sys", sortValue: (m) => m.isSystem, header: "Loại", cell: (m) => (m.isSystem ? "Hệ thống" : "Tự tạo") },
+            { key: "name", sortValue: (m) => m.name, header: t("Tên"), cell: (m) => <Link className="font-medium hover:underline" to={`/menus/${m.id}`}>{m.name}</Link> },
+            { key: "pub", sortValue: (m) => m.isPublished, header: t("Trạng thái"), cell: (m) => (m.isPublished ? <Badge>{t("Đang hiện")}</Badge> : <Badge variant="outline">{t("Đang ẩn")}</Badge>) },
+            { key: "sys", sortValue: (m) => m.isSystem, header: t("Loại"), cell: (m) => (m.isSystem ? t("Hệ thống") : t("Tự tạo")) },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "w-24 text-right",
               cell: (m) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={`Sửa ${m.name}`} onClick={() => navigate(`/menus/${m.id}`)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [m.name])} onClick={() => navigate(`/menus/${m.id}`)}>
                     <PencilIcon />
                   </Button>
                   {m.isSystem ? null : (
                     <ConfirmAction
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label={`Xoá ${m.name}`} className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [m.name])} className="text-destructive hover:text-destructive">
                           <Trash2Icon />
                         </Button>
                       }
-                      title={`Xoá menu “${m.name}”?`}
-                      description="Mọi mục trong menu cũng bị xoá."
-                      confirmLabel="Xoá"
+                      title={t("Xoá menu “{0}”?", [m.name])}
+                      description={t("Mọi mục trong menu cũng bị xoá.")}
+                      confirmLabel={t("Xoá")}
                       onConfirm={() => remove.mutateAsync(m)}
                     />
                   )}
@@ -892,7 +900,7 @@ export function MenuFormPage() {
   const save = useMutation({
     mutationFn: () => api(`/api/menus/${id}`, { method: "PUT", json: menu }),
     onSuccess: () => {
-      toast.success("Đã lưu menu")
+      toast.success(t("Đã lưu menu"))
       queryClient.invalidateQueries({ queryKey: ["menus"] })
       close()
     },
@@ -903,18 +911,18 @@ export function MenuFormPage() {
       setMenu((m) => (m ? { ...m, items: [...m.items, ...added.map((a, i) => ({ ...a, parentId: null, displayOrder: m.items.length + i }))] } : m))
       setPicked([])
       setCustom({ name: "", link: "" })
-      toast.success(`Đã thêm ${added.length} mục`)
+      toast.success(t("Đã thêm {0} mục", [added.length]))
     },
   })
 
-  if (!menu) return <DialogLoading title="Sửa menu" error={detail.error} />
+  if (!menu) return <DialogLoading title={t("Sửa menu")} error={detail.error} />
 
   const updateItem = (itemId: number, patch: Partial<MenuItem>) => setMenu({ ...menu, items: menu.items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)) })
   const roots = menu.items.filter((i) => !i.parentId).sort((a, b) => a.displayOrder - b.displayOrder)
   const childrenOf = (pid: number) => menu.items.filter((i) => i.parentId === pid).sort((a, b) => a.displayOrder - b.displayOrder)
   const entityName = (entityId: number | null) => {
     const e = allEntities.data?.find((x) => x.id === entityId)
-    return e ? `${ENTITY_LABEL[e.entityTypeId] ?? e.entityTypeId}: ${e.name} (/${e.slug})` : "Mục đã liên kết"
+    return e ? `${ENTITY_LABEL[e.entityTypeId] ?? e.entityTypeId}: ${e.name} (/${e.slug})` : t("Mục đã liên kết")
   }
 
   const row = (item: MenuItem, depth: number) => (
@@ -922,36 +930,42 @@ export function MenuFormPage() {
       <div className="grid gap-1">
         {/* Linked items always show the linked category/page name on the storefront, so only custom links are renamable. */}
         <Input
-          aria-label="Tên hiển thị"
+          aria-label={t("Tên hiển thị")}
           value={item.name}
           readOnly={!!item.entityId}
-          title={item.entityId ? "Tên lấy theo mục được liên kết. Đổi tên ở danh mục hoặc trang đó." : undefined}
+          title={item.entityId ? t("Tên lấy theo mục được liên kết. Đổi tên ở danh mục hoặc trang đó.") : undefined}
           className={item.entityId ? "bg-muted/50" : undefined}
           onChange={(e) => updateItem(item.id, { name: e.target.value })}
         />
         {item.entityId ? (
-          <span className="text-xs text-muted-foreground">{entityName(item.entityId)}. Tên đổi theo mục này.</span>
+          <span className="text-xs text-muted-foreground">{entityName(item.entityId)}{t(". Tên đổi theo mục này.")}</span>
         ) : (
-          <Input aria-label="Đường dẫn" placeholder="https://… hoặc /duong-dan" value={item.customLink ?? ""} onChange={(e) => updateItem(item.id, { customLink: e.target.value })} />
+          <Input aria-label={t("Đường dẫn")} placeholder={t("https://… hoặc /duong-dan")} value={item.customLink ?? ""} onChange={(e) => updateItem(item.id, { customLink: e.target.value })} />
         )}
       </div>
-      <NativeSelect className="w-full" aria-label="Mục cha" value={item.parentId ?? ""} onChange={(e) => updateItem(item.id, { parentId: e.target.value ? Number(e.target.value) : null })}>
-        <NativeSelectOption value="">Cấp đầu</NativeSelectOption>
+      <NativeSelect className="w-full" aria-label={t("Mục cha")} value={item.parentId ?? ""} onChange={(e) => updateItem(item.id, { parentId: e.target.value ? Number(e.target.value) : null })}>
+        <NativeSelectOption value="">{t("Cấp đầu")}</NativeSelectOption>
         {roots
           .filter((r) => r.id !== item.id)
           .map((r) => (
             <NativeSelectOption key={r.id} value={r.id}>
-              Nằm trong: {r.name}
+              {t("Nằm trong:")}{" "}{r.name}
             </NativeSelectOption>
           ))}
       </NativeSelect>
-      <Input aria-label="Thứ tự" type="number" value={item.displayOrder} onChange={(e) => updateItem(item.id, { displayOrder: Number(e.target.value) })} />
+      <Input aria-label={t("Thứ tự")} type="number" value={item.displayOrder} onChange={(e) => updateItem(item.id, { displayOrder: Number(e.target.value) })} />
+      {item.entityId === null && item.id > 0 ? (
+        // Custom links are translated per menu item; linked items use their page/category translation.
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Dịch mục {0}", [item.name])} render={<Link to={`/translations/menu-item/${item.id}?back=${encodeURIComponent(`/menus/${id}`)}`} />}>
+          <LanguagesIcon />
+        </Button>
+      ) : null}
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
         className="text-destructive hover:text-destructive"
-        aria-label={`Xoá mục ${item.name}`}
+        aria-label={t("Xoá mục {0}", [item.name])}
         onClick={() => setMenu({ ...menu, items: menu.items.filter((i) => i.id !== item.id && i.parentId !== item.id) })}
       >
         <Trash2Icon />
@@ -962,50 +976,50 @@ export function MenuFormPage() {
   return (
     <DialogForm
       title={menu.name}
-      description="Sửa tên, thứ tự, mục cha rồi bấm lưu. Mục mới được thêm ngay vào menu."
+      description={t("Sửa tên, thứ tự, mục cha rồi bấm lưu. Mục mới được thêm ngay vào menu.")}
       onSubmit={(e) => {
         e.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel="Lưu menu"
+      submitLabel={t("Lưu menu")}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section title="Menu">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Tên menu" htmlFor="m-name">
+              <Field label={t("Tên menu")} htmlFor="m-name">
                 <Input id="m-name" value={menu.name} onChange={(e) => setMenu({ ...menu, name: e.target.value })} />
               </Field>
-              <SwitchField id="m-pub" label="Hiện trên cửa hàng" checked={menu.isPublished} onCheckedChange={(v) => setMenu({ ...menu, isPublished: v })} />
+              <SwitchField id="m-pub" label={t("Hiện trên cửa hàng")} checked={menu.isPublished} onCheckedChange={(v) => setMenu({ ...menu, isPublished: v })} />
             </div>
           </Section>
-          <Section title="Các mục">
+          <Section title={t("Các mục")}>
             {menu.items.length ? (
               <ul className="grid gap-2">{roots.flatMap((r) => [row(r, 0), ...childrenOf(r.id).map((c) => row(c, 1))])}</ul>
             ) : (
-              <p className="text-sm text-muted-foreground">Menu chưa có mục nào. Thêm ở khung bên phải.</p>
+              <p className="text-sm text-muted-foreground">{t("Menu chưa có mục nào. Thêm ở khung bên phải.")}</p>
             )}
           </Section>
         </div>
-        <Section title="Thêm mục" className="content-start">
-          <Field label="Loại" htmlFor="m-type">
+        <Section title={t("Thêm mục")} className="content-start">
+          <Field label={t("Loại")} htmlFor="m-type">
             <NativeSelect className="w-full" id="m-type" value={addType} onChange={(e) => (setAddType(e.target.value), setPicked([]))}>
-              {entityTypes.data?.map((t) => (
-                <NativeSelectOption key={t.id} value={t.id}>
-                  {ENTITY_LABEL[t.id] ?? t.name}
+              {entityTypes.data?.map((et) => (
+                <NativeSelectOption key={et.id} value={et.id}>
+                  {ENTITY_LABEL[et.id] ?? et.name}
                 </NativeSelectOption>
               ))}
-              <NativeSelectOption value="custom">Liên kết tuỳ chỉnh</NativeSelectOption>
+              <NativeSelectOption value="custom">{t("Liên kết tuỳ chỉnh")}</NativeSelectOption>
             </NativeSelect>
           </Field>
           {addType === "custom" ? (
             <>
-              <Field label="Tên hiển thị" htmlFor="m-cname">
+              <Field label={t("Tên hiển thị")} htmlFor="m-cname">
                 <Input id="m-cname" value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} />
               </Field>
-              <Field label="Đường dẫn" htmlFor="m-clink">
-                <Input id="m-clink" placeholder="https://… hoặc /duong-dan" value={custom.link} onChange={(e) => setCustom({ ...custom, link: e.target.value })} />
+              <Field label={t("Đường dẫn")} htmlFor="m-clink">
+                <Input id="m-clink" placeholder={t("https://… hoặc /duong-dan")} value={custom.link} onChange={(e) => setCustom({ ...custom, link: e.target.value })} />
               </Field>
               <Button
                 type="button"
@@ -1013,14 +1027,14 @@ export function MenuFormPage() {
                 disabled={!custom.name || !custom.link || addItems.isPending}
                 onClick={() => addItems.mutate([{ name: custom.name, customLink: custom.link, entityId: null, parentId: null, displayOrder: menu.items.length }])}
               >
-                Thêm vào menu
+                {t("Thêm vào menu")}
               </Button>
             </>
           ) : (
             <>
               <div className="grid max-h-72 gap-1.5 overflow-y-auto rounded-lg border p-3">
-                {entities.isLoading ? <p className="text-sm text-muted-foreground">Đang tải…</p> : null}
-                {entities.data?.length === 0 ? <p className="text-sm text-muted-foreground">Không có mục nào.</p> : null}
+                {entities.isLoading ? <p className="text-sm text-muted-foreground">{t("Đang tải…")}</p> : null}
+                {entities.data?.length === 0 ? <p className="text-sm text-muted-foreground">{t("Không có mục nào.")}</p> : null}
                 {entities.data?.map((e) => (
                   <CheckboxField key={e.id} label={e.name} checked={picked.includes(e.id)} onCheckedChange={(v) => setPicked(v ? [...picked, e.id] : picked.filter((x) => x !== e.id))} />
                 ))}
@@ -1038,7 +1052,7 @@ export function MenuFormPage() {
                   )
                 }
               >
-                Thêm {picked.length || ""} mục đã chọn
+                {t("Thêm")}{" "}{picked.length || ""}{" "}{t("mục đã chọn")}
               </Button>
             </>
           )}
@@ -1082,70 +1096,70 @@ export function NewsListPage() {
   const remove = useMutation({
     mutationFn: (n: NewsRow) => api(`/api/news-items/${n.id}`, { method: "DELETE" }),
     onSuccess: (_, n) => {
-      toast.success(`Đã xoá “${n.name}”`)
+      toast.success(t("Đã xoá “{0}”", [n.name]))
       queryClient.invalidateQueries({ queryKey: ["news-items"] })
     },
   })
   return (
     <>
       <PageHeader
-        title="Tin tức"
-        description="Bài viết hiển thị ở mục tin tức của cửa hàng."
+        title={t("Tin tức")}
+        description={t("Bài viết hiển thị ở mục tin tức của cửa hàng.")}
         actions={
           <>
             <Button variant="outline" render={<Link to="/news-categories" />}>
-              Chuyên mục
+              {t("Chuyên mục")}
             </Button>
             <Button render={<Link to="/news/new" />}>
-              <PlusIcon aria-hidden /> Viết bài
+              <PlusIcon aria-hidden /> {t("Viết bài")}
             </Button>
           </>
         }
       />
       <SearchBox
-        placeholder="Tìm theo tiêu đề…"
-        onSearch={(t) => {
+        placeholder={t("Tìm theo tiêu đề…")}
+        onSearch={(term) => {
           setPage(1)
-          setSearch(t)
+          setSearch(term)
         }}
       />
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Tin tức"
+          caption={t("Tin tức")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(n) => n.id}
-          empty={<EmptyState title="Chưa có bài viết nào" action={<Button render={<Link to="/news/new" />}>Viết bài</Button>} />}
+          empty={<EmptyState title={t("Chưa có bài viết nào")} action={<Button render={<Link to="/news/new" />}>{t("Viết bài")}</Button>} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
           onPageChange={setPage}
           columns={[
-            { key: "name", sortKey: "Name", header: "Tiêu đề", cell: (n) => <Link className="font-medium hover:underline" to={`/news/${n.id}`}>{n.name}</Link> },
-            { key: "pub", sortKey: "IsPublished", header: "Trạng thái", cell: (n) => (n.isPublished ? <Badge>Đã đăng</Badge> : <Badge variant="outline">Bản nháp</Badge>) },
-            { key: "created", sortKey: "CreatedOn", header: "Ngày tạo", className: "text-muted-foreground", cell: (n) => formatDateTime(n.createdOn) },
+            { key: "name", sortKey: "Name", header: t("Tiêu đề"), cell: (n) => <Link className="font-medium hover:underline" to={`/news/${n.id}`}>{n.name}</Link> },
+            { key: "pub", sortKey: "IsPublished", header: t("Trạng thái"), cell: (n) => (n.isPublished ? <Badge>{t("Đã đăng")}</Badge> : <Badge variant="outline">{t("Bản nháp")}</Badge>) },
+            { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (n) => formatDateTime(n.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "w-24 text-right",
               cell: (n) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={`Sửa ${n.name}`} onClick={() => navigate(`/news/${n.id}`)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [n.name])} onClick={() => navigate(`/news/${n.id}`)}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={`Xoá ${n.name}`} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [n.name])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={`Xoá “${n.name}”?`}
-                    description="Bài viết sẽ bị xoá khỏi cửa hàng."
-                    confirmLabel="Xoá"
+                    title={t("Xoá “{0}”?", [n.name])}
+                    description={t("Bài viết sẽ bị xoá khỏi cửa hàng.")}
+                    confirmLabel={t("Xoá")}
                     onConfirm={() => remove.mutateAsync(n)}
                   />
                 </div>
@@ -1182,7 +1196,7 @@ export function NewsFormPage() {
       return isNew ? api("/api/news-items", { method: "POST", form: payload }) : api(`/api/news-items/${id}`, { method: "PUT", form: payload })
     },
     onSuccess: () => {
-      toast.success(isNew ? `Đã đăng “${form.name}”` : `Đã lưu “${form.name}”`)
+      toast.success(isNew ? t("Đã đăng “{0}”", [form.name]) : t("Đã lưu “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["news-items"] })
       close()
     },
@@ -1191,27 +1205,34 @@ export function NewsFormPage() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = "Nhập tiêu đề."
-    if (!form.slug.trim()) next.slug = "Nhập đường dẫn."
-    if (!form.shortContent.trim()) next.shortContent = "Nhập tóm tắt."
-    if (!form.fullContent.trim()) next.fullContent = "Nhập nội dung."
+    if (!form.name.trim()) next.name = t("Nhập tiêu đề.")
+    if (!form.slug.trim()) next.slug = t("Nhập đường dẫn.")
+    if (!form.shortContent.trim()) next.shortContent = t("Nhập tóm tắt.")
+    if (!form.fullContent.trim()) next.fullContent = t("Nhập nội dung.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-  if (!isNew && !detail.data) return <DialogLoading title="Sửa bài viết" error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa bài viết")} error={detail.error} />
   const thumbUrl = thumb ? URL.createObjectURL(thumb) : form.thumbnailImageUrl
 
   return (
     <DialogForm
-      title={isNew ? "Viết bài mới" : form.name}
+      title={isNew ? t("Viết bài mới") : form.name}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? "Đăng bài" : "Lưu thay đổi"}
+      submitLabel={isNew ? t("Đăng bài") : t("Lưu thay đổi")}
+      extra={
+        isNew ? undefined : (
+          <Button variant="outline" render={<Link to={`/translations/news-item/${id}`} />}>
+            <LanguagesIcon aria-hidden /> {t("Bản dịch")}
+          </Button>
+        )
+      }
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
-          <Section title="Bài viết">
-            <Field label="Tiêu đề" htmlFor="n-name" required error={errors.name}>
+          <Section title={t("Bài viết")}>
+            <Field label={t("Tiêu đề")} htmlFor="n-name" required error={errors.name}>
               <Input
                 id="n-name"
                 value={form.name}
@@ -1221,7 +1242,7 @@ export function NewsFormPage() {
                 }}
               />
             </Field>
-            <Field label="Đường dẫn (slug)" htmlFor="n-slug" required error={errors.slug} hint={`/${form.slug || "…"}`}>
+            <Field label={t("Đường dẫn (slug)")} htmlFor="n-slug" required error={errors.slug} hint={`/${form.slug || "…"}`}>
               <Input
                 id="n-slug"
                 value={form.slug}
@@ -1231,25 +1252,25 @@ export function NewsFormPage() {
                 }}
               />
             </Field>
-            <Field label="Tóm tắt" htmlFor="n-short" required error={errors.shortContent}>
+            <Field label={t("Tóm tắt")} htmlFor="n-short" required error={errors.shortContent}>
               <RichTextEditor id="n-short" minHeight="6rem" value={form.shortContent} onChange={(v) => set("shortContent", v)} />
             </Field>
-            <Field label="Nội dung" htmlFor="n-full" required error={errors.fullContent}>
+            <Field label={t("Nội dung")} htmlFor="n-full" required error={errors.fullContent}>
               <RichTextEditor id="n-full" minHeight="20rem" value={form.fullContent} onChange={(v) => set("fullContent", v)} />
             </Field>
           </Section>
         </div>
         <div className="grid content-start gap-6">
-          <Section title="Xuất bản">
-            <SwitchField id="n-pub" label="Đăng trên cửa hàng" checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
-            <Field label="Ảnh đại diện">
+          <Section title={t("Xuất bản")}>
+            <SwitchField id="n-pub" label={t("Đăng trên cửa hàng")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
+            <Field label={t("Ảnh đại diện")}>
               <label htmlFor="n-thumb" className="grid aspect-video cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed bg-muted/40 hover:border-primary">
-                {thumbUrl ? <img src={thumbUrl} alt="" className="size-full object-cover" /> : <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground"><ImagePlusIcon className="size-5" aria-hidden /> Chọn ảnh</span>}
+                {thumbUrl ? <img src={thumbUrl} alt="" className="size-full object-cover" /> : <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground"><ImagePlusIcon className="size-5" aria-hidden /> {t("Chọn ảnh")}</span>}
               </label>
               <input id="n-thumb" type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="sr-only" onChange={(e) => setThumb(e.target.files?.[0] ?? null)} />
             </Field>
           </Section>
-          <Section title="Chuyên mục">
+          <Section title={t("Chuyên mục")}>
             {categories.data?.length ? (
               <div className="grid gap-1.5">
                 {categories.data.map((c) => (
@@ -1259,18 +1280,18 @@ export function NewsFormPage() {
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Chưa có chuyên mục. <Link className="text-primary hover:underline" to="/news-categories">Tạo chuyên mục</Link>
+                {t("Chưa có chuyên mục.")}{" "}<Link className="text-primary hover:underline" to="/news-categories">{t("Tạo chuyên mục")}</Link>
               </p>
             )}
           </Section>
           <Section title="SEO">
-            <Field label="Tiêu đề SEO" htmlFor="n-mt">
+            <Field label={t("Tiêu đề SEO")} htmlFor="n-mt">
               <Input id="n-mt" value={form.metaTitle ?? ""} onChange={(e) => set("metaTitle", e.target.value || null)} />
             </Field>
-            <Field label="Từ khoá" htmlFor="n-mk">
+            <Field label={t("Từ khoá")} htmlFor="n-mk">
               <Input id="n-mk" value={form.metaKeywords ?? ""} onChange={(e) => set("metaKeywords", e.target.value || null)} />
             </Field>
-            <Field label="Mô tả" htmlFor="n-md">
+            <Field label={t("Mô tả")} htmlFor="n-md">
               <Textarea id="n-md" rows={2} value={form.metaDescription ?? ""} onChange={(e) => set("metaDescription", e.target.value || null)} />
             </Field>
           </Section>
@@ -1288,14 +1309,18 @@ type Resource = { key: string; value: string; cultureId: string; isTranslated: b
 
 export function LocalizationPage() {
   const queryClient = useQueryClient()
-  const cultures = useQuery({ queryKey: ["cultures"], queryFn: () => api<{ id: string; name: string }[]>("/api/localization/get-cultures") })
-  const [culture, setCulture] = useState("")
+  // Every language, the default one included (UI strings are keyed in English and translated for each language).
+  const cultures = useQuery({ queryKey: ["languages"], queryFn: () => api<{ id: string; name: string; isDefault: boolean }[]>("/api/languages") })
+  const [params, setParams] = useSearchParams()
+  const culture = params.get("culture") ?? cultures.data?.find((c) => c.isDefault)?.id ?? cultures.data?.[0]?.id ?? ""
+  const setCulture = (next: string) => setParams((current) => {
+    const merged = new URLSearchParams(current)
+    merged.set("culture", next)
+    return merged
+  }, { replace: true })
   const [filter, setFilter] = useState("")
   const [onlyMissing, setOnlyMissing] = useState(false)
   const [edits, setEdits] = useState<Record<string, string>>({})
-  useEffect(() => {
-    if (!culture && cultures.data?.length) setCulture(cultures.data[0].id)
-  }, [cultures.data, culture])
   // Paged on the server: typing waits 300 ms before it filters; edits survive paging until "Lưu".
   const [search, setSearch] = useState("")
   useEffect(() => {
@@ -1324,7 +1349,7 @@ export function LocalizationPage() {
   const save = useMutation({
     mutationFn: () => api(`/api/localization/update-resources?cultureId=${encodeURIComponent(culture)}`, { method: "POST", json: changed.map((key) => ({ key, value: edits[key], cultureId: culture })) }),
     onSuccess: () => {
-      toast.success(`Đã lưu ${changed.length} bản dịch`)
+      toast.success(t("Đã lưu {0} bản dịch", [changed.length]))
       setEdits({})
       queryClient.invalidateQueries({ queryKey: ["resources", culture] })
     },
@@ -1333,11 +1358,11 @@ export function LocalizationPage() {
   return (
     <>
       <PageHeader
-        title="Dịch giao diện"
-        description="Dịch các chuỗi chữ cố định của cửa hàng (nút, nhãn, thông báo) sang ngôn ngữ khác."
+        title={t("Dịch giao diện")}
+        description={t("Dịch các chuỗi chữ cố định của cửa hàng (nút, nhãn, thông báo) sang ngôn ngữ khác.")}
         actions={
           <Button disabled={!changed.length || save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? "Đang lưu…" : changed.length ? `Lưu ${changed.length} thay đổi` : "Lưu"}
+            {save.isPending ? t("Đang lưu…") : changed.length ? t("Lưu {0} thay đổi", [changed.length]) : t("Lưu")}
           </Button>
         }
       />
@@ -1346,27 +1371,28 @@ export function LocalizationPage() {
       ) : !cultures.data?.length ? (
         <EmptyState
           className="border border-dashed"
-            title="Chưa có ngôn ngữ nào để dịch"
-          description="Cửa hàng mới chỉ có ngôn ngữ mặc định. Thêm ngôn ngữ (ví dụ vi-VN) vào bảng Localization_Culture rồi khởi động lại ứng dụng."
+            title={t("Chưa có ngôn ngữ nào để dịch")}
+          description={t("Cửa hàng mới chỉ có ngôn ngữ mặc định. Thêm ngôn ngữ ở trang Ngôn ngữ (ví dụ English) rồi quay lại đây để dịch.")}
+          action={<Button variant="outline" render={<Link to="/languages" />}>{t("Mở trang Ngôn ngữ")}</Button>}
         />
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <NativeSelect aria-label="Ngôn ngữ" className="w-56" value={culture} onChange={(e) => setCulture(e.target.value)}>
+            <NativeSelect aria-label={t("Ngôn ngữ")} className="w-56" value={culture} onChange={(e) => setCulture(e.target.value)}>
               {cultures.data.map((c) => (
                 <NativeSelectOption key={c.id} value={c.id}>
                   {c.name} ({c.id})
                 </NativeSelectOption>
               ))}
             </NativeSelect>
-            <Input aria-label="Lọc chuỗi" placeholder="Lọc theo nội dung…" className="max-w-xs" value={filter} onChange={(e) => setFilter(e.target.value)} />
-            <CheckboxField className="w-auto" label="Chỉ chuỗi chưa dịch" checked={onlyMissing} onCheckedChange={(v) => setOnlyMissing(Boolean(v))} />
+            <Input aria-label={t("Lọc chuỗi")} placeholder={t("Lọc theo nội dung…")} className="max-w-xs" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            <CheckboxField className="w-auto" label={t("Chỉ chuỗi chưa dịch")} checked={onlyMissing} onCheckedChange={(v) => setOnlyMissing(Boolean(v))} />
           </div>
           {resources.error ? (
             <ErrorState error={resources.error} />
           ) : (
             <DataTable
-              caption="Chuỗi giao diện"
+              caption={t("Chuỗi giao diện")}
               rows={resources.data?.items}
               isLoading={resources.isLoading}
               page={page}
@@ -1379,19 +1405,19 @@ export function LocalizationPage() {
                 setPage(1)
               }}
               getRowKey={(r) => r.key}
-              empty={search || onlyMissing ? <EmptyState title="Không có chuỗi phù hợp" /> : <EmptyState title="Không có chuỗi nào" description="Chuỗi được tạo khi giao diện dùng tới lần đầu." />}
+              empty={search || onlyMissing ? <EmptyState title={t("Không có chuỗi phù hợp")} /> : <EmptyState title={t("Không có chuỗi nào")} description={t("Chuỗi được tạo khi giao diện dùng tới lần đầu.")} />}
               columns={[
-                { key: "key", sortKey: "Key", header: "Chuỗi gốc", className: "max-w-sm whitespace-normal text-sm", cell: (r) => r.key },
+                { key: "key", sortKey: "Key", header: t("Chuỗi gốc"), className: "max-w-sm whitespace-normal text-sm", cell: (r) => r.key },
                 {
                   key: "value",
                   // Sorting this column puts the untranslated strings first.
                   sortKey: "IsTranslated",
-                  header: `Bản dịch (${culture})`,
+                  header: t("Bản dịch ({0})", [culture]),
                   cell: (r) => (
                     <Input
-                      aria-label={`Bản dịch của ${r.key}`}
+                      aria-label={t("Bản dịch của {0}", [r.key])}
                       value={edits[r.key] ?? (r.isTranslated ? r.value : "")}
-                      placeholder={r.isTranslated ? "" : "Chưa dịch"}
+                      placeholder={r.isTranslated ? "" : t("Chưa dịch")}
                       onChange={(e) => setEdits({ ...edits, [r.key]: e.target.value })}
                     />
                   ),

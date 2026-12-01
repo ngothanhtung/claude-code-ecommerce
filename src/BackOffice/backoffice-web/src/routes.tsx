@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { RouteDialog } from "@/components/form-dialog"
 import { ResourceListPage, type ResourceConfig } from "@/components/resource"
 import { RESOURCES, states } from "@/resources"
+import { t } from "@/lib/i18n"
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   const Component = lazy(load)
@@ -66,7 +67,7 @@ const catalog = () => import("@/pages/catalog-extra")
 function Splash() {
   return (
     <div className="grid min-h-svh place-items-center text-sm text-muted-foreground" role="status">
-      Đang tải trang quản trị…
+      {t("Đang tải trang quản trị…")}
     </div>
   )
 }
@@ -145,6 +146,7 @@ export const routes: RouteObject[] = [
       { path: "comments", element: page(() => content().then((m) => ({ default: () => <m.ModerationPage kind="comments" /> }))) },
       { path: "review-replies", element: page(() => content().then((m) => ({ default: () => <m.ModerationPage kind="replies" /> }))) },
       { path: "contacts", element: named(content, "ContactListPage") },
+      { path: "languages", element: page(() => import("@/pages/languages")) },
       { path: "localization", element: named(content, "LocalizationPage") },
 
       // System

@@ -218,7 +218,7 @@ namespace VibeCommerce.Module.Search.FrontStore.Controllers
                .Select(g => new FilterBrand
                {
                    Id = (int)g.Key.Id,
-                   Name = g.Key.Name,
+                   Name = _contentLocalizationService.GetLocalizedProperty(nameof(Brand), g.Key.Id, nameof(Brand.Name), g.Key.Name),
                    Slug = g.Key.Slug,
                    Count = g.Count()
                }).ToList();

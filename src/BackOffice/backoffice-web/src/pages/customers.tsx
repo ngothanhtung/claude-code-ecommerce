@@ -19,6 +19,7 @@ import { Field as UiField, FieldContent, FieldLabel, FieldTitle, FieldError, Fie
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 type UserRow = { id: number; email: string; fullName: string; createdOn: string; roles: string[]; customerGroups: string[] }
 type Role = { id: number; name: string }
@@ -67,7 +68,7 @@ export function CustomerListPage() {
   const remove = useMutation({
     mutationFn: (u: UserRow) => api(`/api/users/${u.id}`, { method: "DELETE" }),
     onSuccess: (_, u) => {
-      toast.success(`Đã xoá tài khoản ${u.email}`)
+      toast.success(t("Đã xoá tài khoản {0}", [u.email]))
       queryClient.invalidateQueries({ queryKey: ["users"] })
     },
   })
@@ -75,11 +76,11 @@ export function CustomerListPage() {
   return (
     <>
       <PageHeader
-        title="Khách hàng và tài khoản"
-        description="Tài khoản khách vãng lai được tạo tự động cho mỗi giỏ hàng chưa đăng nhập, nên mặc định chỉ hiện khách hàng đã đăng ký."
+        title={t("Khách hàng và tài khoản")}
+        description={t("Tài khoản khách vãng lai được tạo tự động cho mỗi giỏ hàng chưa đăng nhập, nên mặc định chỉ hiện khách hàng đã đăng ký.")}
         actions={
           <Button render={<Link to="/customers/new" />}>
-            <PlusIcon aria-hidden /> Thêm tài khoản
+            <PlusIcon aria-hidden /> {t("Thêm tài khoản")}
           </Button>
         }
       />
@@ -92,13 +93,13 @@ export function CustomerListPage() {
         }}
       >
         <InputGroup className="w-full max-w-sm">
-          <InputGroupInput aria-label="Tìm theo họ tên" placeholder="Họ tên…" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <InputGroupInput aria-label={t("Tìm theo họ tên")} placeholder={t("Họ tên…")} value={draft} onChange={(e) => setDraft(e.target.value)} />
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-        <NativeSelect aria-label="Lọc theo vai trò" className="w-48" value={role} onChange={(e) => update({ role: e.target.value, page: 1 })}>
-          <NativeSelectOption value="all">Tất cả vai trò</NativeSelectOption>
+        <NativeSelect aria-label={t("Lọc theo vai trò")} className="w-48" value={role} onChange={(e) => update({ role: e.target.value, page: 1 })}>
+          <NativeSelectOption value="all">{t("Tất cả vai trò")}</NativeSelectOption>
           {roles.data?.map((r) => (
             <NativeSelectOption key={r.id} value={r.id}>
               {ROLE_LABEL[r.name] ?? r.name}
@@ -106,14 +107,14 @@ export function CustomerListPage() {
           ))}
         </NativeSelect>
         <Button type="submit" variant="secondary">
-          Tìm
+          {t("Tìm")}
         </Button>
       </form>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Danh sách tài khoản"
+          caption={t("Danh sách tài khoản")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -123,11 +124,11 @@ export function CustomerListPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={(next) => update({ page: next })}
-          empty={<EmptyState title="Không có tài khoản phù hợp" description="Thử vai trò khác hoặc xoá từ khoá tìm kiếm." />}
+          empty={<EmptyState title={t("Không có tài khoản phù hợp")} description={t("Thử vai trò khác hoặc xoá từ khoá tìm kiếm.")} />}
           columns={[
             {
               key: "name", sortKey: "FullName",
-              header: "Họ tên",
+              header: t("Họ tên"),
               cell: (u) => (
                 <div className="grid">
                   <Link to={`/customers/${u.id}`} className="font-medium hover:text-primary hover:underline">
@@ -139,7 +140,7 @@ export function CustomerListPage() {
             },
             {
               key: "roles",
-              header: "Vai trò",
+              header: t("Vai trò"),
               cell: (u) => (
                 <div className="flex flex-wrap gap-1">
                   {u.roles.map((r) => (
@@ -150,25 +151,25 @@ export function CustomerListPage() {
                 </div>
               ),
             },
-            { key: "created", sortKey: "CreatedOn", header: "Ngày tạo", className: "text-muted-foreground", cell: (u) => formatDate(u.createdOn) },
+            { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (u) => formatDate(u.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "w-24 text-right",
               cell: (u) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={`Sửa ${u.fullName}`} render={<Link to={`/customers/${u.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [u.fullName])} render={<Link to={`/customers/${u.id}`} />}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={`Xoá ${u.fullName}`} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [u.fullName])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={`Xoá tài khoản ${u.email}?`}
-                    description="Người này sẽ không đăng nhập được nữa. Đơn hàng cũ vẫn được giữ."
-                    confirmLabel="Xoá tài khoản"
+                    title={t("Xoá tài khoản {0}?", [u.email])}
+                    description={t("Người này sẽ không đăng nhập được nữa. Đơn hàng cũ vẫn được giữ.")}
+                    confirmLabel={t("Xoá tài khoản")}
                     onConfirm={() => remove.mutateAsync(u)}
                   />
                 </div>
@@ -204,7 +205,7 @@ export function CustomerFormPage() {
   const save = useMutation({
     mutationFn: () => (isNew ? api("/api/users", { method: "POST", json: form }) : api(`/api/users/${form.id}`, { method: "PUT", json: form })),
     onSuccess: () => {
-      toast.success(isNew ? `Đã tạo tài khoản ${form.email}` : `Đã lưu tài khoản ${form.email}`)
+      toast.success(isNew ? t("Đã tạo tài khoản {0}", [form.email]) : t("Đã lưu tài khoản {0}", [form.email]))
       queryClient.invalidateQueries({ queryKey: ["users"] })
       queryClient.invalidateQueries({ queryKey: ["user", id] })
       close()
@@ -217,21 +218,21 @@ export function CustomerFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.fullName.trim()) next.fullName = "Nhập họ tên."
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Email không hợp lệ."
-    if (isNew && (form.password ?? "").length < 4) next.password = "Mật khẩu tối thiểu 4 ký tự."
-    if (!form.roleIds.length) next.roles = "Chọn ít nhất một vai trò."
+    if (!form.fullName.trim()) next.fullName = t("Nhập họ tên.")
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = t("Email không hợp lệ.")
+    if (isNew && (form.password ?? "").length < 4) next.password = t("Mật khẩu tối thiểu 4 ký tự.")
+    if (!form.roleIds.length) next.roles = t("Chọn ít nhất một vai trò.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-  if (!isNew && !detail.data) return <DialogLoading title="Sửa tài khoản" error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa tài khoản")} error={detail.error} />
 
   return (
     <DialogForm
-      title={isNew ? "Thêm tài khoản" : form.fullName}
+      title={isNew ? t("Thêm tài khoản") : form.fullName}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? "Tạo tài khoản" : "Lưu thay đổi"}
+      submitLabel={isNew ? t("Tạo tài khoản") : t("Lưu thay đổi")}
     >
       {errors.form ? (
         <Alert variant="destructive" className="mb-4">
@@ -240,25 +241,25 @@ export function CustomerFormPage() {
         </Alert>
       ) : null}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Section title="Thông tin tài khoản">
+        <Section title={t("Thông tin tài khoản")}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Họ tên" htmlFor="fullName" required error={errors.fullName}>
+            <Field label={t("Họ tên")} htmlFor="fullName" required error={errors.fullName}>
               <Input id="fullName" value={form.fullName} aria-invalid={!!errors.fullName} onChange={(e) => set("fullName", e.target.value)} />
             </Field>
             <Field label="Email" htmlFor="email" required error={errors.email}>
               <Input id="email" type="email" value={form.email} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
             </Field>
-            <Field label="Số điện thoại" htmlFor="phone">
+            <Field label={t("Số điện thoại")} htmlFor="phone">
               <Input id="phone" type="tel" value={form.phoneNumber ?? ""} onChange={(e) => set("phoneNumber", e.target.value || null)} />
             </Field>
-            <Field label={isNew ? "Mật khẩu" : "Mật khẩu mới"} htmlFor="password" required={isNew} error={errors.password} hint={isNew ? undefined : "Để trống nếu không đổi."}>
+            <Field label={isNew ? t("Mật khẩu") : t("Mật khẩu mới")} htmlFor="password" required={isNew} error={errors.password} hint={isNew ? undefined : t("Để trống nếu không đổi.")}>
               <Input id="password" type="password" autoComplete="new-password" value={form.password ?? ""} onChange={(e) => set("password", e.target.value || null)} />
             </Field>
           </div>
         </Section>
-        <Section title="Vai trò">
+        <Section title={t("Vai trò")}>
           <FieldSet className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
-            <FieldLegend className="sr-only">Vai trò</FieldLegend>
+            <FieldLegend className="sr-only">{t("Vai trò")}</FieldLegend>
             {roles.data?.map((r) => (
               <FieldLabel key={r.id} htmlFor={`role-${r.id}`}>
                 <UiField orientation="horizontal">
@@ -273,7 +274,7 @@ export function CustomerFormPage() {
           </FieldSet>
           {errors.roles ? <FieldError>{errors.roles}</FieldError> : null}
         </Section>
-        <Section title="Nhóm khách hàng">
+        <Section title={t("Nhóm khách hàng")}>
           {groups.data?.length ? (
             <div className="grid gap-1.5">
               {groups.data.map((g) => (
@@ -283,14 +284,14 @@ export function CustomerFormPage() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Chưa có nhóm nào. <Link className="text-primary hover:underline" to="/customer-groups">Tạo nhóm khách hàng</Link>
+              {t("Chưa có nhóm nào.")}{" "}<Link className="text-primary hover:underline" to="/customer-groups">{t("Tạo nhóm khách hàng")}</Link>
             </p>
           )}
         </Section>
-        <Section title="Nhà cung cấp" description="Tài khoản có vai trò Nhà cung cấp chỉ quản lý sản phẩm và đơn của nhà cung cấp được gán.">
-          <Field label="Thuộc nhà cung cấp" htmlFor="vendor">
+        <Section title={t("Nhà cung cấp")} description={t("Tài khoản có vai trò Nhà cung cấp chỉ quản lý sản phẩm và đơn của nhà cung cấp được gán.")}>
+          <Field label={t("Thuộc nhà cung cấp")} htmlFor="vendor">
             <NativeSelect className="w-full" id="vendor" value={form.vendorId ?? ""} onChange={(e) => set("vendorId", e.target.value ? Number(e.target.value) : null)}>
-              <NativeSelectOption value="">Không thuộc nhà cung cấp nào</NativeSelectOption>
+              <NativeSelectOption value="">{t("Không thuộc nhà cung cấp nào")}</NativeSelectOption>
               {vendors.data?.map((v) => (
                 <NativeSelectOption key={v.id} value={v.id}>
                   {v.name}

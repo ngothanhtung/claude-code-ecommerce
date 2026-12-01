@@ -11,6 +11,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { usePageSize } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 type ReviewRow = {
   id: number
@@ -26,7 +27,7 @@ type ReviewRow = {
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} trên 5 sao`}>
+    <span className="inline-flex items-center gap-0.5" aria-label={t("{0} trên 5 sao", [rating])}>
       {Array.from({ length: 5 }).map((_, i) => (
         <StarIcon key={i} aria-hidden className={i < rating ? "size-3.5 fill-amber-400 text-amber-400" : "size-3.5 text-border"} />
       ))}
@@ -59,7 +60,7 @@ export default function ReviewsPage() {
     mutationFn: ({ review, statusId }: { review: ReviewRow; statusId: number }) =>
       api(`/api/reviews/change-status/${review.id}`, { method: "POST", json: statusId }),
     onSuccess: (_, { statusId }) => {
-      toast.success(statusId === REVIEW_STATUS.Approved.id ? "Đã duyệt đánh giá" : "Đã từ chối đánh giá")
+      toast.success(statusId === REVIEW_STATUS.Approved.id ? t("Đã duyệt đánh giá") : t("Đã từ chối đánh giá"))
       queryClient.invalidateQueries({ queryKey: ["reviews"] })
       queryClient.invalidateQueries({ queryKey: ["count"] })
     },
@@ -74,15 +75,15 @@ export default function ReviewsPage() {
 
   return (
     <>
-      <PageHeader title="Đánh giá" description="Đánh giá chỉ hiện trên cửa hàng sau khi được duyệt." />
+      <PageHeader title={t("Đánh giá")} description={t("Đánh giá chỉ hiện trên cửa hàng sau khi được duyệt.")} />
       <div className="mb-4">
         <NativeSelect
-          aria-label="Lọc theo trạng thái"
+          aria-label={t("Lọc theo trạng thái")}
           className="w-48"
           value={status}
           onChange={(e) => setParams(e.target.value ? new URLSearchParams({ status: e.target.value }) : new URLSearchParams())}
         >
-          <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
+          <NativeSelectOption value="">{t("Tất cả trạng thái")}</NativeSelectOption>
           {Object.values(REVIEW_STATUS).map((s) => (
             <NativeSelectOption key={s.id} value={s.id}>
               {s.label}
@@ -94,7 +95,7 @@ export default function ReviewsPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Danh sách đánh giá"
+          caption={t("Danh sách đánh giá")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -104,11 +105,11 @@ export default function ReviewsPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={setPage}
-          empty={<EmptyState title={status ? "Không có đánh giá ở trạng thái này" : "Chưa có đánh giá nào"} />}
+          empty={<EmptyState title={status ? t("Không có đánh giá ở trạng thái này") : t("Chưa có đánh giá nào")} />}
           columns={[
             {
               key: "review", sortKey: "Rating",
-              header: "Đánh giá",
+              header: t("Đánh giá"),
               className: "max-w-md whitespace-normal",
               cell: (r) => (
                 <div className="grid gap-1">
@@ -120,7 +121,7 @@ export default function ReviewsPage() {
             },
             {
               key: "product", sortKey: "EntityName",
-              header: "Sản phẩm",
+              header: t("Sản phẩm"),
               className: "whitespace-normal",
               cell: (r) => (
                 <a href={`/${r.entitySlug}`} target="_blank" rel="noreferrer" className="hover:text-primary hover:underline">
@@ -130,7 +131,7 @@ export default function ReviewsPage() {
             },
             {
               key: "by", sortKey: "ReviewerName",
-              header: "Người viết",
+              header: t("Người viết"),
               cell: (r) => (
                 <div className="grid">
                   <span>{r.reviewerName}</span>
@@ -138,10 +139,10 @@ export default function ReviewsPage() {
                 </div>
               ),
             },
-            { key: "status", sortKey: "Status", header: "Trạng thái", cell: (r) => <Badge variant={REVIEW_STATUS[r.status]?.tone ?? "outline"}>{REVIEW_STATUS[r.status]?.label ?? r.status}</Badge> },
+            { key: "status", sortKey: "Status", header: t("Trạng thái"), cell: (r) => <Badge variant={REVIEW_STATUS[r.status]?.tone ?? "outline"}>{REVIEW_STATUS[r.status]?.label ?? r.status}</Badge> },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "text-right",
               cell: (r) => (
                 <div className="flex justify-end gap-1">
@@ -151,7 +152,7 @@ export default function ReviewsPage() {
                     disabled={r.status === "Approved" || change.isPending}
                     onClick={() => change.mutate({ review: r, statusId: REVIEW_STATUS.Approved.id })}
                   >
-                    <CheckIcon aria-hidden /> Duyệt
+                    <CheckIcon aria-hidden /> {t("Duyệt")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -160,7 +161,7 @@ export default function ReviewsPage() {
                     disabled={r.status === "NotApproved" || change.isPending}
                     onClick={() => change.mutate({ review: r, statusId: REVIEW_STATUS.NotApproved.id })}
                   >
-                    <XIcon aria-hidden /> Từ chối
+                    <XIcon aria-hidden /> {t("Từ chối")}
                   </Button>
                 </div>
               ),

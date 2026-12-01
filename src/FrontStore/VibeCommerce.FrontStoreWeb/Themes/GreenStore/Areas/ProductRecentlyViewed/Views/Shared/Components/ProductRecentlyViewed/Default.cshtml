@@ -3,7 +3,7 @@
 @if (Model.Any())
 {
     <section class="tw:mt-16" aria-labelledby="gs-recent-title">
-        <h2 id="gs-recent-title" class="tw:mb-6 tw:text-xl tw:font-bold">Bạn vừa xem</h2>
+        <h2 id="gs-recent-title" class="tw:mb-6 tw:text-xl tw:font-bold">@Localizer["Recently viewed"]</h2>
         <ul class="product-list tw:m-0 tw:grid tw:list-none tw:grid-cols-2 tw:gap-x-5 tw:gap-y-9 tw:p-0 tw:md:grid-cols-4">
             @foreach (var product in Model)
             {

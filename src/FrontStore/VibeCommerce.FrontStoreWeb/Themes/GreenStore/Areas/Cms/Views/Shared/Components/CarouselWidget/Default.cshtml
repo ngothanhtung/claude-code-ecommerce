@@ -3,7 +3,7 @@
 @* Promotions as a swipeable strip (scroll-snap, no slider library). *@
 @if (Model.Items.Any())
 {
-    <section class="tw:border-b tw:border-line tw:py-8" aria-label="Ưu đãi">
+    <section class="tw:border-b tw:border-line tw:py-8" aria-label="@Localizer["Offers"]">
         <div class="gs-container">
         <ul class="tw:m-0 tw:flex tw:list-none tw:snap-x tw:snap-mandatory tw:gap-5 tw:overflow-x-auto tw:p-0 tw:pb-2">
             @foreach (var item in Model.Items)
@@ -22,7 +22,7 @@
                         @if (!string.IsNullOrWhiteSpace(item.TargetUrl))
                         {
                             <a href="@item.TargetUrl" class="gs-btn tw:mt-2 tw:self-start tw:border-white tw:bg-white tw:text-ink tw:hover:border-cabbage tw:hover:bg-cabbage tw:hover:text-ink">
-                                @(string.IsNullOrWhiteSpace(item.LinkText) ? "Xem ưu đãi" : item.LinkText)
+                                @(string.IsNullOrWhiteSpace(item.LinkText) ? Localizer["See the offer"].Value : item.LinkText)
                             </a>
                         }
                     </div>

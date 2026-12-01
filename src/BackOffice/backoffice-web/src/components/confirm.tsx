@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { t } from "@/lib/i18n"
 
 /** Confirmation dialog for destructive actions. The trigger is rendered via Base UI `render`. */
 export function ConfirmAction({
@@ -37,7 +38,7 @@ export function ConfirmAction({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Huỷ</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t("Huỷ")}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={pending}
@@ -51,7 +52,7 @@ export function ConfirmAction({
               }
             }}
           >
-            {pending ? "Đang xử lý…" : confirmLabel}
+            {pending ? t("Đang xử lý…") : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

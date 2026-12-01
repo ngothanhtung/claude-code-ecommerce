@@ -17,6 +17,7 @@ import { RichTextEditor } from "@/components/rich-text-editor"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 type CategoryRow = { id: number; name: string; displayOrder: number; includeInMenu: boolean; isPublished: boolean; parentId: number | null }
 type CategoryForm = {
@@ -63,7 +64,7 @@ export function CategoryListPage() {
   const remove = useMutation({
     mutationFn: (c: CategoryRow) => api(`/api/categories/${c.id}`, { method: "DELETE" }),
     onSuccess: (_, c) => {
-      toast.success(`Đã xoá danh mục “${c.name}”`)
+      toast.success(t("Đã xoá danh mục “{0}”", [c.name]))
       queryClient.invalidateQueries({ queryKey: ["categories"] })
     },
   })
@@ -71,11 +72,11 @@ export function CategoryListPage() {
   return (
     <>
       <PageHeader
-        title="Danh mục"
-        description="Danh mục hiện trên menu cửa hàng theo thứ tự hiển thị, số lớn đứng trước."
+        title={t("Danh mục")}
+        description={t("Danh mục hiện trên menu cửa hàng theo thứ tự hiển thị, số lớn đứng trước.")}
         actions={
           <Button render={<Link to="/categories/new" />}>
-            <PlusIcon aria-hidden /> Thêm danh mục
+            <PlusIcon aria-hidden /> {t("Thêm danh mục")}
           </Button>
         }
       />
@@ -83,15 +84,15 @@ export function CategoryListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Danh sách danh mục"
+          caption={t("Danh sách danh mục")}
           rows={rows}
           isLoading={query.isLoading}
           getRowKey={(c) => c.id}
-          empty={<EmptyState title="Chưa có danh mục" action={<Button render={<Link to="/categories/new" />}>Thêm danh mục</Button>} />}
+          empty={<EmptyState title={t("Chưa có danh mục")} action={<Button render={<Link to="/categories/new" />}>{t("Thêm danh mục")}</Button>} />}
           columns={[
             {
               key: "name", sortValue: (c) => c.name,
-              header: "Tên danh mục",
+              header: t("Tên danh mục"),
               cell: (c) => (
                 <Link to={`/categories/${c.id}`} className="font-medium hover:text-primary hover:underline" style={{ paddingLeft: c.depth * 20 }}>
                   {c.depth > 0 ? <span className="mr-1 text-muted-foreground" aria-hidden>└</span> : null}
@@ -99,27 +100,27 @@ export function CategoryListPage() {
                 </Link>
               ),
             },
-            { key: "order", header: "Thứ tự", className: "tabular-nums", cell: (c) => c.displayOrder },
-            { key: "menu", header: "Trên menu", cell: (c) => (c.includeInMenu ? <Badge variant="secondary">Có</Badge> : <Badge variant="outline">Không</Badge>) },
-            { key: "status", header: "Trạng thái", cell: (c) => (c.isPublished ? <Badge>Đang hiển thị</Badge> : <Badge variant="outline">Đang ẩn</Badge>) },
+            { key: "order", header: t("Thứ tự"), className: "tabular-nums", cell: (c) => c.displayOrder },
+            { key: "menu", header: t("Trên menu"), cell: (c) => (c.includeInMenu ? <Badge variant="secondary">{t("Có")}</Badge> : <Badge variant="outline">{t("Không")}</Badge>) },
+            { key: "status", header: t("Trạng thái"), cell: (c) => (c.isPublished ? <Badge>{t("Đang hiển thị")}</Badge> : <Badge variant="outline">{t("Đang ẩn")}</Badge>) },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "w-24 text-right",
               cell: (c) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={`Sửa ${c.name}`} render={<Link to={`/categories/${c.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [c.name])} render={<Link to={`/categories/${c.id}`} />}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={`Xoá ${c.name}`} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [c.name])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={`Xoá danh mục “${c.name}”?`}
-                    description="Chỉ xoá được danh mục không còn danh mục con. Sản phẩm trong danh mục không bị xoá."
-                    confirmLabel="Xoá danh mục"
+                    title={t("Xoá danh mục “{0}”?", [c.name])}
+                    description={t("Chỉ xoá được danh mục không còn danh mục con. Sản phẩm trong danh mục không bị xoá.")}
+                    confirmLabel={t("Xoá danh mục")}
                     onConfirm={() => remove.mutateAsync(c)}
                   />
                 </div>
@@ -174,7 +175,7 @@ export function CategoryFormPage() {
       return isNew ? api("/api/categories", { method: "POST", form: payload }) : api(`/api/categories/${form.id}`, { method: "PUT", form: payload })
     },
     onSuccess: () => {
-      toast.success(isNew ? `Đã thêm danh mục “${form.name}”` : `Đã lưu danh mục “${form.name}”`)
+      toast.success(isNew ? t("Đã thêm danh mục “{0}”", [form.name]) : t("Đã lưu danh mục “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["categories"] })
       queryClient.invalidateQueries({ queryKey: ["category", id] })
       close()
@@ -184,26 +185,26 @@ export function CategoryFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = "Nhập tên danh mục."
-    if (!form.slug.trim()) next.slug = "Nhập đường dẫn (slug)."
+    if (!form.name.trim()) next.name = t("Nhập tên danh mục.")
+    if (!form.slug.trim()) next.slug = t("Nhập đường dẫn (slug).")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-  if (!isNew && !detail.data) return <DialogLoading title="Sửa danh mục" error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa danh mục")} error={detail.error} />
 
   const parents = treeRows(all.data ?? []).filter((c) => c.id !== form.id)
 
   return (
     <DialogForm
-      title={isNew ? "Thêm danh mục" : form.name}
+      title={isNew ? t("Thêm danh mục") : form.name}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? "Thêm danh mục" : "Lưu thay đổi"}
+      submitLabel={isNew ? t("Thêm danh mục") : t("Lưu thay đổi")}
       extra={
           <>
             {!isNew ? (
               <Button variant="outline" render={<Link to={`/translations/category/${form.id}`} />}>
-                <LanguagesIcon aria-hidden /> Bản dịch
+                <LanguagesIcon aria-hidden /> {t("Bản dịch")}
               </Button>
             ) : null}
           </>
@@ -211,8 +212,8 @@ export function CategoryFormPage() {
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 gap-6">
-          <Section title="Thông tin chung">
-            <Field label="Tên danh mục" htmlFor="name" required error={errors.name}>
+          <Section title={t("Thông tin chung")}>
+            <Field label={t("Tên danh mục")} htmlFor="name" required error={errors.name}>
               <Input
                 id="name"
                 value={form.name}
@@ -223,7 +224,7 @@ export function CategoryFormPage() {
                 }}
               />
             </Field>
-            <Field label="Đường dẫn (slug)" htmlFor="slug" required error={errors.slug} hint={`Trang danh mục: /${form.slug || "…"}`}>
+            <Field label={t("Đường dẫn (slug)")} htmlFor="slug" required error={errors.slug} hint={t("Trang danh mục: /{0}", [form.slug || "…"])}>
               <Input
                 id="slug"
                 value={form.slug}
@@ -234,9 +235,9 @@ export function CategoryFormPage() {
                 }}
               />
             </Field>
-            <Field label="Danh mục cha" htmlFor="parent">
+            <Field label={t("Danh mục cha")} htmlFor="parent">
               <NativeSelect className="w-full" id="parent" value={form.parentId ?? ""} onChange={(e) => set("parentId", e.target.value ? Number(e.target.value) : null)}>
-                <NativeSelectOption value="">Không có (danh mục gốc)</NativeSelectOption>
+                <NativeSelectOption value="">{t("Không có (danh mục gốc)")}</NativeSelectOption>
                 {parents.map((c) => (
                   <NativeSelectOption key={c.id} value={c.id}>
                     {"\u00a0\u00a0".repeat(c.depth * 2)}
@@ -245,38 +246,38 @@ export function CategoryFormPage() {
                 ))}
               </NativeSelect>
             </Field>
-            <Field label="Mô tả" htmlFor="description" hint="Hiện ở đầu trang danh mục.">
+            <Field label={t("Mô tả")} htmlFor="description" hint={t("Hiện ở đầu trang danh mục.")}>
               <RichTextEditor id="description" minHeight="8rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />
             </Field>
           </Section>
           {!isNew ? <CategoryProducts categoryId={form.id} /> : null}
-          <Section title="Tối ưu tìm kiếm (SEO)">
-            <Field label="Tiêu đề trang" htmlFor="metaTitle">
+          <Section title={t("Tối ưu tìm kiếm (SEO)")}>
+            <Field label={t("Tiêu đề trang")} htmlFor="metaTitle">
               <Input id="metaTitle" value={form.metaTitle ?? ""} onChange={(e) => set("metaTitle", e.target.value || null)} />
             </Field>
-            <Field label="Từ khoá" htmlFor="metaKeywords">
+            <Field label={t("Từ khoá")} htmlFor="metaKeywords">
               <Input id="metaKeywords" value={form.metaKeywords ?? ""} onChange={(e) => set("metaKeywords", e.target.value || null)} />
             </Field>
-            <Field label="Mô tả" htmlFor="metaDescription">
+            <Field label={t("Mô tả")} htmlFor="metaDescription">
               <Textarea id="metaDescription" rows={2} value={form.metaDescription ?? ""} onChange={(e) => set("metaDescription", e.target.value || null)} />
             </Field>
           </Section>
         </div>
         <div className="grid content-start gap-6">
-          <Section title="Hiển thị">
-            <SwitchField id="published" label="Hiển thị trên cửa hàng" checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
-            <SwitchField id="menu" label="Đưa vào menu" checked={form.includeInMenu} onCheckedChange={(v) => set("includeInMenu", v)} />
-            <Field label="Thứ tự hiển thị" htmlFor="order" hint="Số lớn hiện trước trên menu.">
+          <Section title={t("Hiển thị")}>
+            <SwitchField id="published" label={t("Hiển thị trên cửa hàng")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
+            <SwitchField id="menu" label={t("Đưa vào menu")} checked={form.includeInMenu} onCheckedChange={(v) => set("includeInMenu", v)} />
+            <Field label={t("Thứ tự hiển thị")} htmlFor="order" hint={t("Số lớn hiện trước trên menu.")}>
               <Input id="order" type="number" value={form.displayOrder} onChange={(e) => set("displayOrder", Number(e.target.value))} />
             </Field>
           </Section>
-          <Section title="Ảnh đại diện">
+          <Section title={t("Ảnh đại diện")}>
             <label htmlFor="thumb" className="grid aspect-video cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed bg-muted/40 hover:border-primary">
               {preview || (form.thumbnailImageUrl && !form.thumbnailImageUrl.endsWith("no-image.png")) ? (
-                <img src={preview ?? form.thumbnailImageUrl ?? ""} alt="Ảnh danh mục" className="size-full object-cover" />
+                <img src={preview ?? form.thumbnailImageUrl ?? ""} alt={t("Ảnh danh mục")} className="size-full object-cover" />
               ) : (
                 <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
-                  <ImagePlusIcon className="size-5" aria-hidden /> Chọn ảnh
+                  <ImagePlusIcon className="size-5" aria-hidden /> {t("Chọn ảnh")}
                 </span>
               )}
             </label>
@@ -304,15 +305,15 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
   const update = useMutation({
     mutationFn: (row: CategoryProduct) => api(`/api/categories/update-product/${row.id}`, { method: "PUT", json: { isFeaturedProduct: row.isFeaturedProduct, displayOrder: row.displayOrder } }),
     onSuccess: (_, row) => {
-      toast.success(`Đã lưu “${row.productName}”`)
+      toast.success(t("Đã lưu “{0}”", [row.productName]))
       queryClient.invalidateQueries({ queryKey: ["category-products", categoryId] })
     },
   })
 
   return (
-    <Section title="Sản phẩm trong danh mục" description="Đánh dấu nổi bật và sắp xếp sản phẩm trong riêng danh mục này. Thêm sản phẩm vào danh mục từ form sản phẩm.">
+    <Section title={t("Sản phẩm trong danh mục")} description={t("Đánh dấu nổi bật và sắp xếp sản phẩm trong riêng danh mục này. Thêm sản phẩm vào danh mục từ form sản phẩm.")}>
       <DataTable
-        caption="Sản phẩm trong danh mục"
+        caption={t("Sản phẩm trong danh mục")}
         sort={sort}
         onSortChange={(next) => {
           setSort(next)
@@ -321,7 +322,7 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
         rows={query.data?.items}
         isLoading={query.isLoading}
         getRowKey={(r) => r.id}
-        empty={<EmptyState title="Danh mục chưa có sản phẩm" />}
+        empty={<EmptyState title={t("Danh mục chưa có sản phẩm")} />}
         page={page}
         pageCount={query.data?.numberOfPages}
         total={query.data?.totalRecord}
@@ -329,20 +330,20 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
         columns={[
           {
             key: "name", sortKey: "Product.Name",
-            header: "Sản phẩm",
+            header: t("Sản phẩm"),
             cell: (r) => (
               <span className={r.isProductPublished ? "font-medium" : "text-muted-foreground"}>
                 {r.productName}
-                {r.isProductPublished ? null : " (đang ẩn)"}
+                {r.isProductPublished ? null : t(" (đang ẩn)")}
               </span>
             ),
           },
           {
             key: "featured", sortKey: "IsFeaturedProduct",
-            header: "Nổi bật",
+            header: t("Nổi bật"),
             cell: (r) => (
               <Checkbox
-                aria-label={`Nổi bật ${r.productName} trong danh mục`}
+                aria-label={t("Nổi bật {0} trong danh mục", [r.productName])}
                 checked={r.isFeaturedProduct}
                 onCheckedChange={(v) => update.mutate({ ...r, isFeaturedProduct: Boolean(v) })}
               />
@@ -350,12 +351,12 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
           },
           {
             key: "order", sortKey: "DisplayOrder",
-            header: "Thứ tự",
+            header: t("Thứ tự"),
             cell: (r) => (
               <Input
                 className="w-20"
                 type="number"
-                aria-label={`Thứ tự của ${r.productName}`}
+                aria-label={t("Thứ tự của {0}", [r.productName])}
                 defaultValue={r.displayOrder}
                 onBlur={(e) => {
                   const value = Number(e.target.value)

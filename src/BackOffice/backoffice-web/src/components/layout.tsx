@@ -1,6 +1,7 @@
 import { ExternalLinkIcon } from "lucide-react"
 import { Link, Outlet, useLocation } from "react-router"
 import { AppSidebar } from "@/components/app-sidebar"
+import { LanguageSwitcher } from "@/components/language-switcher"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import {
   Breadcrumb,
@@ -15,6 +16,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { locate, visibleItems } from "@/lib/nav"
 import { useSession } from "@/lib/session"
 import { useUiStore } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 /** App shell: the shadcn/ui sidebar-07 block (sidebar + header with breadcrumb) around the routed page. */
 export function AppLayout() {
@@ -51,6 +53,7 @@ export function AppLayout() {
             </Breadcrumb>
           </div>
           <div className="flex items-center gap-1 px-4">
+            <LanguageSwitcher />
             <ThemeSwitcher />
             <a
               href={session.storefrontUrl}
@@ -58,7 +61,7 @@ export function AppLayout() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              Xem cửa hàng <ExternalLinkIcon className="size-3.5" aria-hidden />
+              {t("Xem cửa hàng")}{" "}<ExternalLinkIcon className="size-3.5" aria-hidden />
             </a>
           </div>
         </header>

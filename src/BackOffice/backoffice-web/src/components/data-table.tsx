@@ -18,6 +18,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PAGE_SIZES, useUiStore } from "@/lib/ui-store"
+import { locale, t } from "@/lib/i18n"
 
 /**
  * Every grid in the back office goes through this component, built on TanStack Table v9.
@@ -249,12 +250,12 @@ export function DataTable<T extends RowData>({
         // Pager from the shadcn/ui data-table example (rows per page, page x of y, first/previous/next/last).
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2 py-4">
           <div className="flex-1 text-sm whitespace-nowrap text-muted-foreground">
-            {total ? `${(pagination.pageIndex * pageSize + 1).toLocaleString("vi-VN")}–${Math.min((pagination.pageIndex + 1) * pageSize, total).toLocaleString("vi-VN")} / ${total.toLocaleString("vi-VN")} bản ghi` : total === 0 ? "0 bản ghi" : null}
+            {total ? t("{0}–{1} / {2} bản ghi", [(pagination.pageIndex * pageSize + 1).toLocaleString(locale), Math.min((pagination.pageIndex + 1) * pageSize, total).toLocaleString(locale), total.toLocaleString(locale)]) : total === 0 ? t("0 bản ghi") : null}
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:gap-x-8">
             <div className="flex items-center gap-2">
-              <p className="text-sm font-medium whitespace-nowrap">Số dòng mỗi trang</p>
-              <NativeSelect size="sm" aria-label="Số dòng mỗi trang" value={String(pageSize)} onChange={(event) => table.setPageSize(Number(event.target.value))}>
+              <p className="text-sm font-medium whitespace-nowrap">{t("Số dòng mỗi trang")}</p>
+              <NativeSelect size="sm" aria-label={t("Số dòng mỗi trang")} value={String(pageSize)} onChange={(event) => table.setPageSize(Number(event.target.value))}>
                 {PAGE_SIZES.map((size) => (
                   <NativeSelectOption key={size} value={size}>
                     {size}
@@ -263,23 +264,23 @@ export function DataTable<T extends RowData>({
               </NativeSelect>
             </div>
             <div className="flex min-w-24 items-center justify-center text-sm font-medium whitespace-nowrap">
-              Trang {page} / {Math.max(pageCount, 1)}
+              {t("Trang {0} / {1}", [page, Math.max(pageCount, 1)])}
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="icon-sm" className="hidden lg:flex" disabled={!table.getCanPreviousPage()} onClick={() => table.firstPage()}>
-                <span className="sr-only">Trang đầu</span>
+                <span className="sr-only">{t("Trang đầu")}</span>
                 <ChevronsLeftIcon />
               </Button>
               <Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
-                <span className="sr-only">Trang trước</span>
+                <span className="sr-only">{t("Trang trước")}</span>
                 <ChevronLeftIcon />
               </Button>
               <Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
-                <span className="sr-only">Trang sau</span>
+                <span className="sr-only">{t("Trang sau")}</span>
                 <ChevronRightIcon />
               </Button>
               <Button variant="outline" size="icon-sm" className="hidden lg:flex" disabled={!table.getCanNextPage()} onClick={() => table.lastPage()}>
-                <span className="sr-only">Trang cuối</span>
+                <span className="sr-only">{t("Trang cuối")}</span>
                 <ChevronsRightIcon />
               </Button>
             </div>

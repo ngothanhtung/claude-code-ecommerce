@@ -4,7 +4,7 @@
 @foreach (var item in Model)
 {
     <li class="gs-nav-item">
-        <a href="/@item.Slug" class="tw:flex tw:items-center tw:gap-1 tw:rounded-full tw:px-3 tw:py-2 tw:font-medium tw:text-ink tw:no-underline tw:hover:bg-cabbage tw:hover:text-ink">
+        <a href="@Url.Content("~/" + item.Slug)" class="tw:flex tw:items-center tw:gap-1 tw:rounded-full tw:px-3 tw:py-2 tw:font-medium tw:text-ink tw:no-underline tw:hover:bg-cabbage tw:hover:text-ink">
             @item.Name
             @if (item.ChildItems.Any())
             {
@@ -17,7 +17,7 @@
                 @foreach (var childItem in item.ChildItems)
                 {
                     <li>
-                        <a href="/@childItem.Slug" class="tw:block tw:rounded-xl tw:px-3 tw:py-2 tw:text-ink tw:no-underline tw:hover:bg-cabbage tw:hover:text-ink">@childItem.Name</a>
+                        <a href="@Url.Content("~/" + childItem.Slug)" class="tw:block tw:rounded-xl tw:px-3 tw:py-2 tw:text-ink tw:no-underline tw:hover:bg-cabbage tw:hover:text-ink">@childItem.Name</a>
                     </li>
                 }
             </ul>

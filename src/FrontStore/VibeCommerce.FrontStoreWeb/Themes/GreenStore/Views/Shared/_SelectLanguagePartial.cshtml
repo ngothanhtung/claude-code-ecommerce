@@ -1,27 +1,22 @@
-@using Microsoft.AspNetCore.Localization
-@using VibeCommerce.Infrastructure
+@using VibeCommerce.Module.Localization.FrontStore.Extensions
 
 @{
-    var uiCulture = Context.Features.Get<IRequestCultureFeature>().RequestCulture.UICulture.Name;
+    var current = StorefrontCulture.CurrentCulture(Context);
 }
 
-@if (GlobalConfiguration.Cultures.Count() > 1)
+@if (GlobalConfiguration.Cultures.Count > 1)
 {
-    @* main.js listens on `.lang-selector li` and reads `a[data-value]` *@
-    <ul class="lang-selector tw:m-0 tw:flex tw:list-none tw:items-center tw:gap-2 tw:p-0" aria-label="Ngôn ngữ">
+    @* Plain links: each language has its own URL (/en/…); the default language has none. *@
+    <ul class="lang-selector tw:m-0 tw:flex tw:list-none tw:items-center tw:gap-2 tw:p-0" aria-label="@Localizer["Language"]">
         @foreach (var culture in GlobalConfiguration.Cultures)
         {
-            var isCurrent = culture.Id == uiCulture;
+            var isCurrent = string.Equals(culture.Id, current, StringComparison.OrdinalIgnoreCase);
             <li>
-                <a href="#" data-value="@culture.Id" title="@culture.Name" aria-current="@(isCurrent ? "true" : null)"
+                <a href="@StorefrontCulture.UrlFor(Context, culture.Id)" hreflang="@culture.Id" lang="@culture.Id" title="@culture.Name" aria-current="@(isCurrent ? "true" : null)"
                    class="tw:rounded-full tw:px-2 tw:py-0.5 tw:text-inherit tw:no-underline tw:hover:text-inherit @(isCurrent ? "tw:bg-white/15 tw:font-semibold" : "")">
                     @culture.Id.Substring(0, 2).ToUpperInvariant()
                 </a>
             </li>
         }
     </ul>
-
-    <form asp-area="Localization" asp-controller="Localization" asp-action="SetLanguage" asp-route-returnUrl="@Context.Request.Path" method="post" id="lang-form" class="tw:hidden">
-        <input type="hidden" name="culture" value="@uiCulture" />
-    </form>
 }

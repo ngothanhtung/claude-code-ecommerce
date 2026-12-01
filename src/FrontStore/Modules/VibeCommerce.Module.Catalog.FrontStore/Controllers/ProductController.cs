@@ -74,8 +74,17 @@ namespace VibeCommerce.Module.Catalog.FrontStore.Controllers
                 Specification = _contentLocalizationService.GetLocalizedProperty(product, nameof(product.Specification), product.Specification),
                 ReviewsCount = product.ReviewsCount,
                 RatingAverage = product.RatingAverage,
-                Attributes = product.AttributeValues.Select(x => new ProductDetailAttribute { Name = x.Attribute.Name, Value = x.Value }).ToList(),
-                Categories = product.Categories.Select(x => new ProductDetailCategory { Id = x.CategoryId, Name = x.Category.Name, Slug = x.Category.Slug }).ToList()
+                Attributes = product.AttributeValues.Select(x => new ProductDetailAttribute
+                {
+                    Name = _contentLocalizationService.GetLocalizedProperty(nameof(ProductAttribute), x.AttributeId, nameof(ProductAttribute.Name), x.Attribute.Name),
+                    Value = x.Value
+                }).ToList(),
+                Categories = product.Categories.Select(x => new ProductDetailCategory
+                {
+                    Id = x.CategoryId,
+                    Name = _contentLocalizationService.GetLocalizedProperty(nameof(Category), x.CategoryId, nameof(Category.Name), x.Category.Name),
+                    Slug = x.Category.Slug
+                }).ToList()
             };
 
             MapProductVariantToProductVm(product, model);
@@ -153,7 +162,7 @@ namespace VibeCommerce.Module.Catalog.FrontStore.Controllers
                     variationVm.Options.Add(new ProductDetailVariationOption
                     {
                         OptionId = combination.OptionId,
-                        OptionName = combination.Option.Name,
+                        OptionName = _contentLocalizationService.GetLocalizedProperty(nameof(ProductOption), combination.OptionId, nameof(ProductOption.Name), combination.Option.Name),
                         Value = combination.Value
                     });
                 }

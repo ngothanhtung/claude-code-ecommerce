@@ -15,6 +15,9 @@ namespace VibeCommerce.Infrastructure.Localization
         [StringLength(450)]
         public string Name { get; set; }
 
+        /// <summary>Disabled languages keep their translations but are not offered to shoppers (no switcher entry, no URL prefix).</summary>
+        public bool IsEnabled { get; set; } = true;
+
         public IList<Resource> Resources { get; set; }
     }
 }

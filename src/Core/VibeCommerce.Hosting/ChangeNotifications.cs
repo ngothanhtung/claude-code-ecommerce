@@ -116,12 +116,14 @@ namespace VibeCommerce.Hosting
     {
         private readonly IConfiguration _configuration;
         private readonly IMemoryCache _memoryCache;
+        private readonly IServiceProvider _services;
         private readonly ILogger<ChangeNotificationListener> _logger;
 
-        public ChangeNotificationListener(IConfiguration configuration, IMemoryCache memoryCache, ILogger<ChangeNotificationListener> logger)
+        public ChangeNotificationListener(IConfiguration configuration, IMemoryCache memoryCache, IServiceProvider services, ILogger<ChangeNotificationListener> logger)
         {
             _configuration = configuration;
             _memoryCache = memoryCache;
+            _services = services;
             _logger = logger;
         }
 
@@ -165,10 +167,24 @@ namespace VibeCommerce.Hosting
             {
                 case ChangeTopics.Settings:
                     (_configuration as IConfigurationRoot)?.Reload();
+                    ReloadLanguages(); // the default language is a setting
                     break;
                 case ChangeTopics.Localization:
                     (_memoryCache as MemoryCache)?.Clear();
+                    ReloadLanguages();
                     break;
+            }
+        }
+
+        private void ReloadLanguages()
+        {
+            try
+            {
+                LocalizationRuntime.Reload(_services);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not reload the languages");
             }
         }
     }

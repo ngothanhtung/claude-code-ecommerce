@@ -15,6 +15,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon, ExternalLinkIcon, LayoutDashboardIcon, PaletteIcon, SettingsIcon } from "lucide-react"
+import { t } from "@/lib/i18n"
 
 /**
  * sidebar-07 TeamSwitcher, used as the store menu: there is one store, so the dropdown holds the
@@ -62,19 +63,19 @@ export function TeamSwitcher({
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Cửa hàng
+                {t("Cửa hàng")}
               </DropdownMenuLabel>
               <DropdownMenuItem className="gap-2 p-2" render={<a href={store.storefrontUrl} target="_blank" rel="noreferrer" />}>
                 <div className="flex size-6 items-center justify-center rounded-md border">
                   <ExternalLinkIcon />
                 </div>
-                Xem cửa hàng
+                {t("Xem cửa hàng")}
               </DropdownMenuItem>
               <DropdownMenuItem className="gap-2 p-2" render={<Link to="/" />}>
                 <div className="flex size-6 items-center justify-center rounded-md border">
                   <LayoutDashboardIcon />
                 </div>
-                Bảng điều khiển
+                {t("Bảng điều khiển")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             {store.isAdmin ? (
@@ -85,13 +86,13 @@ export function TeamSwitcher({
                     <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                       <PaletteIcon className="size-4" />
                     </div>
-                    <div className="font-medium text-muted-foreground">Giao diện cửa hàng</div>
+                    <div className="font-medium text-muted-foreground">{t("Giao diện cửa hàng")}</div>
                   </DropdownMenuItem>
                   <DropdownMenuItem className="gap-2 p-2" render={<Link to="/settings" />}>
                     <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                       <SettingsIcon className="size-4" />
                     </div>
-                    <div className="font-medium text-muted-foreground">Cài đặt</div>
+                    <div className="font-medium text-muted-foreground">{t("Cài đặt")}</div>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </>

@@ -8,6 +8,9 @@
     <meta name="theme-color" content="#2e6b3f">
     <title>@ViewData["Title"] - Green Store</title>
     @RenderSection("additionalMeta", false)
+    <partial name="_LanguageAlternates" />
+    @* Language prefix of this page ("/en" or ""), for scripts that build URLs by hand. *@
+    <script>window.vibeBasePath = @Json.Serialize(Context.Request.PathBase.Value ?? "");</script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,13 +28,13 @@
     @RenderSection("head", required: false)
 </head>
 <body>
-    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:rounded-full tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">Bỏ qua tới nội dung</a>
+    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:rounded-full tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">@Localizer["Skip to content"]</a>
 
     <div class="tw:bg-leaf-deep tw:text-cabbage tw:text-sm">
         <div class="gs-container tw:flex tw:min-h-10 tw:items-center tw:justify-between tw:gap-4">
             <p class="tw:m-0 tw:flex tw:items-center tw:gap-2">
                 <i data-lucide="truck" aria-hidden="true"></i>
-                <span>Đặt trước 10 giờ sáng, nhận rau trong ngày.</span>
+                <span>@Localizer["Order before 10 am, get your produce the same day."]</span>
             </p>
             <div class="gs-account tw:hidden tw:items-center tw:gap-5 tw:md:flex">
                 <partial name="_SelectLanguagePartial" />
@@ -42,7 +45,7 @@
 
     <header class="tw:sticky tw:top-0 tw:z-30 tw:border-b tw:border-line tw:bg-wash/95 tw:backdrop-blur">
         <div class="gs-container tw:flex tw:items-center tw:gap-4 tw:py-3 tw:lg:gap-8">
-            <a href="~/" class="tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline" aria-label="Green Store, về trang chủ">
+            <a href="~/" class="tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline" aria-label="@Localizer["Green Store home page"]">
                 <span class="tw:grid tw:size-10 tw:place-items-center tw:rounded-full tw:bg-leaf tw:text-white">
                     <i data-lucide="sprout" aria-hidden="true"></i>
                 </span>
@@ -54,21 +57,21 @@
             </div>
 
             <div class="tw:ml-auto tw:flex tw:items-center tw:gap-0.5 tw:sm:gap-1">
-                <a href="~/search" class="tw:grid tw:size-11 tw:place-items-center tw:rounded-full tw:text-ink tw:hover:bg-cabbage tw:md:hidden" aria-label="Tìm kiếm">
+                <a href="~/search" class="tw:grid tw:size-11 tw:place-items-center tw:rounded-full tw:text-ink tw:hover:bg-cabbage tw:md:hidden" aria-label="@Localizer["Search"]">
                     <i data-lucide="search" aria-hidden="true"></i>
                 </a>
-                <a asp-area="Core" asp-controller="Manage" asp-action="Index" class="tw:hidden tw:md:grid tw:size-11 tw:place-items-center tw:rounded-full tw:text-ink tw:hover:bg-cabbage" aria-label="Tài khoản">
+                <a asp-area="Core" asp-controller="Manage" asp-action="Index" class="tw:hidden tw:md:grid tw:size-11 tw:place-items-center tw:rounded-full tw:text-ink tw:hover:bg-cabbage" aria-label="@Localizer["Account"]">
                     <i data-lucide="user-round" aria-hidden="true"></i>
                 </a>
                 @await Component.InvokeAsync("CartBadge")
                 <button type="button" class="tw:grid tw:size-11 tw:place-items-center tw:rounded-full tw:border-0 tw:bg-transparent tw:text-ink tw:hover:bg-cabbage tw:lg:hidden"
-                        data-gs-menu-toggle aria-controls="gs-nav" aria-expanded="false" aria-label="Danh mục">
+                        data-gs-menu-toggle aria-controls="gs-nav" aria-expanded="false" aria-label="@Localizer["Categories"]">
                     <i data-lucide="menu" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
 
-        <nav id="gs-nav" class="gs-nav tw:hidden tw:border-t tw:border-line tw:lg:block" aria-label="Danh mục sản phẩm">
+        <nav id="gs-nav" class="gs-nav tw:hidden tw:border-t tw:border-line tw:lg:block" aria-label="@Localizer["Product categories"]">
             <div class="gs-container">
                 <ul class="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-x-1 tw:p-0 tw:py-2 tw:lg:flex-row tw:lg:flex-wrap tw:lg:items-center">
                     @await Component.InvokeAsync("CategoryMenu")
@@ -100,28 +103,28 @@
                     <span class="tw:text-xl tw:font-extrabold">Green Store</span>
                 </a>
                 <p class="tw:mt-4 tw:max-w-md tw:text-cabbage/80">
-                    Rau củ quả theo mùa, lấy thẳng từ nhà vườn. Nhận đơn từ 6 giờ đến 20 giờ mỗi ngày.
+                    @Localizer["Seasonal fruit and vegetables straight from the farm. Orders are taken from 6 am to 8 pm every day."]
                 </p>
             </div>
             <div class="gs-footer-menu">
-                <h2 class="tw:mb-4 tw:text-base tw:font-semibold tw:text-white">Mua sắm</h2>
+                <h2 class="tw:mb-4 tw:text-base tw:font-semibold tw:text-white">@Localizer["Shop"]</h2>
                 <vc:menu menu-id="2"></vc:menu>
             </div>
             <div class="gs-footer-menu">
-                <h2 class="tw:mb-4 tw:text-base tw:font-semibold tw:text-white">Hỗ trợ</h2>
+                <h2 class="tw:mb-4 tw:text-base tw:font-semibold tw:text-white">@Localizer["Help"]</h2>
                 <vc:menu menu-id="1"></vc:menu>
             </div>
         </div>
         <div class="tw:border-t tw:border-white/10">
             <div class="gs-container tw:flex tw:flex-col tw:gap-2 tw:py-5 tw:text-sm tw:text-cabbage/70 tw:sm:flex-row tw:sm:justify-between">
                 <p class="tw:m-0">&copy; @DateTime.Now.Year Green Store</p>
-                <p class="tw:m-0">Vận hành bởi VibeCommerce</p>
+                <p class="tw:m-0">@Localizer["Powered by VibeCommerce"]</p>
             </div>
         </div>
     </footer>
 
     @* Shared dialog for "added to cart", wishlist and comparison results (opened with vibeUi.showModal). *@
-    <dialog id="shopModal" class="ui-modal" aria-label="Thông báo">
+    <dialog id="shopModal" class="ui-modal" aria-label="@Localizer["Notification"]">
         <div class="ui-modal-content"></div>
     </dialog>
 

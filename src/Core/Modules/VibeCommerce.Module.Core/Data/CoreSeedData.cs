@@ -13,8 +13,9 @@ namespace VibeCommerce.Module.Core.Data
                 new AppSetting("Global.AssetVersion") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "1.0" },
                 new AppSetting("Global.AssetBundling") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "false" },
                 new AppSetting("Theme") { Module = "Core", IsVisibleInCommonSettingPage = false, Value = "GreenStore" },
-                new AppSetting("Global.DefaultCultureUI") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "en-US" },
-                new AppSetting("Global.DefaultCultureAdminUI") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "en-US" },
+                // Languages are managed on the back-office "Ngôn ngữ" page, not in the common settings.
+                new AppSetting("Global.DefaultCultureUI") { Module = "Core", IsVisibleInCommonSettingPage = false, Value = "vi-VN" },
+                new AppSetting("Global.DefaultCultureAdminUI") { Module = "Core", IsVisibleInCommonSettingPage = false, Value = "vi-VN" },
                 new AppSetting("Global.CurrencyCulture") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "vi-VN" },
                 new AppSetting("Global.CurrencyDecimalPlace") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = "0" },
                 new AppSetting("Global.TimeZoneId") { Module = "Core", IsVisibleInCommonSettingPage = true, Value = StoreTime.DefaultTimeZoneId }

@@ -8,6 +8,9 @@
     <meta name="theme-color" content="#1b2865">
     <title>@ViewData["Title"] - Fashion Store</title>
     @RenderSection("additionalMeta", false)
+    <partial name="_LanguageAlternates" />
+    @* Language prefix of this page ("/en" or ""), for scripts that build URLs by hand. *@
+    <script>window.vibeBasePath = @Json.Serialize(Context.Request.PathBase.Value ?? "");</script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,13 +28,13 @@
     @RenderSection("head", required: false)
 </head>
 <body>
-    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">Bỏ qua tới nội dung</a>
+    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">@Localizer["Skip to content"]</a>
 
     <div class="tw:bg-indigo-deep tw:text-mist tw:text-sm">
         <div class="fs-container tw:flex tw:min-h-10 tw:items-center tw:justify-between tw:gap-4">
             <p class="tw:m-0 tw:flex tw:items-center tw:gap-2">
                 <i data-lucide="ruler" aria-hidden="true"></i>
-                <span>Mặc không vừa? Đổi size miễn phí trong 7 ngày.</span>
+                <span>@Localizer["Doesn't fit? Free size exchange within 7 days."]</span>
             </p>
             <div class="fs-account tw:hidden tw:items-center tw:gap-5 tw:md:flex">
                 <partial name="_SelectLanguagePartial" />
@@ -42,7 +45,7 @@
 
     <header class="tw:sticky tw:top-0 tw:z-30 tw:border-b tw:border-line tw:bg-porcelain/95 tw:backdrop-blur">
         <div class="fs-container tw:flex tw:items-center tw:gap-4 tw:py-3 tw:lg:gap-8">
-            <a href="~/" class="tw:flex tw:shrink-0 tw:items-baseline tw:gap-1 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline" aria-label="Fashion Store, về trang chủ">
+            <a href="~/" class="tw:flex tw:shrink-0 tw:items-baseline tw:gap-1 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline" aria-label="@Localizer["Fashion Store home page"]">
                 <span class="fs-display tw:text-3xl tw:leading-none">Fashion</span>
                 <span class="fs-display tw:text-3xl tw:leading-none tw:text-indigo">Store</span>
             </a>
@@ -52,21 +55,21 @@
             </div>
 
             <div class="tw:ml-auto tw:flex tw:items-center tw:gap-0.5 tw:sm:gap-1">
-                <a href="~/search" class="tw:grid tw:size-11 tw:place-items-center tw:text-ink tw:hover:bg-mist tw:md:hidden" aria-label="Tìm kiếm">
+                <a href="~/search" class="tw:grid tw:size-11 tw:place-items-center tw:text-ink tw:hover:bg-mist tw:md:hidden" aria-label="@Localizer["Search"]">
                     <i data-lucide="search" aria-hidden="true"></i>
                 </a>
-                <a asp-area="Core" asp-controller="Manage" asp-action="Index" class="tw:hidden tw:md:grid tw:size-11 tw:place-items-center tw:text-ink tw:hover:bg-mist" aria-label="Tài khoản">
+                <a asp-area="Core" asp-controller="Manage" asp-action="Index" class="tw:hidden tw:md:grid tw:size-11 tw:place-items-center tw:text-ink tw:hover:bg-mist" aria-label="@Localizer["Account"]">
                     <i data-lucide="user-round" aria-hidden="true"></i>
                 </a>
                 @await Component.InvokeAsync("CartBadge")
                 <button type="button" class="tw:grid tw:size-11 tw:place-items-center tw:border-0 tw:bg-transparent tw:text-ink tw:hover:bg-mist tw:lg:hidden"
-                        data-fs-menu-toggle aria-controls="fs-nav" aria-expanded="false" aria-label="Danh mục">
+                        data-fs-menu-toggle aria-controls="fs-nav" aria-expanded="false" aria-label="@Localizer["Categories"]">
                     <i data-lucide="menu" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
 
-        <nav id="fs-nav" class="fs-nav tw:hidden tw:border-t tw:border-line tw:lg:block" aria-label="Danh mục sản phẩm">
+        <nav id="fs-nav" class="fs-nav tw:hidden tw:border-t tw:border-line tw:lg:block" aria-label="@Localizer["Product categories"]">
             <div class="fs-container">
                 <ul class="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-x-2 tw:p-0 tw:py-1 tw:lg:flex-row tw:lg:flex-wrap tw:lg:items-center">
                     @await Component.InvokeAsync("CategoryMenu")
@@ -96,28 +99,28 @@
                     <span class="fs-display tw:text-3xl tw:leading-none tw:text-tape">Store</span>
                 </a>
                 <p class="tw:mt-4 tw:max-w-md tw:text-mist/80">
-                    Quần áo may tại Việt Nam từ lụa Bảo Lộc, linen và denim. Mỗi mẫu đều có bảng số đo chi tiết để bạn chọn đúng size ngay lần đầu.
+                    @Localizer["Clothes made in Vietnam from Bảo Lộc silk, linen and denim. Every style has a detailed size chart, so you pick the right size the first time."]
                 </p>
             </div>
             <div class="fs-footer-menu">
-                <h2 class="tw:mb-4 tw:font-sans tw:text-base tw:font-semibold tw:text-white">Mua sắm</h2>
+                <h2 class="tw:mb-4 tw:font-sans tw:text-base tw:font-semibold tw:text-white">@Localizer["Shop"]</h2>
                 <vc:menu menu-id="2"></vc:menu>
             </div>
             <div class="fs-footer-menu">
-                <h2 class="tw:mb-4 tw:font-sans tw:text-base tw:font-semibold tw:text-white">Hỗ trợ</h2>
+                <h2 class="tw:mb-4 tw:font-sans tw:text-base tw:font-semibold tw:text-white">@Localizer["Help"]</h2>
                 <vc:menu menu-id="1"></vc:menu>
             </div>
         </div>
         <div class="tw:border-t tw:border-white/10">
             <div class="fs-container tw:flex tw:flex-col tw:gap-2 tw:py-5 tw:text-sm tw:text-mist/70 tw:sm:flex-row tw:sm:justify-between">
                 <p class="tw:m-0">&copy; @DateTime.Now.Year Fashion Store</p>
-                <p class="tw:m-0">Vận hành bởi VibeCommerce</p>
+                <p class="tw:m-0">@Localizer["Powered by VibeCommerce"]</p>
             </div>
         </div>
     </footer>
 
     @* Shared dialog for "added to cart", wishlist and comparison results (opened with vibeUi.showModal). *@
-    <dialog id="shopModal" class="ui-modal" aria-label="Thông báo">
+    <dialog id="shopModal" class="ui-modal" aria-label="@Localizer["Notification"]">
         <div class="ui-modal-content"></div>
     </dialog>
 

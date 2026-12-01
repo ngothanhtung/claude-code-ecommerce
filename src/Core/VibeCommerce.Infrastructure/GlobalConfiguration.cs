@@ -8,9 +8,21 @@ namespace VibeCommerce.Infrastructure
     {
         public static IList<ModuleInfo> Modules { get; set; } = new List<ModuleInfo>();
 
+        /// <summary>Enabled languages (Localization_Culture.IsEnabled), refreshed when languages change.</summary>
         public static IList<Culture> Cultures { get; set; } = new List<Culture>();
 
-        public static string DefaultCulture => "en-US";
+        /// <summary>
+        /// Language of the UI string keys written in code (<c>Localizer["Add to cart"]</c>). Its rows in
+        /// Localization_Resource are the catalogue of every key; other languages hold translations.
+        /// </summary>
+        public const string SourceCulture = "en-US";
+
+        /// <summary>
+        /// The store's default language (setting Global.DefaultCultureUI): entity content (product names, pages…)
+        /// is written in it, and it is the storefront language when the URL has no language prefix.
+        /// Refreshed with <see cref="Cultures"/>.
+        /// </summary>
+        public static string DefaultCulture { get; set; } = "vi-VN";
 
         public static string WebRootPath { get; set; }
 

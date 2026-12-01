@@ -186,10 +186,10 @@
             <div>
                 <div class="tw:mb-4 tw:flex tw:items-center tw:gap-2 tw:mb-2">
                     <input type="radio" value="ATM_ONLINE" checked="checked" name="paymentOption" class="ui-checkbox" id="domesticBank">
-                    <label class="tw:mb-0" for="domesticBank">Thanh toán online bằng thẻ ngân hàng nội địa</label>
+                    <label class="tw:mb-0" for="domesticBank">@Localizer["Pay online with a domestic bank card"]</label>
                 </div>
                 <div class="tw:mb-4 nl-banks">
-                    <p>Lưu ý: Bạn cần đăng ký Internet-Banking hoặc dịch vụ thanh toán trực tuyến tại ngân hàng trước khi thực hiện.</p>
+                    <p>@Localizer["Note: you need internet banking or online payment enabled at your bank before paying."]</p>
                     <ul class="cardList tw:list-none tw:pl-0 tw:flow-root">
                         <li class="bank-online-methods">
                             <label for="vcb_bank">
@@ -330,7 +330,7 @@
             <div>
                 <div class="tw:mb-4 tw:flex tw:items-center tw:gap-2 tw:mb-2">
                     <input type="radio" value="NL" name="paymentOption" class="ui-checkbox" id="viNganLuong">
-                    <label class="tw:mb-0" for="viNganLuong">Thanh toán bằng Ví điện tử NgânLượng</label>
+                    <label class="tw:mb-0" for="viNganLuong">@Localizer["Pay with the NgânLượng e-wallet"]</label>
                 </div>
                 @*<div class="nl-visa-info">
                         Thanh toán trực tuyến AN TOÀN và ĐƯỢC BẢO VỆ, sử dụng thẻ ngân hàng trong và ngoài nước hoặc nhiều hình thức tiện lợi khác.
@@ -341,15 +341,15 @@
             <div>
                 <div class="tw:mb-4 tw:flex tw:items-center tw:gap-2 tw:mb-2">
                     <input type="radio" value="VISA" name="paymentOption" class="ui-checkbox" id="nganLuongVisa">
-                    <label class="tw:mb-0" for="nganLuongVisa">Thanh toán bằng thẻ Visa hoặc MasterCard</label>
+                    <label class="tw:mb-0" for="nganLuongVisa">@Localizer["Pay with Visa or Mastercard"]</label>
                 </div>
             </div>
         </div>
     </div>
     <input name="checkoutId" value="" type="hidden"/>
     <div class="ui-modal-footer">
-        <button type="button" class="ui-btn" data-ui-dismiss="modal">Close</button>
-        <button type="submit" class="ui-btn ui-btn-primary">Thanh toán</button>
+        <button type="button" class="ui-btn" data-ui-dismiss="modal">@Localizer["Close"]</button>
+        <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Pay"]</button>
     </div>
 </form>
 

@@ -7,7 +7,7 @@
 <div class="tw:grid tw:gap-8 tw:md:grid-cols-2">
     <div>
         <h3 class="tw:mb-6 tw:pb-3 tw:border-b tw:border-line">@Localizer["Contact Us"]</h3>
-        <form class="tw:grid tw:gap-4 tw:sm:grid-cols-2" action="/contact" method="POST">
+        <form class="tw:grid tw:gap-4 tw:sm:grid-cols-2" action="~/contact" method="POST">
             <div>
                 <input asp-for="FullName" class="ui-input input-contact" type="text" placeholder="@Localizer["Full name"]" />
                 <span asp-validation-for="FullName" class="tw:text-danger"></span>

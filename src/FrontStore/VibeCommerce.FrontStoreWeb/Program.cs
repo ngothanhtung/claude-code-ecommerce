@@ -20,6 +20,7 @@ using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.ModelBinders;
 using VibeCommerce.Module.Core.FrontStore.Extensions;
+using VibeCommerce.Module.Localization.FrontStore.Extensions;
 using VibeCommerce.Module.Localization.FrontStore.TagHelpers;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -69,6 +70,8 @@ app.UseWhen(
     a => a.UseStatusCodePagesWithReExecute("/Home/ErrorWithCode/{0}"));
 
 app.UseHttpsRedirection();
+// Language prefix (/en/…) -> PathBase + request language; before static files so "~/" asset URLs under a prefix resolve.
+app.UseStorefrontCulturePrefix();
 app.UseStorefrontStaticFiles();
 app.UseThemePreview();
 app.UseVibeUserContent();
@@ -76,7 +79,7 @@ app.UseRouting();
 app.UseCookiePolicy();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseVibeRequestLocalization();
+app.UseVibeRequestLocalization(new StorefrontCultureProvider());
 app.MapDynamicControllerRoute<SlugRouteValueTransformer>("/{**slug}");
 app.MapControllerRoute(name: "areas", pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");

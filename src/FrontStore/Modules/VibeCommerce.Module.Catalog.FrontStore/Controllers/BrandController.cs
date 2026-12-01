@@ -51,7 +51,7 @@ namespace VibeCommerce.Module.Catalog.FrontStore.Controllers
             var model = new ProductsByBrand
             {
                 BrandId = id,
-                BrandName = brand.Name,
+                BrandName = _contentLocalizationService.GetLocalizedProperty(brand, nameof(brand.Name), brand.Name),
                 BrandSlug = brand.Slug,
                 CurrentSearchOption = searchOption,
                 FilterOption = new FilterOption()

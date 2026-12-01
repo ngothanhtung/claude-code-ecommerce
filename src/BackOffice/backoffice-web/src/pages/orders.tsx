@@ -15,6 +15,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Textarea } from "@/components/ui/textarea"
 import { DialogLoading, DialogView } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 type OrderRow = { id: number; customerName: string; orderTotal: number; orderTotalString: string; orderStatus: string; createdOn: string }
 type Status = { id: number; name: string }
@@ -70,9 +71,9 @@ export function OrderListPage() {
     try {
       const predicateObject = Object.fromEntries(Object.entries({ Status: status ? Number(status) : undefined, CustomerName: customer || undefined }).filter(([, v]) => v !== undefined))
       await download(path, { pagination: { start: 0, number: 100000 }, search: { predicateObject }, sort: { predicate: "CreatedOn", reverse: true } }, name)
-      toast.success("Đã tải file CSV")
+      toast.success(t("Đã tải file CSV"))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không xuất được file.")
+      toast.error(error instanceof Error ? error.message : t("Không xuất được file."))
     } finally {
       setExporting(false)
     }
@@ -81,18 +82,18 @@ export function OrderListPage() {
   return (
     <>
       <PageHeader
-        title="Đơn hàng"
-        description="Theo dõi và cập nhật trạng thái đơn hàng."
+        title={t("Đơn hàng")}
+        description={t("Theo dõi và cập nhật trạng thái đơn hàng.")}
         actions={
           <>
             <Button variant="outline" disabled={exporting} onClick={() => exportCsv("/api/orders/export", "don-hang.csv")}>
-              <DownloadIcon aria-hidden /> Xuất đơn (CSV)
+              <DownloadIcon aria-hidden /> {t("Xuất đơn (CSV)")}
             </Button>
             <Button variant="outline" disabled={exporting} onClick={() => exportCsv("/api/orders/lines-export", "dong-san-pham.csv")}>
-              <DownloadIcon aria-hidden /> Xuất dòng sản phẩm
+              <DownloadIcon aria-hidden /> {t("Xuất dòng sản phẩm")}
             </Button>
             <Button render={<Link to="/orders/new" />}>
-              <PlusIcon aria-hidden /> Tạo đơn
+              <PlusIcon aria-hidden /> {t("Tạo đơn")}
             </Button>
           </>
         }
@@ -106,13 +107,13 @@ export function OrderListPage() {
         }}
       >
         <InputGroup className="w-full max-w-sm">
-          <InputGroupInput aria-label="Tìm theo tên khách hàng" placeholder="Tên khách hàng…" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <InputGroupInput aria-label={t("Tìm theo tên khách hàng")} placeholder={t("Tên khách hàng…")} value={draft} onChange={(e) => setDraft(e.target.value)} />
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-        <NativeSelect aria-label="Lọc theo trạng thái" className="w-48" value={status} onChange={(e) => update({ status: e.target.value, page: 1 })}>
-          <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
+        <NativeSelect aria-label={t("Lọc theo trạng thái")} className="w-48" value={status} onChange={(e) => update({ status: e.target.value, page: 1 })}>
+          <NativeSelectOption value="">{t("Tất cả trạng thái")}</NativeSelectOption>
           {statuses.data?.map((s) => (
             <NativeSelectOption key={s.id} value={s.id}>
               {ORDER_STATUS[s.name]?.label ?? s.name}
@@ -120,14 +121,14 @@ export function OrderListPage() {
           ))}
         </NativeSelect>
         <Button type="submit" variant="secondary">
-          Tìm
+          {t("Tìm")}
         </Button>
       </form>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Danh sách đơn hàng"
+          caption={t("Danh sách đơn hàng")}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(o) => o.id}
@@ -139,17 +140,17 @@ export function OrderListPage() {
           onSortChange={(next) => update({ sort: formatSort(next), page: 1 })}
           empty={
             <EmptyState
-              title={filtered ? "Không có đơn hàng khớp bộ lọc" : "Chưa có đơn hàng nào"}
-              description={filtered ? "Thử trạng thái khác hoặc xoá bộ lọc." : "Đơn đặt từ cửa hàng sẽ hiện ở đây."}
-              action={filtered ? <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>Xoá bộ lọc</Button> : undefined}
+              title={filtered ? t("Không có đơn hàng khớp bộ lọc") : t("Chưa có đơn hàng nào")}
+              description={filtered ? t("Thử trạng thái khác hoặc xoá bộ lọc.") : t("Đơn đặt từ cửa hàng sẽ hiện ở đây.")}
+              action={filtered ? <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>{t("Xoá bộ lọc")}</Button> : undefined}
             />
           }
           columns={[
-            { key: "id", sortKey: "Id", header: "Mã đơn", cell: (o) => <Link className="font-medium text-primary hover:underline" to={`/orders/${o.id}`}>#{o.id}</Link> },
-            { key: "customer", sortKey: "Customer.FullName", header: "Khách hàng", cell: (o) => o.customerName },
-            { key: "status", sortKey: "OrderStatus", header: "Trạng thái", cell: (o) => <StatusBadge status={o.orderStatus} /> },
-            { key: "total", sortKey: "OrderTotal", header: "Tổng tiền", className: "text-right tabular-nums", cell: (o) => money(o.orderTotal) },
-            { key: "created", sortKey: "CreatedOn", header: "Đặt lúc", className: "text-right text-muted-foreground", cell: (o) => formatDateTime(o.createdOn) },
+            { key: "id", sortKey: "Id", header: t("Mã đơn"), cell: (o) => <Link className="font-medium text-primary hover:underline" to={`/orders/${o.id}`}>#{o.id}</Link> },
+            { key: "customer", sortKey: "Customer.FullName", header: t("Khách hàng"), cell: (o) => o.customerName },
+            { key: "status", sortKey: "OrderStatus", header: t("Trạng thái"), cell: (o) => <StatusBadge status={o.orderStatus} /> },
+            { key: "total", sortKey: "OrderTotal", header: t("Tổng tiền"), className: "text-right tabular-nums", cell: (o) => money(o.orderTotal) },
+            { key: "created", sortKey: "CreatedOn", header: t("Đặt lúc"), className: "text-right text-muted-foreground", cell: (o) => formatDateTime(o.createdOn) },
           ]}
         />
       )}
@@ -217,33 +218,33 @@ export function OrderDetailPage() {
   const change = useMutation({
     mutationFn: () => api(`/api/orders/change-order-status/${id}`, { method: "POST", json: { statusId, note } }),
     onSuccess: () => {
-      toast.success("Đã cập nhật trạng thái đơn hàng")
+      toast.success(t("Đã cập nhật trạng thái đơn hàng"))
       setNote("")
       queryClient.invalidateQueries({ queryKey: ["order", id] })
       queryClient.invalidateQueries({ queryKey: ["orders"] })
     },
   })
 
-  if (!order.data) return <DialogLoading title="Đơn hàng" error={order.error} />
+  if (!order.data) return <DialogLoading title={t("Đơn hàng")} error={order.error} />
   const o = order.data
   const address = o.shippingAddress
   const addressLine = [address?.addressLine1, address?.districtName, address?.cityName, address?.stateOrProvinceName].filter(Boolean).join(", ")
 
   return (
     <DialogView
-      title={`Đơn hàng #${o.id}`}
-      description={`Đặt lúc ${formatDateTime(o.createdOn)}`}
+      title={t("Đơn hàng #{0}", [o.id])}
+      description={t("Đặt lúc {0}", [formatDateTime(o.createdOn)])}
       actions={
         <>
           <Button variant="outline" render={<a href={`/api/invoices/print/${o.id}`} target="_blank" rel="noreferrer" />}>
-              <PrinterIcon aria-hidden /> In hoá đơn
+              <PrinterIcon aria-hidden /> {t("In hoá đơn")}
             </Button>
         </>
       }
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 gap-6">
-          <Section title="Sản phẩm">
+          <Section title={t("Sản phẩm")}>
             <ul className="divide-y">
               {o.orderItems.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
@@ -263,16 +264,16 @@ export function OrderDetailPage() {
               ))}
             </ul>
             <dl className="grid gap-1.5 border-t pt-4 text-sm">
-              <div className="flex justify-between"><dt className="text-muted-foreground">Tạm tính</dt><dd className="tabular-nums">{money(o.subtotal)}</dd></div>
-              {o.discountAmount ? <div className="flex justify-between"><dt className="text-muted-foreground">Giảm giá</dt><dd className="tabular-nums">−{money(o.discountAmount)}</dd></div> : null}
-              <div className="flex justify-between"><dt className="text-muted-foreground">Phí vận chuyển</dt><dd className="tabular-nums">{money(o.shippingAmount)}</dd></div>
-              {o.taxAmount ? <div className="flex justify-between"><dt className="text-muted-foreground">Thuế</dt><dd className="tabular-nums">{money(o.taxAmount)}</dd></div> : null}
-              {o.paymentFeeAmount ? <div className="flex justify-between"><dt className="text-muted-foreground">Phí thanh toán</dt><dd className="tabular-nums">{money(o.paymentFeeAmount)}</dd></div> : null}
-              <div className="mt-1 flex justify-between border-t pt-2 text-base font-semibold"><dt>Tổng cộng</dt><dd className="tabular-nums">{money(o.orderTotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">{t("Tạm tính")}</dt><dd className="tabular-nums">{money(o.subtotal)}</dd></div>
+              {o.discountAmount ? <div className="flex justify-between"><dt className="text-muted-foreground">{t("Giảm giá")}</dt><dd className="tabular-nums">−{money(o.discountAmount)}</dd></div> : null}
+              <div className="flex justify-between"><dt className="text-muted-foreground">{t("Phí vận chuyển")}</dt><dd className="tabular-nums">{money(o.shippingAmount)}</dd></div>
+              {o.taxAmount ? <div className="flex justify-between"><dt className="text-muted-foreground">{t("Thuế")}</dt><dd className="tabular-nums">{money(o.taxAmount)}</dd></div> : null}
+              {o.paymentFeeAmount ? <div className="flex justify-between"><dt className="text-muted-foreground">{t("Phí thanh toán")}</dt><dd className="tabular-nums">{money(o.paymentFeeAmount)}</dd></div> : null}
+              <div className="mt-1 flex justify-between border-t pt-2 text-base font-semibold"><dt>{t("Tổng cộng")}</dt><dd className="tabular-nums">{money(o.orderTotal)}</dd></div>
             </dl>
           </Section>
 
-          <Section title="Lịch sử trạng thái">
+          <Section title={t("Lịch sử trạng thái")}>
             {history.data?.length ? (
               <ol className="grid gap-3">
                 {history.data.map((h, index) => (
@@ -290,7 +291,7 @@ export function OrderDetailPage() {
                 ))}
               </ol>
             ) : (
-              <p className="text-sm text-muted-foreground">Chưa có thay đổi trạng thái.</p>
+              <p className="text-sm text-muted-foreground">{t("Chưa có thay đổi trạng thái.")}</p>
             )}
           </Section>
 
@@ -299,7 +300,7 @@ export function OrderDetailPage() {
         </div>
 
         <div className="grid content-start gap-6">
-          <Section title="Trạng thái">
+          <Section title={t("Trạng thái")}>
             <StatusBadge status={o.orderStatusString} />
             <form
               className="grid gap-3"
@@ -308,7 +309,7 @@ export function OrderDetailPage() {
                 change.mutate()
               }}
             >
-              <Field label="Chuyển sang" htmlFor="status">
+              <Field label={t("Chuyển sang")} htmlFor="status">
                 <NativeSelect className="w-full" id="status" value={statusId ?? ""} onChange={(e) => setStatusId(Number(e.target.value))}>
                   {statuses.data?.map((s) => (
                     <NativeSelectOption key={s.id} value={s.id}>
@@ -317,31 +318,31 @@ export function OrderDetailPage() {
                   ))}
                 </NativeSelect>
               </Field>
-              <Field label="Ghi chú" htmlFor="note" hint="Lưu vào lịch sử đơn hàng.">
+              <Field label={t("Ghi chú")} htmlFor="note" hint={t("Lưu vào lịch sử đơn hàng.")}>
                 <Textarea id="note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
               </Field>
               <Button type="submit" disabled={change.isPending || statusId === o.orderStatus}>
-                {change.isPending ? "Đang cập nhật…" : "Cập nhật trạng thái"}
+                {change.isPending ? t("Đang cập nhật…") : t("Cập nhật trạng thái")}
               </Button>
             </form>
           </Section>
 
-          <Section title="Khách hàng">
+          <Section title={t("Khách hàng")}>
             <div className="grid gap-0.5 text-sm">
               <span className="font-medium">{o.customerName}</span>
               <a className="text-primary hover:underline" href={`mailto:${o.customerEmail}`}>{o.customerEmail}</a>
             </div>
           </Section>
 
-          <Section title="Giao hàng">
+          <Section title={t("Giao hàng")}>
             <div className="grid gap-0.5 text-sm">
               <span className="font-medium">{address?.contactName ?? "—"}</span>
               {address?.phone ? <a className="text-primary hover:underline" href={`tel:${address.phone}`}>{address.phone}</a> : null}
-              <span className="text-muted-foreground">{addressLine || "Chưa có địa chỉ"}</span>
+              <span className="text-muted-foreground">{addressLine || t("Chưa có địa chỉ")}</span>
             </div>
             <dl className="grid gap-1 text-sm">
-              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Vận chuyển</dt><dd className="text-right">{o.shippingMethod ?? "—"}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Thanh toán</dt><dd className="text-right">{o.paymentMethod ?? "—"}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Vận chuyển")}</dt><dd className="text-right">{o.shippingMethod ?? "—"}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Thanh toán")}</dt><dd className="text-right">{o.paymentMethod ?? "—"}</dd></div>
             </dl>
             {o.orderNote ? <p className="rounded-lg bg-muted p-3 text-sm">{o.orderNote}</p> : null}
           </Section>
@@ -354,32 +355,32 @@ export function OrderDetailPage() {
 type Shipment = { id: number; trackingNumber: string | null; warehouseName: string; createdOn: string }
 type Payment = { id: number; amountString: string; paymentFeeString: string; gatewayTransactionId: string | null; status: string; createdOn: string }
 
-const PAYMENT_STATUS: Record<string, string> = { Succeeded: "Thành công", Failed: "Thất bại", Pending: "Đang xử lý" }
+const PAYMENT_STATUS: Record<string, string> = { Succeeded: t("Thành công"), Failed: t("Thất bại"), Pending: t("Đang xử lý") }
 
 function OrderShipments({ orderId }: { orderId: number }) {
   const shipments = useQuery({ queryKey: ["order", String(orderId), "shipments"], queryFn: () => api<Shipment[]>(`/api/orders/${orderId}/shipments`) })
   return (
-    <Section title="Vận đơn">
+    <Section title={t("Vận đơn")}>
       {shipments.data?.length ? (
         <ul className="divide-y text-sm">
           {shipments.data.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0">
               <Link to={`/shipments/${s.id}`} className="font-medium text-primary hover:underline">
-                Vận đơn #{s.id}
+                {t("Vận đơn #")}{s.id}
               </Link>
               <span className="text-muted-foreground">
                 {s.warehouseName}
-                {s.trackingNumber ? `, mã vận đơn ${s.trackingNumber}` : ""}, {formatDateTime(s.createdOn)}
+                {s.trackingNumber ? t(", mã vận đơn {0}", [s.trackingNumber]) : ""}, {formatDateTime(s.createdOn)}
               </span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">Chưa có vận đơn.</p>
+        <p className="text-sm text-muted-foreground">{t("Chưa có vận đơn.")}</p>
       )}
       <div>
         <Button variant="outline" size="sm" render={<Link to={`/orders/${orderId}/ship`} />}>
-          <TruckIcon aria-hidden /> Tạo vận đơn
+          <TruckIcon aria-hidden /> {t("Tạo vận đơn")}
         </Button>
       </div>
     </Section>
@@ -389,14 +390,14 @@ function OrderShipments({ orderId }: { orderId: number }) {
 function OrderPayments({ orderId }: { orderId: number }) {
   const payments = useQuery({ queryKey: ["order", String(orderId), "payments"], queryFn: () => api<Payment[]>(`/api/orders/${orderId}/payments`) })
   return (
-    <Section title="Thanh toán">
+    <Section title={t("Thanh toán")}>
       {payments.data?.length ? (
         <ul className="divide-y text-sm">
           {payments.data.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0">
               <span>
                 <span className="font-medium">{p.amountString}</span>
-                {p.gatewayTransactionId ? <span className="text-muted-foreground">, mã giao dịch {p.gatewayTransactionId}</span> : null}
+                {p.gatewayTransactionId ? <span className="text-muted-foreground">{t(", mã giao dịch")}{" "}{p.gatewayTransactionId}</span> : null}
               </span>
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Badge variant={p.status === "Succeeded" ? "default" : p.status === "Failed" ? "destructive" : "secondary"}>{PAYMENT_STATUS[p.status] ?? p.status}</Badge>
@@ -406,7 +407,7 @@ function OrderPayments({ orderId }: { orderId: number }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">Chưa ghi nhận khoản thanh toán nào.</p>
+        <p className="text-sm text-muted-foreground">{t("Chưa ghi nhận khoản thanh toán nào.")}</p>
       )}
     </Section>
   )

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon, LogOutIcon, ShieldCheckIcon, StoreIcon } from "lucide-react"
 import { api } from "@/lib/api"
+import { t } from "@/lib/i18n"
 
 async function logOff() {
   try {
@@ -94,14 +95,14 @@ export function NavUser({
               <DropdownMenuItem render={<a href={user.storefrontUrl} target="_blank" rel="noreferrer" />}>
                 <StoreIcon
                 />
-                Xem cửa hàng
+                {t("Xem cửa hàng")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={logOff}>
               <LogOutIcon
               />
-              Đăng xuất
+              {t("Đăng xuất")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

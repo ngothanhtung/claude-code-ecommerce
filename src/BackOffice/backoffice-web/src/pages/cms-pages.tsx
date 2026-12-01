@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
+import { t } from "@/lib/i18n"
 
 type PageRow = { id: number; name: string; slug: string; createdOn: string; isPublished: boolean }
 type PageForm = { id: number; name: string; slug: string; metaTitle: string | null; metaKeywords: string | null; metaDescription: string | null; body: string; isPublished: boolean }
@@ -24,7 +25,7 @@ export function PageListPage() {
   const remove = useMutation({
     mutationFn: (p: PageRow) => api(`/api/pages/${p.id}`, { method: "DELETE" }),
     onSuccess: (_, p) => {
-      toast.success(`Đã xoá trang “${p.name}”`)
+      toast.success(t("Đã xoá trang “{0}”", [p.name]))
       queryClient.invalidateQueries({ queryKey: ["pages"] })
     },
   })
@@ -32,11 +33,11 @@ export function PageListPage() {
   return (
     <>
       <PageHeader
-        title="Trang nội dung"
-        description="Các trang như Hỗ trợ, Giới thiệu, Điều khoản. Gắn vào menu chân trang trong quản trị cũ, mục Menu."
+        title={t("Trang nội dung")}
+        description={t("Các trang như Hỗ trợ, Giới thiệu, Điều khoản. Gắn vào menu chân trang trong quản trị cũ, mục Menu.")}
         actions={
           <Button render={<Link to="/pages/new" />}>
-            <PlusIcon aria-hidden /> Thêm trang
+            <PlusIcon aria-hidden /> {t("Thêm trang")}
           </Button>
         }
       />
@@ -44,42 +45,42 @@ export function PageListPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Danh sách trang nội dung"
+          caption={t("Danh sách trang nội dung")}
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(p) => p.id}
-          empty={<EmptyState title="Chưa có trang nào" action={<Button render={<Link to="/pages/new" />}>Thêm trang</Button>} />}
+          empty={<EmptyState title={t("Chưa có trang nào")} action={<Button render={<Link to="/pages/new" />}>{t("Thêm trang")}</Button>} />}
           columns={[
-            { key: "name", sortValue: (p) => p.name, header: "Tiêu đề", cell: (p) => <Link to={`/pages/${p.id}`} className="font-medium hover:text-primary hover:underline">{p.name}</Link> },
+            { key: "name", sortValue: (p) => p.name, header: t("Tiêu đề"), cell: (p) => <Link to={`/pages/${p.id}`} className="font-medium hover:text-primary hover:underline">{p.name}</Link> },
             {
               key: "slug", sortValue: (p) => p.slug,
-              header: "Đường dẫn",
+              header: t("Đường dẫn"),
               cell: (p) => (
                 <a href={`/${p.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary">
                   /{p.slug} <ExternalLinkIcon className="size-3" aria-hidden />
                 </a>
               ),
             },
-            { key: "status", sortValue: (p) => p.isPublished, header: "Trạng thái", cell: (p) => (p.isPublished ? <Badge>Đã đăng</Badge> : <Badge variant="outline">Bản nháp</Badge>) },
-            { key: "created", sortValue: (p) => p.createdOn, header: "Ngày tạo", className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
+            { key: "status", sortValue: (p) => p.isPublished, header: t("Trạng thái"), cell: (p) => (p.isPublished ? <Badge>{t("Đã đăng")}</Badge> : <Badge variant="outline">{t("Bản nháp")}</Badge>) },
+            { key: "created", sortValue: (p) => p.createdOn, header: t("Ngày tạo"), className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
             {
               key: "actions",
-              header: <span className="sr-only">Thao tác</span>,
+              header: <span className="sr-only">{t("Thao tác")}</span>,
               className: "w-24 text-right",
               cell: (p) => (
                 <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={`Sửa ${p.name}`} render={<Link to={`/pages/${p.id}`} />}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [p.name])} render={<Link to={`/pages/${p.id}`} />}>
                     <PencilIcon />
                   </Button>
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={`Xoá ${p.name}`} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [p.name])} className="text-destructive hover:text-destructive">
                         <Trash2Icon />
                       </Button>
                     }
-                    title={`Xoá trang “${p.name}”?`}
-                    description="Liên kết tới trang này trên cửa hàng sẽ không còn hoạt động."
-                    confirmLabel="Xoá trang"
+                    title={t("Xoá trang “{0}”?", [p.name])}
+                    description={t("Liên kết tới trang này trên cửa hàng sẽ không còn hoạt động.")}
+                    confirmLabel={t("Xoá trang")}
                     onConfirm={() => remove.mutateAsync(p)}
                   />
                 </div>
@@ -113,7 +114,7 @@ export function PageFormPage() {
   const save = useMutation({
     mutationFn: () => (isNew ? api("/api/pages", { method: "POST", json: form }) : api(`/api/pages/${form.id}`, { method: "PUT", json: form })),
     onSuccess: () => {
-      toast.success(isNew ? `Đã thêm trang “${form.name}”` : `Đã lưu trang “${form.name}”`)
+      toast.success(isNew ? t("Đã thêm trang “{0}”", [form.name]) : t("Đã lưu trang “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["pages"] })
       queryClient.invalidateQueries({ queryKey: ["page", id] })
       close()
@@ -123,33 +124,33 @@ export function PageFormPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = "Nhập tiêu đề trang."
-    if (!form.slug.trim()) next.slug = "Nhập đường dẫn (slug)."
-    if (!form.body.trim()) next.body = "Nhập nội dung trang."
+    if (!form.name.trim()) next.name = t("Nhập tiêu đề trang.")
+    if (!form.slug.trim()) next.slug = t("Nhập đường dẫn (slug).")
+    if (!form.body.trim()) next.body = t("Nhập nội dung trang.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
-  if (!isNew && !detail.data) return <DialogLoading title="Sửa trang" error={detail.error} />
+  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa trang")} error={detail.error} />
 
   return (
     <DialogForm
-      title={isNew ? "Thêm trang" : form.name}
+      title={isNew ? t("Thêm trang") : form.name}
       onSubmit={submit}
       submitting={save.isPending}
-      submitLabel={isNew ? "Thêm trang" : "Lưu thay đổi"}
+      submitLabel={isNew ? t("Thêm trang") : t("Lưu thay đổi")}
       extra={
           <>
             {!isNew ? (
               <Button variant="outline" render={<Link to={`/translations/page/${form.id}`} />}>
-                <LanguagesIcon aria-hidden /> Bản dịch
+                <LanguagesIcon aria-hidden /> {t("Bản dịch")}
               </Button>
             ) : null}
           </>
         }
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <Section title="Nội dung">
-          <Field label="Tiêu đề" htmlFor="name" required error={errors.name}>
+        <Section title={t("Nội dung")}>
+          <Field label={t("Tiêu đề")} htmlFor="name" required error={errors.name}>
             <Input
               id="name"
               value={form.name}
@@ -160,7 +161,7 @@ export function PageFormPage() {
               }}
             />
           </Field>
-          <Field label="Đường dẫn (slug)" htmlFor="slug" required error={errors.slug} hint={`/${form.slug || "…"}`}>
+          <Field label={t("Đường dẫn (slug)")} htmlFor="slug" required error={errors.slug} hint={`/${form.slug || "…"}`}>
             <Input
               id="slug"
               value={form.slug}
@@ -171,19 +172,19 @@ export function PageFormPage() {
               }}
             />
           </Field>
-          <Field label="Nội dung trang" htmlFor="body" required error={errors.body}>
+          <Field label={t("Nội dung trang")} htmlFor="body" required error={errors.body}>
             <RichTextEditor id="body" minHeight="22rem" value={form.body} aria-invalid={!!errors.body} onChange={(v) => set("body", v)} />
           </Field>
         </Section>
         <div className="grid content-start gap-6">
-          <Section title="Xuất bản">
-            <SwitchField id="published" label="Đăng trên cửa hàng" checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
+          <Section title={t("Xuất bản")}>
+            <SwitchField id="published" label={t("Đăng trên cửa hàng")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
           </Section>
-          <Section title="Tối ưu tìm kiếm (SEO)">
-            <Field label="Tiêu đề trang" htmlFor="metaTitle">
+          <Section title={t("Tối ưu tìm kiếm (SEO)")}>
+            <Field label={t("Tiêu đề trang")} htmlFor="metaTitle">
               <Input id="metaTitle" value={form.metaTitle ?? ""} onChange={(e) => set("metaTitle", e.target.value || null)} />
             </Field>
-            <Field label="Mô tả" htmlFor="metaDescription">
+            <Field label={t("Mô tả")} htmlFor="metaDescription">
               <Textarea id="metaDescription" rows={3} value={form.metaDescription ?? ""} onChange={(e) => set("metaDescription", e.target.value || null)} />
             </Field>
           </Section>

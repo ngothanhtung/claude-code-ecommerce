@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n"
 // Thin client for the VibeCommerce JSON APIs.
 // - Cookie auth: the app and the APIs share an origin (VibeCommerce.BackOfficeHost), so the
 //   .Vibe.BackOffice cookie travels automatically.
@@ -44,7 +45,7 @@ async function parseError(res: Response): Promise<ApiError> {
   }
 
   if (res.status === 403) {
-    return new ApiError("Tài khoản của bạn không có quyền thực hiện thao tác này.", 403)
+    return new ApiError(t("Tài khoản của bạn không có quyền thực hiện thao tác này."), 403)
   }
 
   if (body && typeof body === "object") {
@@ -59,11 +60,11 @@ async function parseError(res: Response): Promise<ApiError> {
     }
     const single = (record.error ?? record.Error ?? record.message) as string | undefined
     const firstField = Object.values(fieldErrors)[0]?.[0]
-    const message = single ?? firstField ?? (record.title as string | undefined) ?? `Yêu cầu thất bại (${res.status}).`
+    const message = single ?? firstField ?? (record.title as string | undefined) ?? t("Yêu cầu thất bại ({0}).", [res.status])
     return new ApiError(message, res.status, fieldErrors)
   }
 
-  return new ApiError(typeof body === "string" && body.length < 200 && body ? body : `Yêu cầu thất bại (${res.status}).`, res.status)
+  return new ApiError(typeof body === "string" && body.length < 200 && body ? body : t("Yêu cầu thất bại ({0}).", [res.status]), res.status)
 }
 
 export async function api<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -90,7 +91,7 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
 
   if (res.status === 401 && options.on401 !== "throw") {
     window.location.assign(loginUrl())
-    throw new ApiError("Phiên đăng nhập đã hết hạn.", 401)
+    throw new ApiError(t("Phiên đăng nhập đã hết hạn."), 401)
   }
 
   if (!res.ok) throw await parseError(res)

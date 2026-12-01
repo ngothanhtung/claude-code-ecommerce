@@ -5,6 +5,7 @@ using System.Linq;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Localization;
 
@@ -63,39 +64,41 @@ namespace VibeCommerce.Module.Localization
 
             if (value == null)
             {
-                AutoRegisterNewString(name, culture);
+                RegisterInCatalogue(name);
             }
 
             return value;
         }
 
-        private void AutoRegisterNewString(string name, string culture)
+        /// <summary>
+        /// A key seen for the first time is added to the catalogue (source-language rows, Value = key) so it shows
+        /// up in "Dịch giao diện" as untranslated for every other language. Translations are never invented here.
+        /// </summary>
+        private void RegisterInCatalogue(string name)
         {
-            if (culture != "en-US") //GlobalConfiguration.DefaultCulture
+            var catalogue = LoadResources(GlobalConfiguration.SourceCulture);
+            if (string.IsNullOrWhiteSpace(name) || name.Length > 450 || catalogue.Any(r => r.Key == name))
             {
-                using (var scope = _serviceProvider.CreateScope())
-                {
-                    var resourceRepository = scope.ServiceProvider.GetRequiredService<IRepository<Resource>>();
-                    //Avoid duplications
-                    if (resourceRepository.Query().Any(x => x.CultureId == culture && x.Key.ToLower() == name.ToLower()))
-                    {
-                        return;
-                    }
-                    var res = new Resource()
-                    {
-                        CultureId = culture,
-                        Key = name,
-                        Value = name
-                    };
-                    
-                    resourceRepository.Add(res);
-                    resourceRepository.SaveChanges();
+                return;
+            }
 
-                    var freshResourcesCache = LoadResources(culture);
-                    freshResourcesCache.Add(res);
-                    _resourcesCache.Set(culture, freshResourcesCache, _cacheEntryOptions);
+            using var scope = _serviceProvider.CreateScope();
+            var resourceRepository = scope.ServiceProvider.GetRequiredService<IRepository<Resource>>();
+            if (!resourceRepository.Query().Any(x => x.CultureId == GlobalConfiguration.SourceCulture && x.Key == name))
+            {
+                var resource = new Resource { CultureId = GlobalConfiguration.SourceCulture, Key = name, Value = name };
+                resourceRepository.Add(resource);
+                try
+                {
+                    resourceRepository.SaveChanges();
+                }
+                catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+                {
+                    // Another request (or the other host) registered it first: the unique index keeps one row.
                 }
             }
+
+            _resourcesCache.Remove(GlobalConfiguration.SourceCulture);
         }
 
         private IList<Resource> LoadResources(string culture)

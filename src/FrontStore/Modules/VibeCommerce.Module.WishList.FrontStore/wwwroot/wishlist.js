@@ -1,4 +1,4 @@
-﻿/*global $, vibeUi */
+/*global $, vibeUi */
 $(function () {
     $('body').on('click', '.add-to-wishlist', function (e) {
         var $form = $(this).closest("form");
@@ -69,7 +69,7 @@ $(function () {
             contentType: 'application/json; charset=utf-8'
         }).done(function () {
             $item.remove();
-            window.location.href = '/user/wishlist';
+            window.location.href = (window.vibeBasePath || '') + '/user/wishlist';
         });
     });
 });

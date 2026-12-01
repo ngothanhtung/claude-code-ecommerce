@@ -3,7 +3,7 @@
 @* Lookbook strip: swipeable full-height panels (scroll-snap, no slider library). *@
 @if (Model.Items.Any())
 {
-    <section class="tw:border-b tw:border-line tw:py-8" aria-label="Bộ sưu tập">
+    <section class="tw:border-b tw:border-line tw:py-8" aria-label="@Localizer["Collections"]">
         <div class="fs-container">
         <ul class="tw:m-0 tw:flex tw:list-none tw:snap-x tw:snap-mandatory tw:gap-4 tw:overflow-x-auto tw:p-0 tw:pb-2">
             @foreach (var item in Model.Items)
@@ -23,7 +23,7 @@
                         @if (!string.IsNullOrWhiteSpace(item.TargetUrl))
                         {
                             <a href="@item.TargetUrl" class="fs-btn tw:mt-3 tw:self-start tw:border-white tw:bg-white tw:text-ink tw:hover:border-tape tw:hover:bg-tape tw:hover:text-ink">
-                                @(string.IsNullOrWhiteSpace(item.LinkText) ? "Xem bộ sưu tập" : item.LinkText)
+                                @(string.IsNullOrWhiteSpace(item.LinkText) ? Localizer["See the collection"].Value : item.LinkText)
                             </a>
                         }
                     </div>

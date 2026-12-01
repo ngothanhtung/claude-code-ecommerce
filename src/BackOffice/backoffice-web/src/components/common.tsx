@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/field"
 import { useInDialog } from "@/components/form-dialog"
 import { Switch } from "@/components/ui/switch"
+import { t } from "@/lib/i18n"
 
 /*
   Thin app wrappers over the original shadcn/ui components (Empty, Alert, Field, Card).
@@ -50,11 +51,11 @@ export function EmptyState({ title, description, action, className }: { title: s
 }
 
 export function ErrorState({ error }: { error: unknown }) {
-  const message = error instanceof Error ? error.message : "Không tải được dữ liệu."
+  const message = error instanceof Error ? error.message : t("Không tải được dữ liệu.")
   return (
     <Alert variant="destructive">
       <AlertTriangleIcon />
-      <AlertTitle>Không tải được dữ liệu</AlertTitle>
+      <AlertTitle>{t("Không tải được dữ liệu")}</AlertTitle>
       <AlertDescription>{message}</AlertDescription>
     </Alert>
   )

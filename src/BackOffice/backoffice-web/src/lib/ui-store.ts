@@ -1,14 +1,15 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { BaseColor } from "@/lib/base-colors"
+import { t } from "@/lib/i18n"
 
 /** Corner radius choices (rem). 0.625 is the shadcn/ui default. */
 export const RADII = [
-  { value: 0, label: "Vuông" },
-  { value: 0.3, label: "Nhỏ" },
-  { value: 0.625, label: "Mặc định" },
-  { value: 0.875, label: "Lớn" },
-  { value: 1.125, label: "Rất lớn" },
+  { value: 0, label: t("Vuông") },
+  { value: 0.3, label: t("Nhỏ") },
+  { value: 0.625, label: t("Mặc định") },
+  { value: 0.875, label: t("Lớn") },
+  { value: 1.125, label: t("Rất lớn") },
 ] as const
 
 /**

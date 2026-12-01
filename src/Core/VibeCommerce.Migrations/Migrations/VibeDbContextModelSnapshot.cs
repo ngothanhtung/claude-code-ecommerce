@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201114738_InitDb";
+    public override string LastMigrationId => "20261201204045_MultiLanguage";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -121,6 +121,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Id")
                     .HasColumnType("text");
 
+                b.Property<bool>("IsEnabled")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(450)
@@ -134,7 +137,14 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         Id = "en-US",
-                        Name = "English (US)"
+                        IsEnabled = true,
+                        Name = "English"
+                    },
+                    new
+                    {
+                        Id = "vi-VN",
+                        IsEnabled = true,
+                        Name = "Tiếng Việt"
                     });
             });
 
@@ -194,7 +204,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CultureId");
+                b.HasIndex("CultureId", "Key")
+                    .IsUnique();
 
                 b.ToTable("Localization_Resource");
             });
@@ -1286,16 +1297,16 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         Id = "Global.DefaultCultureUI",
-                        IsVisibleInCommonSettingPage = true,
+                        IsVisibleInCommonSettingPage = false,
                         Module = "Core",
-                        Value = "en-US"
+                        Value = "vi-VN"
                     },
                     new
                     {
                         Id = "Global.DefaultCultureAdminUI",
-                        IsVisibleInCommonSettingPage = true,
+                        IsVisibleInCommonSettingPage = false,
                         Module = "Core",
-                        Value = "en-US"
+                        Value = "vi-VN"
                     },
                     new
                     {

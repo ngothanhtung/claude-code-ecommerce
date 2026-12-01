@@ -9,7 +9,7 @@
     @if (!Model.IsCallForPricing && Model.CalculatedProductPrice.PercentOfSaving > 0)
     {
         <span class="tw:absolute tw:left-3 tw:top-3 tw:rounded-full tw:bg-chili tw:px-2.5 tw:py-0.5 tw:text-sm tw:font-semibold tw:text-white">
-            Giảm @(Model.CalculatedProductPrice.PercentOfSaving)%
+            @Localizer["{0}% off", Model.CalculatedProductPrice.PercentOfSaving]
         </span>
     }
 
@@ -29,7 +29,7 @@
         <div class="tw:mt-auto tw:flex tw:flex-wrap tw:items-end tw:gap-x-3 tw:gap-y-1 tw:pt-3">
             @if (Model.IsCallForPricing)
             {
-                <span class="gs-kraft gs-tag gs-hand tw:text-lg">Gọi để báo giá</span>
+                <span class="gs-kraft gs-tag gs-hand tw:text-lg">@Localizer["Call for price"]</span>
             }
             else
             {

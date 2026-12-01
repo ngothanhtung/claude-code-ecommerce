@@ -36,6 +36,7 @@ namespace VibeCommerce.Module.Localization.BackOffice.Controllers
             return Json(strings);
         }
 
+        /// <summary>Languages content can be translated into: all but the default one (entity content is written in it).</summary>
         [HttpGet("get-cultures")]
         public async Task<IActionResult> GetCultures()
         {
@@ -44,7 +45,7 @@ namespace VibeCommerce.Module.Localization.BackOffice.Controllers
         }
 
         /// <summary>
-        /// One page of UI strings for a culture: every key of the default culture plus the keys translated in
+        /// One page of UI strings for a culture: every key of the catalogue (SourceCulture rows) plus the keys translated in
         /// <paramref name="cultureId"/>; untranslated keys come back with Value = Key and IsTranslated = false.
         /// Search: Text (key or translation), OnlyMissing. Joining, filtering, sorting and paging run in SQL.
         /// </summary>
@@ -54,7 +55,7 @@ namespace VibeCommerce.Module.Localization.BackOffice.Controllers
         {
             var translated = _resourceRepository.Query().Where(x => x.CultureId == cultureId);
             var keys = translated.Select(x => x.Key)
-                .Union(_resourceRepository.Query().Where(x => x.CultureId == GlobalConfiguration.DefaultCulture).Select(x => x.Key));
+                .Union(_resourceRepository.Query().Where(x => x.CultureId == GlobalConfiguration.SourceCulture).Select(x => x.Key));
 
             var query =
                 from key in keys

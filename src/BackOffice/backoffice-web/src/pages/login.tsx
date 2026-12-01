@@ -13,10 +13,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field as UiField, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { api, ApiError } from "@/lib/api"
 import { sessionQueryKey } from "@/lib/session"
+import { ADMIN_LANGUAGES, language, setLanguage, t } from "@/lib/i18n"
 
 const schema = z.object({
-  email: z.email("Nhập email hợp lệ."),
-  password: z.string().min(1, "Nhập mật khẩu."),
+  email: z.email(t("Nhập email hợp lệ.")),
+  password: z.string().min(1, t("Nhập mật khẩu.")),
   rememberMe: z.boolean(),
 })
 
@@ -55,7 +56,7 @@ export default function LoginPage() {
   })
 
   const errors = form.formState.errors
-  const serverError = login.error instanceof ApiError ? login.error.message : login.error ? "Không đăng nhập được. Thử lại sau." : null
+  const serverError = login.error instanceof ApiError ? login.error.message : login.error ? t("Không đăng nhập được. Thử lại sau.") : null
 
   return (
     <main className="grid min-h-svh place-items-center bg-muted/40 px-4 py-10">
@@ -66,14 +67,14 @@ export default function LoginPage() {
           </span>
           <div className="leading-tight">
             <p className="font-semibold">VibeCommerce</p>
-            <p className="text-sm text-muted-foreground">Quản trị cửa hàng</p>
+            <p className="text-sm text-muted-foreground">{t("Quản trị cửa hàng")}</p>
           </div>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle id="login-title">Đăng nhập</CardTitle>
-            <CardDescription>Chỉ tài khoản quản trị viên hoặc nhà cung cấp mới đăng nhập được.</CardDescription>
+            <CardTitle id="login-title">{t("Đăng nhập")}</CardTitle>
+            <CardDescription>{t("Chỉ tài khoản quản trị viên hoặc nhà cung cấp mới đăng nhập được.")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form noValidate onSubmit={form.handleSubmit((values) => login.mutate(values))} aria-labelledby="login-title">
@@ -89,7 +90,7 @@ export default function LoginPage() {
                   <Input id="email" type="email" autoComplete="username" autoFocus aria-invalid={!!errors.email} {...form.register("email")} />
                 </Field>
 
-                <Field label="Mật khẩu" htmlFor="password" error={errors.password?.message} required>
+                <Field label={t("Mật khẩu")} htmlFor="password" error={errors.password?.message} required>
                   <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...form.register("password")} />
                 </Field>
 
@@ -102,17 +103,24 @@ export default function LoginPage() {
                     )}
                   />
                   <FieldLabel htmlFor="rememberMe" className="font-normal">
-                    Ghi nhớ đăng nhập trên máy này
+                    {t("Ghi nhớ đăng nhập trên máy này")}
                   </FieldLabel>
                 </UiField>
 
                 <Button type="submit" disabled={login.isPending || xsrf.isPending}>
-                  {login.isPending ? "Đang đăng nhập…" : "Đăng nhập"}
+                  {login.isPending ? t("Đang đăng nhập…") : t("Đăng nhập")}
                 </Button>
               </FieldGroup>
             </form>
           </CardContent>
         </Card>
+        <div className="mt-4 flex justify-center gap-1" role="group" aria-label={t("Ngôn ngữ quản trị")}>
+          {ADMIN_LANGUAGES.map((l) => (
+            <Button key={l.id} variant={l.id === language ? "secondary" : "ghost"} size="sm" lang={l.id} aria-pressed={l.id === language} onClick={() => setLanguage(l.id)}>
+              {l.label}
+            </Button>
+          ))}
+        </div>
 
       </div>
     </main>

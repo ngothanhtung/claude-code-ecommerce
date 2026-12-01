@@ -76,7 +76,7 @@ Từ thư mục gốc của repo:
 
 ```bash
 dotnet build VibeCommerce.sln
-dotnet run --project src/Core/VibeCommerce.Migrations     # tạo bảng + dữ liệu hệ thống
+dotnet run --project src/Core/VibeCommerce.Migrations     # tạo bảng + dữ liệu hệ thống + chuỗi giao diện tiếng Việt
 ```
 
 Dữ liệu hệ thống gồm tài khoản admin, theme mặc định **Green Store**, tiền tệ **VND** (`vi-VN`, 0 số lẻ) và múi giờ cửa hàng **Asia/Ho_Chi_Minh** (`Global.TimeZoneId`). Database lưu mọi thời điểm theo UTC; giao diện, email và hoá đơn đổi sang múi giờ cửa hàng khi hiển thị.
@@ -164,9 +164,12 @@ Mô hình: một VPS Linux x64 chạy PostgreSQL, hai service systemd (Kestrel c
    cd /opt/vibecommerce/migrations
    sudo -u vibecommerce bash -c 'set -a; . /etc/vibecommerce/vibecommerce.env; set +a; dotnet VibeCommerce.Migrations.dll'
    ```
+   Bước này cũng nạp chuỗi giao diện đi kèm mã nguồn (chỉ thêm dòng còn thiếu, không ghi đè bản dịch đã sửa trong quản trị). PostgreSQL cần có ICU (collation `vi-VN-x-icu`, có sẵn trong gói PostgreSQL thông thường) để sắp xếp tiếng Việt.
 6. **Service:** chép `deploy/systemd/*.service` vào `/etc/systemd/system/`, rồi `sudo systemctl enable --now vibecommerce-frontstore vibecommerce-backoffice`.
 7. **Reverse proxy:** chép `deploy/Caddyfile` vào `/etc/caddy/Caddyfile` (sửa tên miền), `sudo systemctl reload caddy`. Caddy tự lấy chứng chỉ HTTPS.
 8. **Backup:** `pg_dump` hằng ngày và thư mục `/var/lib/vibecommerce/user-content`, đẩy ra ngoài VPS. Firewall chỉ mở 80/443 (và SSH).
+
+Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (tiếng Việt) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/en/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở cả hai host, không cần khởi động lại.
 
 Hai host dùng chung schema, nên luôn deploy **cùng một phiên bản** cho cả hai (migration nên tương thích ngược: thêm cột trước, xoá cột ở bản sau). Tác vụ nền (tự huỷ đơn quá hạn thanh toán) chỉ chạy ở BackOfficeHost.
 

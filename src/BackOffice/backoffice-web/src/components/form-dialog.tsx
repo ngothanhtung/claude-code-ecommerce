@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "cn"
 import { dialogHeaderBar } from "@/lib/dialog"
+import { t } from "@/lib/i18n"
 
 /*
   Add/edit screens open as dialogs on top of their list. They keep their own URL
@@ -71,7 +72,7 @@ export function DialogForm({
   description,
   onSubmit,
   submitting,
-  submitLabel = "Lưu thay đổi",
+  submitLabel = t("Lưu thay đổi"),
   submitDisabled,
   extra,
   children,
@@ -96,10 +97,10 @@ export function DialogForm({
       <DialogFooter>
         {extra ? <div className="flex flex-wrap gap-2 sm:mr-auto">{extra}</div> : null}
         <Button type="button" variant="outline" onClick={close}>
-          Huỷ
+          {t("Huỷ")}
         </Button>
         <Button type="submit" disabled={submitting || submitDisabled}>
-          {submitting ? "Đang lưu…" : submitLabel}
+          {submitting ? t("Đang lưu…") : submitLabel}
         </Button>
       </DialogFooter>
     </form>
@@ -119,7 +120,7 @@ export function DialogView({ title, description, actions, children }: { title: R
       <DialogFooter>
         {actions ? <div className="flex flex-wrap gap-2 sm:mr-auto">{actions}</div> : null}
         <Button type="button" variant="outline" onClick={close}>
-          Đóng
+          {t("Đóng")}
         </Button>
       </DialogFooter>
     </>

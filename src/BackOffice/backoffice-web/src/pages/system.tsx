@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DialogForm, DialogLoading, useRouteDialog, DialogView } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 type Named = { id: number; name: string }
 
@@ -28,16 +29,16 @@ type Provider = { id: string; name: string; isEnabled: boolean; configureUrl: st
 const PAYMENT_CONFIG: Record<string, { api: string; label: string }> = {
   Braintree: { api: "/api/braintree/config", label: "Braintree" },
   Cashfree: { api: "/api/cashfree/config", label: "Cashfree" },
-  CoD: { api: "/api/cod/config", label: "Thanh toán khi nhận hàng (COD)" },
-  MomoPayment: { api: "/api/momo/config", label: "Ví MoMo" },
-  NganLuong: { api: "/api/ngan-luong/config", label: "Ngân Lượng" },
+  CoD: { api: "/api/cod/config", label: t("Thanh toán khi nhận hàng (COD)") },
+  MomoPayment: { api: "/api/momo/config", label: t("Ví MoMo") },
+  NganLuong: { api: "/api/ngan-luong/config", label: t("Ngân Lượng") },
   PaypalExpress: { api: "/api/paypal-express/config", label: "PayPal Express" },
   Stripe: { api: "/api/stripe/config", label: "Stripe" },
 }
 
 const SHIPPING_LABEL: Record<string, { label: string; description: string; configure?: string }> = {
-  FreeShip: { label: "Miễn phí vận chuyển", description: "Giao miễn phí cho mọi đơn." },
-  TableRate: { label: "Phí theo bảng giá", description: "Phí theo khu vực và giá trị đơn tối thiểu.", configure: "/shipping/table-rate" },
+  FreeShip: { label: t("Miễn phí vận chuyển"), description: t("Giao miễn phí cho mọi đơn.") },
+  TableRate: { label: t("Phí theo bảng giá"), description: t("Phí theo khu vực và giá trị đơn tối thiểu."), configure: "/shipping/table-rate" },
 }
 
 function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
@@ -47,22 +48,22 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
   const toggle = useMutation({
     mutationFn: (p: Provider) => api(`${base}/${p.id}/${p.isEnabled ? "disable" : "enable"}`, { method: "POST" }),
     onSuccess: (_, p) => {
-      toast.success(p.isEnabled ? `Đã tắt ${p.name}` : `Đã bật ${p.name}`)
+      toast.success(p.isEnabled ? t("Đã tắt {0}", [p.name]) : t("Đã bật {0}", [p.name]))
       queryClient.invalidateQueries({ queryKey: [kind, "providers"] })
     },
   })
   if (query.error) return <ErrorState error={query.error} />
   return (
     <DataTable
-      caption={kind === "payments" ? "Cổng thanh toán" : "Phương thức vận chuyển"}
+      caption={kind === "payments" ? t("Cổng thanh toán") : t("Phương thức vận chuyển")}
       rows={query.data}
       isLoading={query.isLoading}
       getRowKey={(p) => p.id}
-      empty={<EmptyState title="Chưa cài module nào" />}
+      empty={<EmptyState title={t("Chưa cài module nào")} />}
       columns={[
         {
           key: "name", sortValue: (p) => (kind === "payments" ? PAYMENT_CONFIG[p.id]?.label : SHIPPING_LABEL[p.id]?.label) ?? p.name,
-          header: "Tên",
+          header: t("Tên"),
           cell: (p) => {
             const label = kind === "payments" ? PAYMENT_CONFIG[p.id]?.label : SHIPPING_LABEL[p.id]?.label
             return (
@@ -73,10 +74,10 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
             )
           },
         },
-        { key: "status", sortValue: (p) => p.isEnabled, header: "Trạng thái", cell: (p) => (p.isEnabled ? <Badge>Đang bật</Badge> : <Badge variant="outline">Đang tắt</Badge>) },
+        { key: "status", sortValue: (p) => p.isEnabled, header: t("Trạng thái"), cell: (p) => (p.isEnabled ? <Badge>{t("Đang bật")}</Badge> : <Badge variant="outline">{t("Đang tắt")}</Badge>) },
         {
           key: "actions",
-          header: <span className="sr-only">Thao tác</span>,
+          header: <span className="sr-only">{t("Thao tác")}</span>,
           className: "w-px whitespace-nowrap text-right",
           cell: (p) => {
             const configure = kind === "payments" ? (PAYMENT_CONFIG[p.id] ? `/payments/${p.id}` : null) : SHIPPING_LABEL[p.id]?.configure ?? null
@@ -84,10 +85,10 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
               <div className="flex items-center justify-end gap-3">
                 {configure ? (
                   <Button variant="outline" size="sm" render={<Link to={configure} />}>
-                    <SettingsIcon aria-hidden /> Cấu hình
+                    <SettingsIcon aria-hidden /> {t("Cấu hình")}
                   </Button>
                 ) : null}
-                <Switch aria-label={`${p.isEnabled ? "Tắt" : "Bật"} ${p.name}`} checked={p.isEnabled} disabled={toggle.isPending} onCheckedChange={() => toggle.mutate(p)} />
+                <Switch aria-label={`${p.isEnabled ? t("Tắt") : t("Bật")} ${p.name}`} checked={p.isEnabled} disabled={toggle.isPending} onCheckedChange={() => toggle.mutate(p)} />
               </div>
             )
           },
@@ -100,7 +101,7 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
 export function PaymentProvidersPage() {
   return (
     <>
-      <PageHeader title="Thanh toán" description="Bật các hình thức thanh toán khách được chọn khi đặt hàng và nhập thông tin kết nối." />
+      <PageHeader title={t("Thanh toán")} description={t("Bật các hình thức thanh toán khách được chọn khi đặt hàng và nhập thông tin kết nối.")} />
       <ProviderList kind="payments" />
     </>
   )
@@ -109,7 +110,7 @@ export function PaymentProvidersPage() {
 export function ShippingProvidersPage() {
   return (
     <>
-      <PageHeader title="Vận chuyển" description="Phương thức vận chuyển khách được chọn khi đặt hàng." />
+      <PageHeader title={t("Vận chuyển")} description={t("Phương thức vận chuyển khách được chọn khi đặt hàng.")} />
       <ProviderList kind="shipping" />
     </>
   )
@@ -119,22 +120,22 @@ const FIELD_LABEL: Record<string, string> = {
   publicKey: "Public key",
   privateKey: "Private key",
   merchantId: "Merchant ID",
-  merchantPassword: "Mật khẩu merchant",
-  isProduction: "Chế độ thật (production)",
-  isSandbox: "Chế độ thử nghiệm (sandbox)",
-  minOrderValue: "Giá trị đơn tối thiểu",
-  maxOrderValue: "Giá trị đơn tối đa",
-  paymentFee: "Phí thanh toán",
+  merchantPassword: t("Mật khẩu merchant"),
+  isProduction: t("Chế độ thật (production)"),
+  isSandbox: t("Chế độ thử nghiệm (sandbox)"),
+  minOrderValue: t("Giá trị đơn tối thiểu"),
+  maxOrderValue: t("Giá trị đơn tối đa"),
+  paymentFee: t("Phí thanh toán"),
   partnerCode: "Partner code",
   accessKey: "Access key",
   secretKey: "Secret key",
   clientId: "Client ID",
   clientSecret: "Client secret",
-  receiverEmail: "Email nhận tiền",
+  receiverEmail: t("Email nhận tiền"),
   appId: "App ID",
-  returnURL: "URL quay lại",
-  notifyURL: "URL nhận thông báo",
-  paymentModes: "Hình thức thanh toán",
+  returnURL: t("URL quay lại"),
+  notifyURL: t("URL nhận thông báo"),
+  paymentModes: t("Hình thức thanh toán"),
 }
 // Derived values the API returns but does not store.
 const READ_ONLY = new Set(["environment", "environmentUrlPart"])
@@ -146,7 +147,7 @@ function SecretInput({ id, value, onChange }: { id: string; value: string; onCha
   return (
     <div className="flex gap-1">
       <Input id={id} type={shown ? "text" : "password"} autoComplete="off" className="font-mono" value={value} onChange={(e) => onChange(e.target.value)} />
-      <Button type="button" variant="outline" size="icon" aria-label={shown ? "Ẩn giá trị" : "Hiện giá trị"} onClick={() => setShown(!shown)}>
+      <Button type="button" variant="outline" size="icon" aria-label={shown ? t("Ẩn giá trị") : t("Hiện giá trị")} onClick={() => setShown(!shown)}>
         {shown ? <EyeOffIcon /> : <EyeIcon />}
       </Button>
     </div>
@@ -165,26 +166,26 @@ export function PaymentConfigPage() {
   const save = useMutation({
     mutationFn: () => api(spec.api, { method: "PUT", json: Object.fromEntries(Object.entries(values).filter(([k]) => !READ_ONLY.has(k))) }),
     onSuccess: () => {
-      toast.success(`Đã lưu cấu hình ${spec.label}`)
+      toast.success(t("Đã lưu cấu hình {0}", [spec.label]))
       close()
     },
   })
-  if (!spec) return <DialogLoading title="Không tìm thấy cổng thanh toán" error={new Error("Cổng thanh toán không tồn tại.")} />
+  if (!spec) return <DialogLoading title={t("Không tìm thấy cổng thanh toán")} error={new Error(t("Cổng thanh toán không tồn tại."))} />
   if (!query.data) return <DialogLoading title={spec.label} error={query.error} />
   const keys = Object.keys(query.data).filter((k) => !READ_ONLY.has(k))
 
   return (
     <DialogForm
       title={spec.label}
-      description="Thông tin kết nối lấy từ trang quản lý của cổng thanh toán. Khoá bí mật được lưu trong cài đặt của cửa hàng."
+      description={t("Thông tin kết nối lấy từ trang quản lý của cổng thanh toán. Khoá bí mật được lưu trong cài đặt của cửa hàng.")}
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         save.mutate()
       }}
       submitting={save.isPending}
-      submitLabel="Lưu cấu hình"
+      submitLabel={t("Lưu cấu hình")}
     >
-      <Section title="Cấu hình">
+      <Section title={t("Cấu hình")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {keys.map((key) => {
             const id = `pc-${key}`
@@ -254,7 +255,7 @@ export function TableRatePage() {
     mutationFn: () =>
       editing ? api(`/api/shippings/table-rate/price-destinations/${editing}`, { method: "PUT", json: { ...draft, id: editing } }) : api("/api/shippings/table-rate/price-destinations", { method: "POST", json: draft }),
     onSuccess: () => {
-      toast.success(editing ? "Đã lưu mức phí" : "Đã thêm mức phí")
+      toast.success(editing ? t("Đã lưu mức phí") : t("Đã thêm mức phí"))
       setDraft(EMPTY_RATE)
       setEditing(null)
       queryClient.invalidateQueries({ queryKey: ["table-rates"] })
@@ -263,7 +264,7 @@ export function TableRatePage() {
   const remove = useMutation({
     mutationFn: (r: PriceDestination) => api(`/api/shippings/table-rate/price-destinations/${r.id}`, { method: "DELETE" }),
     onSuccess: () => {
-      toast.success("Đã xoá mức phí")
+      toast.success(t("Đã xoá mức phí"))
       queryClient.invalidateQueries({ queryKey: ["table-rates"] })
     },
   })
@@ -271,11 +272,11 @@ export function TableRatePage() {
   return (
     <>
       <PageHeader
-        title="Phí vận chuyển theo bảng"
-        description="Phí áp dụng khi địa chỉ giao khớp khu vực và đơn đạt giá trị tối thiểu. Mức cụ thể hơn (quận/huyện) được ưu tiên."
+        title={t("Phí vận chuyển theo bảng")}
+        description={t("Phí áp dụng khi địa chỉ giao khớp khu vực và đơn đạt giá trị tối thiểu. Mức cụ thể hơn (quận/huyện) được ưu tiên.")}
         actions={
           <Button variant="outline" render={<Link to="/shipping" />}>
-            <ArrowLeftIcon aria-hidden /> Vận chuyển
+            <ArrowLeftIcon aria-hidden /> {t("Vận chuyển")}
           </Button>
         }
       />
@@ -284,19 +285,19 @@ export function TableRatePage() {
           <ErrorState error={rates.error} />
         ) : (
           <DataTable
-            caption="Bảng phí vận chuyển"
+            caption={t("Bảng phí vận chuyển")}
             rows={rates.data}
             isLoading={rates.isLoading}
             getRowKey={(r) => r.id}
-            empty={<EmptyState title="Chưa có mức phí nào" description="Thêm mức phí ở khung bên cạnh." />}
+            empty={<EmptyState title={t("Chưa có mức phí nào")} description={t("Thêm mức phí ở khung bên cạnh.")} />}
             columns={[
-              { key: "area", sortValue: (r) => [r.countryName, r.stateOrProvinceName, r.districtName].filter(Boolean).join(" "), header: "Khu vực", cell: (r) => [r.districtName, r.stateOrProvinceName, r.countryName].filter(Boolean).join(", ") + (r.zipCode ? ` (${r.zipCode})` : "") },
-              { key: "min", sortValue: (r) => r.minOrderSubtotal, header: "Đơn từ", className: "text-right", cell: (r) => money(r.minOrderSubtotal) },
-              { key: "price", sortValue: (r) => r.shippingPrice, header: "Phí", className: "text-right font-medium", cell: (r) => money(r.shippingPrice) },
-              { key: "note", header: "Ghi chú", className: "text-muted-foreground", cell: (r) => r.note ?? "" },
+              { key: "area", sortValue: (r) => [r.countryName, r.stateOrProvinceName, r.districtName].filter(Boolean).join(" "), header: t("Khu vực"), cell: (r) => [r.districtName, r.stateOrProvinceName, r.countryName].filter(Boolean).join(", ") + (r.zipCode ? ` (${r.zipCode})` : "") },
+              { key: "min", sortValue: (r) => r.minOrderSubtotal, header: t("Đơn từ"), className: "text-right", cell: (r) => money(r.minOrderSubtotal) },
+              { key: "price", sortValue: (r) => r.shippingPrice, header: t("Phí"), className: "text-right font-medium", cell: (r) => money(r.shippingPrice) },
+              { key: "note", header: t("Ghi chú"), className: "text-muted-foreground", cell: (r) => r.note ?? "" },
               {
                 key: "actions",
-                header: <span className="sr-only">Thao tác</span>,
+                header: <span className="sr-only">{t("Thao tác")}</span>,
                 className: "w-px whitespace-nowrap text-right",
                 cell: (r) => (
                   <div className="flex justify-end gap-1">
@@ -308,17 +309,17 @@ export function TableRatePage() {
                         setDraft({ countryId: r.countryId, stateOrProvinceId: r.stateOrProvinceId, districtId: r.districtId, zipCode: r.zipCode ?? "", note: r.note ?? "", minOrderSubtotal: r.minOrderSubtotal, shippingPrice: r.shippingPrice })
                       }}
                     >
-                      Sửa
+                      {t("Sửa")}
                     </Button>
                     <ConfirmAction
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label="Xoá mức phí" className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Xoá mức phí")} className="text-destructive hover:text-destructive">
                           <Trash2Icon />
                         </Button>
                       }
-                      title="Xoá mức phí này?"
-                      description="Khu vực này sẽ không còn phí theo bảng."
-                      confirmLabel="Xoá"
+                      title={t("Xoá mức phí này?")}
+                      description={t("Khu vực này sẽ không còn phí theo bảng.")}
+                      confirmLabel={t("Xoá")}
                       onConfirm={() => remove.mutateAsync(r)}
                     />
                   </div>
@@ -327,7 +328,7 @@ export function TableRatePage() {
             ]}
           />
         )}
-        <Section title={editing ? "Sửa mức phí" : "Thêm mức phí"} className="content-start">
+        <Section title={editing ? t("Sửa mức phí") : t("Thêm mức phí")} className="content-start">
           <form
             className="grid gap-3"
             onSubmit={(e) => {
@@ -335,7 +336,7 @@ export function TableRatePage() {
               save.mutate()
             }}
           >
-            <Field label="Quốc gia" htmlFor="tr-country">
+            <Field label={t("Quốc gia")} htmlFor="tr-country">
               <NativeSelect className="w-full" id="tr-country" value={draft.countryId} onChange={(e) => setDraft({ ...draft, countryId: e.target.value, stateOrProvinceId: null, districtId: null })}>
                 {countries.data?.map((c) => (
                   <NativeSelectOption key={c.id} value={c.id}>
@@ -344,9 +345,9 @@ export function TableRatePage() {
                 ))}
               </NativeSelect>
             </Field>
-            <Field label="Tỉnh / thành" htmlFor="tr-state">
+            <Field label={t("Tỉnh / thành")} htmlFor="tr-state">
               <NativeSelect className="w-full" id="tr-state" value={draft.stateOrProvinceId ?? ""} onChange={(e) => setDraft({ ...draft, stateOrProvinceId: e.target.value ? Number(e.target.value) : null, districtId: null })}>
-                <NativeSelectOption value="">Tất cả</NativeSelectOption>
+                <NativeSelectOption value="">{t("Tất cả")}</NativeSelectOption>
                 {states.data?.map((s) => (
                   <NativeSelectOption key={s.id} value={s.id}>
                     {s.name}
@@ -354,9 +355,9 @@ export function TableRatePage() {
                 ))}
               </NativeSelect>
             </Field>
-            <Field label="Quận / huyện" htmlFor="tr-district">
+            <Field label={t("Quận / huyện")} htmlFor="tr-district">
               <NativeSelect className="w-full" id="tr-district" value={draft.districtId ?? ""} onChange={(e) => setDraft({ ...draft, districtId: e.target.value ? Number(e.target.value) : null })}>
-                <NativeSelectOption value="">Tất cả</NativeSelectOption>
+                <NativeSelectOption value="">{t("Tất cả")}</NativeSelectOption>
                 {districts.data?.map((d) => (
                   <NativeSelectOption key={d.id} value={d.id}>
                     {d.name}
@@ -364,25 +365,25 @@ export function TableRatePage() {
                 ))}
               </NativeSelect>
             </Field>
-            <Field label="Mã bưu chính" htmlFor="tr-zip">
+            <Field label={t("Mã bưu chính")} htmlFor="tr-zip">
               <Input id="tr-zip" value={draft.zipCode} onChange={(e) => setDraft({ ...draft, zipCode: e.target.value })} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Đơn tối thiểu" htmlFor="tr-min">
+              <Field label={t("Đơn tối thiểu")} htmlFor="tr-min">
                 <Input id="tr-min" type="number" min={0} step="any" value={draft.minOrderSubtotal} onChange={(e) => setDraft({ ...draft, minOrderSubtotal: Number(e.target.value) })} />
               </Field>
-              <Field label="Phí vận chuyển" htmlFor="tr-price">
+              <Field label={t("Phí vận chuyển")} htmlFor="tr-price">
                 <Input id="tr-price" type="number" min={0} step="any" value={draft.shippingPrice} onChange={(e) => setDraft({ ...draft, shippingPrice: Number(e.target.value) })} />
               </Field>
             </div>
-            <Field label="Ghi chú" htmlFor="tr-note">
+            <Field label={t("Ghi chú")} htmlFor="tr-note">
               <Input id="tr-note" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
             </Field>
             <div className="flex gap-2">
               <Button type="submit" disabled={save.isPending}>
-                {editing ? "Lưu" : (
+                {editing ? t("Lưu") : (
                   <>
-                    <PlusIcon aria-hidden /> Thêm
+                    <PlusIcon aria-hidden /> {t("Thêm")}
                   </>
                 )}
               </Button>
@@ -395,7 +396,7 @@ export function TableRatePage() {
                     setDraft(EMPTY_RATE)
                   }}
                 >
-                  Huỷ
+                  {t("Huỷ")}
                 </Button>
               ) : null}
             </div>
@@ -424,7 +425,7 @@ export function TaxRateImportPage() {
       return api("/api/tax-rates/import", { method: "POST", form })
     },
     onSuccess: () => {
-      toast.success("Đã nhập thuế suất")
+      toast.success(t("Đã nhập thuế suất"))
       setFile(null)
       queryClient.invalidateQueries({ queryKey: ["tax-rates"] })
     },
@@ -432,36 +433,36 @@ export function TaxRateImportPage() {
   return (
     <div className="max-w-2xl">
       <PageHeader
-        title="Nhập thuế suất từ CSV"
-        description="Mỗi dòng gồm: TaxClassId, CountryId, StateOrProvinceName, ZipCode, Rate. Thuế suất được thêm mới, không ghi đè dòng cũ."
+        title={t("Nhập thuế suất từ CSV")}
+        description={t("Mỗi dòng gồm: TaxClassId, CountryId, StateOrProvinceName, ZipCode, Rate. Thuế suất được thêm mới, không ghi đè dòng cũ.")}
         actions={
           <>
             <Button variant="outline" render={<a href="/api/tax-rates/export" />}>
-              Tải file mẫu (xuất hiện có)
+              {t("Tải file mẫu (xuất hiện có)")}
             </Button>
             <Button variant="outline" render={<Link to="/tax-rates" />}>
-              <ArrowLeftIcon aria-hidden /> Quay lại
+              <ArrowLeftIcon aria-hidden /> {t("Quay lại")}
             </Button>
           </>
         }
       />
       <Section title="File CSV">
-        <Field label="Chọn file" htmlFor="csv">
+        <Field label={t("Chọn file")} htmlFor="csv">
           <Input id="csv" type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <SwitchField id="csv-header" label="Dòng đầu là tiêu đề cột" checked={includeHeader} onCheckedChange={setIncludeHeader} />
-          <Field label="Ký tự phân cách" htmlFor="csv-delim">
+          <SwitchField id="csv-header" label={t("Dòng đầu là tiêu đề cột")} checked={includeHeader} onCheckedChange={setIncludeHeader} />
+          <Field label={t("Ký tự phân cách")} htmlFor="csv-delim">
             <NativeSelect className="w-full" id="csv-delim" value={delimiter} onChange={(e) => setDelimiter(e.target.value)}>
-              <NativeSelectOption value=",">Dấu phẩy (,)</NativeSelectOption>
-              <NativeSelectOption value=";">Dấu chấm phẩy (;)</NativeSelectOption>
+              <NativeSelectOption value=",">{t("Dấu phẩy (,)")}</NativeSelectOption>
+              <NativeSelectOption value=";">{t("Dấu chấm phẩy (;)")}</NativeSelectOption>
               <NativeSelectOption value={"\t"}>Tab</NativeSelectOption>
             </NativeSelect>
           </Field>
         </div>
         <div>
           <Button disabled={!file || upload.isPending} onClick={() => upload.mutate()}>
-            <UploadIcon aria-hidden /> {upload.isPending ? "Đang nhập…" : "Nhập thuế suất"}
+            <UploadIcon aria-hidden /> {upload.isPending ? t("Đang nhập…") : t("Nhập thuế suất")}
           </Button>
         </div>
       </Section>
@@ -494,7 +495,7 @@ export function WarehouseProductsPage() {
     mutationFn: (ids: number[] | "all") =>
       ids === "all" ? api(`/api/warehouses/${warehouseId}/add-all-products`, { method: "POST" }) : api(`/api/warehouses/${warehouseId}/add-products`, { method: "POST", json: ids }),
     onSuccess: () => {
-      toast.success("Đã thêm sản phẩm vào kho")
+      toast.success(t("Đã thêm sản phẩm vào kho"))
       setSelected([])
       queryClient.invalidateQueries({ queryKey: ["warehouse-products", warehouseId] })
     },
@@ -503,18 +504,18 @@ export function WarehouseProductsPage() {
   return (
     <>
       <PageHeader
-        title={`Sản phẩm trong kho ${warehouse.data?.name ?? ""}`}
-        description="Chỉ sản phẩm đã có trong kho mới điều chỉnh tồn kho và xuất vận đơn được từ kho này."
+        title={t("Sản phẩm trong kho {0}", [warehouse.data?.name ?? ""])}
+        description={t("Chỉ sản phẩm đã có trong kho mới điều chỉnh tồn kho và xuất vận đơn được từ kho này.")}
         actions={
           <>
             <Button variant="outline" render={<Link to="/warehouses" />}>
-              <ArrowLeftIcon aria-hidden /> Kho
+              <ArrowLeftIcon aria-hidden /> {t("Danh sách kho")}
             </Button>
             <Button variant="outline" disabled={add.isPending} onClick={() => add.mutate("all")}>
-              Thêm tất cả sản phẩm
+              {t("Thêm tất cả sản phẩm")}
             </Button>
             <Button disabled={!selected.length || add.isPending} onClick={() => add.mutate(selected)}>
-              Thêm {selected.length || ""} sản phẩm đã chọn
+              {t("Thêm")}{" "}{selected.length || ""}{" "}{t("sản phẩm đã chọn")}
             </Button>
           </>
         }
@@ -528,22 +529,22 @@ export function WarehouseProductsPage() {
           setSearch(term.trim())
         }}
       >
-        <Input aria-label="Tìm sản phẩm" placeholder="Tìm theo tên…" className="max-w-sm" value={term} onChange={(e) => setTerm(e.target.value)} />
+        <Input aria-label={t("Tìm sản phẩm")} placeholder={t("Tìm theo tên…")} className="max-w-sm" value={term} onChange={(e) => setTerm(e.target.value)} />
         <Button type="submit" variant="secondary">
-          Tìm
+          {t("Tìm")}
         </Button>
       </form>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Sản phẩm trong kho"
+          caption={t("Sản phẩm trong kho")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
-          empty={<EmptyState title="Không có sản phẩm" />}
+          empty={<EmptyState title={t("Không có sản phẩm")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
@@ -551,21 +552,21 @@ export function WarehouseProductsPage() {
           columns={[
             {
               key: "pick",
-              header: <span className="sr-only">Chọn</span>,
+              header: <span className="sr-only">{t("Chọn")}</span>,
               className: "w-10",
               cell: (r) =>
                 r.isExistInWarehouse ? null : (
                   <Checkbox
-                    aria-label={`Chọn ${r.name}`}
+                    aria-label={t("Chọn {0}", [r.name])}
                     checked={selected.includes(r.id)}
                     onCheckedChange={(checked) => setSelected(checked ? [...selected, r.id] : selected.filter((x) => x !== r.id))}
                   />
                 ),
             },
-            { key: "name", sortKey: "Name", header: "Sản phẩm", cell: (r) => <span className="font-medium">{r.name}</span> },
+            { key: "name", sortKey: "Name", header: t("Sản phẩm"), cell: (r) => <span className="font-medium">{r.name}</span> },
             { key: "sku", sortKey: "Sku", header: "SKU", className: "text-muted-foreground", cell: (r) => r.sku ?? "—" },
-            { key: "in", header: "Trong kho", cell: (r) => (r.isExistInWarehouse ? <Badge>Có</Badge> : <Badge variant="outline">Chưa có</Badge>) },
-            { key: "qty", sortKey: "Quantity", header: "Tồn", className: "text-right tabular-nums", cell: (r) => (r.isExistInWarehouse ? r.quantity ?? 0 : "—") },
+            { key: "in", header: t("Trong kho"), cell: (r) => (r.isExistInWarehouse ? <Badge>{t("Có")}</Badge> : <Badge variant="outline">{t("Chưa có")}</Badge>) },
+            { key: "qty", sortKey: "Quantity", header: t("Tồn"), className: "text-right tabular-nums", cell: (r) => (r.isExistInWarehouse ? r.quantity ?? 0 : "—") },
           ]}
         />
       )}
@@ -592,16 +593,16 @@ export function StockHistoryPage() {
   })
   const productName = query.data?.items[0]?.name
   return (
-    <DialogView title={`Lịch sử tồn kho${productName ? `: ${productName}` : ""}`} description="Mỗi lần điều chỉnh số lượng, kèm người thực hiện và ghi chú.">
+    <DialogView title={t("Lịch sử tồn kho{0}", [productName ? `: ${productName}` : ""])} description={t("Mỗi lần điều chỉnh số lượng, kèm người thực hiện và ghi chú.")}>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption="Lịch sử tồn kho"
+          caption={t("Lịch sử tồn kho")}
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
-          empty={<EmptyState title="Chưa có điều chỉnh nào" />}
+          empty={<EmptyState title={t("Chưa có điều chỉnh nào")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
@@ -612,10 +613,10 @@ export function StockHistoryPage() {
             setPage(1)
           }}
           columns={[
-            { key: "time", sortKey: "CreatedOn", header: "Thời gian", cell: (r) => formatDateTime(r.createdOn) },
-            { key: "qty", sortKey: "AdjustedQuantity", header: "Thay đổi", className: "tabular-nums font-medium", cell: (r) => (r.adjustedQuantity > 0 ? `+${r.adjustedQuantity}` : r.adjustedQuantity) },
-            { key: "by", sortKey: "CreatedBy.FullName", header: "Người thực hiện", cell: (r) => r.fullName },
-            { key: "note", header: "Ghi chú", className: "text-muted-foreground", cell: (r) => r.note ?? "" },
+            { key: "time", sortKey: "CreatedOn", header: t("Thời gian"), cell: (r) => formatDateTime(r.createdOn) },
+            { key: "qty", sortKey: "AdjustedQuantity", header: t("Thay đổi"), className: "tabular-nums font-medium", cell: (r) => (r.adjustedQuantity > 0 ? `+${r.adjustedQuantity}` : r.adjustedQuantity) },
+            { key: "by", sortKey: "CreatedBy.FullName", header: t("Người thực hiện"), cell: (r) => r.fullName },
+            { key: "note", header: t("Ghi chú"), className: "text-muted-foreground", cell: (r) => r.note ?? "" },
           ]}
         />
       )}

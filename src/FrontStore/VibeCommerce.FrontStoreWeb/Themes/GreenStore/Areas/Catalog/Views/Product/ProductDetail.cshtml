@@ -26,24 +26,24 @@
     {
         if (isCallForPricing)
         {
-            return new Microsoft.AspNetCore.Html.HtmlString("<span class=\"gs-kraft gs-tag gs-hand tw:text-2xl\">Gọi để báo giá</span>");
+            return new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"gs-kraft gs-tag gs-hand tw:text-2xl\">{System.Net.WebUtility.HtmlEncode(Localizer["Call for price"].Value)}</span>");
         }
 
         var html = $"<span class=\"gs-kraft gs-tag gs-hand tw:text-3xl tw:px-5\">{System.Net.WebUtility.HtmlEncode(price.PriceString)}</span>";
         if (price.PercentOfSaving > 0)
         {
             html += $"<span class=\"tw:ml-4 tw:inline-flex tw:items-baseline tw:gap-2\"><s class=\"product-price-regular tw:text-ink-soft\">{System.Net.WebUtility.HtmlEncode(price.OldPriceString)}</s>"
-                  + $"<span class=\"product-price-saving tw:rounded-full tw:bg-chili tw:px-2.5 tw:py-0.5 tw:text-sm tw:font-semibold tw:text-white\">Tiết kiệm {price.PercentOfSaving}%</span></span>";
+                  + $"<span class=\"product-price-saving tw:rounded-full tw:bg-chili tw:px-2.5 tw:py-0.5 tw:text-sm tw:font-semibold tw:text-white\">{System.Net.WebUtility.HtmlEncode(Localizer["Save {0}%", price.PercentOfSaving].Value)}</span></span>";
         }
 
         return new Microsoft.AspNetCore.Html.HtmlString(html);
     }
 }
 
-<nav aria-label="Đường dẫn">
+<nav aria-label="@Localizer["Breadcrumb"]">
     <ol class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:p-0 tw:text-sm tw:list-none">
         <li class="tw:flex tw:items-center tw:gap-2">
-            <a href="~/" class="tw:text-ink-soft tw:hover:text-leaf">Trang chủ</a>
+            <a href="~/" class="tw:text-ink-soft tw:hover:text-leaf">@Localizer["Home"]</a>
             <i data-lucide="chevron-right" class="tw:text-line" aria-hidden="true"></i>
         </li>
         @if (Model.Categories.Any())
@@ -82,9 +82,9 @@
 
         <ul class="product-ratings tw:m-0 tw:mt-3 tw:flex tw:list-none tw:flex-wrap tw:items-center tw:gap-2 tw:p-0 tw:text-sm tw:text-ink-soft">
             <li><input type="hidden" value="@Model.RatingAverage" readonly="readonly" class="ui-rating" step="1" /></li>
-            <li><a href="#reviews">@Model.ReviewsCount đánh giá</a></li>
+            <li><a href="#reviews">@Localizer["{0} reviews", Model.ReviewsCount]</a></li>
             <li aria-hidden="true">/</li>
-            <li><a href="#addreview">Viết đánh giá</a></li>
+            <li><a href="#addreview">@Localizer["Write a review"]</a></li>
         </ul>
 
         @if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
@@ -138,12 +138,12 @@
                     <div class="product-price">@PriceBlock(variant.IsCallForPricing, variant.CalculatedProductPrice)</div>
                     @if (outOfStock)
                     {
-                        <p class="out-of-stock tw:mt-4 tw:mb-0 tw:font-semibold tw:text-chili">Tạm hết hàng</p>
+                        <p class="out-of-stock tw:mt-4 tw:mb-0 tw:font-semibold tw:text-chili">@Localizer["Out of stock"]</p>
                     }
                     <partial name="_GreenStoreAddToCart" model="(variant.Id, variant.IsAllowToOrder && !outOfStock)" />
                 </div>
             }
-            <p class="product-variation-notavailable ui-collapse tw:mt-8 tw:font-semibold tw:text-chili">Lựa chọn này hiện không có.</p>
+            <p class="product-variation-notavailable ui-collapse tw:mt-8 tw:font-semibold tw:text-chili">@Localizer["This option is not available."]</p>
         }
         else
         {
@@ -152,15 +152,15 @@
                 <div class="product-price">@PriceBlock(Model.IsCallForPricing, Model.CalculatedProductPrice)</div>
                 @if (outOfStock)
                 {
-                    <p class="out-of-stock tw:mt-4 tw:mb-0 tw:font-semibold tw:text-chili">Tạm hết hàng</p>
+                    <p class="out-of-stock tw:mt-4 tw:mb-0 tw:font-semibold tw:text-chili">@Localizer["Out of stock"]</p>
                 }
                 <partial name="_GreenStoreAddToCart" model="(Model.Id, Model.IsAllowToOrder && !outOfStock)" />
             </div>
         }
 
         <ul class="tw:mt-8 tw:list-none tw:space-y-2 tw:border-t tw:border-line tw:p-0 tw:pt-6 tw:text-sm tw:text-ink-soft">
-            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="truck" class="tw:text-leaf" aria-hidden="true"></i>Đặt trước 10 giờ sáng, giao trong ngày</li>
-            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="refresh-ccw" class="tw:text-leaf" aria-hidden="true"></i>Đổi ngay nếu rau dập úng khi nhận</li>
+            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="truck" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Order before 10 am for same-day delivery"]</li>
+            <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="refresh-ccw" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Free replacement if produce arrives bruised"]</li>
         </ul>
     </div>
 </div>
@@ -168,7 +168,7 @@
 @if (!string.IsNullOrWhiteSpace(Model.Description))
 {
     <section class="tw:mt-16 tw:max-w-3xl" aria-labelledby="gs-desc-title">
-        <h2 id="gs-desc-title" class="tw:mb-4 tw:text-xl tw:font-bold">Về sản phẩm này</h2>
+        <h2 id="gs-desc-title" class="tw:mb-4 tw:text-xl tw:font-bold">@Localizer["About this product"]</h2>
         <div class="gs-prose">@Html.Raw(Model.Description)</div>
     </section>
 }
@@ -176,7 +176,7 @@
 @if (!string.IsNullOrWhiteSpace(Model.Specification) || Model.Attributes.Any())
 {
     <section class="tw:mt-12 tw:max-w-3xl" aria-labelledby="gs-spec-title">
-        <h2 id="gs-spec-title" class="tw:mb-4 tw:text-xl tw:font-bold">Thông tin chi tiết</h2>
+        <h2 id="gs-spec-title" class="tw:mb-4 tw:text-xl tw:font-bold">@Localizer["Details"]</h2>
         @if (!string.IsNullOrWhiteSpace(Model.Specification))
         {
             <div class="gs-prose">@Html.Raw(Model.Specification)</div>
@@ -201,7 +201,7 @@
 @if (Model.RelatedProducts.Any())
 {
     <section class="tw:mt-16" aria-labelledby="gs-related-title">
-        <h2 id="gs-related-title" class="tw:mb-6 tw:text-xl tw:font-bold">Thường mua cùng</h2>
+        <h2 id="gs-related-title" class="tw:mb-6 tw:text-xl tw:font-bold">@Localizer["Frequently bought together"]</h2>
         <ul class="product-list tw:m-0 tw:grid tw:list-none tw:grid-cols-2 tw:gap-x-5 tw:gap-y-9 tw:p-0 tw:md:grid-cols-4">
             @foreach (var product in Model.RelatedProducts)
             {
@@ -214,7 +214,7 @@
 @if (Model.CrossSellProducts.Any())
 {
     <section class="tw:mt-16" aria-labelledby="gs-cross-title">
-        <h2 id="gs-cross-title" class="tw:mb-6 tw:text-xl tw:font-bold">Gợi ý thêm cho bữa ăn</h2>
+        <h2 id="gs-cross-title" class="tw:mb-6 tw:text-xl tw:font-bold">@Localizer["More ideas for your meal"]</h2>
         <ul class="product-list tw:m-0 tw:grid tw:list-none tw:grid-cols-2 tw:gap-x-5 tw:gap-y-9 tw:p-0 tw:md:grid-cols-4">
             @foreach (var product in Model.CrossSellProducts)
             {
@@ -227,12 +227,12 @@
 @await Component.InvokeAsync("ProductRecentlyViewed", new { productId = Model.Id })
 
 <section class="tw:mt-16 tw:max-w-3xl">
-    <h2 class="tw:mb-4 tw:text-xl tw:font-bold">Đánh giá của khách</h2>
+    <h2 class="tw:mb-4 tw:text-xl tw:font-bold">@Localizer["Customer reviews"]</h2>
     @await Component.InvokeAsync("Review", new { entityId = Model.Id, entityTypeId = "Product" })
 </section>
 
 <section class="tw:mt-12 tw:max-w-3xl">
-    <h2 class="tw:mb-4 tw:text-xl tw:font-bold">Hỏi đáp</h2>
+    <h2 class="tw:mb-4 tw:text-xl tw:font-bold">@Localizer["Questions and answers"]</h2>
     @await Component.InvokeAsync("Comment", new { entityId = Model.Id, entityTypeId = "Product" })
 </section>
 

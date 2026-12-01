@@ -1,5 +1,5 @@
 import type { RowData } from "@tanstack/react-table"
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { dialogHeaderBar } from "@/lib/dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 /*
  * Config-driven list + form screens for the many small admin entities (tax classes, vendors,
@@ -114,7 +115,7 @@ function SelectField({ field, form, params, value, onChange, invalid }: { field:
         onChange(raw === "" ? null : field.numeric ? Number(raw) : raw)
       }}
     >
-      <NativeSelectOption value="">{query.isLoading ? "Đang tải…" : field.emptyLabel ?? "— Chọn —"}</NativeSelectOption>
+      <NativeSelectOption value="">{query.isLoading ? t("Đang tải…") : field.emptyLabel ?? t("— Chọn —")}</NativeSelectOption>
       {options.map((o) => (
         <NativeSelectOption key={o.value} value={o.value}>
           {o.label}
@@ -218,15 +219,15 @@ function buildSchema(fields: FieldDef[], validate?: (form: FormState) => Record<
       const v = values[f.name]
       const empty = v === null || v === undefined || (typeof v === "string" && !v.trim())
       if (empty) {
-        if (f.required) ctx.addIssue({ code: "custom", path: [f.name], message: `Nhập ${f.label.toLowerCase()}.` })
+        if (f.required) ctx.addIssue({ code: "custom", path: [f.name], message: t("Nhập {0}.", [f.label.toLowerCase()]) })
         continue
       }
       if (f.type === "email" && !z.email().safeParse(v).success) {
-        ctx.addIssue({ code: "custom", path: [f.name], message: "Email không hợp lệ." })
+        ctx.addIssue({ code: "custom", path: [f.name], message: t("Email không hợp lệ.") })
       } else if (f.type === "url" && !z.url().safeParse(v).success) {
-        ctx.addIssue({ code: "custom", path: [f.name], message: "Địa chỉ không hợp lệ." })
+        ctx.addIssue({ code: "custom", path: [f.name], message: t("Địa chỉ không hợp lệ.") })
       } else if (f.type === "number" && typeof v === "number" && Number.isNaN(v)) {
-        ctx.addIssue({ code: "custom", path: [f.name], message: `${f.label} phải là số.` })
+        ctx.addIssue({ code: "custom", path: [f.name], message: t("{0} phải là số.", [f.label]) })
       }
     }
     for (const [name, message] of Object.entries(validate?.(values) ?? {})) {
@@ -281,7 +282,7 @@ function useResourceForm<Row>(config: ResourceConfig<Row>, id: string | undefine
     },
     meta: { silent: true },
     onSuccess: () => {
-      toast.success(isNew ? `Đã thêm ${config.singular}` : `Đã lưu ${config.singular}`)
+      toast.success(isNew ? t("Đã thêm {0}", [config.singular]) : t("Đã lưu {0}", [config.singular]))
       queryClient.invalidateQueries({ queryKey: [config.path] })
       queryClient.invalidateQueries({ queryKey: ["options"] })
       onSaved()
@@ -290,7 +291,7 @@ function useResourceForm<Row>(config: ResourceConfig<Row>, id: string | undefine
       // ModelState errors from the API become field errors in the form.
       const fieldErrors = mapFieldErrors(error)
       for (const [name, message] of Object.entries(fieldErrors)) rhf.setError(name, { type: "server", message })
-      if (!Object.keys(fieldErrors).length) toast.error(error instanceof Error ? error.message : "Không lưu được.")
+      if (!Object.keys(fieldErrors).length) toast.error(error instanceof Error ? error.message : t("Không lưu được."))
     },
   })
 
@@ -310,7 +311,7 @@ function ResourceDialog<Row>({ config, id, params, onClose }: { config: Resource
       <DialogContent className={cn("max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]", grouped ? "sm:max-w-3xl" : "sm:max-w-lg")}>
         <form onSubmit={submit} noValidate className="contents">
           <DialogHeader className={dialogHeaderBar}>
-            <DialogTitle>{isNew ? `Thêm ${config.singular}` : `Sửa ${config.singular}`}</DialogTitle>
+            <DialogTitle>{isNew ? t("Thêm {0}", [config.singular]) : t("Sửa {0}", [config.singular])}</DialogTitle>
             {config.description ? <DialogDescription>{config.description}</DialogDescription> : null}
           </DialogHeader>
           <div className="-mx-4 min-h-0 overflow-y-auto px-4 py-1">
@@ -332,10 +333,10 @@ function ResourceDialog<Row>({ config, id, params, onClose }: { config: Resource
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Huỷ
+              {t("Huỷ")}
             </Button>
             <Button type="submit" disabled={save.isPending || (!isNew && !detail.data)}>
-              {save.isPending ? "Đang lưu…" : isNew ? "Thêm" : "Lưu thay đổi"}
+              {save.isPending ? t("Đang lưu…") : isNew ? t("Thêm") : t("Lưu thay đổi")}
             </Button>
           </DialogFooter>
         </form>
@@ -367,7 +368,8 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
       const items = await api<Row[]>(config.list(params))
       return { items, totalRecord: items.length, numberOfPages: 1 }
     },
-    placeholderData: keepPreviousData,
+    // Keep the previous page while paging/searching the same resource, never another resource's rows.
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[0] === config.path ? previous : undefined),
   })
 
   const rows = useMemo(() => {
@@ -380,7 +382,7 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
   const remove = useMutation({
     mutationFn: (row: Row) => api(config.api.remove!(rowId(row), params), { method: "DELETE" }),
     onSuccess: (_, row) => {
-      toast.success(`Đã xoá “${config.rowLabel(row)}”`)
+      toast.success(t("Đã xoá “{0}”", [config.rowLabel(row)]))
       queryClient.invalidateQueries({ queryKey: [config.path] })
       queryClient.invalidateQueries({ queryKey: ["options"] })
     },
@@ -393,26 +395,26 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
     ...config.columns,
     {
       key: "actions",
-      header: <span className="sr-only">Thao tác</span>,
+      header: <span className="sr-only">{t("Thao tác")}</span>,
       className: "w-px whitespace-nowrap text-right",
       cell: (row) => (
         <div className="flex justify-end gap-1">
           {config.rowActions?.(row, params)}
           {config.api.update ? (
-            <Button variant="ghost" size="icon-sm" aria-label={`Sửa ${config.rowLabel(row)}`} onClick={() => openEdit(row)}>
+            <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [config.rowLabel(row)])} onClick={() => openEdit(row)}>
               <PencilIcon />
             </Button>
           ) : null}
           {config.api.remove ? (
             <ConfirmAction
               trigger={
-                <Button variant="ghost" size="icon-sm" aria-label={`Xoá ${config.rowLabel(row)}`} className="text-destructive hover:text-destructive">
+                <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [config.rowLabel(row)])} className="text-destructive hover:text-destructive">
                   <Trash2Icon />
                 </Button>
               }
-              title={`Xoá “${config.rowLabel(row)}”?`}
-              description={config.deleteDescription ?? "Thao tác này không hoàn tác được."}
-              confirmLabel="Xoá"
+              title={t("Xoá “{0}”?", [config.rowLabel(row)])}
+              description={config.deleteDescription ?? t("Thao tác này không hoàn tác được.")}
+              confirmLabel={t("Xoá")}
               onConfirm={() => remove.mutateAsync(row)}
             />
           ) : null}
@@ -431,7 +433,7 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
             {config.headerExtra?.(params)}
             {config.api.create ? (
               <Button onClick={openCreate}>
-                <PlusIcon aria-hidden /> Thêm {config.singular}
+                <PlusIcon aria-hidden /> {t("Thêm")}{" "}{config.singular}
               </Button>
             ) : null}
           </>
@@ -448,13 +450,13 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
           role="search"
         >
           <InputGroup className="w-full max-w-sm">
-            <InputGroupInput aria-label={`Tìm ${config.singular}`} placeholder="Tìm theo tên…" value={term} onChange={(e) => setTerm(e.target.value)} />
+            <InputGroupInput aria-label={t("Tìm {0}", [config.singular])} placeholder={t("Tìm theo tên…")} value={term} onChange={(e) => setTerm(e.target.value)} />
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
           </InputGroup>
           <Button type="submit" variant="secondary">
-            Tìm
+            {t("Tìm")}
           </Button>
         </form>
       ) : null}
@@ -469,8 +471,8 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
           columns={columns}
           empty={
             <EmptyState
-              title={submitted ? "Không có kết quả phù hợp" : `Chưa có ${config.singular} nào`}
-              action={config.api.create && !submitted ? <Button onClick={openCreate}>Thêm {config.singular}</Button> : undefined}
+              title={submitted ? t("Không có kết quả phù hợp") : t("Chưa có {0} nào", [config.singular])}
+              action={config.api.create && !submitted ? <Button onClick={openCreate}>{t("Thêm")}{" "}{config.singular}</Button> : undefined}
             />
           }
           page={config.grid ? page : undefined}

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/sidebar"
 import { DASHBOARD, NAV, QUICK_ACTIONS, visibleItems } from "@/lib/nav"
 import { useSession } from "@/lib/session"
+import { t } from "@/lib/i18n"
 
 /** The shadcn/ui sidebar-07 block (collapses to icons), filled with the back-office navigation. */
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -28,7 +29,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }, [pathname, isMobile, setOpenMobile])
 
   const groups = NAV.map((group) => ({ ...group, items: visibleItems(group.items, session.isAdmin) })).filter((group) => group.items.length)
-  const role = session.isAdmin ? "Quản trị viên" : "Nhà cung cấp"
+  const role = session.isAdmin ? t("Quản trị viên") : t("Nhà cung cấp")
 
   return (
     <Sidebar collapsible="icon" {...props}>

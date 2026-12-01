@@ -14,11 +14,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { BASE_COLORS, type BaseColor } from "@/lib/base-colors"
 import { applyThemePrefs, RADII, useUiStore } from "@/lib/ui-store"
+import { t } from "@/lib/i18n"
 
 const MODES = [
-  { value: "light", label: "Sáng", icon: SunIcon },
-  { value: "dark", label: "Tối", icon: MoonIcon },
-  { value: "system", label: "Theo hệ thống", icon: MonitorIcon },
+  { value: "light", label: t("Sáng"), icon: SunIcon },
+  { value: "dark", label: t("Tối"), icon: MoonIcon },
+  { value: "system", label: t("Theo hệ thống"), icon: MonitorIcon },
 ] as const
 
 /** Keeps <html> in sync with the saved base color and radius. Rendered once at the app root. */
@@ -39,12 +40,12 @@ export function ThemeSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Giao diện quản trị" title="Giao diện quản trị" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("Giao diện quản trị")} title={t("Giao diện quản trị")} />}>
         <PaletteIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Chế độ</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("Chế độ")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(String(value))}>
             {MODES.map((m) => (
               <DropdownMenuRadioItem key={m.value} value={m.value}>
@@ -55,7 +56,7 @@ export function ThemeSwitcher() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Màu nền</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("Màu nền")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={baseColor} onValueChange={(value) => setBaseColor(value as BaseColor)}>
             {BASE_COLORS.map((c) => (
               <DropdownMenuRadioItem key={c.id} value={c.id}>
@@ -67,7 +68,7 @@ export function ThemeSwitcher() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Bo góc</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("Bo góc")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={String(radius)} onValueChange={(value) => setRadius(Number(value))}>
             {RADII.map((r) => (
               <DropdownMenuRadioItem key={r.value} value={String(r.value)}>

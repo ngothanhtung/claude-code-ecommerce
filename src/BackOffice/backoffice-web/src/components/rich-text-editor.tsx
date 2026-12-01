@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button"
 import { InputGroupTextarea } from "@/components/ui/input-group"
 import { Separator } from "@/components/ui/separator"
 import { Toggle } from "@/components/ui/toggle"
+import { t } from "@/lib/i18n"
 
 /**
  * WYSIWYG editor for product descriptions, CMS pages, news and HTML widgets.
@@ -58,7 +59,7 @@ export function isSafeUrl(url: string) {
 }
 
 async function uploadImage(file: File) {
-  if (!file.type.startsWith("image/")) throw new Error("Chỉ tải lên được file ảnh.")
+  if (!file.type.startsWith("image/")) throw new Error(t("Chỉ tải lên được file ảnh."))
   const form = new FormData()
   form.append("file", file)
   return api<string>("/api/common/upload", { method: "POST", form })
@@ -131,14 +132,14 @@ function Toolbar({ editor, sourceMode, onToggleSource }: { editor: Editor; sourc
 
   const setLink = () => {
     const previous = editor.getAttributes("link").href as string | undefined
-    const url = window.prompt("Địa chỉ liên kết (https://…, /duong-dan, mailto:…)", previous ?? "https://")
+    const url = window.prompt(t("Địa chỉ liên kết (https://…, /duong-dan, mailto:…)"), previous ?? "https://")
     if (url === null) return
     if (url.trim() === "") {
       chain().extendMarkRange("link").unsetLink().run()
       return
     }
     if (!isSafeUrl(url)) {
-      toast.error("Liên kết không hợp lệ. Chỉ dùng http(s), mailto, tel hoặc đường dẫn trong cửa hàng.")
+      toast.error(t("Liên kết không hợp lệ. Chỉ dùng http(s), mailto, tel hoặc đường dẫn trong cửa hàng."))
       return
     }
     chain().extendMarkRange("link").setLink({ href: url.trim() }).run()
@@ -151,7 +152,7 @@ function Toolbar({ editor, sourceMode, onToggleSource }: { editor: Editor; sourc
       const src = await uploadImage(file)
       chain().setImage({ src, alt: file.name.replace(/\.[^.]+$/, "") }).run()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không tải được ảnh.")
+      toast.error(error instanceof Error ? error.message : t("Không tải được ảnh."))
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ""
@@ -159,72 +160,72 @@ function Toolbar({ editor, sourceMode, onToggleSource }: { editor: Editor; sourc
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b bg-muted/30 px-1.5 py-1" role="toolbar" aria-label="Định dạng văn bản">
-      <ToolButton label="Hoàn tác" disabled={off || !state.canUndo} onClick={() => chain().undo().run()}>
+    <div className="flex flex-wrap items-center gap-0.5 border-b bg-muted/30 px-1.5 py-1" role="toolbar" aria-label={t("Định dạng văn bản")}>
+      <ToolButton label={t("Hoàn tác")} disabled={off || !state.canUndo} onClick={() => chain().undo().run()}>
         <Undo2Icon />
       </ToolButton>
-      <ToolButton label="Làm lại" disabled={off || !state.canRedo} onClick={() => chain().redo().run()}>
+      <ToolButton label={t("Làm lại")} disabled={off || !state.canRedo} onClick={() => chain().redo().run()}>
         <Redo2Icon />
       </ToolButton>
       <Divider />
-      <ToolButton label="Đoạn văn" active={state.paragraph} disabled={off} onClick={() => chain().setParagraph().run()}>
+      <ToolButton label={t("Đoạn văn")} active={state.paragraph} disabled={off} onClick={() => chain().setParagraph().run()}>
         <PilcrowIcon />
       </ToolButton>
-      <ToolButton label="Tiêu đề lớn" active={state.h2} disabled={off} onClick={() => chain().toggleHeading({ level: 2 }).run()}>
+      <ToolButton label={t("Tiêu đề lớn")} active={state.h2} disabled={off} onClick={() => chain().toggleHeading({ level: 2 }).run()}>
         <Heading2Icon />
       </ToolButton>
-      <ToolButton label="Tiêu đề nhỏ" active={state.h3} disabled={off} onClick={() => chain().toggleHeading({ level: 3 }).run()}>
+      <ToolButton label={t("Tiêu đề nhỏ")} active={state.h3} disabled={off} onClick={() => chain().toggleHeading({ level: 3 }).run()}>
         <Heading3Icon />
       </ToolButton>
       <Divider />
-      <ToolButton label="In đậm" active={state.bold} disabled={off} onClick={() => chain().toggleBold().run()}>
+      <ToolButton label={t("In đậm")} active={state.bold} disabled={off} onClick={() => chain().toggleBold().run()}>
         <BoldIcon />
       </ToolButton>
-      <ToolButton label="In nghiêng" active={state.italic} disabled={off} onClick={() => chain().toggleItalic().run()}>
+      <ToolButton label={t("In nghiêng")} active={state.italic} disabled={off} onClick={() => chain().toggleItalic().run()}>
         <ItalicIcon />
       </ToolButton>
-      <ToolButton label="Gạch chân" active={state.underline} disabled={off} onClick={() => chain().toggleUnderline().run()}>
+      <ToolButton label={t("Gạch chân")} active={state.underline} disabled={off} onClick={() => chain().toggleUnderline().run()}>
         <UnderlineIcon />
       </ToolButton>
-      <ToolButton label="Gạch ngang" active={state.strike} disabled={off} onClick={() => chain().toggleStrike().run()}>
+      <ToolButton label={t("Gạch ngang")} active={state.strike} disabled={off} onClick={() => chain().toggleStrike().run()}>
         <StrikethroughIcon />
       </ToolButton>
       <Divider />
-      <ToolButton label="Danh sách chấm" active={state.bullet} disabled={off} onClick={() => chain().toggleBulletList().run()}>
+      <ToolButton label={t("Danh sách chấm")} active={state.bullet} disabled={off} onClick={() => chain().toggleBulletList().run()}>
         <ListIcon />
       </ToolButton>
-      <ToolButton label="Danh sách số" active={state.ordered} disabled={off} onClick={() => chain().toggleOrderedList().run()}>
+      <ToolButton label={t("Danh sách số")} active={state.ordered} disabled={off} onClick={() => chain().toggleOrderedList().run()}>
         <ListOrderedIcon />
       </ToolButton>
-      <ToolButton label="Trích dẫn" active={state.quote} disabled={off} onClick={() => chain().toggleBlockquote().run()}>
+      <ToolButton label={t("Trích dẫn")} active={state.quote} disabled={off} onClick={() => chain().toggleBlockquote().run()}>
         <QuoteIcon />
       </ToolButton>
-      <ToolButton label="Đường kẻ ngang" disabled={off} onClick={() => chain().setHorizontalRule().run()}>
+      <ToolButton label={t("Đường kẻ ngang")} disabled={off} onClick={() => chain().setHorizontalRule().run()}>
         <MinusIcon />
       </ToolButton>
       <Divider />
-      <ToolButton label="Căn trái" active={state.left} disabled={off} onClick={() => chain().setTextAlign("left").run()}>
+      <ToolButton label={t("Căn trái")} active={state.left} disabled={off} onClick={() => chain().setTextAlign("left").run()}>
         <AlignLeftIcon />
       </ToolButton>
-      <ToolButton label="Căn giữa" active={state.center} disabled={off} onClick={() => chain().setTextAlign("center").run()}>
+      <ToolButton label={t("Căn giữa")} active={state.center} disabled={off} onClick={() => chain().setTextAlign("center").run()}>
         <AlignCenterIcon />
       </ToolButton>
-      <ToolButton label="Căn phải" active={state.right} disabled={off} onClick={() => chain().setTextAlign("right").run()}>
+      <ToolButton label={t("Căn phải")} active={state.right} disabled={off} onClick={() => chain().setTextAlign("right").run()}>
         <AlignRightIcon />
       </ToolButton>
       <Divider />
-      <ToolButton label="Chèn liên kết" active={state.link} disabled={off} onClick={setLink}>
+      <ToolButton label={t("Chèn liên kết")} active={state.link} disabled={off} onClick={setLink}>
         <LinkIcon />
       </ToolButton>
-      <ToolButton label="Bỏ liên kết" disabled={off || !state.link} onClick={() => chain().unsetLink().run()}>
+      <ToolButton label={t("Bỏ liên kết")} disabled={off || !state.link} onClick={() => chain().unsetLink().run()}>
         <UnlinkIcon />
       </ToolButton>
-      <ToolButton label={uploading ? "Đang tải ảnh…" : "Chèn ảnh"} disabled={off || uploading} onClick={() => fileRef.current?.click()}>
+      <ToolButton label={uploading ? t("Đang tải ảnh…") : t("Chèn ảnh")} disabled={off || uploading} onClick={() => fileRef.current?.click()}>
         <ImageIcon />
       </ToolButton>
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => onPickImage(e.target.files?.[0])} />
       <ToolButton
-        label={state.table ? "Xoá bảng" : "Chèn bảng"}
+        label={state.table ? t("Xoá bảng") : t("Chèn bảng")}
         active={state.table}
         disabled={off}
         onClick={() => (state.table ? chain().deleteTable().run() : chain().insertTable({ rows: 3, cols: 2, withHeaderRow: false }).run())}
@@ -232,7 +233,7 @@ function Toolbar({ editor, sourceMode, onToggleSource }: { editor: Editor; sourc
         <TableIcon />
       </ToolButton>
       <span className="ml-auto" />
-      <ToolButton label={sourceMode ? "Quay lại soạn thảo" : "Sửa HTML"} active={sourceMode} onClick={onToggleSource}>
+      <ToolButton label={sourceMode ? t("Quay lại soạn thảo") : t("Sửa HTML")} active={sourceMode} onClick={onToggleSource}>
         <CodeXmlIcon />
       </ToolButton>
     </div>
@@ -325,7 +326,7 @@ export function RichTextEditor({
       <Toolbar editor={editor} sourceMode={sourceMode} onToggleSource={toggleSource} />
       {sourceMode ? (
         <InputGroupTextarea
-          aria-label="Mã HTML"
+          aria-label={t("Mã HTML")}
           className="resize-y px-4 py-3 font-mono text-xs"
           style={{ minHeight }}
           value={source}
@@ -337,7 +338,7 @@ export function RichTextEditor({
       )}
       {sourceMode ? (
         <p className="border-t bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
-          Thẻ không được hỗ trợ (script, iframe, style…) sẽ bị loại bỏ khi quay lại chế độ soạn thảo.
+          {t("Thẻ không được hỗ trợ (script, iframe, style…) sẽ bị loại bỏ khi quay lại chế độ soạn thảo.")}
         </p>
       ) : null}
     </div>

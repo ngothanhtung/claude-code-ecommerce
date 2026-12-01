@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/sidebar"
 import { ChevronRightIcon } from "lucide-react"
 import { isActiveRoute, type NavGroup, type NavItem } from "@/lib/nav"
+import { t } from "@/lib/i18n"
 
 /** sidebar-07 NavMain: a plain link for the dashboard, then one collapsible entry per group. */
 export function NavMain({ home, groups }: { home: NavItem; groups: NavGroup[] }) {
@@ -28,7 +29,7 @@ export function NavMain({ home, groups }: { home: NavItem; groups: NavGroup[] })
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Quản trị</SidebarGroupLabel>
+      <SidebarGroupLabel>{t("Quản trị")}</SidebarGroupLabel>
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton

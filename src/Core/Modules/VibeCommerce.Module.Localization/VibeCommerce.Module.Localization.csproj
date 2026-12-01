@@ -1,6 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <!-- Bundled UI-string translations ({culture}.json, key = English string in code), loaded by LocalizationSeed. -->
+    <EmbeddedResource Include="Resources\*.json" LogicalName="VibeCommerce.Module.Localization.Resources.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />
     <ProjectReference Include="..\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
   </ItemGroup>

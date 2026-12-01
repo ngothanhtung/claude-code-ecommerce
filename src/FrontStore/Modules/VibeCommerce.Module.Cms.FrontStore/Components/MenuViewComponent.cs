@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Localization;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Cms.FrontStore.ViewModels;
@@ -18,13 +17,11 @@ namespace VibeCommerce.Module.Cms.FrontStore.Components
     {
         private readonly IRepository<Menu> _menuRepository;
         private readonly IContentLocalizationService _contentLocalizationService;
-        private readonly IStringLocalizer _localizer;
 
-        public MenuViewComponent(IRepository<Menu> menuRepository, IContentLocalizationService contentLocalizationService, IStringLocalizerFactory stringLocalizerFactory)
+        public MenuViewComponent(IRepository<Menu> menuRepository, IContentLocalizationService contentLocalizationService)
         {
             _menuRepository = menuRepository;
             _contentLocalizationService = contentLocalizationService;
-            _localizer = stringLocalizerFactory.Create(null);
         }
 
         public async Task<IViewComponentResult> InvokeAsync(long menuId)
@@ -50,17 +47,22 @@ namespace VibeCommerce.Module.Cms.FrontStore.Components
             return View(this.GetViewPath(), menuItemVms);
         }
 
+        /// <summary>Site-relative links ("/about-us") keep the page's language prefix ("/en/about-us").</summary>
+        private string LocalLink(string link) =>
+            !string.IsNullOrEmpty(link) && link.StartsWith('/') && !link.StartsWith("//", StringComparison.Ordinal) ? Url.Content("~" + link) : link;
+
         private MenuItemVm Map(MenuItem menuItem, Dictionary<string, Func<long, string, string, string>> menuItemEntityTypeTranslations)
         {
+            // Custom links are translated on the menu item itself; linked items use their entity's translation.
             var menuItemName = menuItem.Entity == null
-                                ? _localizer.GetString(menuItem.Name)
+                                ? _contentLocalizationService.GetLocalizedProperty(nameof(MenuItem), menuItem.Id, nameof(menuItem.Name), menuItem.Name)
                                 : menuItemEntityTypeTranslations[menuItem.Entity.EntityTypeId](menuItem.Entity.EntityId, nameof(menuItem.Entity.Name), menuItem.Entity.Name);
 
             var menuItemVm = new MenuItemVm
             {
                 Id = menuItem.Id,
                 Name = menuItemName,
-                Link = menuItem.Entity == null ? menuItem.CustomLink : $"/{menuItem.Entity.Slug}"
+                Link = LocalLink(menuItem.Entity == null ? menuItem.CustomLink : $"/{menuItem.Entity.Slug}")
             };
 
             var childItems = menuItem.Children.OrderBy(x => x.DisplayOrder);
