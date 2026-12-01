@@ -7,7 +7,8 @@ import { api, fetchGrid } from "@/lib/api"
 import { slugify, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -364,11 +365,11 @@ export function ProductTemplateFormPage() {
           </ul>
           <div className="mt-2 flex gap-2">
             <NativeSelect aria-label="Chọn thuộc tính" className="w-64" value={adding} onChange={(e) => setAdding(e.target.value)}>
-              <option value="">{attrs.data?.length === 0 ? "Chưa tạo thuộc tính nào" : "— Chọn thuộc tính —"}</option>
+              <NativeSelectOption value="">{attrs.data?.length === 0 ? "Chưa tạo thuộc tính nào" : "— Chọn thuộc tính —"}</NativeSelectOption>
               {available.map((a) => (
-                <option key={a.id} value={a.id}>
+                <NativeSelectOption key={a.id} value={a.id}>
                   {a.name} ({a.groupName})
-                </option>
+                </NativeSelectOption>
               ))}
             </NativeSelect>
             <Button

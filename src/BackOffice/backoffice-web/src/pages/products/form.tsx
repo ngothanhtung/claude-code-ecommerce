@@ -5,7 +5,8 @@ import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { ApiError, api, toFormData } from "@/lib/api"
 import { slugify } from "@/lib/format"
-import { ErrorState, Field, NativeSelect, PageHeader, Section, SwitchField } from "@/components/common"
+import { ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -478,22 +479,22 @@ export default function ProductFormPage() {
 
           <Section title="Phân loại">
             <Field label="Nhà vườn / thương hiệu" htmlFor="brand">
-              <NativeSelect id="brand" value={form.brandId ?? ""} onChange={(e) => set("brandId", numberOrNull(e.target.value))}>
-                <option value="">Không có</option>
+              <NativeSelect className="w-full" id="brand" value={form.brandId ?? ""} onChange={(e) => set("brandId", numberOrNull(e.target.value))}>
+                <NativeSelectOption value="">Không có</NativeSelectOption>
                 {brands.data?.map((b) => (
-                  <option key={b.id} value={b.id}>
+                  <NativeSelectOption key={b.id} value={b.id}>
                     {b.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>
             <Field label="Nhóm thuế" htmlFor="tax">
-              <NativeSelect id="tax" value={form.taxClassId ?? ""} onChange={(e) => set("taxClassId", numberOrNull(e.target.value))}>
-                <option value="">Không áp dụng</option>
+              <NativeSelect className="w-full" id="tax" value={form.taxClassId ?? ""} onChange={(e) => set("taxClassId", numberOrNull(e.target.value))}>
+                <NativeSelectOption value="">Không áp dụng</NativeSelectOption>
                 {taxClasses.data?.map((t) => (
-                  <option key={t.id} value={t.id}>
+                  <NativeSelectOption key={t.id} value={t.id}>
                     {t.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>

@@ -6,7 +6,8 @@ import { api, fetchGrid } from "@/lib/api"
 import { formatDate } from "@/lib/format"
 import { REVIEW_STATUS } from "@/lib/labels"
 import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, NativeSelect, PageHeader } from "@/components/common"
+import { EmptyState, ErrorState, PageHeader } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
@@ -77,11 +78,11 @@ export default function ReviewsPage() {
           value={status}
           onChange={(e) => setParams(e.target.value ? new URLSearchParams({ status: e.target.value }) : new URLSearchParams())}
         >
-          <option value="">Tất cả trạng thái</option>
+          <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
           {Object.values(REVIEW_STATUS).map((s) => (
-            <option key={s.id} value={s.id}>
+            <NativeSelectOption key={s.id} value={s.id}>
               {s.label}
-            </option>
+            </NativeSelectOption>
           ))}
         </NativeSelect>
       </div>

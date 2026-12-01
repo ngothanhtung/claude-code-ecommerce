@@ -8,7 +8,8 @@ import { formatDate } from "@/lib/format"
 import { ROLE_LABEL } from "@/lib/labels"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -89,11 +90,11 @@ export function CustomerListPage() {
           <Input aria-label="Tìm theo họ tên" placeholder="Họ tên…" className="pl-8" value={draft} onChange={(e) => setDraft(e.target.value)} />
         </div>
         <NativeSelect aria-label="Lọc theo vai trò" className="w-48" value={role} onChange={(e) => update({ role: e.target.value, page: 1 })}>
-          <option value="all">Tất cả vai trò</option>
+          <NativeSelectOption value="all">Tất cả vai trò</NativeSelectOption>
           {roles.data?.map((r) => (
-            <option key={r.id} value={r.id}>
+            <NativeSelectOption key={r.id} value={r.id}>
               {ROLE_LABEL[r.name] ?? r.name}
-            </option>
+            </NativeSelectOption>
           ))}
         </NativeSelect>
         <Button type="submit" variant="secondary">
@@ -290,12 +291,12 @@ export function CustomerFormPage() {
         </Section>
         <Section title="Nhà cung cấp" description="Tài khoản có vai trò Nhà cung cấp chỉ quản lý sản phẩm và đơn của nhà cung cấp được gán.">
           <Field label="Thuộc nhà cung cấp" htmlFor="vendor">
-            <NativeSelect id="vendor" value={form.vendorId ?? ""} onChange={(e) => set("vendorId", e.target.value ? Number(e.target.value) : null)}>
-              <option value="">Không thuộc nhà cung cấp nào</option>
+            <NativeSelect className="w-full" id="vendor" value={form.vendorId ?? ""} onChange={(e) => set("vendorId", e.target.value ? Number(e.target.value) : null)}>
+              <NativeSelectOption value="">Không thuộc nhà cung cấp nào</NativeSelectOption>
               {vendors.data?.map((v) => (
-                <option key={v.id} value={v.id}>
+                <NativeSelectOption key={v.id} value={v.id}>
                   {v.name}
-                </option>
+                </NativeSelectOption>
               ))}
             </NativeSelect>
           </Field>

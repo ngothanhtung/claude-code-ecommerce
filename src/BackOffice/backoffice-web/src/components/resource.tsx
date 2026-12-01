@@ -11,7 +11,8 @@ import { api, ApiError, fetchGrid, type GridResult } from "@/lib/api"
 import { slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, type Column } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section, SwitchField } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -102,6 +103,7 @@ function SelectField({ field, form, params, value, onChange, invalid }: { field:
   const options = field.options ?? query.data ?? []
   return (
     <NativeSelect
+      className="w-full"
       id={`f-${field.name}`}
       value={value === null || value === undefined ? "" : String(value)}
       aria-invalid={invalid}
@@ -110,11 +112,11 @@ function SelectField({ field, form, params, value, onChange, invalid }: { field:
         onChange(raw === "" ? null : field.numeric ? Number(raw) : raw)
       }}
     >
-      <option value="">{query.isLoading ? "Đang tải…" : field.emptyLabel ?? "— Chọn —"}</option>
+      <NativeSelectOption value="">{query.isLoading ? "Đang tải…" : field.emptyLabel ?? "— Chọn —"}</NativeSelectOption>
       {options.map((o) => (
-        <option key={o.value} value={o.value}>
+        <NativeSelectOption key={o.value} value={o.value}>
           {o.label}
-        </option>
+        </NativeSelectOption>
       ))}
     </NativeSelect>
   )

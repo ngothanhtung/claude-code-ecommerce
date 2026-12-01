@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 import { AlertTriangleIcon, InboxIcon } from "lucide-react"
-import type { ComponentProps, ReactNode } from "react"
+import type { ReactNode } from "react"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 
@@ -37,21 +37,6 @@ export function ErrorState({ error }: { error: unknown }) {
         <p>{message}</p>
       </div>
     </div>
-  )
-}
-
-/** Native select styled like shadcn inputs: reliable keyboard support and form posting. */
-export function NativeSelect({ className, children, ...props }: ComponentProps<"select">) {
-  return (
-    <select
-      className={cn(
-        "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </select>
   )
 }
 

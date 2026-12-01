@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { useMoney } from "@/lib/format"
-import { NativeSelect } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -212,9 +212,9 @@ export function VariationsEditor({
           <div key={o.id} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto]">
             <div className="grid content-start gap-1.5">
               <span className="font-medium">{o.name}</span>
-              <NativeSelect aria-label={`Kiểu hiển thị của ${o.name}`} value={o.displayType} onChange={(e) => updateOption(o.id, { displayType: e.target.value })}>
-                <option value="text">Chữ</option>
-                <option value="color">Ô màu</option>
+              <NativeSelect className="w-full" aria-label={`Kiểu hiển thị của ${o.name}`} value={o.displayType} onChange={(e) => updateOption(o.id, { displayType: e.target.value })}>
+                <NativeSelectOption value="text">Chữ</NativeSelectOption>
+                <NativeSelectOption value="color">Ô màu</NativeSelectOption>
               </NativeSelect>
             </div>
             <ValueChips option={o} onChange={(values) => updateOption(o.id, { values })} />
@@ -225,11 +225,11 @@ export function VariationsEditor({
         ))}
         <div className="flex flex-wrap items-center gap-2">
           <NativeSelect aria-label="Chọn tuỳ chọn để thêm" className="w-56" value={adding} onChange={(e) => setAdding(e.target.value)}>
-            <option value="">{available.length ? "— Chọn tuỳ chọn —" : "Đã thêm hết tuỳ chọn"}</option>
+            <NativeSelectOption value="">{available.length ? "— Chọn tuỳ chọn —" : "Đã thêm hết tuỳ chọn"}</NativeSelectOption>
             {available.map((o) => (
-              <option key={o.id} value={o.id}>
+              <NativeSelectOption key={o.id} value={o.id}>
                 {o.name}
-              </option>
+              </NativeSelectOption>
             ))}
           </NativeSelect>
           <Button type="button" variant="outline" size="sm" disabled={!adding} onClick={addOption}>
@@ -250,11 +250,11 @@ export function VariationsEditor({
               <label key={o.id} className="grid gap-1 text-sm">
                 <span className="text-muted-foreground">{o.name}</span>
                 <NativeSelect className="w-36" value={manual[o.name] ?? ""} onChange={(e) => setManual({ ...manual, [o.name]: e.target.value })}>
-                  <option value="">— Chọn —</option>
+                  <NativeSelectOption value="">— Chọn —</NativeSelectOption>
                   {o.values.map((v) => (
-                    <option key={v.key} value={v.key}>
+                    <NativeSelectOption key={v.key} value={v.key}>
                       {v.key}
-                    </option>
+                    </NativeSelectOption>
                   ))}
                 </NativeSelect>
               </label>
@@ -393,15 +393,15 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
       )}
       <div className="flex flex-wrap items-center gap-2">
         <NativeSelect aria-label="Chọn thuộc tính" className="w-56" value={adding} onChange={(e) => setAdding(e.target.value)}>
-          <option value="">{all.data?.length === 0 ? "Chưa tạo thuộc tính nào" : "— Chọn thuộc tính —"}</option>
+          <NativeSelectOption value="">{all.data?.length === 0 ? "Chưa tạo thuộc tính nào" : "— Chọn thuộc tính —"}</NativeSelectOption>
           {groups.map((g) => (
             <optgroup key={g} label={g}>
               {available
                 .filter((a) => a.groupName === g)
                 .map((a) => (
-                  <option key={a.id} value={a.id}>
+                  <NativeSelectOption key={a.id} value={a.id}>
                     {a.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
             </optgroup>
           ))}
@@ -412,11 +412,11 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
         {templates.data?.length ? (
           <>
             <NativeSelect aria-label="Chọn mẫu sản phẩm" className="w-48" value={template} onChange={(e) => setTemplate(e.target.value)}>
-              <option value="">— Mẫu sản phẩm —</option>
+              <NativeSelectOption value="">— Mẫu sản phẩm —</NativeSelectOption>
               {templates.data.map((t) => (
-                <option key={t.id} value={t.id}>
+                <NativeSelectOption key={t.id} value={t.id}>
                   {t.name}
-                </option>
+                </NativeSelectOption>
               ))}
             </NativeSelect>
             <Button type="button" variant="outline" size="sm" disabled={!template} onClick={applyTemplate}>

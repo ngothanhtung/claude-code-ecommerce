@@ -4,7 +4,8 @@ import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { SafeHtml } from "@/components/safe-html"
 import { Button } from "@/components/ui/button"
@@ -121,9 +122,9 @@ export default function TranslationPage() {
             </label>
             <NativeSelect id="culture" className="w-56" value={culture} onChange={(e) => setCulture(e.target.value)}>
               {cultures.data.map((c) => (
-                <option key={c.id} value={c.id}>
+                <NativeSelectOption key={c.id} value={c.id}>
                   {c.name} ({c.id})
-                </option>
+                </NativeSelectOption>
               ))}
             </NativeSelect>
           </div>

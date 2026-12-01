@@ -7,7 +7,8 @@ import { api, fetchGrid } from "@/lib/api"
 import { formatDate } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, formatSort, parseSort } from "@/components/data-table"
-import { EmptyState, ErrorState, NativeSelect, PageHeader } from "@/components/common"
+import { EmptyState, ErrorState, PageHeader } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -101,9 +102,9 @@ export default function ProductListPage() {
           <Input aria-label="Tìm theo tên sản phẩm" placeholder="Tìm theo tên…" className="pl-8" value={draft} onChange={(e) => setDraft(e.target.value)} />
         </div>
         <NativeSelect aria-label="Lọc theo trạng thái" className="w-44" value={status} onChange={(e) => update({ status: e.target.value, page: 1 })}>
-          <option value="">Tất cả trạng thái</option>
-          <option value="published">Đang hiển thị</option>
-          <option value="hidden">Đang ẩn</option>
+          <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
+          <NativeSelectOption value="published">Đang hiển thị</NativeSelectOption>
+          <NativeSelectOption value="hidden">Đang ẩn</NativeSelectOption>
         </NativeSelect>
         <Button type="submit" variant="secondary">
           Tìm

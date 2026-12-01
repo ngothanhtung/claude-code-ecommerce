@@ -24,7 +24,6 @@ import {
   DatabaseIcon,
   ShoppingBagIcon,
   SlidersHorizontalIcon,
-  SproutIcon,
   StarIcon,
   StoreIcon,
   TagIcon,
@@ -41,6 +40,7 @@ import { Link, Outlet, useLocation } from "react-router"
 import { api } from "@/lib/api"
 import { useSession } from "@/lib/session"
 import { useUiStore } from "@/lib/ui-store"
+import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -185,10 +185,10 @@ function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link to="/" />}>
               <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <SproutIcon className="size-4" aria-hidden />
+                <span className="text-sm font-bold" aria-hidden>V</span>
               </span>
               <span className="grid text-left leading-tight">
-                <span className="font-semibold">Green Store</span>
+                <span className="font-semibold">VibeCommerce</span>
                 <span className="text-xs text-muted-foreground">Quản trị cửa hàng</span>
               </span>
             </SidebarMenuButton>
@@ -272,12 +272,13 @@ export function AppLayout() {
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
           <SidebarTrigger className="-ml-1" aria-label="Thu gọn hoặc mở thanh bên" />
           <Separator orientation="vertical" className="mx-1 h-4" />
-          <span className="truncate text-sm font-medium">{currentTitle(location.pathname)}</span>
+          <span className="mr-auto truncate text-sm font-medium">{currentTitle(location.pathname)}</span>
+          <ThemeSwitcher />
           <a
             href={session.storefrontUrl}
             target="_blank"
             rel="noreferrer"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             Xem cửa hàng <ExternalLinkIcon className="size-3.5" aria-hidden />
           </a>

@@ -8,7 +8,8 @@ import { formatDateTime, slugify } from "@/lib/format"
 import { REVIEW_STATUS } from "@/lib/labels"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section, SwitchField } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
 import { Badge } from "@/components/ui/badge"
@@ -123,11 +124,11 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
       <PageHeader title={spec.title} description={spec.description} />
       <div className="mb-4">
         <NativeSelect aria-label="Lọc theo trạng thái" className="w-48" value={status} onChange={(e) => setFilter({ status: e.target.value, page: "" })}>
-          <option value="">Tất cả trạng thái</option>
+          <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
           {Object.values(REVIEW_STATUS).map((s) => (
-            <option key={s.id} value={s.id}>
+            <NativeSelectOption key={s.id} value={s.id}>
               {s.label}
-            </option>
+            </NativeSelectOption>
           ))}
         </NativeSelect>
       </div>
@@ -671,21 +672,21 @@ export function WidgetFormPage() {
             <Input id="w-num" type="number" min={1} max={48} value={s.numberOfProducts ?? 8} onChange={(e) => set("setting", { ...s, numberOfProducts: Number(e.target.value) })} />
           </Field>
           <Field label="Sắp xếp theo" htmlFor="w-order">
-            <NativeSelect id="w-order" value={s.orderBy ?? "Newest"} onChange={(e) => set("setting", { ...s, orderBy: e.target.value })}>
+            <NativeSelect className="w-full" id="w-order" value={s.orderBy ?? "Newest"} onChange={(e) => set("setting", { ...s, orderBy: e.target.value })}>
               {(orderBys.data ?? [{ id: "Newest", name: "Newest" }]).map((o) => (
-                <option key={o.id} value={o.id}>
+                <NativeSelectOption key={o.id} value={o.id}>
                   {{ Newest: "Mới nhất", BestSelling: "Bán chạy", Discount: "Đang giảm giá" }[o.id] ?? o.name}
-                </option>
+                </NativeSelectOption>
               ))}
             </NativeSelect>
           </Field>
           <Field label="Chỉ trong danh mục" htmlFor="w-cat">
-            <NativeSelect id="w-cat" value={s.categoryId ?? ""} onChange={(e) => set("setting", { ...s, categoryId: e.target.value ? Number(e.target.value) : null })}>
-              <option value="">Tất cả danh mục</option>
+            <NativeSelect className="w-full" id="w-cat" value={s.categoryId ?? ""} onChange={(e) => set("setting", { ...s, categoryId: e.target.value ? Number(e.target.value) : null })}>
+              <NativeSelectOption value="">Tất cả danh mục</NativeSelectOption>
               {categories.data?.map((c) => (
-                <option key={c.id} value={c.id}>
+                <NativeSelectOption key={c.id} value={c.id}>
                   {c.name}
-                </option>
+                </NativeSelectOption>
               ))}
             </NativeSelect>
           </Field>
@@ -704,12 +705,12 @@ export function WidgetFormPage() {
     body = (
       <Section title="Danh mục">
         <Field label="Danh mục hiển thị" htmlFor="w-category" required error={errors.category}>
-          <NativeSelect id="w-category" value={form.settings?.categoryId ?? ""} onChange={(e) => set("settings", { categoryId: e.target.value ? Number(e.target.value) : null })}>
-            <option value="">— Chọn danh mục —</option>
+          <NativeSelect className="w-full" id="w-category" value={form.settings?.categoryId ?? ""} onChange={(e) => set("settings", { categoryId: e.target.value ? Number(e.target.value) : null })}>
+            <NativeSelectOption value="">— Chọn danh mục —</NativeSelectOption>
             {categories.data?.map((c) => (
-              <option key={c.id} value={c.id}>
+              <NativeSelectOption key={c.id} value={c.id}>
                 {c.name}
-              </option>
+              </NativeSelectOption>
             ))}
           </NativeSelect>
         </Field>
@@ -740,12 +741,12 @@ export function WidgetFormPage() {
             <Input id="w-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
           <Field label="Vị trí" htmlFor="w-zone" required error={errors.widgetZoneId}>
-            <NativeSelect id="w-zone" value={form.widgetZoneId ?? ""} onChange={(e) => set("widgetZoneId", e.target.value ? Number(e.target.value) : null)}>
-              <option value="">— Chọn vị trí —</option>
+            <NativeSelect className="w-full" id="w-zone" value={form.widgetZoneId ?? ""} onChange={(e) => set("widgetZoneId", e.target.value ? Number(e.target.value) : null)}>
+              <NativeSelectOption value="">— Chọn vị trí —</NativeSelectOption>
               {zones.data?.map((z) => (
-                <option key={z.id} value={z.id}>
+                <NativeSelectOption key={z.id} value={z.id}>
                   {ZONE_LABEL[z.name] ?? z.name}
-                </option>
+                </NativeSelectOption>
               ))}
             </NativeSelect>
           </Field>
@@ -919,14 +920,14 @@ export function MenuFormPage() {
           <Input aria-label="Đường dẫn" className="h-7 text-xs" placeholder="https://… hoặc /duong-dan" value={item.customLink ?? ""} onChange={(e) => updateItem(item.id, { customLink: e.target.value })} />
         )}
       </div>
-      <NativeSelect aria-label="Mục cha" value={item.parentId ?? ""} onChange={(e) => updateItem(item.id, { parentId: e.target.value ? Number(e.target.value) : null })}>
-        <option value="">Cấp đầu</option>
+      <NativeSelect className="w-full" aria-label="Mục cha" value={item.parentId ?? ""} onChange={(e) => updateItem(item.id, { parentId: e.target.value ? Number(e.target.value) : null })}>
+        <NativeSelectOption value="">Cấp đầu</NativeSelectOption>
         {roots
           .filter((r) => r.id !== item.id)
           .map((r) => (
-            <option key={r.id} value={r.id}>
+            <NativeSelectOption key={r.id} value={r.id}>
               Nằm trong: {r.name}
-            </option>
+            </NativeSelectOption>
           ))}
       </NativeSelect>
       <Input aria-label="Thứ tự" type="number" value={item.displayOrder} onChange={(e) => updateItem(item.id, { displayOrder: Number(e.target.value) })} />
@@ -979,13 +980,13 @@ export function MenuFormPage() {
         </div>
         <Section title="Thêm mục" className="content-start">
           <Field label="Loại" htmlFor="m-type">
-            <NativeSelect id="m-type" value={addType} onChange={(e) => (setAddType(e.target.value), setPicked([]))}>
+            <NativeSelect className="w-full" id="m-type" value={addType} onChange={(e) => (setAddType(e.target.value), setPicked([]))}>
               {entityTypes.data?.map((t) => (
-                <option key={t.id} value={t.id}>
+                <NativeSelectOption key={t.id} value={t.id}>
                   {ENTITY_LABEL[t.id] ?? t.name}
-                </option>
+                </NativeSelectOption>
               ))}
-              <option value="custom">Liên kết tuỳ chỉnh</option>
+              <NativeSelectOption value="custom">Liên kết tuỳ chỉnh</NativeSelectOption>
             </NativeSelect>
           </Field>
           {addType === "custom" ? (
@@ -1341,9 +1342,9 @@ export function LocalizationPage() {
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <NativeSelect aria-label="Ngôn ngữ" className="w-56" value={culture} onChange={(e) => setCulture(e.target.value)}>
               {cultures.data.map((c) => (
-                <option key={c.id} value={c.id}>
+                <NativeSelectOption key={c.id} value={c.id}>
                   {c.name} ({c.id})
-                </option>
+                </NativeSelectOption>
               ))}
             </NativeSelect>
             <Input aria-label="Lọc chuỗi" placeholder="Lọc theo nội dung…" className="max-w-xs" value={filter} onChange={(e) => setFilter(e.target.value)} />

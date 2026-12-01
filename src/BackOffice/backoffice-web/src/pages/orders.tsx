@@ -7,7 +7,8 @@ import { api, download, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { ORDER_STATUS } from "@/lib/labels"
 import { DataTable, formatSort, parseSort } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -107,11 +108,11 @@ export function OrderListPage() {
           <Input aria-label="Tìm theo tên khách hàng" placeholder="Tên khách hàng…" className="pl-8" value={draft} onChange={(e) => setDraft(e.target.value)} />
         </div>
         <NativeSelect aria-label="Lọc theo trạng thái" className="w-48" value={status} onChange={(e) => update({ status: e.target.value, page: 1 })}>
-          <option value="">Tất cả trạng thái</option>
+          <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
           {statuses.data?.map((s) => (
-            <option key={s.id} value={s.id}>
+            <NativeSelectOption key={s.id} value={s.id}>
               {ORDER_STATUS[s.name]?.label ?? s.name}
-            </option>
+            </NativeSelectOption>
           ))}
         </NativeSelect>
         <Button type="submit" variant="secondary">
@@ -309,11 +310,11 @@ export function OrderDetailPage() {
               }}
             >
               <Field label="Chuyển sang" htmlFor="status">
-                <NativeSelect id="status" value={statusId ?? ""} onChange={(e) => setStatusId(Number(e.target.value))}>
+                <NativeSelect className="w-full" id="status" value={statusId ?? ""} onChange={(e) => setStatusId(Number(e.target.value))}>
                   {statuses.data?.map((s) => (
-                    <option key={s.id} value={s.id}>
+                    <NativeSelectOption key={s.id} value={s.id}>
                       {ORDER_STATUS[s.name]?.label ?? s.name}
-                    </option>
+                    </NativeSelectOption>
                   ))}
                 </NativeSelect>
               </Field>

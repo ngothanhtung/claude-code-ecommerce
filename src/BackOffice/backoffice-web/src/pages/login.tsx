@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { AlertTriangleIcon, SproutIcon } from "lucide-react"
+import { AlertTriangleIcon } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
 import { useNavigate, useSearchParams } from "react-router"
 import { z } from "zod"
@@ -60,10 +60,10 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <SproutIcon className="size-5" aria-hidden />
+            <span className="text-base font-bold" aria-hidden>V</span>
           </span>
           <div className="leading-tight">
-            <p className="font-semibold">Green Store</p>
+            <p className="font-semibold">VibeCommerce</p>
             <p className="text-sm text-muted-foreground">Quản trị cửa hàng</p>
           </div>
         </div>

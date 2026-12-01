@@ -4,9 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#2e6b3f" />
+    <meta name="theme-color" content="#171717" />
     <link rel="icon" type="image/svg+xml" href="/admin-app/favicon.svg" />
-    <title>Quản trị Green Store</title>
+    <title>Quản trị VibeCommerce</title>
+    <script>
+      // Apply the saved base color and radius before first paint (see src/lib/ui-store.ts).
+      try {
+        var p = JSON.parse(localStorage.getItem("vibe-backoffice-ui") || "{}").state || {};
+        if (p.baseColor) document.documentElement.dataset.baseColor = p.baseColor;
+        if (typeof p.radius === "number") document.documentElement.style.setProperty("--radius", p.radius + "rem");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

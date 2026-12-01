@@ -4,7 +4,8 @@ import { DatabaseIcon } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import { ErrorState, Field, NativeSelect, PageHeader, Section } from "@/components/common"
+import { ErrorState, Field, PageHeader, Section } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ConfirmAction } from "@/components/confirm"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -45,11 +46,11 @@ export default function SampleDataPage() {
         ) : (
           <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => e.preventDefault()} noValidate>
             <Field label="Bộ dữ liệu" htmlFor="industry" error={form.formState.errors.industry?.message} className="w-full max-w-xs">
-              <NativeSelect id="industry" {...form.register("industry")}>
+              <NativeSelect className="w-full" id="industry" {...form.register("industry")}>
                 {sets.data?.industries.map((name) => (
-                  <option key={name} value={name}>
+                  <NativeSelectOption key={name} value={name}>
                     {LABELS[name] ?? name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>

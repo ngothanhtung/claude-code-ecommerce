@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
-import { ErrorState, Field, NativeSelect, PageHeader, Section } from "@/components/common"
+import { ErrorState, Field, PageHeader, Section } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -81,16 +82,16 @@ export default function SettingsPage() {
                 return (
                   <Field key={s.key} label={meta?.label ?? s.key} htmlFor={id} hint={meta?.hint ?? (meta ? s.key : undefined)}>
                     {meta?.type === "bool" ? (
-                      <NativeSelect id={id} value={value.toLowerCase()} onChange={(e) => onChange(e.target.value)}>
-                        <option value="true">Bật</option>
-                        <option value="false">Tắt</option>
+                      <NativeSelect className="w-full" id={id} value={value.toLowerCase()} onChange={(e) => onChange(e.target.value)}>
+                        <NativeSelectOption value="true">Bật</NativeSelectOption>
+                        <NativeSelectOption value="false">Tắt</NativeSelectOption>
                       </NativeSelect>
                     ) : meta?.type === "culture" ? (
-                      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+                      <NativeSelect className="w-full" id={id} value={value} onChange={(e) => onChange(e.target.value)}>
                         {[...new Set(["vi-VN", "en-US", value])].filter(Boolean).map((c) => (
-                          <option key={c} value={c}>
+                          <NativeSelectOption key={c} value={c}>
                             {c === "vi-VN" ? "Tiếng Việt (vi-VN)" : c === "en-US" ? "English (en-US)" : c}
-                          </option>
+                          </NativeSelectOption>
                         ))}
                       </NativeSelect>
                     ) : (

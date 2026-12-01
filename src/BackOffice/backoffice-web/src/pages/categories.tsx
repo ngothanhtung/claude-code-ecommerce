@@ -7,7 +7,8 @@ import { api, fetchGrid, toFormData } from "@/lib/api"
 import { slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section, SwitchField } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -239,13 +240,13 @@ export function CategoryFormPage() {
               />
             </Field>
             <Field label="Danh mục cha" htmlFor="parent">
-              <NativeSelect id="parent" value={form.parentId ?? ""} onChange={(e) => set("parentId", e.target.value ? Number(e.target.value) : null)}>
-                <option value="">Không có (danh mục gốc)</option>
+              <NativeSelect className="w-full" id="parent" value={form.parentId ?? ""} onChange={(e) => set("parentId", e.target.value ? Number(e.target.value) : null)}>
+                <NativeSelectOption value="">Không có (danh mục gốc)</NativeSelectOption>
                 {parents.map((c) => (
-                  <option key={c.id} value={c.id}>
+                  <NativeSelectOption key={c.id} value={c.id}>
                     {"\u00a0\u00a0".repeat(c.depth * 2)}
                     {shortName(c.name)}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>

@@ -5,7 +5,8 @@ import { Link, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
 import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, NativeSelect, PageHeader } from "@/components/common"
+import { EmptyState, ErrorState, PageHeader } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -79,9 +80,9 @@ export default function InventoryPage() {
       >
         <NativeSelect aria-label="Chọn kho" className="w-52" value={warehouseId || ""} onChange={(e) => update({ warehouse: e.target.value, page: 1 })}>
           {warehouses.data?.map((w) => (
-            <option key={w.id} value={w.id}>
+            <NativeSelectOption key={w.id} value={w.id}>
               {w.name}
-            </option>
+            </NativeSelectOption>
           ))}
         </NativeSelect>
         <div className="relative w-full max-w-sm">

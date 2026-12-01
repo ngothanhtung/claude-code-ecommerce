@@ -7,7 +7,8 @@ import { api, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section, SwitchField } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -341,31 +342,31 @@ export function TableRatePage() {
             }}
           >
             <Field label="Quốc gia" htmlFor="tr-country">
-              <NativeSelect id="tr-country" value={draft.countryId} onChange={(e) => setDraft({ ...draft, countryId: e.target.value, stateOrProvinceId: null, districtId: null })}>
+              <NativeSelect className="w-full" id="tr-country" value={draft.countryId} onChange={(e) => setDraft({ ...draft, countryId: e.target.value, stateOrProvinceId: null, districtId: null })}>
                 {countries.data?.map((c) => (
-                  <option key={c.id} value={c.id}>
+                  <NativeSelectOption key={c.id} value={c.id}>
                     {c.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>
             <Field label="Tỉnh / thành" htmlFor="tr-state">
-              <NativeSelect id="tr-state" value={draft.stateOrProvinceId ?? ""} onChange={(e) => setDraft({ ...draft, stateOrProvinceId: e.target.value ? Number(e.target.value) : null, districtId: null })}>
-                <option value="">Tất cả</option>
+              <NativeSelect className="w-full" id="tr-state" value={draft.stateOrProvinceId ?? ""} onChange={(e) => setDraft({ ...draft, stateOrProvinceId: e.target.value ? Number(e.target.value) : null, districtId: null })}>
+                <NativeSelectOption value="">Tất cả</NativeSelectOption>
                 {states.data?.map((s) => (
-                  <option key={s.id} value={s.id}>
+                  <NativeSelectOption key={s.id} value={s.id}>
                     {s.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>
             <Field label="Quận / huyện" htmlFor="tr-district">
-              <NativeSelect id="tr-district" value={draft.districtId ?? ""} onChange={(e) => setDraft({ ...draft, districtId: e.target.value ? Number(e.target.value) : null })}>
-                <option value="">Tất cả</option>
+              <NativeSelect className="w-full" id="tr-district" value={draft.districtId ?? ""} onChange={(e) => setDraft({ ...draft, districtId: e.target.value ? Number(e.target.value) : null })}>
+                <NativeSelectOption value="">Tất cả</NativeSelectOption>
                 {districts.data?.map((d) => (
-                  <option key={d.id} value={d.id}>
+                  <NativeSelectOption key={d.id} value={d.id}>
                     {d.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>
@@ -457,10 +458,10 @@ export function TaxRateImportPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <SwitchField id="csv-header" label="Dòng đầu là tiêu đề cột" checked={includeHeader} onCheckedChange={setIncludeHeader} />
           <Field label="Ký tự phân cách" htmlFor="csv-delim">
-            <NativeSelect id="csv-delim" value={delimiter} onChange={(e) => setDelimiter(e.target.value)}>
-              <option value=",">Dấu phẩy (,)</option>
-              <option value=";">Dấu chấm phẩy (;)</option>
-              <option value={"\t"}>Tab</option>
+            <NativeSelect className="w-full" id="csv-delim" value={delimiter} onChange={(e) => setDelimiter(e.target.value)}>
+              <NativeSelectOption value=",">Dấu phẩy (,)</NativeSelectOption>
+              <NativeSelectOption value=";">Dấu chấm phẩy (;)</NativeSelectOption>
+              <NativeSelectOption value={"\t"}>Tab</NativeSelectOption>
             </NativeSelect>
           </Field>
         </div>

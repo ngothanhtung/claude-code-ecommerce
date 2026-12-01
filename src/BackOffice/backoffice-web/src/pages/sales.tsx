@@ -7,7 +7,8 @@ import { api, ApiError, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section, SwitchField } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -217,11 +218,11 @@ export function ShipmentCreatePage() {
         <Section title="Kho và mã vận đơn">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Kho xuất hàng" htmlFor="wh">
-              <NativeSelect id="wh" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}>
+              <NativeSelect className="w-full" id="wh" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}>
                 {warehouses.data?.map((w) => (
-                  <option key={w.id} value={w.id}>
+                  <NativeSelectOption key={w.id} value={w.id}>
                     {w.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>
@@ -525,31 +526,31 @@ export function OrderCreatePage() {
                       <Input id="a-line" value={address.addressLine1} onChange={(e) => setAddr({ addressLine1: e.target.value })} />
                     </Field>
                     <Field label="Quốc gia" htmlFor="a-country">
-                      <NativeSelect id="a-country" value={address.countryId} onChange={(e) => setAddr({ countryId: e.target.value, stateOrProvinceId: null, districtId: null })}>
+                      <NativeSelect className="w-full" id="a-country" value={address.countryId} onChange={(e) => setAddr({ countryId: e.target.value, stateOrProvinceId: null, districtId: null })}>
                         {countries.data?.map((c) => (
-                          <option key={c.id} value={c.id}>
+                          <NativeSelectOption key={c.id} value={c.id}>
                             {c.name}
-                          </option>
+                          </NativeSelectOption>
                         ))}
                       </NativeSelect>
                     </Field>
                     <Field label="Tỉnh / thành" htmlFor="a-state" required>
-                      <NativeSelect id="a-state" value={address.stateOrProvinceId ?? ""} onChange={(e) => setAddr({ stateOrProvinceId: e.target.value ? Number(e.target.value) : null, districtId: null })}>
-                        <option value="">— Chọn —</option>
+                      <NativeSelect className="w-full" id="a-state" value={address.stateOrProvinceId ?? ""} onChange={(e) => setAddr({ stateOrProvinceId: e.target.value ? Number(e.target.value) : null, districtId: null })}>
+                        <NativeSelectOption value="">— Chọn —</NativeSelectOption>
                         {states.data?.map((s) => (
-                          <option key={s.id} value={s.id}>
+                          <NativeSelectOption key={s.id} value={s.id}>
                             {s.name}
-                          </option>
+                          </NativeSelectOption>
                         ))}
                       </NativeSelect>
                     </Field>
                     <Field label="Quận / huyện" htmlFor="a-district">
-                      <NativeSelect id="a-district" value={address.districtId ?? ""} onChange={(e) => setAddr({ districtId: e.target.value ? Number(e.target.value) : null })}>
-                        <option value="">— Chọn —</option>
+                      <NativeSelect className="w-full" id="a-district" value={address.districtId ?? ""} onChange={(e) => setAddr({ districtId: e.target.value ? Number(e.target.value) : null })}>
+                        <NativeSelectOption value="">— Chọn —</NativeSelectOption>
                         {districts.data?.map((d) => (
-                          <option key={d.id} value={d.id}>
+                          <NativeSelectOption key={d.id} value={d.id}>
                             {d.name}
-                          </option>
+                          </NativeSelectOption>
                         ))}
                       </NativeSelect>
                     </Field>
@@ -579,11 +580,11 @@ export function OrderCreatePage() {
                 </ul>
                 {shippingOptions.length ? (
                   <Field label="Phương thức vận chuyển" htmlFor="ship">
-                    <NativeSelect id="ship" value={shippingMethod} onChange={(e) => setShippingMethod(e.target.value)}>
+                    <NativeSelect className="w-full" id="ship" value={shippingMethod} onChange={(e) => setShippingMethod(e.target.value)}>
                       {shippingOptions.map((o) => (
-                        <option key={o.name} value={o.name}>
+                        <NativeSelectOption key={o.name} value={o.name}>
                           {o.name} ({money(o.price)})
-                        </option>
+                        </NativeSelectOption>
                       ))}
                     </NativeSelect>
                   </Field>
@@ -838,9 +839,9 @@ export function CartRuleFormPage() {
         <Section title="Mức giảm" className="xl:col-span-2">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Field label="Kiểu giảm giá" htmlFor="cr-rule">
-              <NativeSelect id="cr-rule" value={form.ruleToApply} onChange={(e) => set("ruleToApply", e.target.value)}>
-                <option value="cart_fixed">Giảm số tiền cố định cho cả đơn</option>
-                <option value="by_percent">Giảm % giá sản phẩm</option>
+              <NativeSelect className="w-full" id="cr-rule" value={form.ruleToApply} onChange={(e) => set("ruleToApply", e.target.value)}>
+                <NativeSelectOption value="cart_fixed">Giảm số tiền cố định cho cả đơn</NativeSelectOption>
+                <NativeSelectOption value="by_percent">Giảm % giá sản phẩm</NativeSelectOption>
               </NativeSelect>
             </Field>
             <Field label={percent ? "Phần trăm giảm (%)" : "Số tiền giảm"} htmlFor="cr-amount" required error={errors.discountAmount}>
