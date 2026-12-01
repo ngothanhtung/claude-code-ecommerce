@@ -1,10 +1,11 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SimplCommerce.Infrastructure.Data;
 using SimplCommerce.Module.Cms.Areas.Cms.ViewModels;
 using SimplCommerce.Module.Core.Models;
+using SimplCommerce.Infrastructure.Web;
 
 namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
 {
@@ -48,7 +49,7 @@ namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
                     Name = model.Name,
                     WidgetId = "HtmlWidget",
                     WidgetZoneId = model.WidgetZoneId,
-                    HtmlData = model.HtmlContent,
+                    HtmlData = HtmlContent.Sanitize(model.HtmlContent),
                     PublishStart = model.PublishStart,
                     PublishEnd = model.PublishEnd,
                     DisplayOrder = model.DisplayOrder,
@@ -69,7 +70,7 @@ namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
                 var widgetInstance = await _widgetInstanceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
                 widgetInstance.Name = model.Name;
                 widgetInstance.WidgetZoneId = model.WidgetZoneId;
-                widgetInstance.HtmlData = model.HtmlContent;
+                widgetInstance.HtmlData = HtmlContent.Sanitize(model.HtmlContent);
                 widgetInstance.PublishStart = model.PublishStart;
                 widgetInstance.PublishEnd = model.PublishEnd;
                 widgetInstance.DisplayOrder = model.DisplayOrder;

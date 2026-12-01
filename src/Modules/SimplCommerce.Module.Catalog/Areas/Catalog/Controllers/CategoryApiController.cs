@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,6 +14,7 @@ using SimplCommerce.Module.Catalog.Models;
 using SimplCommerce.Module.Catalog.Services;
 using SimplCommerce.Module.Core.Models;
 using SimplCommerce.Module.Core.Services;
+using SimplCommerce.Infrastructure.Web;
 
 namespace SimplCommerce.Module.Catalog.Areas.Catalog.Controllers
 {
@@ -79,7 +80,7 @@ namespace SimplCommerce.Module.Catalog.Areas.Catalog.Controllers
                     MetaKeywords = model.MetaKeywords,
                     MetaDescription = model.MetaDescription,
                     DisplayOrder = model.DisplayOrder,
-                    Description = model.Description,
+                    Description = HtmlContent.Sanitize(model.Description),
                     ParentId = model.ParentId,
                     IncludeInMenu = model.IncludeInMenu,
                     IsPublished = model.IsPublished
@@ -110,7 +111,7 @@ namespace SimplCommerce.Module.Catalog.Areas.Catalog.Controllers
                 category.MetaTitle = model.MetaTitle;
                 category.MetaKeywords = model.MetaKeywords;
                 category.MetaDescription = model.MetaDescription;
-                category.Description = model.Description;
+                category.Description = HtmlContent.Sanitize(model.Description);
                 category.DisplayOrder = model.DisplayOrder;
                 category.ParentId = model.ParentId;
                 category.IncludeInMenu = model.IncludeInMenu;

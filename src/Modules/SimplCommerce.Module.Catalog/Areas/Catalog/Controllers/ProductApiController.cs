@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -18,6 +18,7 @@ using SimplCommerce.Module.Catalog.Services;
 using SimplCommerce.Module.Core.Extensions;
 using SimplCommerce.Module.Core.Models;
 using SimplCommerce.Module.Core.Services;
+using SimplCommerce.Infrastructure.Web;
 
 namespace SimplCommerce.Module.Catalog.Areas.Catalog.Controllers
 {
@@ -302,9 +303,9 @@ namespace SimplCommerce.Module.Catalog.Areas.Catalog.Controllers
                 MetaDescription = model.Product.MetaDescription,
                 Sku = model.Product.Sku,
                 Gtin = model.Product.Gtin,
-                ShortDescription = model.Product.ShortDescription,
-                Description = model.Product.Description,
-                Specification = model.Product.Specification,
+                ShortDescription = HtmlContent.Sanitize(model.Product.ShortDescription),
+                Description = HtmlContent.Sanitize(model.Product.Description),
+                Specification = HtmlContent.Sanitize(model.Product.Specification),
                 Price = model.Product.Price,
                 OldPrice = model.Product.OldPrice,
                 SpecialPrice = model.Product.SpecialPrice,
@@ -422,9 +423,9 @@ namespace SimplCommerce.Module.Catalog.Areas.Catalog.Controllers
             product.MetaDescription = model.Product.MetaDescription;
             product.Sku = model.Product.Sku;
             product.Gtin = model.Product.Gtin;
-            product.ShortDescription = model.Product.ShortDescription;
-            product.Description = model.Product.Description;
-            product.Specification = model.Product.Specification;
+            product.ShortDescription = HtmlContent.Sanitize(model.Product.ShortDescription);
+            product.Description = HtmlContent.Sanitize(model.Product.Description);
+            product.Specification = HtmlContent.Sanitize(model.Product.Specification);
             product.Price = model.Product.Price;
             product.OldPrice = model.Product.OldPrice;
             product.SpecialPrice = model.Product.SpecialPrice;

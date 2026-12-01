@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimplCommerce.Infrastructure.Data;
@@ -30,6 +30,11 @@ namespace SimplCommerce.Module.Contacts.Areas.Contacts.Controllers
         public IActionResult Get(long id)
         {
             var category = _contactRepository.Query().FirstOrDefault(x => x.Id == id);
+            if (category == null)
+            {
+                return NotFound();
+            }
+
             var model = new ContactAreaForm
             {
                 Id = category.Id,

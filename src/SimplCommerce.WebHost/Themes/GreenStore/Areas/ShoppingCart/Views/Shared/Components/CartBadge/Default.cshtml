@@ -1,0 +1,7 @@
+@model int
+
+@* add-to-cart.js updates `.cart-badge .badge` after each add. *@
+<a href="~/cart" class="cart-badge tw:relative tw:grid tw:size-11 tw:place-items-center tw:rounded-full tw:text-ink tw:hover:bg-cabbage tw:hover:text-ink" aria-label="Giỏ hàng (@Model sản phẩm)">
+    <i data-lucide="shopping-basket" aria-hidden="true"></i>
+    <span class="badge tw:absolute tw:-right-0.5 tw:-top-0.5 tw:grid tw:h-5 tw:min-w-5 tw:place-items-center tw:rounded-full tw:bg-chili tw:px-1 tw:text-xs tw:font-bold tw:leading-none tw:text-white">@Model</span>
+</a>

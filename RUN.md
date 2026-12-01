@@ -119,9 +119,29 @@ cd src/SimplCommerce.WebHost
 dotnet ef database update
 ```
 
-Lệnh này tự tạo database `SimplCommerce` (nếu chưa có), tạo toàn bộ bảng và nạp dữ liệu mẫu, bao gồm tài khoản admin.
+Lệnh này tự tạo database `SimplCommerce` (nếu chưa có), tạo toàn bộ bảng và dữ liệu hệ thống, bao gồm tài khoản admin. Mặc định khi init:
+
+- Theme: **Green Store** (cửa hàng rau củ quả). Theme thứ hai là **Fashion Store** (thời trang), đổi trong trang quản trị.
+- Tiền tệ: **VND** (`vi-VN`, 0 số lẻ).
+
+Các giá trị này nằm trong `CoreSeedData.cs` và migration `GreenStoreDefaults`. Lưu ý: chạy `database update` trên một DB đã có sẵn cũng sẽ đặt lại theme và tiền tệ về các giá trị trên.
 
 > Trên Windows với Visual Studio: mở **Package Manager Console**, chọn Default project là `SimplCommerce.WebHost`, rồi gõ `Update-Database`.
+
+### Nạp dữ liệu mẫu (sản phẩm, danh mục, banner)
+
+Database mới chưa có sản phẩm. Chạy app (mục 5), mở trang chủ: ở cuối trang có khung **Nạp dữ liệu mẫu**. Chọn bộ dữ liệu rồi bấm nạp. Khung này chỉ hiện khi cửa hàng còn trống hoặc khi đăng nhập bằng tài khoản admin.
+
+| Bộ dữ liệu | Nội dung | Theme phù hợp |
+|---|---|---|
+| Rau củ quả (Green Store) | 24 sản phẩm rau củ quả, 7 danh mục, 5 nhà vườn | Green Store |
+| Thời trang (Fashion Store) | 24 sản phẩm quần áo, giày, phụ kiện; quần áo và giày có chọn size (80 biến thể); 9 danh mục, 5 thương hiệu | Fashion Store |
+
+Mỗi bộ đều có banner, widget trang chủ, trang Hỗ trợ / Giới thiệu và vài đánh giá. Ảnh lấy từ Unsplash (Unsplash License), danh sách tác giả ở `src/Modules/SimplCommerce.Module.SampleData/SampleContent/<Bộ dữ liệu>/CREDITS.md`.
+
+Nạp dữ liệu mẫu không đổi theme. Muốn dùng Fashion Store, vào **/admin > Giao diện cửa hàng** và bấm **Áp dụng**.
+
+> Nạp dữ liệu mẫu sẽ **xoá toàn bộ** danh mục, sản phẩm, đơn hàng và nội dung hiện có. Chỉ dùng trên môi trường thử nghiệm.
 
 ### (Tuỳ chọn) Nạp dữ liệu tỉnh/thành Việt Nam
 
@@ -151,13 +171,22 @@ Sau khi chạy, truy cập:
 | Trang | URL |
 |---|---|
 | Cửa hàng (storefront) | https://localhost:49206 (hoặc http://localhost:49208) |
-| Trang quản trị | https://localhost:49206/Admin |
+| Trang quản trị (mới, React + shadcn/ui) | https://localhost:49206/admin |
+| Trang quản trị cũ (AngularJS, dự phòng) | https://localhost:49206/legacy-admin |
 | Swagger (tài liệu API) | https://localhost:49206/swagger |
 
 Tài khoản admin có sẵn:
 
 - **Email:** `admin@simplcommerce.com`
 - **Mật khẩu:** `1qazZAQ!`
+
+> Trang quản trị cần chạy qua **HTTPS**: cookie đăng nhập không được trình duyệt lưu trên HTTP thường.
+>
+> Trang quản trị mới có đủ chức năng của trang cũ (trừ mục "Giao diện online" vì máy chủ chợ giao diện của SimplCommerce đã ngừng). Trình soạn thảo nội dung là Tiptap; HTML được lọc lại ở server khi lưu.
+>
+> Muốn dịch nội dung (sản phẩm, danh mục, trang) hoặc chữ trên giao diện, cần thêm ngôn ngữ thứ hai vào bảng `Localization_Culture` (ví dụ `vi-VN`, `Tiếng Việt`) rồi khởi động lại app.
+>
+> Mã nguồn trang quản trị mới nằm ở `admin-ui/`. Sau khi sửa, chạy `npm install && npm run build` trong thư mục đó (kết quả build được ghi vào `wwwroot/admin-app` và đã commit sẵn).
 
 > Nếu trình duyệt cảnh báo chứng chỉ HTTPS, chạy `dotnet dev-certs https --trust` một lần rồi khởi động lại app.
 

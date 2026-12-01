@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -9,6 +9,7 @@ using SimplCommerce.Module.Cms.Areas.Cms.ViewModels;
 using SimplCommerce.Module.Cms.Models;
 using SimplCommerce.Module.Cms.Services;
 using SimplCommerce.Module.Core.Extensions;
+using SimplCommerce.Infrastructure.Web;
 
 namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
 {
@@ -78,7 +79,7 @@ namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
                     MetaTitle = model.MetaTitle,
                     MetaKeywords = model.MetaKeywords,
                     MetaDescription = model.MetaDescription,
-                    Body = model.Body,
+                    Body = HtmlContent.Sanitize(model.Body),
                     IsPublished = model.IsPublished,
                     CreatedBy = currentUser,
                     LatestUpdatedBy = currentUser
@@ -108,7 +109,7 @@ namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
                 page.MetaTitle = model.MetaTitle;
                 page.MetaKeywords = model.MetaKeywords;
                 page.MetaDescription = model.MetaDescription;
-                page.Body = model.Body;
+                page.Body = HtmlContent.Sanitize(model.Body);
                 page.IsPublished = model.IsPublished;
                 page.LatestUpdatedOn = DateTimeOffset.Now;
                 page.LatestUpdatedBy = currentUser;

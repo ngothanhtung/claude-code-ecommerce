@@ -1,0 +1,63 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { CheckIcon, EyeIcon } from "lucide-react"
+import { toast } from "sonner"
+import { api } from "@/lib/api"
+import { ErrorState, PageHeader } from "@/components/common"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+
+type Theme = { name: string; displayName: string; thumbnailUrl: string; isCurrent: boolean }
+
+function preview(theme: Theme) {
+  // ThemeableViewLocationExpander honours a "theme" cookie for previewing without switching.
+  document.cookie = `theme=${theme.name}; path=/; max-age=3600; samesite=lax`
+  window.open("/", "_blank", "noopener")
+}
+
+export default function ThemesPage() {
+  const queryClient = useQueryClient()
+  const query = useQuery({ queryKey: ["themes"], queryFn: () => api<Theme[]>("/api/themes") })
+  const use = useMutation({
+    mutationFn: (theme: Theme) => api("/api/themes/use-theme", { method: "POST", json: theme }),
+    onSuccess: (_, theme) => {
+      document.cookie = "theme=; path=/; max-age=0"
+      toast.success(`Cửa hàng đang dùng giao diện ${theme.displayName}`)
+      queryClient.invalidateQueries({ queryKey: ["themes"] })
+    },
+  })
+
+  return (
+    <>
+      <PageHeader title="Giao diện cửa hàng" description="Xem thử một giao diện trong tab mới, hoặc áp dụng cho toàn bộ khách truy cập." />
+      {query.error ? <ErrorState error={query.error} /> : null}
+      <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {query.isLoading
+          ? Array.from({ length: 3 }).map((_, i) => (
+              <li key={i}>
+                <Skeleton className="aspect-[4/3] w-full rounded-xl" />
+              </li>
+            ))
+          : query.data?.map((theme) => (
+              <li key={theme.name} className={`overflow-hidden rounded-xl border bg-card ${theme.isCurrent ? "ring-2 ring-primary" : ""}`}>
+                <img src={theme.thumbnailUrl} alt={`Ảnh giao diện ${theme.displayName}`} className="aspect-[4/3] w-full border-b object-cover object-top" loading="lazy" />
+                <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium">{theme.displayName}</span>
+                    {theme.isCurrent ? <Badge>Đang dùng</Badge> : null}
+                  </div>
+                  <div className="flex gap-1">
+                    <Button variant="ghost" size="sm" onClick={() => preview(theme)}>
+                      <EyeIcon aria-hidden /> Xem thử
+                    </Button>
+                    <Button size="sm" disabled={theme.isCurrent || use.isPending} onClick={() => use.mutate(theme)}>
+                      <CheckIcon aria-hidden /> Áp dụng
+                    </Button>
+                  </div>
+                </div>
+              </li>
+            ))}
+      </ul>
+    </>
+  )
+}

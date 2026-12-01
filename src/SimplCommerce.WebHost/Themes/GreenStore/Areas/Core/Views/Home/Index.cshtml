@@ -1,0 +1,84 @@
+@model SimplCommerce.Module.Core.Areas.Core.ViewModels.HomeViewModel
+
+@{
+    ViewData["Title"] = "Rau củ quả theo mùa";
+
+    // Seasonal produce shown on the hero board, by month. Edit freely for your own suppliers.
+    var seasonal = new Dictionary<int, (string Name, string Origin)[]>
+    {
+        [1] = new[] { ("Dâu tây", "Đà Lạt"), ("Su hào", "Mộc Châu"), ("Bắp cải", "Đà Lạt"), ("Quýt hồng", "Lai Vung"), ("Cà rốt", "Đà Lạt") },
+        [2] = new[] { ("Bưởi da xanh", "Bến Tre"), ("Cải thảo", "Đà Lạt"), ("Su su", "Tam Đảo"), ("Đậu Hà Lan", "Đà Lạt"), ("Cà chua", "Đà Lạt") },
+        [3] = new[] { ("Dưa hấu", "Long An"), ("Bông cải xanh", "Đà Lạt"), ("Rau muống", "Củ Chi"), ("Thanh long", "Bình Thuận"), ("Cà chua", "Đà Lạt") },
+        [4] = new[] { ("Xoài cát Hòa Lộc", "Tiền Giang"), ("Dưa hấu", "Long An"), ("Mướp hương", "Củ Chi"), ("Khổ qua", "Củ Chi"), ("Rau dền", "Hóc Môn") },
+        [5] = new[] { ("Măng cụt", "Lái Thiêu"), ("Bơ sáp", "Đắk Lắk"), ("Mận hậu", "Mộc Châu"), ("Xoài cát Hòa Lộc", "Tiền Giang"), ("Mồng tơi", "Hóc Môn") },
+        [6] = new[] { ("Vải thiều", "Bắc Giang"), ("Sầu riêng", "Cái Mơn"), ("Chôm chôm", "Bến Tre"), ("Bơ sáp", "Đắk Lắk"), ("Rau muống", "Củ Chi") },
+        [7] = new[] { ("Nhãn lồng", "Hưng Yên"), ("Bơ sáp", "Đắk Lắk"), ("Măng cụt", "Lái Thiêu"), ("Chôm chôm", "Bến Tre"), ("Bí xanh", "Đà Lạt") },
+        [8] = new[] { ("Na", "Chi Lăng"), ("Nhãn lồng", "Hưng Yên"), ("Bí đỏ", "Đà Lạt"), ("Rau ngót", "Hóc Môn"), ("Bơ sáp", "Đắk Lắk") },
+        [9] = new[] { ("Hồng giòn", "Đà Lạt"), ("Na", "Chi Lăng"), ("Ổi lê", "Thái Bình"), ("Bí đao", "Củ Chi"), ("Khoai lang mật", "Đà Lạt") },
+        [10] = new[] { ("Hồng giòn", "Đà Lạt"), ("Cam sành", "Vĩnh Long"), ("Su su", "Tam Đảo"), ("Khoai sọ", "Đà Lạt"), ("Bưởi da xanh", "Bến Tre") },
+        [11] = new[] { ("Cam Vinh", "Nghệ An"), ("Bưởi Diễn", "Hà Nội"), ("Su hào", "Mộc Châu"), ("Súp lơ trắng", "Đà Lạt"), ("Cà rốt", "Đà Lạt") },
+        [12] = new[] { ("Quýt hồng", "Lai Vung"), ("Cải bẹ xanh", "Đà Lạt"), ("Su hào", "Mộc Châu"), ("Cam Vinh", "Nghệ An"), ("Dâu tây", "Đà Lạt") },
+    };
+    var month = DateTime.Now.Month;
+    var inSeason = seasonal[month];
+}
+
+@section featured {
+    <section class="tw:overflow-hidden tw:border-b tw:border-line tw:bg-cabbage/60" aria-labelledby="gs-hero-title">
+        <div class="gs-container tw:grid tw:items-center tw:gap-12 tw:py-14 tw:lg:grid-cols-[1.15fr_1fr] tw:lg:py-20">
+            <div>
+                <h1 id="gs-hero-title"
+                    class="animate__animated animate__fadeInUp tw:m-0 tw:max-w-[14ch] tw:text-[clamp(2.6rem,6vw,4.5rem)] tw:font-extrabold tw:leading-[1.02] tw:tracking-[-0.03em]">
+                    Rau ngon nhất là rau đúng mùa.
+                </h1>
+                <p class="animate__animated animate__fadeInUp tw:mt-6 tw:max-w-[46ch] tw:text-lg tw:text-ink-soft" style="animation-delay:.12s">
+                    Mỗi sáng Green Store nhận rau từ nhà vườn Đà Lạt, Mộc Châu và miền Tây, rồi giao tới bếp bạn ngay trong ngày.
+                </p>
+                <div class="animate__animated animate__fadeInUp tw:mt-8 tw:flex tw:flex-wrap tw:gap-3" style="animation-delay:.24s">
+                    <a href="#gs-products" class="gs-btn">
+                        <i data-lucide="shopping-basket" aria-hidden="true"></i>
+                        Chọn rau hôm nay
+                    </a>
+                    <a href="~/search?query=" class="gs-btn gs-btn-ghost">Xem tất cả sản phẩm</a>
+                </div>
+                <ul class="tw:mt-10 tw:grid tw:max-w-2xl tw:list-none tw:grid-cols-1 tw:gap-3 tw:p-0 tw:text-sm tw:text-ink-soft tw:sm:grid-cols-3">
+                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="sun" class="tw:text-leaf" aria-hidden="true"></i>Hái trong 24 giờ</li>
+                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="scale" class="tw:text-leaf" aria-hidden="true"></i>Cân đủ, ghi rõ gram</li>
+                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="refresh-ccw" class="tw:text-leaf" aria-hidden="true"></i>Đổi ngay nếu dập úng</li>
+                </ul>
+            </div>
+
+            @* The market-stall board: the theme's one loud element. *@
+            <aside class="gs-kraft animate__animated animate__fadeInDown tw:relative tw:mx-auto tw:w-full tw:max-w-md tw:rotate-[1.5deg] tw:rounded-md tw:px-7 tw:pb-8 tw:pt-10 tw:motion-reduce:rotate-0"
+                   style="animation-delay:.35s" aria-labelledby="gs-season-title">
+                <span class="tw:absolute tw:left-1/2 tw:top-3 tw:size-3 tw:-translate-x-1/2 tw:rounded-full tw:bg-wash tw:shadow-[inset_0_0_0_1px_#b98b4e]" aria-hidden="true"></span>
+                <h2 id="gs-season-title" class="gs-hand tw:m-0 tw:text-center tw:text-3xl tw:leading-tight">
+                    Tháng @month đang vào mùa
+                </h2>
+                <ul class="tw:mt-6 tw:list-none tw:space-y-1 tw:p-0">
+                    @foreach (var item in inSeason)
+                    {
+                        <li class="tw:flex tw:items-baseline tw:gap-3 tw:border-0 tw:border-b tw:border-dashed tw:border-kraft-edge/50 tw:py-2">
+                            <span class="gs-hand tw:text-2xl tw:leading-none">@item.Name</span>
+                            <span class="tw:ml-auto tw:text-sm tw:text-ink-soft">@item.Origin</span>
+                        </li>
+                    }
+                </ul>
+            </aside>
+        </div>
+    </section>
+
+    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeFeatured)" />
+}
+
+<div id="gs-products" class="tw:scroll-mt-32">
+    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeMainContent)" />
+</div>
+
+<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeAfterMainContent)" />
+
+@* Shown on an empty store (fresh install) and to administrators. *@
+@if (!Model.WidgetInstances.Any() || User.IsInRole("admin"))
+{
+    @await Component.InvokeAsync("SampleDataForm")
+}

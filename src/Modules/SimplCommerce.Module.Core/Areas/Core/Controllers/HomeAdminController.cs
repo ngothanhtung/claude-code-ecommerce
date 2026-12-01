@@ -17,7 +17,7 @@ namespace SimplCommerce.Module.Core.Areas.Core.Controllers
             _antiforgery = antiforgery;
         }
 
-        [Route("admin")]
+        [Route("legacy-admin")]
         public IActionResult Index()
         { 
             var tokens = _antiforgery.GetAndStoreTokens(HttpContext);

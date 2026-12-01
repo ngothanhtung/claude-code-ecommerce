@@ -1,0 +1,37 @@
+@model SimplCommerce.Module.SampleData.Areas.SampleData.ViewModels.SampleDataOption
+
+@{
+    var labels = new Dictionary<string, string>
+    {
+        ["FashionStore"] = "Thời trang (Fashion Store)",
+        ["GreenStore"] = "Rau củ quả (Green Store)",
+        ["Fashion"] = "Thời trang (mẫu gốc tiếng Anh)",
+        ["Phones"] = "Điện thoại",
+    };
+    var preferred = Model.AvailableIndustries.Contains("FashionStore") ? "FashionStore" : Model.AvailableIndustries.FirstOrDefault();
+    var options = Model.AvailableIndustries.Select(x => new SelectListItem
+    {
+        Value = x,
+        Text = labels.TryGetValue(x, out var label) ? label : x,
+        Selected = x == preferred
+    });
+}
+
+<section class="tw:mt-16 tw:rounded-md tw:border tw:border-dashed tw:border-line tw:bg-white tw:p-6 tw:md:p-8" aria-labelledby="fs-sample-title">
+    <h2 id="fs-sample-title" class="tw:m-0 tw:text-3xl">Nạp dữ liệu mẫu</h2>
+    <p class="tw:mt-2 tw:mb-5 tw:max-w-[60ch] tw:text-ink-soft">
+        Xoá toàn bộ danh mục, sản phẩm, đơn hàng và nội dung hiện có, rồi tạo một cửa hàng mẫu. Chỉ dùng trên môi trường thử nghiệm.
+    </p>
+    <form asp-area="SampleData" asp-controller="SampleData" asp-action="ResetToSample" method="post"
+          class="tw:flex tw:flex-wrap tw:items-end tw:gap-3"
+          onsubmit="return confirm('Xoá dữ liệu hiện tại và nạp dữ liệu mẫu?');">
+        <div>
+            <label for="fs-industry" class="tw:mb-1 tw:block tw:text-sm tw:font-semibold">Ngành hàng</label>
+            <select id="fs-industry" name="Industry" asp-items="options" class="form-control tw:w-auto"></select>
+        </div>
+        <button type="submit" class="fs-btn">
+            <i data-lucide="database" aria-hidden="true"></i>
+            Nạp dữ liệu mẫu
+        </button>
+    </form>
+</section>

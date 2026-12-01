@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using SimplCommerce.Infrastructure;
+using SimplCommerce.Infrastructure.Web;
 using SimplCommerce.Module.Core.Models;
 using SimplCommerce.Infrastructure.Data;
 using SimplCommerce.Module.Core.Areas.Core.ViewModels;
@@ -24,21 +25,14 @@ namespace SimplCommerce.Module.Core.Services
         {
             _configurationRoot = (IConfigurationRoot)configuration;
             _appSettingRepository = appSettingRepository;
-            _currentThemeName = configuration[SimplConstants.ThemeConfigKey];
+            var configuredTheme = configuration[SimplConstants.ThemeConfigKey];
+            _currentThemeName = ThemeResolver.IsInstalled(configuredTheme) ? configuredTheme : ThemeResolver.DefaultTheme;
         }
 
         public async Task<IList<ThemeListItem>> GetInstalledThemes()
         {
-            IList<ThemeListItem> themes = new List<ThemeListItem>
-            {
-                new ThemeListItem
-                {
-                    Name = "Generic",
-                    DisplayName = "Generic",
-                    IsCurrent = "Generic" == _currentThemeName,
-                    ThumbnailUrl = "/themes/generic-theme.png"
-                }
-            };
+            // There is no un-themed ("Generic") storefront any more; see ThemeResolver.
+            IList<ThemeListItem> themes = new List<ThemeListItem>();
 
             var themeRootFolder = new DirectoryInfo(Path.Combine(GlobalConfiguration.ContentRootPath, "Themes"));
             var themeFolders = themeRootFolder.GetDirectories();
@@ -70,6 +64,11 @@ namespace SimplCommerce.Module.Core.Services
 
         public async Task SetCurrentTheme(string themeName)
         {
+            if (!ThemeResolver.IsInstalled(themeName))
+            {
+                throw new ApplicationException($"Theme {themeName} is not installed");
+            }
+
             var themeSetting = await _appSettingRepository.Query().Where(x => x.Id == SimplConstants.ThemeConfigKey).FirstAsync();
             themeSetting.Value = themeName;
             await _appSettingRepository.SaveChangesAsync();
@@ -114,6 +113,11 @@ namespace SimplCommerce.Module.Core.Services
 
         public void Delete(string themeName)
         {
+            if (ThemeResolver.IsDefault(themeName) || !ThemeResolver.IsInstalled(themeName))
+            {
+                throw new ApplicationException($"Theme {themeName} cannot be deleted");
+            }
+
             Directory.Delete(Path.Combine(GlobalConfiguration.ContentRootPath, "Themes", themeName), true);
             Directory.Delete(Path.Combine(GlobalConfiguration.WebRootPath, "themes", themeName), true);
         }

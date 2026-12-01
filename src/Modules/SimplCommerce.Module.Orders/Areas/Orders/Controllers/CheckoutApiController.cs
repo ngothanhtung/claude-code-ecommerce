@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -35,6 +36,55 @@ namespace SimplCommerce.Module.Orders.Areas.Orders.Controllers
             _checkoutService = checkoutService;
             _checkoutRepository = checkoutRepository;
             _workContext = workContext;
+        }
+
+        public class AdminCheckoutRequest
+        {
+            public long CustomerId { get; set; }
+            public string CouponCode { get; set; }
+            public IList<CartItemToCheckoutVm> Items { get; set; } = new List<CartItemToCheckoutVm>();
+        }
+
+        /// <summary>Starts an order on behalf of a customer (admin "create order"). Prices come from the catalog.</summary>
+        [HttpPost("api/checkout/for-customer")]
+        public async Task<IActionResult> CreateForCustomer([FromBody] AdminCheckoutRequest model, [FromServices] IRepository<User> userRepository)
+        {
+            if (model == null || model.Items == null || !model.Items.Any(x => x.Quantity > 0))
+            {
+                return BadRequest(new { error = "Add at least one product." });
+            }
+
+            if (!await userRepository.Query().AnyAsync(x => x.Id == model.CustomerId))
+            {
+                return BadRequest(new { error = "Customer not found." });
+            }
+
+            var currentUser = await _workContext.GetCurrentUser();
+            var items = model.Items
+                .Where(x => x.Quantity > 0)
+                .GroupBy(x => x.ProductId)
+                .Select(g => new CartItemToCheckoutVm { ProductId = g.Key, Quantity = g.Sum(x => x.Quantity) })
+                .ToList();
+            var checkout = await _checkoutService.Create(model.CustomerId, currentUser.Id, items, model.CouponCode);
+            return Ok(await _checkoutService.GetCheckoutDetails(checkout.Id));
+        }
+
+        [HttpGet("api/checkout/{checkoutId}")]
+        public async Task<IActionResult> GetCheckout(Guid checkoutId)
+        {
+            var currentUser = await _workContext.GetCurrentUser();
+            var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
+            if (checkout == null)
+            {
+                return NotFound();
+            }
+
+            if (checkout.CreatedById != currentUser.Id)
+            {
+                return Forbid();
+            }
+
+            return Ok(await _checkoutService.GetCheckoutDetails(checkoutId));
         }
 
         [HttpPost("api/checkout/{checkoutId}/update-tax-and-shipping-prices")]

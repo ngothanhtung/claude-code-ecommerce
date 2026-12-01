@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,6 +7,7 @@ using SimplCommerce.Infrastructure.Data;
 using SimplCommerce.Infrastructure.Localization;
 using SimplCommerce.Module.Cms.Areas.Cms.ViewModels;
 using SimplCommerce.Module.Cms.Models;
+using SimplCommerce.Infrastructure.Web;
 
 namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
 {
@@ -68,7 +69,7 @@ namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
                 localizedName.Value = model.Name;
 
                 var localizedDescription = CreateOrUpdateTranslation(localizeProperties, page, nameof(page.Body), culture);
-                localizedDescription.Value = model.Body;
+                localizedDescription.Value = HtmlContent.Sanitize(model.Body);
 
                 await _localizedContentPropertyRepository.SaveChangesAsync();
 

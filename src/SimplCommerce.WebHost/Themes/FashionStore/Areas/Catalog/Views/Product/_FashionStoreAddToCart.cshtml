@@ -1,0 +1,21 @@
+@model (long ProductId, bool CanOrder)
+
+@* Markup contract with add-to-cart.js / product-detail.js / product-comparison.js. *@
+<div class="add-to-cart tw:mt-6">
+    <form class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-3" onsubmit="return false;">
+        <input type="hidden" name="productId" value="@Model.ProductId" />
+        <div class="product-quantity" role="group" aria-label="Số lượng">
+            <button type="button" class="quantity-button" name="subtract" value="-" aria-label="Bớt một">&minus;</button>
+            <input type="text" class="quantity-field" readonly="readonly" name="qty" value="1" aria-label="Số lượng">
+            <button type="button" class="quantity-button" name="add" value="+" aria-label="Thêm một">+</button>
+        </div>
+        <button type="button" disabled="@(!Model.CanOrder)" class="btn-add-cart fs-btn tw:min-h-12 tw:px-7 tw:text-base">
+            <i data-lucide="shopping-bag" aria-hidden="true"></i>
+            Thêm vào giỏ
+        </button>
+        <a href="#" class="add-to-comparison tw:inline-flex tw:items-center tw:gap-1.5 tw:text-sm tw:text-ink-soft tw:hover:text-indigo">
+            <i data-lucide="git-compare" aria-hidden="true"></i>
+            So sánh
+        </a>
+    </form>
+</div>

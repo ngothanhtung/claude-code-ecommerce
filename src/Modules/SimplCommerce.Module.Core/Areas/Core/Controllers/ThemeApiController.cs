@@ -1,10 +1,11 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SimplCommerce.Infrastructure.Web;
 using SimplCommerce.Module.Core.Areas.Core.ViewModels;
 using SimplCommerce.Module.Core.Services;
 
@@ -79,6 +80,16 @@ namespace SimplCommerce.Module.Core.Areas.Core.Controllers
         [HttpDelete("{themeName}")]
         public IActionResult Delete(string themeName)
         {
+            if (ThemeResolver.IsDefault(themeName))
+            {
+                return BadRequest(new { error = "The default theme cannot be deleted." });
+            }
+
+            if (!ThemeResolver.IsInstalled(themeName))
+            {
+                return NotFound();
+            }
+
             _themeService.Delete(themeName);
             return NoContent();
         }
@@ -86,6 +97,11 @@ namespace SimplCommerce.Module.Core.Areas.Core.Controllers
         [HttpPost("use-theme")]
         public async Task<IActionResult> Post([FromBody] ThemeListItem model)
         {
+            if (ModelState.IsValid && !ThemeResolver.IsInstalled(model.Name))
+            {
+                ModelState.AddModelError(nameof(model.Name), "Theme is not installed.");
+            }
+
             if (ModelState.IsValid)
             {
                 await _themeService.SetCurrentTheme(model.Name);

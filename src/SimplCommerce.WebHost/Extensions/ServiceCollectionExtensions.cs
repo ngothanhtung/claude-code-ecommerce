@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IdentityModel.Tokens.Jwt;
@@ -10,7 +10,6 @@ using System.Runtime.Loader;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -26,7 +25,6 @@ using SimplCommerce.Infrastructure.Web.ModelBinders;
 using SimplCommerce.Module.Core.Data;
 using SimplCommerce.Module.Core.Extensions;
 using SimplCommerce.Module.Core.Models;
-using SimplCommerce.WebHost.IdentityServer;
 
 namespace SimplCommerce.WebHost.Extensions
 {
@@ -152,20 +150,6 @@ namespace SimplCommerce.WebHost.Extensions
                 .AddSignInManager<SimplSignInManager<User>>()
                 .AddDefaultTokenProviders();
 
-            services.AddIdentityServer(options =>
-                 {
-                     options.Events.RaiseErrorEvents = true;
-                     options.Events.RaiseInformationEvents = true;
-                     options.Events.RaiseFailureEvents = true;
-                     options.Events.RaiseSuccessEvents = true;
-                 })
-                 .AddInMemoryIdentityResources(IdentityServerConfig.Ids)
-                 .AddInMemoryApiResources(IdentityServerConfig.Apis)
-                 .AddInMemoryClients(IdentityServerConfig.Clients)
-                 .AddAspNetIdentity<User>()
-                 .AddProfileService<SimplProfileService>()
-                 .AddDeveloperSigningCredential(); // not recommended for production - you need to store your key material somewhere secure
-
             services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie()
                 .AddFacebook(x =>
@@ -186,9 +170,6 @@ namespace SimplCommerce.WebHost.Extensions
                     {
                         OnRemoteFailure = ctx => HandleRemoteLoginFailure(ctx)
                     };
-                })
-                .AddLocalApi(JwtBearerDefaults.AuthenticationScheme, option => {
-                    option.ExpectedScope = "api.simplcommerce";
                 });
 
             services.ConfigureApplicationCookie(x =>

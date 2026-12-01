@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,8 @@ using SimplCommerce.Module.Tax.Models;
 namespace SimplCommerce.Module.Tax.Areas.Tax.Controllers
 {
     [Area("Tax")]
-    [Authorize(Roles = "admin")]
+    // Vendors may read tax classes (product form); changes stay admin-only.
+    [Authorize(Roles = "admin, vendor")]
     [Route("api/tax-classes")]
     public class TaxClassApiController : Controller
     {
@@ -34,6 +35,7 @@ namespace SimplCommerce.Module.Tax.Areas.Tax.Controllers
             return Json(taxClasses);
         }
 
+        [Authorize(Roles = "admin")]
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(long id)
         {
@@ -66,6 +68,7 @@ namespace SimplCommerce.Module.Tax.Areas.Tax.Controllers
             return Ok(defaultTaxClass);
         }
 
+        [Authorize(Roles = "admin")]
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] TaxClassForm model)
         {
@@ -84,6 +87,7 @@ namespace SimplCommerce.Module.Tax.Areas.Tax.Controllers
             return BadRequest(ModelState);
         }
 
+        [Authorize(Roles = "admin")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(long id, [FromBody] TaxClassForm model)
         {
@@ -103,6 +107,7 @@ namespace SimplCommerce.Module.Tax.Areas.Tax.Controllers
             return BadRequest(ModelState);
         }
 
+        [Authorize(Roles = "admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long id)
         {

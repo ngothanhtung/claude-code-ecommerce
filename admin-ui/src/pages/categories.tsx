@@ -1,0 +1,367 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { ArrowLeftIcon, ImagePlusIcon, LanguagesIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { Link, useNavigate, useParams } from "react-router"
+import { toast } from "sonner"
+import { api, fetchGrid, toFormData } from "@/lib/api"
+import { slugify } from "@/lib/format"
+import { ConfirmAction } from "@/components/confirm"
+import { DataTable } from "@/components/data-table"
+import { EmptyState, ErrorState, Field, NativeSelect, PageHeader, Section, SwitchField } from "@/components/common"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
+import { RichTextEditor } from "@/components/rich-text-editor"
+import { Checkbox } from "@/components/ui/checkbox"
+
+type CategoryRow = { id: number; name: string; displayOrder: number; includeInMenu: boolean; isPublished: boolean; parentId: number | null }
+type CategoryForm = {
+  id: number
+  name: string
+  slug: string
+  description: string | null
+  metaTitle: string | null
+  metaKeywords: string | null
+  metaDescription: string | null
+  displayOrder: number
+  parentId: number | null
+  includeInMenu: boolean
+  isPublished: boolean
+  thumbnailImageUrl: string | null
+}
+
+/** The categories API returns child names as "Parent >> Child"; the tree already shows nesting. */
+export function shortName(name: string) {
+  return name.split(" >> ").at(-1) ?? name
+}
+
+export function treeRows(rows: CategoryRow[]) {
+  const byParent = new Map<number | null, CategoryRow[]>()
+  rows.forEach((r) => byParent.set(r.parentId ?? null, [...(byParent.get(r.parentId ?? null) ?? []), r]))
+  const out: (CategoryRow & { depth: number })[] = []
+  const walk = (parent: number | null, depth: number) =>
+    (byParent.get(parent) ?? [])
+      // Storefront menu shows higher DisplayOrder first (CategoryMenuViewComponent).
+      .sort((a, b) => b.displayOrder - a.displayOrder || a.name.localeCompare(b.name))
+      .forEach((r) => {
+        out.push({ ...r, depth })
+        walk(r.id, depth + 1)
+      })
+  walk(null, 0)
+  return out
+}
+
+export function CategoryListPage() {
+  const queryClient = useQueryClient()
+  const query = useQuery({ queryKey: ["categories"], queryFn: () => api<CategoryRow[]>("/api/categories") })
+  const rows = useMemo(() => (query.data ? treeRows(query.data) : undefined), [query.data])
+
+  const remove = useMutation({
+    mutationFn: (c: CategoryRow) => api(`/api/categories/${c.id}`, { method: "DELETE" }),
+    onSuccess: (_, c) => {
+      toast.success(`Đã xoá danh mục “${c.name}”`)
+      queryClient.invalidateQueries({ queryKey: ["categories"] })
+    },
+  })
+
+  return (
+    <>
+      <PageHeader
+        title="Danh mục"
+        description="Danh mục hiện trên menu cửa hàng theo thứ tự hiển thị, số lớn đứng trước."
+        actions={
+          <Button render={<Link to="/categories/new" />}>
+            <PlusIcon aria-hidden /> Thêm danh mục
+          </Button>
+        }
+      />
+      {query.error ? (
+        <ErrorState error={query.error} />
+      ) : (
+        <DataTable
+          caption="Danh sách danh mục"
+          rows={rows}
+          isLoading={query.isLoading}
+          getRowKey={(c) => c.id}
+          empty={<EmptyState title="Chưa có danh mục" action={<Button render={<Link to="/categories/new" />}>Thêm danh mục</Button>} />}
+          columns={[
+            {
+              key: "name",
+              header: "Tên danh mục",
+              cell: (c) => (
+                <Link to={`/categories/${c.id}`} className="font-medium hover:text-primary hover:underline" style={{ paddingLeft: c.depth * 20 }}>
+                  {c.depth > 0 ? <span className="mr-1 text-muted-foreground" aria-hidden>└</span> : null}
+                  {shortName(c.name)}
+                </Link>
+              ),
+            },
+            { key: "order", header: "Thứ tự", className: "tabular-nums", cell: (c) => c.displayOrder },
+            { key: "menu", header: "Trên menu", cell: (c) => (c.includeInMenu ? <Badge variant="secondary">Có</Badge> : <Badge variant="outline">Không</Badge>) },
+            { key: "status", header: "Trạng thái", cell: (c) => (c.isPublished ? <Badge>Đang hiển thị</Badge> : <Badge variant="outline">Đang ẩn</Badge>) },
+            {
+              key: "actions",
+              header: <span className="sr-only">Thao tác</span>,
+              className: "w-24 text-right",
+              cell: (c) => (
+                <div className="flex justify-end gap-1">
+                  <Button variant="ghost" size="icon-sm" aria-label={`Sửa ${c.name}`} render={<Link to={`/categories/${c.id}`} />}>
+                    <PencilIcon />
+                  </Button>
+                  <ConfirmAction
+                    trigger={
+                      <Button variant="ghost" size="icon-sm" aria-label={`Xoá ${c.name}`} className="text-destructive hover:text-destructive">
+                        <Trash2Icon />
+                      </Button>
+                    }
+                    title={`Xoá danh mục “${c.name}”?`}
+                    description="Chỉ xoá được danh mục không còn danh mục con. Sản phẩm trong danh mục không bị xoá."
+                    confirmLabel="Xoá danh mục"
+                    onConfirm={() => remove.mutateAsync(c)}
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      )}
+    </>
+  )
+}
+
+const EMPTY: CategoryForm = {
+  id: 0,
+  name: "",
+  slug: "",
+  description: null,
+  metaTitle: null,
+  metaKeywords: null,
+  metaDescription: null,
+  displayOrder: 0,
+  parentId: null,
+  includeInMenu: true,
+  isPublished: true,
+  thumbnailImageUrl: null,
+}
+
+export function CategoryFormPage() {
+  const { id } = useParams()
+  const isNew = !id || id === "new"
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const detail = useQuery({ queryKey: ["category", id], queryFn: () => api<CategoryForm>(`/api/categories/${id}`), enabled: !isNew })
+  const all = useQuery({ queryKey: ["categories"], queryFn: () => api<CategoryRow[]>("/api/categories") })
+  const [form, setForm] = useState<CategoryForm>(EMPTY)
+  const [slugTouched, setSlugTouched] = useState(!isNew)
+  const [thumbnail, setThumbnail] = useState<File | null>(null)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const preview = useMemo(() => (thumbnail ? URL.createObjectURL(thumbnail) : null), [thumbnail])
+
+  useEffect(() => {
+    if (detail.data) setForm({ ...EMPTY, ...detail.data })
+  }, [detail.data])
+
+  const set = <K extends keyof CategoryForm>(key: K, value: CategoryForm[K]) => setForm((f) => ({ ...f, [key]: value }))
+
+  const save = useMutation({
+    mutationFn: () => {
+      const { thumbnailImageUrl: _ignored, ...fields } = form
+      void _ignored
+      const payload = toFormData({ ...fields, thumbnailImage: thumbnail })
+      return isNew ? api("/api/categories", { method: "POST", form: payload }) : api(`/api/categories/${form.id}`, { method: "PUT", form: payload })
+    },
+    onSuccess: () => {
+      toast.success(isNew ? `Đã thêm danh mục “${form.name}”` : `Đã lưu danh mục “${form.name}”`)
+      queryClient.invalidateQueries({ queryKey: ["categories"] })
+      queryClient.invalidateQueries({ queryKey: ["category", id] })
+      navigate("/categories")
+    },
+  })
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    const next: Record<string, string> = {}
+    if (!form.name.trim()) next.name = "Nhập tên danh mục."
+    if (!form.slug.trim()) next.slug = "Nhập đường dẫn (slug)."
+    setErrors(next)
+    if (!Object.keys(next).length) save.mutate()
+  }
+
+  if (!isNew && detail.error) return <ErrorState error={detail.error} />
+  if (!isNew && !detail.data) return <Skeleton className="h-64 w-full" />
+
+  const parents = treeRows(all.data ?? []).filter((c) => c.id !== form.id)
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <PageHeader
+        title={isNew ? "Thêm danh mục" : form.name}
+        actions={
+          <>
+            <Button variant="outline" render={<Link to="/categories" />}>
+              <ArrowLeftIcon aria-hidden /> Quay lại
+            </Button>
+            {!isNew ? (
+              <Button variant="outline" render={<Link to={`/translations/category/${form.id}`} />}>
+                <LanguagesIcon aria-hidden /> Bản dịch
+              </Button>
+            ) : null}
+            <Button type="submit" disabled={save.isPending}>
+              {save.isPending ? "Đang lưu…" : isNew ? "Thêm danh mục" : "Lưu thay đổi"}
+            </Button>
+          </>
+        }
+      />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid min-w-0 gap-6">
+          <Section title="Thông tin chung">
+            <Field label="Tên danh mục" htmlFor="name" required error={errors.name}>
+              <Input
+                id="name"
+                value={form.name}
+                aria-invalid={!!errors.name}
+                onChange={(e) => {
+                  const name = e.target.value
+                  setForm((f) => ({ ...f, name, slug: slugTouched ? f.slug : slugify(name) }))
+                }}
+              />
+            </Field>
+            <Field label="Đường dẫn (slug)" htmlFor="slug" required error={errors.slug} hint={`Trang danh mục: /${form.slug || "…"}`}>
+              <Input
+                id="slug"
+                value={form.slug}
+                aria-invalid={!!errors.slug}
+                onChange={(e) => {
+                  setSlugTouched(true)
+                  set("slug", e.target.value)
+                }}
+              />
+            </Field>
+            <Field label="Danh mục cha" htmlFor="parent">
+              <NativeSelect id="parent" value={form.parentId ?? ""} onChange={(e) => set("parentId", e.target.value ? Number(e.target.value) : null)}>
+                <option value="">Không có (danh mục gốc)</option>
+                {parents.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {"\u00a0\u00a0".repeat(c.depth * 2)}
+                    {shortName(c.name)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field label="Mô tả" htmlFor="description" hint="Hiện ở đầu trang danh mục.">
+              <RichTextEditor id="description" minHeight="8rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />
+            </Field>
+          </Section>
+          {!isNew ? <CategoryProducts categoryId={form.id} /> : null}
+          <Section title="Tối ưu tìm kiếm (SEO)">
+            <Field label="Tiêu đề trang" htmlFor="metaTitle">
+              <Input id="metaTitle" value={form.metaTitle ?? ""} onChange={(e) => set("metaTitle", e.target.value || null)} />
+            </Field>
+            <Field label="Từ khoá" htmlFor="metaKeywords">
+              <Input id="metaKeywords" value={form.metaKeywords ?? ""} onChange={(e) => set("metaKeywords", e.target.value || null)} />
+            </Field>
+            <Field label="Mô tả" htmlFor="metaDescription">
+              <Textarea id="metaDescription" rows={2} value={form.metaDescription ?? ""} onChange={(e) => set("metaDescription", e.target.value || null)} />
+            </Field>
+          </Section>
+        </div>
+        <div className="grid content-start gap-6">
+          <Section title="Hiển thị">
+            <SwitchField id="published" label="Hiển thị trên cửa hàng" checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
+            <SwitchField id="menu" label="Đưa vào menu" checked={form.includeInMenu} onCheckedChange={(v) => set("includeInMenu", v)} />
+            <Field label="Thứ tự hiển thị" htmlFor="order" hint="Số lớn hiện trước trên menu.">
+              <Input id="order" type="number" value={form.displayOrder} onChange={(e) => set("displayOrder", Number(e.target.value))} />
+            </Field>
+          </Section>
+          <Section title="Ảnh đại diện">
+            <label htmlFor="thumb" className="grid aspect-video cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed bg-muted/40 hover:border-primary">
+              {preview || (form.thumbnailImageUrl && !form.thumbnailImageUrl.endsWith("no-image.png")) ? (
+                <img src={preview ?? form.thumbnailImageUrl ?? ""} alt="Ảnh danh mục" className="size-full object-cover" />
+              ) : (
+                <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
+                  <ImagePlusIcon className="size-5" aria-hidden /> Chọn ảnh
+                </span>
+              )}
+            </label>
+            <input id="thumb" type="file" accept="image/*" className="sr-only" onChange={(e) => setThumbnail(e.target.files?.[0] ?? null)} />
+          </Section>
+        </div>
+      </div>
+    </form>
+  )
+}
+
+type CategoryProduct = { id: number; productName: string; isFeaturedProduct: boolean; displayOrder: number; isProductPublished: boolean }
+
+/** Products assigned to a category: feature them in this category and set their order. */
+function CategoryProducts({ categoryId }: { categoryId: number }) {
+  const queryClient = useQueryClient()
+  const [page, setPage] = useState(1)
+  const query = useQuery({
+    queryKey: ["category-products", categoryId, page],
+    queryFn: () => fetchGrid<CategoryProduct>(`/api/categories/${categoryId}/products`, { page, pageSize: 10 }),
+  })
+  const update = useMutation({
+    mutationFn: (row: CategoryProduct) => api(`/api/categories/update-product/${row.id}`, { method: "PUT", json: { isFeaturedProduct: row.isFeaturedProduct, displayOrder: row.displayOrder } }),
+    onSuccess: (_, row) => {
+      toast.success(`Đã lưu “${row.productName}”`)
+      queryClient.invalidateQueries({ queryKey: ["category-products", categoryId] })
+    },
+  })
+
+  return (
+    <Section title="Sản phẩm trong danh mục" description="Đánh dấu nổi bật và sắp xếp sản phẩm trong riêng danh mục này. Thêm sản phẩm vào danh mục từ form sản phẩm.">
+      <DataTable
+        caption="Sản phẩm trong danh mục"
+        rows={query.data?.items}
+        isLoading={query.isLoading}
+        getRowKey={(r) => r.id}
+        empty={<EmptyState title="Danh mục chưa có sản phẩm" />}
+        page={page}
+        pageCount={query.data?.numberOfPages}
+        total={query.data?.totalRecord}
+        onPageChange={setPage}
+        columns={[
+          {
+            key: "name",
+            header: "Sản phẩm",
+            cell: (r) => (
+              <span className={r.isProductPublished ? "font-medium" : "text-muted-foreground"}>
+                {r.productName}
+                {r.isProductPublished ? null : " (đang ẩn)"}
+              </span>
+            ),
+          },
+          {
+            key: "featured",
+            header: "Nổi bật",
+            cell: (r) => (
+              <Checkbox
+                aria-label={`Nổi bật ${r.productName} trong danh mục`}
+                checked={r.isFeaturedProduct}
+                onCheckedChange={(v) => update.mutate({ ...r, isFeaturedProduct: Boolean(v) })}
+              />
+            ),
+          },
+          {
+            key: "order",
+            header: "Thứ tự",
+            cell: (r) => (
+              <Input
+                className="w-20"
+                type="number"
+                aria-label={`Thứ tự của ${r.productName}`}
+                defaultValue={r.displayOrder}
+                onBlur={(e) => {
+                  const value = Number(e.target.value)
+                  if (value !== r.displayOrder) update.mutate({ ...r, displayOrder: value })
+                }}
+              />
+            ),
+          },
+        ]}
+      />
+    </Section>
+  )
+}

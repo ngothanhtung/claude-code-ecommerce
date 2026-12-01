@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Microsoft.Extensions.Configuration;
@@ -10,20 +10,10 @@ namespace SimplCommerce.Infrastructure.Web
     {
         public static string GetViewPath(this ViewComponent viewComponent, string viewName = "Default")
         {
-            var theme = "";
-            viewComponent.HttpContext.Request.Cookies.TryGetValue("theme", out string previewingTheme);
-            if (!string.IsNullOrWhiteSpace(previewingTheme))
-            {
-                theme = previewingTheme;
-            }
-            else
-            {
-                var config = viewComponent.HttpContext.RequestServices.GetService<IConfiguration>();
-                theme = config["Theme"];
-            }
+            var theme = ThemeResolver.GetCurrentTheme(viewComponent.HttpContext);
 
             var viewPath = $"/Areas/{viewComponent.GetType().Assembly.GetName().Name.Split('.').Last()}/Views/Shared/Components/{viewComponent.ViewComponentContext.ViewComponentDescriptor.ShortName}/{viewName}.cshtml";
-            if (!string.IsNullOrWhiteSpace(theme) && !string.Equals(theme, "Generic", System.StringComparison.InvariantCultureIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(theme))
             {
                 var themeViewPath = $"/Themes/{theme}{viewPath}";
                 var viewEngine = viewComponent.ViewContext.HttpContext.RequestServices.GetRequiredService<ICompositeViewEngine>();

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -12,6 +12,7 @@ using SimplCommerce.Infrastructure.Data;
 using SimplCommerce.Module.Cms.Areas.Cms.ViewModels;
 using SimplCommerce.Module.Core.Models;
 using SimplCommerce.Module.Core.Services;
+using SimplCommerce.Infrastructure.Web;
 
 namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
 {
@@ -146,7 +147,7 @@ namespace SimplCommerce.Module.Cms.Areas.Cms.Controllers
                 var item = new SpaceBarWidgetSetting();
                 item.Title = formCollection[$"items[{i}][title]"];
                 item.Description = formCollection[$"items[{i}][description]"];
-                item.IconHtml = formCollection[$"items[{i}][iconHtml]"];
+                item.IconHtml = HtmlContent.Sanitize(formCollection[$"items[{i}][iconHtml]"]);
                 item.Image = formCollection[$"items[{i}][image]"];
                 item.UploadImage = formCollection.Files[$"items[{i}][uploadImage]"];
                 model.Items.Add(item);

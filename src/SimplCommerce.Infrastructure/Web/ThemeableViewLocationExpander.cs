@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.Extensions.Configuration;
@@ -14,7 +14,7 @@ namespace SimplCommerce.Infrastructure.Web
         {
             context.Values.TryGetValue(THEME_KEY, out string theme);
 
-            if (!string.IsNullOrWhiteSpace(theme) && !string.Equals(theme, "Generic", System.StringComparison.InvariantCultureIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(theme))
             {
                 var moduleViewLocations = new string[]
                 {
@@ -38,16 +38,7 @@ namespace SimplCommerce.Infrastructure.Web
                 return;
             }
 
-            context.ActionContext.HttpContext.Request.Cookies.TryGetValue("theme", out string previewingTheme);
-            if (!string.IsNullOrWhiteSpace(previewingTheme))
-            {
-                context.Values[THEME_KEY] = previewingTheme;
-            }
-            else
-            {
-                var config = context.ActionContext.HttpContext.RequestServices.GetService<IConfiguration>();
-                context.Values[THEME_KEY] = config["Theme"];
-            }
+            context.Values[THEME_KEY] = ThemeResolver.GetCurrentTheme(context.ActionContext.HttpContext);
         }
     }
 }

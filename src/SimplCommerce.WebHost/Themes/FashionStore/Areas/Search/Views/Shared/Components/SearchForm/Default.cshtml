@@ -1,0 +1,9 @@
+@model SimplCommerce.Module.Search.Areas.Search.ViewModels.SearchForm
+
+<form method="get" action="~/search" role="search" class="tw:relative tw:max-w-xl">
+    <label for="fs-search" class="tw:sr-only">Tìm sản phẩm</label>
+    <i data-lucide="search" class="tw:pointer-events-none tw:absolute tw:left-4 tw:top-1/2 tw:-translate-y-1/2 tw:text-ink-soft" aria-hidden="true"></i>
+    <input id="fs-search" type="search" name="query" value="@Model.Query" autocomplete="off"
+           placeholder="Tìm váy lụa, sơ mi linen, quần jeans…"
+           class="tw:h-11 tw:w-full tw:max-w-none tw:rounded tw:border-2 tw:border-solid tw:border-line tw:bg-white tw:pl-11 tw:pr-4 tw:text-ink tw:placeholder:text-ink-soft/70 tw:focus:border-ink tw:focus:outline-none" />
+</form>
