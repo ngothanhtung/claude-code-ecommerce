@@ -26,6 +26,31 @@ namespace VibeCommerce.Infrastructure.Data
                 return query;
             }
 
+            return query.Where(SinglePredicate(query, property, term));
+        }
+
+        /// <summary>Keeps the rows where any of <paramref name="properties"/> contains <paramref name="term"/>; no-op for an empty term.</summary>
+        public static IQueryable<T> WhereContainsTextInAny<T>(this IQueryable<T> query, string term, params Expression<Func<T, string>>[] properties)
+        {
+            if (string.IsNullOrWhiteSpace(term) || properties.Length == 0)
+            {
+                return query;
+            }
+
+            var parameter = Expression.Parameter(typeof(T), "x");
+            Expression body = null;
+            foreach (var property in properties)
+            {
+                var single = SinglePredicate(query, property, term);
+                var part = new ReplaceParameter(single.Parameters[0], parameter).Visit(single.Body);
+                body = body == null ? part : Expression.OrElse(body, part);
+            }
+
+            return query.Where(Expression.Lambda<Func<T, bool>>(body, parameter));
+        }
+
+        private static Expression<Func<T, bool>> SinglePredicate<T>(IQueryable<T> query, Expression<Func<T, string>> property, string term)
+        {
             Expression<Func<string, bool>> predicate;
             if (query.Provider is IAsyncQueryProvider)
             {
@@ -39,7 +64,7 @@ namespace VibeCommerce.Infrastructure.Data
             }
 
             var body = new ReplaceParameter(predicate.Parameters[0], property.Body).Visit(predicate.Body);
-            return query.Where(Expression.Lambda<Func<T, bool>>(body, property.Parameters));
+            return Expression.Lambda<Func<T, bool>>(body, property.Parameters);
         }
 
         /// <summary>Lower-case, without Vietnamese/Latin diacritics (đ becomes d), like PostgreSQL unaccent + ILIKE.</summary>

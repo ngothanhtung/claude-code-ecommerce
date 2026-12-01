@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable, useUrlSort } from "@/components/data-table"
+import { DataTable, useUrlSort, type SortValue } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Badge } from "@/components/ui/badge"
@@ -581,25 +581,40 @@ type StockHistory = { id: number; name: string; createdOn: string; fullName: str
 
 export function StockHistoryPage() {
   const { warehouseId, productId } = useParams()
-  const query = useQuery({ queryKey: ["stock-history", warehouseId, productId], queryFn: () => api<StockHistory[]>(`/api/stocks/history?warehouseId=${warehouseId}&productId=${productId}`) })
+  const [page, setPage] = useState(1)
+  // Inside a dialog: sort lives in state, not in the dialog route's URL.
+  const [sort, setSort] = useState<SortValue | undefined>({ predicate: "CreatedOn", reverse: true })
+  const pageSize = usePageSize()
+  const query = useQuery({
+    queryKey: ["stock-history", warehouseId, productId, page, pageSize, sort],
+    queryFn: () => fetchGrid<StockHistory>(`/api/stocks/history/grid?warehouseId=${warehouseId}&productId=${productId}`, { page, pageSize, sort }),
+    placeholderData: keepPreviousData,
+  })
+  const productName = query.data?.items[0]?.name
   return (
-    <DialogView
-      title={`Lịch sử tồn kho${query.data?.[0] ? `: ${query.data[0].name}` : ""}`}
-      description="Mỗi lần điều chỉnh số lượng, kèm người thực hiện và ghi chú."
-    >
+    <DialogView title={`Lịch sử tồn kho${productName ? `: ${productName}` : ""}`} description="Mỗi lần điều chỉnh số lượng, kèm người thực hiện và ghi chú.">
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
         <DataTable
           caption="Lịch sử tồn kho"
-          rows={query.data}
+          rows={query.data?.items}
           isLoading={query.isLoading}
-          getRowKey={(r) => `${r.createdOn}-${r.adjustedQuantity}-${r.note}`}
+          getRowKey={(r) => r.id}
           empty={<EmptyState title="Chưa có điều chỉnh nào" />}
+          page={page}
+          pageCount={query.data?.numberOfPages}
+          total={query.data?.totalRecord}
+          onPageChange={setPage}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next)
+            setPage(1)
+          }}
           columns={[
-            { key: "time", sortValue: (r) => r.createdOn, header: "Thời gian", cell: (r) => formatDateTime(r.createdOn) },
-            { key: "qty", sortValue: (r) => r.adjustedQuantity, header: "Thay đổi", className: "tabular-nums font-medium", cell: (r) => (r.adjustedQuantity > 0 ? `+${r.adjustedQuantity}` : r.adjustedQuantity) },
-            { key: "by", sortValue: (r) => r.fullName, header: "Người thực hiện", cell: (r) => r.fullName },
+            { key: "time", sortKey: "CreatedOn", header: "Thời gian", cell: (r) => formatDateTime(r.createdOn) },
+            { key: "qty", sortKey: "AdjustedQuantity", header: "Thay đổi", className: "tabular-nums font-medium", cell: (r) => (r.adjustedQuantity > 0 ? `+${r.adjustedQuantity}` : r.adjustedQuantity) },
+            { key: "by", sortKey: "CreatedBy.FullName", header: "Người thực hiện", cell: (r) => r.fullName },
             { key: "note", header: "Ghi chú", className: "text-muted-foreground", cell: (r) => r.note ?? "" },
           ]}
         />

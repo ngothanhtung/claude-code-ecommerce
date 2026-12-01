@@ -122,21 +122,37 @@ namespace VibeCommerce.Module.Inventory.BackOffice.Controllers
             return Accepted();
         }
 
-        [HttpGet("history")]
-        public async Task<IActionResult> GetStockHistory(int warehouseId, int productId)
+        /// <summary>Stock changes of one product in one warehouse, one page at a time (default: newest first).</summary>
+        [HttpPost("history/grid")]
+        public async Task<IActionResult> GetStockHistory(long warehouseId, long productId, [FromBody] SmartTableParam param)
         {
-            var query = _stockHistoryRepository.Query();
-            query = query.Where(x => x.WarehouseId == warehouseId && x.ProductId == productId);
-            var stockHistory = await query.Select(x => new
+            var warehouse = _warehouseRepository.Query().FirstOrDefault(x => x.Id == warehouseId);
+            if (warehouse == null)
             {
-                x.Id,
-                x.Product.Name,
-                x.CreatedOn,
-                x.CreatedBy.FullName,
-                x.AdjustedQuantity,
-                x.Note
-            }).ToListAsync();
-  
+                return NotFound();
+            }
+
+            var currentUser = await _workContext.GetCurrentUser();
+            if (!User.IsInRole("admin") && warehouse.VendorId != currentUser.VendorId)
+            {
+                return BadRequest(new { error = "You don't have permission to manage this warehouse" });
+            }
+
+            var query = _stockHistoryRepository.Query()
+                .Where(x => x.WarehouseId == warehouseId && x.ProductId == productId);
+
+            var stockHistory = query.ToSmartTableResult(
+                param,
+                x => new
+                {
+                    x.Id,
+                    x.Product.Name,
+                    x.CreatedOn,
+                    x.CreatedBy.FullName,
+                    x.AdjustedQuantity,
+                    x.Note
+                });
+
             return Ok(stockHistory);
         }
     }

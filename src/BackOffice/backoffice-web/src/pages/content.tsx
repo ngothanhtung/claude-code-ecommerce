@@ -7,7 +7,7 @@ import { api, fetchGrid, toFormData } from "@/lib/api"
 import { formatDateTime, slugify } from "@/lib/format"
 import { REVIEW_STATUS } from "@/lib/labels"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable, useUrlSort } from "@/components/data-table"
+import { DataTable, useUrlSort, type SortValue } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField, CheckboxField } from "@/components/common"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RichTextEditor } from "@/components/rich-text-editor"
@@ -1296,12 +1296,29 @@ export function LocalizationPage() {
   useEffect(() => {
     if (!culture && cultures.data?.length) setCulture(cultures.data[0].id)
   }, [cultures.data, culture])
-  const resources = useQuery({ queryKey: ["resources", culture], queryFn: () => api<Resource[]>(`/api/localization/get-resources?cultureId=${encodeURIComponent(culture)}`), enabled: !!culture })
+  // Paged on the server: typing waits 300 ms before it filters; edits survive paging until "Lưu".
+  const [search, setSearch] = useState("")
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(filter.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [filter])
+  const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<SortValue | undefined>({ predicate: "Key", reverse: false })
+  const pageSize = usePageSize()
+  useEffect(() => setPage(1), [culture, search, onlyMissing])
+  const resources = useQuery({
+    queryKey: ["resources", culture, page, pageSize, sort, search, onlyMissing],
+    queryFn: () =>
+      fetchGrid<Resource>(`/api/localization/resources/grid?cultureId=${encodeURIComponent(culture)}`, {
+        page,
+        pageSize,
+        sort,
+        search: { Text: search || undefined, OnlyMissing: onlyMissing || undefined },
+      }),
+    enabled: !!culture,
+    placeholderData: keepPreviousData,
+  })
   useEffect(() => setEdits({}), [culture])
-  const rows = useMemo(() => {
-    const needle = filter.toLowerCase()
-    return (resources.data ?? []).filter((r) => (!onlyMissing || !r.isTranslated) && (!needle || r.key.toLowerCase().includes(needle) || r.value.toLowerCase().includes(needle)))
-  }, [resources.data, filter, onlyMissing])
   const changed = Object.keys(edits)
 
   const save = useMutation({
@@ -1350,14 +1367,25 @@ export function LocalizationPage() {
           ) : (
             <DataTable
               caption="Chuỗi giao diện"
-              rows={rows.slice(0, 300)}
+              rows={resources.data?.items}
               isLoading={resources.isLoading}
+              page={page}
+              pageCount={resources.data?.numberOfPages}
+              total={resources.data?.totalRecord}
+              onPageChange={setPage}
+              sort={sort}
+              onSortChange={(next) => {
+                setSort(next)
+                setPage(1)
+              }}
               getRowKey={(r) => r.key}
-              empty={<EmptyState title="Không có chuỗi nào" description="Chuỗi được tạo khi giao diện dùng tới lần đầu." />}
+              empty={search || onlyMissing ? <EmptyState title="Không có chuỗi phù hợp" /> : <EmptyState title="Không có chuỗi nào" description="Chuỗi được tạo khi giao diện dùng tới lần đầu." />}
               columns={[
-                { key: "key", header: "Chuỗi gốc", className: "max-w-sm whitespace-normal text-sm", cell: (r) => r.key },
+                { key: "key", sortKey: "Key", header: "Chuỗi gốc", className: "max-w-sm whitespace-normal text-sm", cell: (r) => r.key },
                 {
                   key: "value",
+                  // Sorting this column puts the untranslated strings first.
+                  sortKey: "IsTranslated",
                   header: `Bản dịch (${culture})`,
                   cell: (r) => (
                     <Input
@@ -1371,7 +1399,6 @@ export function LocalizationPage() {
               ]}
             />
           )}
-          {rows.length > 300 ? <p className="mt-2 text-sm text-muted-foreground">Đang hiện 300 / {rows.length} chuỗi. Dùng ô lọc để tìm chuỗi cần dịch.</p> : null}
         </>
       )}
     </>

@@ -1,0 +1,49 @@
+import * as React from "react"
+import { useLocation } from "react-router"
+
+import { NavMain } from "@/components/nav-main"
+import { NavProjects } from "@/components/nav-projects"
+import { NavUser } from "@/components/nav-user"
+import { TeamSwitcher } from "@/components/team-switcher"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarRail,
+  useSidebar,
+} from "@/components/ui/sidebar"
+import { DASHBOARD, NAV, QUICK_ACTIONS, visibleItems } from "@/lib/nav"
+import { useSession } from "@/lib/session"
+
+/** The shadcn/ui sidebar-07 block (collapses to icons), filled with the back-office navigation. */
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const session = useSession()
+  const { pathname } = useLocation()
+  const { isMobile, setOpenMobile } = useSidebar()
+
+  // On phones the sidebar is a sheet: close it once a destination is chosen.
+  React.useEffect(() => {
+    if (isMobile) setOpenMobile(false)
+  }, [pathname, isMobile, setOpenMobile])
+
+  const groups = NAV.map((group) => ({ ...group, items: visibleItems(group.items, session.isAdmin) })).filter((group) => group.items.length)
+  const role = session.isAdmin ? "Quản trị viên" : "Nhà cung cấp"
+
+  return (
+    <Sidebar collapsible="icon" {...props}>
+      {/* border-b lines up with the page header (64px, 48px collapsed to icons); 1px less bottom padding pays for the border. */}
+      <SidebarHeader className="border-b pb-[calc(--spacing(2)-1px)]">
+        <TeamSwitcher store={{ name: "VibeCommerce", plan: role, storefrontUrl: session.storefrontUrl, isAdmin: session.isAdmin }} />
+      </SidebarHeader>
+      <SidebarContent>
+        <NavMain home={DASHBOARD} groups={groups} />
+        <NavProjects items={visibleItems(QUICK_ACTIONS, session.isAdmin)} />
+      </SidebarContent>
+      <SidebarFooter>
+        <NavUser user={{ name: session.fullName, email: session.email, role, storefrontUrl: session.storefrontUrl }} />
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  )
+}

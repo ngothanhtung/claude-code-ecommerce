@@ -8,11 +8,13 @@ using Microsoft.Extensions.Localization;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Localization;
+using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Localization.BackOffice.ViewModels;
 
 namespace VibeCommerce.Module.Localization.BackOffice.Controllers
 {
     [Area("Localization")]
+    [Authorize(Roles = "admin, vendor")]
     [Route("api/localization")]
     public class LocalizationApiController : Controller
     {
@@ -41,36 +43,49 @@ namespace VibeCommerce.Module.Localization.BackOffice.Controllers
             return Ok(cultures);
         }
 
-        [HttpGet("get-resources")]
-        public async Task<IActionResult> GetResources(string cultureId)
+        /// <summary>
+        /// One page of UI strings for a culture: every key of the default culture plus the keys translated in
+        /// <paramref name="cultureId"/>; untranslated keys come back with Value = Key and IsTranslated = false.
+        /// Search: Text (key or translation), OnlyMissing. Joining, filtering, sorting and paging run in SQL.
+        /// </summary>
+        [HttpPost("resources/grid")]
+        [Authorize(Roles = "admin")]
+        public IActionResult GetResourcesGrid(string cultureId, [FromBody] SmartTableParam param)
         {
-            var resources = await _resourceRepository.Query()
-                .Where(x => x.CultureId == cultureId)
-                .Select(x => new ResourceItemVm
-                {
-                    Key = x.Key,
-                    Value = x.Value,
-                    CultureId = x.CultureId,
-                    IsTranslated = true
-                })
-                .ToListAsync();
+            var translated = _resourceRepository.Query().Where(x => x.CultureId == cultureId);
+            var keys = translated.Select(x => x.Key)
+                .Union(_resourceRepository.Query().Where(x => x.CultureId == GlobalConfiguration.DefaultCulture).Select(x => x.Key));
 
-            if (cultureId != GlobalConfiguration.DefaultCulture)
+            var query =
+                from key in keys
+                join resource in translated on key equals resource.Key into matches
+                from resource in matches.DefaultIfEmpty()
+                select new ResourceItemVm
+                {
+                    Id = key,
+                    Key = key,
+                    Value = resource != null ? resource.Value : key,
+                    CultureId = cultureId,
+                    IsTranslated = resource != null
+                };
+
+            if (param.Search.PredicateObject != null)
             {
-                var standardResources = await _resourceRepository.Query()
-                .Where(x => x.CultureId == GlobalConfiguration.DefaultCulture)
-                .ToListAsync();
+                dynamic search = param.Search.PredicateObject;
 
-                foreach (var item in standardResources)
+                if (search.Text != null)
                 {
-                    if (resources.All(x => x.Key != item.Key))
-                    {
-                        resources.Add(new ResourceItemVm { Key = item.Key, CultureId = cultureId, Value = item.Key, IsTranslated = false });
-                    }
+                    string text = search.Text;
+                    query = query.WhereContainsTextInAny(text, x => x.Key, x => x.Value);
+                }
+
+                if (search.OnlyMissing != null && (bool)search.OnlyMissing)
+                {
+                    query = query.Where(x => !x.IsTranslated);
                 }
             }
 
-            return Json(resources.OrderBy(x => x.IsTranslated).ThenBy(x => x.Key));
+            return Json(query.ToSmartTableResult(param));
         }
 
         [HttpPost("update-resources")]
