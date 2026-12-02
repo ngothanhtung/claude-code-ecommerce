@@ -305,7 +305,7 @@ export const countries: ResourceConfig = {
       fields: [
         { name: "id", label: t("Mã 2 ký tự (ISO)"), type: "text", required: true, hint: t("Ví dụ VN, US. Không đổi được sau khi tạo.") },
         { name: "code3", label: t("Mã 3 ký tự"), type: "text" },
-        { name: "name", label: t("Tên quốc gia"), type: "text", required: true, wide: true },
+        { name: "name", label: t("Tên quốc gia"), type: "text", required: true },
         { name: "isShippingEnabled", label: t("Nhận giao hàng"), type: "switch" },
         { name: "isBillingEnabled", label: t("Nhận địa chỉ thanh toán"), type: "switch" },
       ],
@@ -376,14 +376,14 @@ export const warehouses: ResourceConfig = {
   rowLabel: name,
   api: { get: (id) => `/api/warehouses/${id}`, create: () => "/api/warehouses", update: (id) => `/api/warehouses/${id}`, remove: (id) => `/api/warehouses/${id}` },
   groups: [
-    { title: t("Kho hàng"), fields: [{ name: "name", label: t("Tên kho"), type: "text", required: true, wide: true }] },
+    { title: t("Kho hàng"), fields: [{ name: "name", label: t("Tên kho"), type: "text", required: true }] },
     {
       title: t("Địa chỉ"),
       fields: [
         { name: "contactName", label: t("Người liên hệ"), type: "text", required: true },
         { name: "phone", label: t("Điện thoại"), type: "text" },
-        { name: "addressLine1", label: t("Địa chỉ"), type: "text", required: true, wide: true },
-        { name: "addressLine2", label: t("Địa chỉ (dòng 2)"), type: "text", wide: true },
+        { name: "addressLine1", label: t("Địa chỉ"), type: "text", required: true },
+        { name: "addressLine2", label: t("Địa chỉ (dòng 2)"), type: "text" },
         { name: "countryId", label: t("Quốc gia"), type: "select", required: true, load: countryOptions },
         { name: "stateOrProvinceId", label: t("Tỉnh / thành"), type: "select", numeric: true, required: true, deps: ["countryId"], load: stateOptions },
         { name: "districtId", label: t("Quận / huyện"), type: "select", numeric: true, deps: ["stateOrProvinceId"], load: districtOptions },

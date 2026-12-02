@@ -1,8 +1,9 @@
 import { AlertTriangleIcon, InboxIcon } from "lucide-react"
 import { useId, type CSSProperties, type ReactNode } from "react"
+import { cn } from "cn"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import {
   Field as UiField,
@@ -10,11 +11,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-  FieldLegend,
-  FieldSet,
-  FieldTitle,
 } from "@/components/ui/field"
-import { useInDialog } from "@/components/form-dialog"
 import { Switch } from "@/components/ui/switch"
 import { t } from "@/lib/i18n"
 
@@ -78,15 +75,25 @@ export function Field({
   className?: string
   children: ReactNode
 }) {
+  // Horizontal on PCs only (viewport >= lg) and only where the field itself is >= 28rem wide (dialogs come in
+  // several sizes, side columns are narrow): the label takes a 10rem column left of the control. Tablets,
+  // phones and narrow columns stack label above control (like shadcn's orientation="responsive").
   return (
-    <UiField data-invalid={error ? true : undefined} className={className}>
-      <FieldLabel htmlFor={htmlFor}>
-        {label}
-        {required ? <span className="text-destructive" aria-hidden>*</span> : null}
-      </FieldLabel>
-      {children}
-      {error ? <FieldError>{error}</FieldError> : hint ? <FieldDescription>{hint}</FieldDescription> : null}
-    </UiField>
+    <div className={cn("@container/field", className)}>
+      <UiField
+        data-invalid={error ? true : undefined}
+        className="lg:@md/field:flex-row lg:@md/field:items-start lg:@md/field:gap-4 lg:@md/field:*:w-auto"
+      >
+        <FieldLabel htmlFor={htmlFor} className="lg:@md/field:min-h-8 lg:@md/field:shrink-0 lg:@md/field:basis-40 lg:@md/field:items-center">
+          {label}
+          {required ? <span className="text-destructive" aria-hidden>*</span> : null}
+        </FieldLabel>
+        <div className="flex min-w-0 flex-col gap-2 lg:@md/field:flex-1">
+          {children}
+          {error ? <FieldError>{error}</FieldError> : hint ? <FieldDescription>{hint}</FieldDescription> : null}
+        </div>
+      </UiField>
+    </div>
   )
 }
 
@@ -115,7 +122,7 @@ export function CheckboxField({
   )
 }
 
-/** shadcn "choice card": the whole bordered row is the label of the switch. */
+/** shadcn switch field: label and description on the left, the switch on the right (a plain Section row). */
 export function SwitchField({
   id,
   label,
@@ -130,37 +137,43 @@ export function SwitchField({
   onCheckedChange: (checked: boolean) => void
 }) {
   return (
-    <FieldLabel htmlFor={id}>
-      <UiField orientation="horizontal">
-        <FieldContent>
-          <FieldTitle>{label}</FieldTitle>
-          {description ? <FieldDescription>{description}</FieldDescription> : null}
-        </FieldContent>
-        <Switch id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
-      </UiField>
-    </FieldLabel>
+    <UiField orientation="horizontal">
+      <FieldContent>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        {description ? <FieldDescription>{description}</FieldDescription> : null}
+      </FieldContent>
+      <Switch id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
+    </UiField>
   )
 }
 
-/** A titled block of a form: a Card on a page, a FieldSet inside a dialog form (shadcn forms pattern). */
-export function Section({ title, description, children, className }: { title: string; description?: string; children: ReactNode; className?: string }) {
-  const inDialog = useInDialog()
-  if (inDialog) {
-    return (
-      <FieldSet className={className}>
-        <FieldLegend>{title}</FieldLegend>
-        {description ? <FieldDescription>{description}</FieldDescription> : null}
-        <div className="grid gap-4">{children}</div>
-      </FieldSet>
-    )
-  }
+/**
+ * A titled block of a form, laid out like a Medusa admin container: a Card whose header (title,
+ * description, `actions` on the right) is ruled off, then the fields stacked one per row (no dividers
+ * between them). Used the same way on pages and inside dialogs.
+ */
+export function Section({
+  title,
+  description,
+  actions,
+  children,
+  className,
+}: {
+  title: string
+  description?: string
+  actions?: ReactNode
+  children: ReactNode
+  className?: string
+}) {
   return (
-    <Card className={className}>
-      <CardHeader>
+    // rounded-lg = the theme radius (--radius), same as inputs and buttons; stock Card's rounded-xl is 1.4×.
+    <Card className={cn("gap-0 rounded-lg pb-0", className)}>
+      <CardHeader className="rounded-t-lg border-b">
         <CardTitle>{title}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
+        {actions ? <CardAction className="flex items-center gap-2">{actions}</CardAction> : null}
       </CardHeader>
-      <CardContent className="grid gap-4">{children}</CardContent>
+      <CardContent className="grid gap-4 py-4">{children}</CardContent>
     </Card>
   )
 }

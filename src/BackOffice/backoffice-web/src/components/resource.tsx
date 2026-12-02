@@ -11,18 +11,17 @@ import { api, ApiError, fetchGrid, type GridResult } from "@/lib/api"
 import { slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, type Column, useUrlSort } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, SwitchField } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
 import { cn } from "cn"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { FieldDescription, FieldGroup as UiFieldGroup, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
-import { dialogHeaderBar } from "@/lib/dialog"
+import { dialogBody, dialogHeaderBar } from "@/lib/dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 
@@ -34,7 +33,7 @@ import { t } from "@/lib/i18n"
 export type Option = { value: string; label: string }
 export type FormState = Record<string, unknown>
 
-type BaseField = { name: string; label: string; required?: boolean; hint?: string; wide?: boolean; hidden?: (form: FormState) => boolean }
+type BaseField = { name: string; label: string; required?: boolean; hint?: string; hidden?: (form: FormState) => boolean }
 
 export type FieldDef =
   | (BaseField & { type: "text" | "email" | "url" | "textarea" | "number" | "date" | "datetime-local" | "password"; placeholder?: string; step?: string })
@@ -188,23 +187,9 @@ export function FieldInput({ field, form, setForm, params, errors }: { field: Fi
   }
 
   return (
-    <Field label={field.label} htmlFor={field.type === "custom" ? undefined : id} required={field.required} error={error} hint={field.hint} className={field.wide ? "sm:col-span-2" : undefined}>
+    <Field label={field.label} htmlFor={field.type === "custom" ? undefined : id} required={field.required} error={error} hint={field.hint}>
       {control}
     </Field>
-  )
-}
-
-export function FieldGrid({ fields, form, setForm, params, errors }: { fields: FieldDef[]; form: FormState; setForm: (patch: FormState) => void; params: Params; errors: Record<string, string> }) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {fields
-        .filter((f) => !f.hidden?.(form))
-        .map((f) => (
-          <div key={f.name} className={f.wide || f.type === "switch" || f.type === "richtext" || f.type === "textarea" ? "sm:col-span-2" : undefined}>
-            <FieldInput field={f} form={form} setForm={setForm} params={params} errors={errors} />
-          </div>
-        ))}
-    </div>
   )
 }
 
@@ -314,21 +299,21 @@ function ResourceDialog<Row>({ config, id, params, onClose }: { config: Resource
             <DialogTitle>{isNew ? t("Thêm {0}", [config.singular]) : t("Sửa {0}", [config.singular])}</DialogTitle>
             {config.description ? <DialogDescription>{config.description}</DialogDescription> : null}
           </DialogHeader>
-          <div className="-mx-4 min-h-0 overflow-y-auto px-4 py-1">
+          <div className={dialogBody}>
             {!isNew && !detail.data ? (
               detail.error ? <ErrorState error={detail.error} /> : <Skeleton className="h-32 w-full" />
-            ) : grouped ? (
-              <UiFieldGroup>
-                {config.groups.map((g) => (
-                  <FieldSet key={g.title}>
-                    <FieldLegend>{g.title}</FieldLegend>
-                    {g.description ? <FieldDescription>{g.description}</FieldDescription> : null}
-                    <FieldGrid fields={g.fields} form={form} setForm={setForm} params={params} errors={errors} />
-                  </FieldSet>
-                ))}
-              </UiFieldGroup>
             ) : (
-              config.groups.map((g) => <FieldGrid key={g.title} fields={g.fields} form={form} setForm={setForm} params={params} errors={errors} />)
+              <div className="flex flex-col gap-4">
+                {config.groups.map((g) => (
+                  <Section key={g.title} title={g.title} description={g.description}>
+                    {g.fields
+                      .filter((f) => !f.hidden?.(form))
+                      .map((f) => (
+                        <FieldInput key={f.name} field={f} form={form} setForm={setForm} params={params} errors={errors} />
+                      ))}
+                  </Section>
+                ))}
+              </div>
             )}
           </div>
           <DialogFooter>

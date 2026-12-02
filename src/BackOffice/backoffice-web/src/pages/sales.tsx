@@ -132,7 +132,7 @@ export function ShipmentDetailPage() {
         </>
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Section title={t("Sản phẩm trong vận đơn")}>
           <ul className="divide-y">
             {s.items.map((item) => (
@@ -219,20 +219,18 @@ export function ShipmentCreatePage() {
     >
       <div className="grid gap-6">
         <Section title={t("Kho và mã vận đơn")}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("Kho xuất hàng")} htmlFor="wh">
-              <NativeSelect className="w-full" id="wh" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}>
-                {warehouses.data?.map((w) => (
-                  <NativeSelectOption key={w.id} value={w.id}>
-                    {w.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field label={t("Mã vận đơn của đơn vị vận chuyển")} htmlFor="tracking">
-              <Input id="tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder={t("Không bắt buộc")} />
-            </Field>
-          </div>
+          <Field label={t("Kho xuất hàng")} htmlFor="wh">
+            <NativeSelect className="w-full" id="wh" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}>
+              {warehouses.data?.map((w) => (
+                <NativeSelectOption key={w.id} value={w.id}>
+                  {w.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field label={t("Mã vận đơn của đơn vị vận chuyển")} htmlFor="tracking">
+            <Input id="tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder={t("Không bắt buộc")} />
+          </Field>
         </Section>
         {toShip.error ? <ErrorState error={toShip.error} /> : null}
         <DataTable
@@ -446,7 +444,7 @@ export function OrderCreatePage() {
       submitLabel={t("Tạo đơn hàng")}
       submitDisabled={!checkout || !shippingMethod}
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section title={t("1. Khách hàng")}>
             {customer ? (
@@ -531,14 +529,14 @@ export function OrderCreatePage() {
                   </RadioGroup>
                 ) : null}
                 {usingNewAddress ? (
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4">
                     <Field label={t("Người nhận")} htmlFor="a-name" required>
                       <Input id="a-name" value={address.contactName} onChange={(e) => setAddr({ contactName: e.target.value })} />
                     </Field>
                     <Field label={t("Điện thoại")} htmlFor="a-phone">
                       <Input id="a-phone" type="tel" value={address.phone} onChange={(e) => setAddr({ phone: e.target.value })} />
                     </Field>
-                    <Field label={t("Địa chỉ")} htmlFor="a-line" required className="sm:col-span-2">
+                    <Field label={t("Địa chỉ")} htmlFor="a-line" required>
                       <Input id="a-line" value={address.addressLine1} onChange={(e) => setAddr({ addressLine1: e.target.value })} />
                     </Field>
                     <Field label={t("Quốc gia")} htmlFor="a-country">
@@ -807,7 +805,7 @@ export function CartRuleFormPage() {
       submitting={save.isPending}
       submitLabel={isNew ? t("Thêm") : t("Lưu thay đổi")}
     >
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
         <Section title={t("Thông tin")}>
           <Field label={t("Tên khuyến mãi")} htmlFor="cr-name" required error={errors.name}>
             <Input id="cr-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
@@ -816,14 +814,12 @@ export function CartRuleFormPage() {
             <Textarea id="cr-desc" rows={2} value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} />
           </Field>
           <SwitchField id="cr-active" label={t("Đang chạy")} checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("Bắt đầu")} htmlFor="cr-start">
-              <Input id="cr-start" type="datetime-local" value={toLocalInput(form.startOn)} onChange={(e) => set("startOn", fromLocalInput(e.target.value))} />
-            </Field>
-            <Field label={t("Kết thúc")} htmlFor="cr-end">
-              <Input id="cr-end" type="datetime-local" value={toLocalInput(form.endOn)} onChange={(e) => set("endOn", fromLocalInput(e.target.value))} />
-            </Field>
-          </div>
+          <Field label={t("Bắt đầu")} htmlFor="cr-start">
+            <Input id="cr-start" type="datetime-local" value={toLocalInput(form.startOn)} onChange={(e) => set("startOn", fromLocalInput(e.target.value))} />
+          </Field>
+          <Field label={t("Kết thúc")} htmlFor="cr-end">
+            <Input id="cr-end" type="datetime-local" value={toLocalInput(form.endOn)} onChange={(e) => set("endOn", fromLocalInput(e.target.value))} />
+          </Field>
         </Section>
         <Section title={t("Mã giảm giá")}>
           <SwitchField id="cr-coupon" label={t("Yêu cầu nhập mã")} description={t("Tắt để giảm giá tự động cho mọi đơn đủ điều kiện.")} checked={form.isCouponRequired} onCheckedChange={(v) => set("isCouponRequired", v)} />
@@ -832,7 +828,7 @@ export function CartRuleFormPage() {
               <Field label={t("Mã")} htmlFor="cr-code" required error={errors.couponCode}>
                 <Input id="cr-code" className="font-mono uppercase" value={form.couponCode ?? ""} onChange={(e) => set("couponCode", e.target.value.toUpperCase())} />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4">
                 <Field label={t("Số lần dùng tối đa của mã")} htmlFor="cr-limit" hint={t("Để trống nếu không giới hạn.")}>
                   <Input id="cr-limit" type="number" min={0} value={form.usageLimitPerCoupon ?? ""} onChange={(e) => set("usageLimitPerCoupon", intOrNull(e.target.value))} />
                 </Field>
@@ -844,22 +840,20 @@ export function CartRuleFormPage() {
           ) : null}
         </Section>
         <Section title={t("Mức giảm")} className="xl:col-span-2">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Field label={t("Kiểu giảm giá")} htmlFor="cr-rule">
-              <NativeSelect className="w-full" id="cr-rule" value={form.ruleToApply} onChange={(e) => set("ruleToApply", e.target.value)}>
-                <NativeSelectOption value="cart_fixed">{t("Giảm số tiền cố định cho cả đơn")}</NativeSelectOption>
-                <NativeSelectOption value="by_percent">{t("Giảm % giá sản phẩm")}</NativeSelectOption>
-              </NativeSelect>
+          <Field label={t("Kiểu giảm giá")} htmlFor="cr-rule">
+            <NativeSelect className="w-full" id="cr-rule" value={form.ruleToApply} onChange={(e) => set("ruleToApply", e.target.value)}>
+              <NativeSelectOption value="cart_fixed">{t("Giảm số tiền cố định cho cả đơn")}</NativeSelectOption>
+              <NativeSelectOption value="by_percent">{t("Giảm % giá sản phẩm")}</NativeSelectOption>
+            </NativeSelect>
+          </Field>
+          <Field label={percent ? t("Phần trăm giảm (%)") : t("Số tiền giảm")} htmlFor="cr-amount" required error={errors.discountAmount}>
+            <Input id="cr-amount" type="number" min={0} step="any" value={form.discountAmount} onChange={(e) => set("discountAmount", Number(e.target.value))} />
+          </Field>
+          {percent ? (
+            <Field label={t("Giảm tối đa")} htmlFor="cr-max" hint={t("Để trống nếu không giới hạn.")}>
+              <Input id="cr-max" type="number" min={0} step="any" value={form.maxDiscountAmount ?? ""} onChange={(e) => set("maxDiscountAmount", intOrNull(e.target.value))} />
             </Field>
-            <Field label={percent ? t("Phần trăm giảm (%)") : t("Số tiền giảm")} htmlFor="cr-amount" required error={errors.discountAmount}>
-              <Input id="cr-amount" type="number" min={0} step="any" value={form.discountAmount} onChange={(e) => set("discountAmount", Number(e.target.value))} />
-            </Field>
-            {percent ? (
-              <Field label={t("Giảm tối đa")} htmlFor="cr-max" hint={t("Để trống nếu không giới hạn.")}>
-                <Input id="cr-max" type="number" min={0} step="any" value={form.maxDiscountAmount ?? ""} onChange={(e) => set("maxDiscountAmount", intOrNull(e.target.value))} />
-              </Field>
-            ) : null}
-          </div>
+          ) : null}
           {percent ? (
             <Field label={t("Áp dụng cho sản phẩm")} hint={t("Để trống để áp dụng cho mọi sản phẩm.")}>
               <ProductPicker label={t("Tìm sản phẩm áp dụng khuyến mãi")} value={form.products} onChange={(v) => set("products", v)} />

@@ -148,7 +148,7 @@ export function PageFormPage() {
           </>
         }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Section title={t("Nội dung")}>
           <Field label={t("Tiêu đề")} htmlFor="name" required error={errors.name}>
             <Input

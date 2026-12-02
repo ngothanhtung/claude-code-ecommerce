@@ -240,22 +240,20 @@ export function CustomerFormPage() {
           <AlertDescription>{errors.form}</AlertDescription>
         </Alert>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Section title={t("Thông tin tài khoản")}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("Họ tên")} htmlFor="fullName" required error={errors.fullName}>
-              <Input id="fullName" value={form.fullName} aria-invalid={!!errors.fullName} onChange={(e) => set("fullName", e.target.value)} />
-            </Field>
-            <Field label="Email" htmlFor="email" required error={errors.email}>
-              <Input id="email" type="email" value={form.email} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
-            </Field>
-            <Field label={t("Số điện thoại")} htmlFor="phone">
-              <Input id="phone" type="tel" value={form.phoneNumber ?? ""} onChange={(e) => set("phoneNumber", e.target.value || null)} />
-            </Field>
-            <Field label={isNew ? t("Mật khẩu") : t("Mật khẩu mới")} htmlFor="password" required={isNew} error={errors.password} hint={isNew ? undefined : t("Để trống nếu không đổi.")}>
-              <Input id="password" type="password" autoComplete="new-password" value={form.password ?? ""} onChange={(e) => set("password", e.target.value || null)} />
-            </Field>
-          </div>
+          <Field label={t("Họ tên")} htmlFor="fullName" required error={errors.fullName}>
+            <Input id="fullName" value={form.fullName} aria-invalid={!!errors.fullName} onChange={(e) => set("fullName", e.target.value)} />
+          </Field>
+          <Field label="Email" htmlFor="email" required error={errors.email}>
+            <Input id="email" type="email" value={form.email} aria-invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />
+          </Field>
+          <Field label={t("Số điện thoại")} htmlFor="phone">
+            <Input id="phone" type="tel" value={form.phoneNumber ?? ""} onChange={(e) => set("phoneNumber", e.target.value || null)} />
+          </Field>
+          <Field label={isNew ? t("Mật khẩu") : t("Mật khẩu mới")} htmlFor="password" required={isNew} error={errors.password} hint={isNew ? undefined : t("Để trống nếu không đổi.")}>
+            <Input id="password" type="password" autoComplete="new-password" value={form.password ?? ""} onChange={(e) => set("password", e.target.value || null)} />
+          </Field>
         </Section>
         <Section title={t("Vai trò")}>
           <FieldSet className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">

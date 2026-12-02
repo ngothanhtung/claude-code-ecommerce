@@ -210,8 +210,8 @@ export function CategoryFormPage() {
           </>
         }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="grid min-w-0 gap-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid min-w-0 content-start gap-6">
           <Section title={t("Thông tin chung")}>
             <Field label={t("Tên danh mục")} htmlFor="name" required error={errors.name}>
               <Input
@@ -280,8 +280,8 @@ export function CategoryFormPage() {
                   <ImagePlusIcon className="size-5" aria-hidden /> {t("Chọn ảnh")}
                 </span>
               )}
+              <input id="thumb" type="file" accept="image/*" className="sr-only" onChange={(e) => setThumbnail(e.target.files?.[0] ?? null)} />
             </label>
-            <input id="thumb" type="file" accept="image/*" className="sr-only" onChange={(e) => setThumbnail(e.target.files?.[0] ?? null)} />
           </Section>
         </div>
       </div>

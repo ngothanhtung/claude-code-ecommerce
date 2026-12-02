@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "cn"
-import { dialogHeaderBar } from "@/lib/dialog"
+import { dialogBody, dialogHeaderBar } from "@/lib/dialog"
 import { t } from "@/lib/i18n"
 
 /*
@@ -22,11 +22,6 @@ export function useRouteDialog(): RouteDialogValue {
   const value = useContext(RouteDialogContext)
   if (!value) throw new Error("useRouteDialog must be used inside <RouteDialog>")
   return value
-}
-
-/** True inside a route dialog (Section renders as a FieldSet there instead of a Card). */
-export function useInDialog() {
-  return useContext(RouteDialogContext) !== null
 }
 
 const SIZES = {
@@ -93,7 +88,7 @@ export function DialogForm({
         <DialogTitle>{title}</DialogTitle>
         {description ? <DialogDescription>{description}</DialogDescription> : null}
       </DialogHeader>
-      <div className="-mx-4 min-h-0 overflow-y-auto px-4 py-1">{children}</div>
+      <div className={dialogBody}>{children}</div>
       <DialogFooter>
         {extra ? <div className="flex flex-wrap gap-2 sm:mr-auto">{extra}</div> : null}
         <Button type="button" variant="outline" onClick={close}>
@@ -116,7 +111,7 @@ export function DialogView({ title, description, actions, children }: { title: R
         <DialogTitle>{title}</DialogTitle>
         {description ? <DialogDescription>{description}</DialogDescription> : null}
       </DialogHeader>
-      <div className="-mx-4 min-h-0 overflow-y-auto px-4 py-1">{children}</div>
+      <div className={dialogBody}>{children}</div>
       <DialogFooter>
         {actions ? <div className="flex flex-wrap gap-2 sm:mr-auto">{actions}</div> : null}
         <Button type="button" variant="outline" onClick={close}>

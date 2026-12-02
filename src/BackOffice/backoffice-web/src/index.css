@@ -144,7 +144,7 @@
   .rte-content li > p { margin: 0; }
   .rte-content blockquote { border-left: 3px solid var(--border); padding-left: 1rem; color: var(--muted-foreground); }
   .rte-content a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
-  .rte-content img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+  .rte-content img { max-width: 100%; height: auto; border-radius: var(--radius); }
   .rte-content img.ProseMirror-selectednode { outline: 3px solid var(--ring); }
   .rte-content hr { border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0; }
   .rte-content table { width: 100%; border-collapse: collapse; table-layout: fixed; }

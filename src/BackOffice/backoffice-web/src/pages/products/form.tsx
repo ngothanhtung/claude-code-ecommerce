@@ -235,8 +235,8 @@ export default function ProductFormPage() {
         }
     >
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="grid min-w-0 gap-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid min-w-0 content-start gap-6">
           <Section title={t("Thông tin chung")}>
             <Field label={t("Tên sản phẩm")} htmlFor="name" required error={errors.name}>
               <Input
@@ -272,29 +272,23 @@ export default function ProductFormPage() {
           </Section>
 
           <Section title={t("Giá bán")}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t("Giá bán")} htmlFor="price" required error={errors.price}>
-                <Input id="price" type="number" min={0} step="any" inputMode="decimal" value={form.price} onChange={(e) => set("price", Number(e.target.value))} />
-              </Field>
-              <Field label={t("Giá gốc (gạch ngang)")} htmlFor="oldPrice" hint={t("Để trống nếu không giảm giá.")}>
-                <Input id="oldPrice" type="number" min={0} step="any" inputMode="decimal" value={form.oldPrice ?? ""} onChange={(e) => set("oldPrice", numberOrNull(e.target.value))} />
-              </Field>
-              <Field label={t("Giá khuyến mãi")} htmlFor="specialPrice">
-                <Input id="specialPrice" type="number" min={0} step="any" inputMode="decimal" value={form.specialPrice ?? ""} onChange={(e) => set("specialPrice", numberOrNull(e.target.value))} />
-              </Field>
-              <div className="grid grid-cols-2 gap-2">
-                <Field label={t("Từ ngày")} htmlFor="spStart">
-                  <Input id="spStart" type="datetime-local" value={toLocalInput(form.specialPriceStart)} onChange={(e) => set("specialPriceStart", fromLocalInput(e.target.value))} />
-                </Field>
-                <Field label={t("Đến ngày")} htmlFor="spEnd">
-                  <Input id="spEnd" type="datetime-local" value={toLocalInput(form.specialPriceEnd)} onChange={(e) => set("specialPriceEnd", fromLocalInput(e.target.value))} />
-                </Field>
-              </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <SwitchField id="allowOrder" label={t("Cho phép đặt hàng")} checked={form.isAllowToOrder} onCheckedChange={(v) => set("isAllowToOrder", v)} />
-              <SwitchField id="callForPricing" label={t("Liên hệ để báo giá")} description={t("Ẩn giá trên cửa hàng.")} checked={form.isCallForPricing} onCheckedChange={(v) => set("isCallForPricing", v)} />
-            </div>
+            <Field label={t("Giá bán")} htmlFor="price" required error={errors.price}>
+              <Input id="price" type="number" min={0} step="any" inputMode="decimal" value={form.price} onChange={(e) => set("price", Number(e.target.value))} />
+            </Field>
+            <Field label={t("Giá gốc (gạch ngang)")} htmlFor="oldPrice" hint={t("Để trống nếu không giảm giá.")}>
+              <Input id="oldPrice" type="number" min={0} step="any" inputMode="decimal" value={form.oldPrice ?? ""} onChange={(e) => set("oldPrice", numberOrNull(e.target.value))} />
+            </Field>
+            <Field label={t("Giá khuyến mãi")} htmlFor="specialPrice">
+              <Input id="specialPrice" type="number" min={0} step="any" inputMode="decimal" value={form.specialPrice ?? ""} onChange={(e) => set("specialPrice", numberOrNull(e.target.value))} />
+            </Field>
+            <Field label={t("Từ ngày")} htmlFor="spStart">
+              <Input id="spStart" type="datetime-local" value={toLocalInput(form.specialPriceStart)} onChange={(e) => set("specialPriceStart", fromLocalInput(e.target.value))} />
+            </Field>
+            <Field label={t("Đến ngày")} htmlFor="spEnd">
+              <Input id="spEnd" type="datetime-local" value={toLocalInput(form.specialPriceEnd)} onChange={(e) => set("specialPriceEnd", fromLocalInput(e.target.value))} />
+            </Field>
+            <SwitchField id="allowOrder" label={t("Cho phép đặt hàng")} checked={form.isAllowToOrder} onCheckedChange={(v) => set("isAllowToOrder", v)} />
+            <SwitchField id="callForPricing" label={t("Liên hệ để báo giá")} description={t("Ẩn giá trên cửa hàng.")} checked={form.isCallForPricing} onCheckedChange={(v) => set("isCallForPricing", v)} />
           </Section>
 
           <Section title={t("Hình ảnh")} description={t("Ảnh đại diện hiện ở danh sách sản phẩm; các ảnh khác hiện trong thư viện ảnh của trang sản phẩm.")}>

@@ -186,36 +186,32 @@ export function PaymentConfigPage() {
       submitLabel={t("Lưu cấu hình")}
     >
       <Section title={t("Cấu hình")}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {keys.map((key) => {
-            const id = `pc-${key}`
-            const label = FIELD_LABEL[key] ?? key
-            const value = values[key]
-            if (typeof query.data[key] === "boolean") {
-              return (
-                <div key={key} className="sm:col-span-2">
-                  <SwitchField id={id} label={label} checked={Boolean(value)} onCheckedChange={(v) => setValues({ ...values, [key]: v })} />
-                </div>
-              )
-            }
-            if (typeof query.data[key] === "number" || NUMERIC_KEYS.has(key)) {
-              return (
-                <Field key={key} label={label} htmlFor={id}>
-                  <Input id={id} type="number" step="any" value={value === null || value === undefined ? "" : String(value)} onChange={(e) => setValues({ ...values, [key]: e.target.value === "" ? null : Number(e.target.value) })} />
-                </Field>
-              )
-            }
+        {keys.map((key) => {
+          const id = `pc-${key}`
+          const label = FIELD_LABEL[key] ?? key
+          const value = values[key]
+          if (typeof query.data[key] === "boolean") {
             return (
-              <Field key={key} label={label} htmlFor={id} className={isSecret(key) ? "sm:col-span-2" : undefined}>
-                {isSecret(key) ? (
-                  <SecretInput id={id} value={(value as string) ?? ""} onChange={(v) => setValues({ ...values, [key]: v })} />
-                ) : (
-                  <Input id={id} value={(value as string) ?? ""} onChange={(e) => setValues({ ...values, [key]: e.target.value })} />
-                )}
+              <SwitchField key={key} id={id} label={label} checked={Boolean(value)} onCheckedChange={(v) => setValues({ ...values, [key]: v })} />
+            )
+          }
+          if (typeof query.data[key] === "number" || NUMERIC_KEYS.has(key)) {
+            return (
+              <Field key={key} label={label} htmlFor={id}>
+                <Input id={id} type="number" step="any" value={value === null || value === undefined ? "" : String(value)} onChange={(e) => setValues({ ...values, [key]: e.target.value === "" ? null : Number(e.target.value) })} />
               </Field>
             )
-          })}
-        </div>
+          }
+          return (
+            <Field key={key} label={label} htmlFor={id}>
+              {isSecret(key) ? (
+                <SecretInput id={id} value={(value as string) ?? ""} onChange={(v) => setValues({ ...values, [key]: v })} />
+              ) : (
+                <Input id={id} value={(value as string) ?? ""} onChange={(e) => setValues({ ...values, [key]: e.target.value })} />
+              )}
+            </Field>
+          )
+        })}
       </Section>
     </DialogForm>
   )
@@ -280,7 +276,7 @@ export function TableRatePage() {
           </Button>
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {rates.error ? (
           <ErrorState error={rates.error} />
         ) : (
@@ -450,16 +446,14 @@ export function TaxRateImportPage() {
         <Field label={t("Chọn file")} htmlFor="csv">
           <Input id="csv" type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <SwitchField id="csv-header" label={t("Dòng đầu là tiêu đề cột")} checked={includeHeader} onCheckedChange={setIncludeHeader} />
-          <Field label={t("Ký tự phân cách")} htmlFor="csv-delim">
-            <NativeSelect className="w-full" id="csv-delim" value={delimiter} onChange={(e) => setDelimiter(e.target.value)}>
-              <NativeSelectOption value=",">{t("Dấu phẩy (,)")}</NativeSelectOption>
-              <NativeSelectOption value=";">{t("Dấu chấm phẩy (;)")}</NativeSelectOption>
-              <NativeSelectOption value={"\t"}>Tab</NativeSelectOption>
-            </NativeSelect>
-          </Field>
-        </div>
+        <SwitchField id="csv-header" label={t("Dòng đầu là tiêu đề cột")} checked={includeHeader} onCheckedChange={setIncludeHeader} />
+        <Field label={t("Ký tự phân cách")} htmlFor="csv-delim">
+          <NativeSelect className="w-full" id="csv-delim" value={delimiter} onChange={(e) => setDelimiter(e.target.value)}>
+            <NativeSelectOption value=",">{t("Dấu phẩy (,)")}</NativeSelectOption>
+            <NativeSelectOption value=";">{t("Dấu chấm phẩy (;)")}</NativeSelectOption>
+            <NativeSelectOption value={"\t"}>Tab</NativeSelectOption>
+          </NativeSelect>
+        </Field>
         <div>
           <Button disabled={!file || upload.isPending} onClick={() => upload.mutate()}>
             <UploadIcon aria-hidden /> {upload.isPending ? t("Đang nhập…") : t("Nhập thuế suất")}

@@ -242,8 +242,8 @@ export function OrderDetailPage() {
         </>
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="grid min-w-0 gap-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid min-w-0 content-start gap-6">
           <Section title={t("Sản phẩm")}>
             <ul className="divide-y">
               {o.orderItems.map((item) => (
@@ -263,7 +263,7 @@ export function OrderDetailPage() {
                 </li>
               ))}
             </ul>
-            <dl className="grid gap-1.5 border-t pt-4 text-sm">
+            <dl className="grid gap-1.5 text-sm">
               <div className="flex justify-between"><dt className="text-muted-foreground">{t("Tạm tính")}</dt><dd className="tabular-nums">{money(o.subtotal)}</dd></div>
               {o.discountAmount ? <div className="flex justify-between"><dt className="text-muted-foreground">{t("Giảm giá")}</dt><dd className="tabular-nums">−{money(o.discountAmount)}</dd></div> : null}
               <div className="flex justify-between"><dt className="text-muted-foreground">{t("Phí vận chuyển")}</dt><dd className="tabular-nums">{money(o.shippingAmount)}</dd></div>

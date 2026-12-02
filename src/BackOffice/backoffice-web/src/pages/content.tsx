@@ -690,30 +690,28 @@ export function WidgetFormPage() {
     const s = form.setting ?? {}
     body = (
       <Section title={t("Cách chọn sản phẩm")}>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={t("Số sản phẩm")} htmlFor="w-num">
-            <Input id="w-num" type="number" min={1} max={48} value={s.numberOfProducts ?? 8} onChange={(e) => set("setting", { ...s, numberOfProducts: Number(e.target.value) })} />
-          </Field>
-          <Field label={t("Sắp xếp theo")} htmlFor="w-order">
-            <NativeSelect className="w-full" id="w-order" value={s.orderBy ?? "Newest"} onChange={(e) => set("setting", { ...s, orderBy: e.target.value })}>
-              {(orderBys.data ?? [{ id: "Newest", name: "Newest" }]).map((o) => (
-                <NativeSelectOption key={o.id} value={o.id}>
-                  {{ Newest: t("Mới nhất"), BestSelling: t("Bán chạy"), Discount: t("Đang giảm giá") }[o.id] ?? o.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </Field>
-          <Field label={t("Chỉ trong danh mục")} htmlFor="w-cat">
-            <NativeSelect className="w-full" id="w-cat" value={s.categoryId ?? ""} onChange={(e) => set("setting", { ...s, categoryId: e.target.value ? Number(e.target.value) : null })}>
-              <NativeSelectOption value="">{t("Tất cả danh mục")}</NativeSelectOption>
-              {categories.data?.map((c) => (
-                <NativeSelectOption key={c.id} value={c.id}>
-                  {c.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </Field>
-        </div>
+        <Field label={t("Số sản phẩm")} htmlFor="w-num">
+          <Input id="w-num" type="number" min={1} max={48} value={s.numberOfProducts ?? 8} onChange={(e) => set("setting", { ...s, numberOfProducts: Number(e.target.value) })} />
+        </Field>
+        <Field label={t("Sắp xếp theo")} htmlFor="w-order">
+          <NativeSelect className="w-full" id="w-order" value={s.orderBy ?? "Newest"} onChange={(e) => set("setting", { ...s, orderBy: e.target.value })}>
+            {(orderBys.data ?? [{ id: "Newest", name: "Newest" }]).map((o) => (
+              <NativeSelectOption key={o.id} value={o.id}>
+                {{ Newest: t("Mới nhất"), BestSelling: t("Bán chạy"), Discount: t("Đang giảm giá") }[o.id] ?? o.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field label={t("Chỉ trong danh mục")} htmlFor="w-cat">
+          <NativeSelect className="w-full" id="w-cat" value={s.categoryId ?? ""} onChange={(e) => set("setting", { ...s, categoryId: e.target.value ? Number(e.target.value) : null })}>
+            <NativeSelectOption value="">{t("Tất cả danh mục")}</NativeSelectOption>
+            {categories.data?.map((c) => (
+              <NativeSelectOption key={c.id} value={c.id}>
+                {c.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
         <SwitchField id="w-featured" label={t("Chỉ sản phẩm nổi bật")} checked={!!s.featuredOnly} onCheckedChange={(v) => set("setting", { ...s, featuredOnly: v })} />
       </Section>
     )
@@ -756,7 +754,7 @@ export function WidgetFormPage() {
         )
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">{body}</div>
         <Section title={t("Hiển thị")} className="content-start">
           <Field label={t("Tên khối")} htmlFor="w-name" required error={errors.name} hint={t("Hiện làm tiêu đề với khối sản phẩm và danh mục.")}>
@@ -984,15 +982,13 @@ export function MenuFormPage() {
       submitting={save.isPending}
       submitLabel={t("Lưu menu")}
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section title="Menu">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t("Tên menu")} htmlFor="m-name">
-                <Input id="m-name" value={menu.name} onChange={(e) => setMenu({ ...menu, name: e.target.value })} />
-              </Field>
-              <SwitchField id="m-pub" label={t("Hiện trên cửa hàng")} checked={menu.isPublished} onCheckedChange={(v) => setMenu({ ...menu, isPublished: v })} />
-            </div>
+            <Field label={t("Tên menu")} htmlFor="m-name">
+              <Input id="m-name" value={menu.name} onChange={(e) => setMenu({ ...menu, name: e.target.value })} />
+            </Field>
+            <SwitchField id="m-pub" label={t("Hiện trên cửa hàng")} checked={menu.isPublished} onCheckedChange={(v) => setMenu({ ...menu, isPublished: v })} />
           </Section>
           <Section title={t("Các mục")}>
             {menu.items.length ? (
@@ -1229,7 +1225,7 @@ export function NewsFormPage() {
         )
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section title={t("Bài viết")}>
             <Field label={t("Tiêu đề")} htmlFor="n-name" required error={errors.name}>
