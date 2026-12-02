@@ -14,7 +14,7 @@ using VibeCommerce.Module.Core.Data;
 namespace VibeCommerce.Module.Localization.BackOffice.Controllers
 {
     /// <summary>
-    /// Translations of content fields (Localization_LocalizedContentProperty) for the entity types listed in
+    /// Translations of content fields (localization_localized_content_properties) for the entity types listed in
     /// <see cref="Types"/>. The storefront reads them through IContentLocalizationService; entity values are the
     /// default-language originals. Product, category, page and contact-area translations have their own endpoints.
     /// </summary>

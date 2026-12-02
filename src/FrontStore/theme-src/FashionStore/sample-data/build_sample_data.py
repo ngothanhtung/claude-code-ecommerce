@@ -176,16 +176,16 @@ DIALECTS = {
 }
 
 DELETE_ORDER = [
-    "Inventory_ProductBackInStockSubscription", "Cms_MenuItem", "Core_Entity", "ShoppingCart_CartItem",
-    "Checkouts_CheckoutItem", "Checkouts_Checkout", "WishList_WishListItem", "WishList_WishList",
-    "Payments_Payment", "Shipments_ShipmentItem", "Shipments_Shipment", "Pricing_CartRuleUsage",
-    "Pricing_CartRule", "Orders_OrderHistory", "Orders_OrderItem", "Orders_Order", "Inventory_StockHistory",
-    "Inventory_Stock", "ProductComparison_ComparingProduct", "Catalog_ProductAttributeValue",
-    "Catalog_ProductOptionCombination", "Catalog_ProductOptionValue", "Catalog_ProductAttribute",
-    "Catalog_ProductAttributeGroup", "Catalog_ProductMedia", "Catalog_ProductCategory", "Catalog_ProductLink",
-    "Catalog_ProductPriceHistory", "Catalog_Product", "Catalog_Category", "News_NewsItem", "Core_Media",
-    "Catalog_Brand", "Catalog_ProductTemplateProductAttribute", "Catalog_ProductTemplate", "Cms_Page",
-    "Core_WidgetInstance", "Reviews_Reply", "Reviews_Review",
+    "inventory_product_back_in_stock_subscriptions", "cms_menu_items", "core_entities", "shopping_cart_cart_items",
+    "checkouts_checkout_items", "checkouts_checkouts", "wish_list_wish_list_items", "wish_list_wish_lists",
+    "payments_payments", "shipments_shipment_items", "shipments_shipments", "pricing_cart_rule_usages",
+    "pricing_cart_rules", "orders_order_histories", "orders_order_items", "orders_orders", "inventory_stock_histories",
+    "inventory_stocks", "product_comparison_comparing_products", "catalog_product_attribute_values",
+    "catalog_product_option_combinations", "catalog_product_option_values", "catalog_product_attributes",
+    "catalog_product_attribute_groups", "catalog_product_media", "catalog_product_categories", "catalog_product_links",
+    "catalog_product_price_histories", "catalog_products", "catalog_categories", "news_news_items", "core_media",
+    "catalog_brands", "catalog_product_template_product_attributes", "catalog_product_templates", "cms_pages",
+    "core_widget_instances", "reviews_replies", "reviews_reviews",
 ]
 
 
@@ -239,7 +239,7 @@ def build_rows():
     media_ids = {}
     for i, key in enumerate(sorted(CREDITS), start=1):
         media_ids[key] = i
-        add("Core_Media", ["Id", "Caption", "FileSize", "FileName", "MediaType"], [i, None, 0, key, 1])  # 1 = MediaType.Image
+        add("core_media", ["Id", "Caption", "FileSize", "FileName", "MediaType"], [i, None, 0, key, 1])  # 1 = MediaType.Image
 
     def media(key):
         return media_ids[f"fashionstore-{key}.jpg"]
@@ -247,19 +247,19 @@ def build_rows():
     entity_id = 0
     entity_for_category = {}
     for cid, name, slug, parent, order in CATEGORIES:
-        add("Catalog_Category",
+        add("catalog_categories",
             ["Id", "Name", "Slug", "MetaTitle", "MetaKeywords", "MetaDescription", "Description", "DisplayOrder",
              "IsPublished", "IncludeInMenu", "IsDeleted", "ParentId", "ThumbnailImageId"],
             [cid, name, slug, None, None, None, None, order, Bool(True), Bool(True), Bool(False), parent, None])
         entity_id += 1
         entity_for_category[cid] = entity_id
-        add("Core_Entity", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, cid, "Category"])
+        add("core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, cid, "Category"])
 
     for bid, name, slug in BRANDS:
-        add("Catalog_Brand", ["Id", "Name", "Slug", "Description", "IsPublished", "IsDeleted"],
+        add("catalog_brands", ["Id", "Name", "Slug", "Description", "IsPublished", "IsDeleted"],
             [bid, name, slug, None, Bool(True), Bool(False)])
         entity_id += 1
-        add("Core_Entity", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, bid, "Brand"])
+        add("core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, bid, "Brand"])
 
     review_stats = {}
     for pid, rating, *_ in REVIEWS:
@@ -287,15 +287,15 @@ def build_rows():
                 normalized, order, None, thumb, count, rating, brand, TAX_CLASS_ID]
 
     def stock_rows(pid, qty):
-        add("Catalog_ProductPriceHistory",
+        add("catalog_product_price_histories",
             ["Id", "ProductId", "CreatedById", "CreatedOn", "Price", "OldPrice", "SpecialPrice", "SpecialPriceStart",
              "SpecialPriceEnd"],
             [pid, pid, ADMIN_ID, Ts(), Money(PRICE[pid][0]), Money(PRICE[pid][1]) if PRICE[pid][1] else None,
              None, None, None])
         if qty:
-            add("Inventory_Stock", ["Id", "ProductId", "WarehouseId", "Quantity", "ReservedQuantity"],
+            add("inventory_stocks", ["Id", "ProductId", "WarehouseId", "Quantity", "ReservedQuantity"],
                 [pid, pid, WAREHOUSE_ID, qty, 0])
-            add("Inventory_StockHistory",
+            add("inventory_stock_histories",
                 ["Id", "ProductId", "WarehouseId", "CreatedOn", "CreatedById", "AdjustedQuantity", "Note"],
                 [pid, pid, WAREHOUSE_ID, Ts(), ADMIN_ID, qty, "Nhập kho dữ liệu mẫu"])
 
@@ -308,36 +308,36 @@ def build_rows():
         short_html, desc_html = f"<p>{short}</p>", f"<p>{desc}</p>"
         PRICE[pid] = (price, old)
         # Parents with sizes carry no stock themselves; each size (child product) has its own.
-        add("Catalog_Product", product_cols, product_row(
+        add("catalog_products", product_cols, product_row(
             pid, name, slug, short_html, desc_html, spec, price, old, bool(sizes), True, featured,
             0 if sizes else 60, f"FS-{pid:03d}", None if sizes else name.upper(), pid, media(img), count, rating,
             brand, Ts()))
         entity_id += 1
-        add("Core_Entity", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, pid, "Product"])
+        add("core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, pid, "Product"])
         for cid in cats:
             pc_id += 1
-            add("Catalog_ProductCategory", ["Id", "IsFeaturedProduct", "DisplayOrder", "CategoryId", "ProductId"],
+            add("catalog_product_categories", ["Id", "IsFeaturedProduct", "DisplayOrder", "CategoryId", "ProductId"],
                 [pc_id, Bool(featured), 0, cid, pid])
-        add("Catalog_ProductMedia", ["Id", "ProductId", "MediaId", "DisplayOrder"], [pid, pid, media(img), 0])
+        add("catalog_product_media", ["Id", "ProductId", "MediaId", "DisplayOrder"], [pid, pid, media(img), 0])
         stock_rows(pid, 0 if sizes else 60)
 
         if not sizes:
             continue
         option_value_id += 1
         values = [{"Key": s, "Display": s} for s in sizes]
-        add("Catalog_ProductOptionValue", ["Id", "OptionId", "ProductId", "Value", "DisplayType", "SortIndex"],
+        add("catalog_product_option_values", ["Id", "OptionId", "ProductId", "Value", "DisplayType", "SortIndex"],
             [option_value_id, SIZE_OPTION_ID, pid, Raw("@@JSON@@" + json_literal(values)), "text", 0])
         for size in sizes:
             child_id += 1
             PRICE[child_id] = (price, old)
-            add("Catalog_Product", product_cols, product_row(
+            add("catalog_products", product_cols, product_row(
                 child_id, f"{name} {size}", f"{slug}-{size.lower()}", short_html, desc_html, None, price, old,
                 False, False, False, 25, f"FS-{pid:03d}-{size}", size, 0, media(img), 0, None, None, Ts()))
             combo_id += 1
-            add("Catalog_ProductOptionCombination", ["Id", "ProductId", "OptionId", "Value", "SortIndex"],
+            add("catalog_product_option_combinations", ["Id", "ProductId", "OptionId", "Value", "SortIndex"],
                 [combo_id, child_id, SIZE_OPTION_ID, size, 0])
             link_id += 1
-            add("Catalog_ProductLink", ["Id", "ProductId", "LinkedProductId", "LinkType"], [link_id, pid, child_id, 1])  # 1 = Super (variation)
+            add("catalog_product_links", ["Id", "ProductId", "LinkedProductId", "LinkType"], [link_id, pid, child_id, 1])  # 1 = Super (variation)
             stock_rows(child_id, 25)
 
     # Related products ("Phối cùng"): each product links to the next one in the same last category.
@@ -348,40 +348,40 @@ def build_rows():
         for a, b in zip(ids, ids[1:] + ids[:1]):
             if a != b:
                 link_id += 1
-                add("Catalog_ProductLink", ["Id", "ProductId", "LinkedProductId", "LinkType"], [link_id, a, b, 2])  # 2 = Related (1 = Super/variation)
+                add("catalog_product_links", ["Id", "ProductId", "LinkedProductId", "LinkType"], [link_id, a, b, 2])  # 2 = Related (1 = Super/variation)
 
     page_entity = {}
     for pid, name, slug, body in PAGES:
-        add("Cms_Page",
+        add("cms_pages",
             ["Id", "Name", "Slug", "MetaTitle", "MetaKeywords", "MetaDescription", "IsPublished", "PublishedOn",
              "IsDeleted", "CreatedById", "CreatedOn", "LatestUpdatedOn", "LatestUpdatedById", "Body"],
             [pid, name, slug, None, None, None, Bool(True), None, Bool(False), ADMIN_ID, Ts(), Ts(), ADMIN_ID, body])
         entity_id += 1
         page_entity[pid] = entity_id
-        add("Core_Entity", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, pid, "Page"])
+        add("core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, pid, "Page"])
 
     menu_cols = ["Id", "ParentId", "MenuId", "EntityId", "CustomLink", "Name", "DisplayOrder"]
     menu_id = 0
     for order, (cid, name, _slug, parent, _o) in enumerate(c for c in CATEGORIES if c[3] is None):
         menu_id += 1
-        add("Cms_MenuItem", menu_cols, [menu_id, None, 2, entity_for_category[cid], None, name, order])
+        add("cms_menu_items", menu_cols, [menu_id, None, 2, entity_for_category[cid], None, name, order])
     for order, (pid, name, _slug, _body) in enumerate(PAGES):
         menu_id += 1
-        add("Cms_MenuItem", menu_cols, [menu_id, None, 1, page_entity[pid], None, name, order])
+        add("cms_menu_items", menu_cols, [menu_id, None, 1, page_entity[pid], None, name, order])
 
     widget_cols = ["Id", "Name", "CreatedOn", "LatestUpdatedOn", "PublishStart", "PublishEnd", "WidgetId",
                    "WidgetZoneId", "DisplayOrder", "Data", "HtmlData"]
     slides = [{"Image": f"fashionstore-{img}.jpg", "ImageUrl": None, "Caption": cap, "SubCaption": sub,
                "LinkText": link, "TargetUrl": url} for img, cap, sub, link, url in CAROUSEL]
-    add("Core_WidgetInstance", widget_cols,
+    add("core_widget_instances", widget_cols,
         [1, "Bộ sưu tập trang chủ", Ts(), Ts(), Ts(), None, "CarouselWidget", 1, 0, Raw("@@JSON@@" + json_literal(slides)), None])
     for order, (wid, name, cat, number, order_by) in enumerate(PRODUCT_WIDGETS):
         data = {"NumberOfProducts": number, "CategoryId": cat, "OrderBy": order_by, "FeaturedOnly": False}
-        add("Core_WidgetInstance", widget_cols,
+        add("core_widget_instances", widget_cols,
             [wid, name, Ts(), Ts(), Ts(), None, "ProductWidget", 2, order, Raw("@@JSON@@" + json_literal(data)), None])
 
     for rid, (pid, rating, title, comment, reviewer) in enumerate(REVIEWS, start=1):
-        add("Reviews_Review",
+        add("reviews_reviews",
             ["Id", "UserId", "Title", "Comment", "Rating", "ReviewerName", "Status", "CreatedOn", "EntityTypeId",
              "EntityId"],
             [rid, ADMIN_ID, title, comment, rating, reviewer, 5, Ts(), "Product", pid])
@@ -390,10 +390,10 @@ def build_rows():
 
 
 INSERT_ORDER = [
-    "Core_Media", "Catalog_Category", "Catalog_Brand", "Core_Entity", "Catalog_Product", "Catalog_ProductCategory",
-    "Catalog_ProductMedia", "Catalog_ProductOptionValue", "Catalog_ProductOptionCombination", "Catalog_ProductLink",
-    "Catalog_ProductPriceHistory", "Inventory_Stock",
-    "Inventory_StockHistory", "Cms_Page", "Cms_MenuItem", "Core_WidgetInstance", "Reviews_Review",
+    "core_media", "catalog_categories", "catalog_brands", "core_entities", "catalog_products", "catalog_product_categories",
+    "catalog_product_media", "catalog_product_option_values", "catalog_product_option_combinations", "catalog_product_links",
+    "catalog_product_price_histories", "inventory_stocks",
+    "inventory_stock_histories", "cms_pages", "cms_menu_items", "core_widget_instances", "reviews_reviews",
 ]
 
 
@@ -403,7 +403,7 @@ def emit(name, rows):
     out = []
 
     for t in DELETE_ORDER:
-        if t == "Catalog_Category":
+        if t == "catalog_categories":
             # Detach children first (self-referencing foreign key).
             out.append(f"UPDATE {table(t)} SET {q('ParentId')} = NULL;")
         out.append(f"DELETE FROM {table(t)};")
@@ -423,11 +423,12 @@ def emit(name, rows):
             lines.append(stmt + ";")
         out.extend(lines)
         # Rows are inserted with explicit ids: move the identity sequence past them.
-        out.append(f"SELECT pg_catalog.setval('\"{t}_Id_seq\"', {max(v[0] for v in values)}, true);")
+        sequence = f"pg_get_serial_sequence('{table(t)}', 'Id')"
+        out.append(f"SELECT pg_catalog.setval({sequence}, {max(v[0] for v in values)}, true);")
 
     # Prices are in VND.
     for key, value in (("Global.CurrencyCulture", "vi-VN"), ("Global.CurrencyDecimalPlace", "0")):
-        stmt = f"UPDATE {table('Core_AppSetting')} SET {q('Value')} = {d['nstr']}'{value}' WHERE {q('Id')} = {d['nstr']}'{key}'"
+        stmt = f"UPDATE {table('core_app_settings')} SET {q('Value')} = {d['nstr']}'{value}' WHERE {q('Id')} = {d['nstr']}'{key}'"
         out.append(stmt + ";")
 
     return "\n".join(out) + "\n"

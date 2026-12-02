@@ -13,7 +13,7 @@ using VibeCommerce.Infrastructure.Localization;
 namespace VibeCommerce.Hosting
 {
     /// <summary>
-    /// The languages a host serves: enabled rows of Localization_Culture and the default language (setting
+    /// The languages a host serves: enabled rows of localization_cultures and the default language (setting
     /// Global.DefaultCultureUI). Loaded at startup and again when languages or settings change
     /// (<see cref="ChangeNotificationListener"/>), so the back-office "Ngôn ngữ" page applies without a restart.
     /// </summary>

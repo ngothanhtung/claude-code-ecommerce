@@ -8,7 +8,7 @@ namespace VibeCommerce.Module.Shipping.Data
     {
         public void Build(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<ShippingProvider>().ToTable("Shipping_ShippingProvider");
+            modelBuilder.Entity<ShippingProvider>().ToTable("shipping_shipping_providers");
         }
     }
 }

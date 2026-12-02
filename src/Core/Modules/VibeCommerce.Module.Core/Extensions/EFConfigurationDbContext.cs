@@ -13,7 +13,7 @@ namespace VibeCommerce.Module.Core.Extensions
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<AppSetting>().ToTable("Core_AppSetting");
+            modelBuilder.Entity<AppSetting>().ToTable("core_app_settings");
         }
     }
 }

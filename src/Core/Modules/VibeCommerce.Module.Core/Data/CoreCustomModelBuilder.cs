@@ -9,24 +9,24 @@ namespace VibeCommerce.Module.Core.Data
     {
         public void Build(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<AppSetting>().ToTable("Core_AppSetting");
+            modelBuilder.Entity<AppSetting>().ToTable("core_app_settings");
 
             modelBuilder.Entity<User>()
-                .ToTable("Core_User");
+                .ToTable("core_users");
 
             modelBuilder.Entity<Role>()
-                .ToTable("Core_Role");
+                .ToTable("core_roles");
 
             modelBuilder.Entity<IdentityUserClaim<long>>(b =>
             {
                 b.HasKey(uc => uc.Id);
-                b.ToTable("Core_UserClaim");
+                b.ToTable("core_user_claims");
             });
 
             modelBuilder.Entity<IdentityRoleClaim<long>>(b =>
             {
                 b.HasKey(rc => rc.Id);
-                b.ToTable("Core_RoleClaim");
+                b.ToTable("core_role_claims");
             });
 
             modelBuilder.Entity<UserRole>(b =>
@@ -34,17 +34,17 @@ namespace VibeCommerce.Module.Core.Data
                 b.HasKey(ur => new { ur.UserId, ur.RoleId });
                 b.HasOne(ur => ur.Role).WithMany(x => x.Users).HasForeignKey(r => r.RoleId);
                 b.HasOne(ur => ur.User).WithMany(x => x.Roles).HasForeignKey(u => u.UserId);
-                b.ToTable("Core_UserRole");
+                b.ToTable("core_user_roles");
             });
 
             modelBuilder.Entity<IdentityUserLogin<long>>(b =>
             {
-                b.ToTable("Core_UserLogin");
+                b.ToTable("core_user_logins");
             });
 
             modelBuilder.Entity<IdentityUserToken<long>>(b =>
             {
-                b.ToTable("Core_UserToken");
+                b.ToTable("core_user_tokens");
             });
 
             // ASP.NET Core Identity 10+ adds a passkey store (IdentityUserPasskey + IdentityPasskeyData).
@@ -101,7 +101,7 @@ namespace VibeCommerce.Module.Core.Data
                 b.HasKey(ur => new { ur.UserId, ur.CustomerGroupId });
                 b.HasOne(ur => ur.User).WithMany(r => r.CustomerGroups).HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
                 b.HasOne(ur => ur.CustomerGroup).WithMany(u => u.Users).HasForeignKey(u => u.CustomerGroupId).OnDelete(DeleteBehavior.Cascade);
-                b.ToTable("Core_CustomerGroupUser");
+                b.ToTable("core_customer_group_users");
             });
 
             CoreSeedData.SeedData(modelBuilder);

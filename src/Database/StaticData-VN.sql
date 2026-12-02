@@ -1,6 +1,6 @@
 -- PostgreSQL. Run with: psql -d <database> -f <this file>
--- (upstream script deleted from "Core_StateOrProvince" WHERE "Id" != 1 here)
-INSERT INTO "Core_StateOrProvince" ("Id", "CountryId", "Name", "Type") VALUES
+-- (upstream script deleted from "core_state_or_provinces" WHERE "Id" != 1 here)
+INSERT INTO "core_state_or_provinces" ("Id", "CountryId", "Name", "Type") VALUES
 (2, 'VN', 'Hà Giang', 'Tỉnh'),
 (4, 'VN', 'Cao Bằng', 'Tỉnh'),
 (6, 'VN', 'Bắc Kạn', 'Tỉnh'),
@@ -64,8 +64,8 @@ INSERT INTO "Core_StateOrProvince" ("Id", "CountryId", "Name", "Type") VALUES
 (95, 'VN', 'Bạc Liêu', 'Tỉnh'),
 (96, 'VN', 'Cà Mau', 'Tỉnh')
 ON CONFLICT ("Id") DO UPDATE SET "CountryId" = EXCLUDED."CountryId", "Name" = EXCLUDED."Name", "Type" = EXCLUDED."Type";
--- (upstream script deleted from "Core_District" here)
-INSERT INTO "Core_District" ("Id", "Name", "Type", "Location", "StateOrProvinceId") VALUES
+-- (upstream script deleted from "core_districts" here)
+INSERT INTO "core_districts" ("Id", "Name", "Type", "Location", "StateOrProvinceId") VALUES
 (1, 'Ba Đình', 'Quận', '21 02 08N, 105 49 38E', '79'),
 (2, 'Hoàn Kiếm', 'Quận', '21 01 53N, 105 51 09E', '79'),
 (3, 'Tây Hồ', 'Quận', '21 04 10N, 105 49 07E', '79'),
@@ -764,1140 +764,1140 @@ INSERT INTO "Core_District" ("Id", "Name", "Type", "Location", "StateOrProvinceI
 (972, 'Phú Tân', 'Huyện', '8 52 47N, 104 53 35E', '96'),
 (973, 'Ngọc Hiển', 'Huyện', '8 40 47N, 104 57 58E', '96')
 ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name", "Type" = EXCLUDED."Type", "Location" = EXCLUDED."Location", "StateOrProvinceId" = EXCLUDED."StateOrProvinceId";
-INSERT INTO "ShippingTableRate_PriceAndDestination" ("Id", "CountryId", "MinOrderSubtotal", "ShippingPrice", "StateOrProvinceId") VALUES
+INSERT INTO "shipping_table_rate_price_and_destinations" ("Id", "CountryId", "MinOrderSubtotal", "ShippingPrice", "StateOrProvinceId") VALUES
 (1, 'VN', CAST(0.00 AS Decimal(18, 2)), CAST(7.00 AS Decimal(18, 2)), 92)
 ON CONFLICT ("Id") DO UPDATE SET "CountryId" = EXCLUDED."CountryId", "MinOrderSubtotal" = EXCLUDED."MinOrderSubtotal", "ShippingPrice" = EXCLUDED."ShippingPrice", "StateOrProvinceId" = EXCLUDED."StateOrProvinceId";
-INSERT INTO "ShippingTableRate_PriceAndDestination" ("Id", "CountryId", "MinOrderSubtotal", "ShippingPrice", "StateOrProvinceId") VALUES
+INSERT INTO "shipping_table_rate_price_and_destinations" ("Id", "CountryId", "MinOrderSubtotal", "ShippingPrice", "StateOrProvinceId") VALUES
 (2, 'VN', CAST(100.00 AS Decimal(18, 2)), CAST(3.00 AS Decimal(18, 2)), 92)
 ON CONFLICT ("Id") DO UPDATE SET "CountryId" = EXCLUDED."CountryId", "MinOrderSubtotal" = EXCLUDED."MinOrderSubtotal", "ShippingPrice" = EXCLUDED."ShippingPrice", "StateOrProvinceId" = EXCLUDED."StateOrProvinceId";
-INSERT INTO "Localization_Culture" ("Id", "Name") VALUES
+INSERT INTO "localization_cultures" ("Id", "Name") VALUES
 ('vi-VN', 'Tiếng Việt')
 ON CONFLICT ("Id") DO UPDATE SET "Name" = EXCLUDED."Name";
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Register', 'Đăng ký')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Hello {0}!', 'Chào {0}!')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Log in', 'Đăng nhập')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Log off', 'Đăng xuất')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'The Email field is required.', 'Địa chỉ email cần phải có ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Email', 'Địa chỉ email')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'User List', 'Danh sách người dùng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Remember me?', 'Ghi nhớ?')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Password', 'Mật khẩu')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Use a local account to log in.', 'Sử dụng tài khoản của bạn để đăng nhập')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Register as a new user?', 'Đăng ký người dùng mới')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Forgot your password?', 'Quên mật khẩu')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Use another service to log in.', 'Đăng nhập bằng các tài khoản khác')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Full name', 'Họ và tên')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Confirm password', 'Xác nhận mật khẩu')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create a new account.', 'Tạo tài khoản mới.')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'All', 'Tất cả')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Home', 'Trang chủ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Add to cart', 'Thêm vào giỏ hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product detail', 'Mô tả sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product specification', 'Thông số kỹ thuật')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Rate this product', 'Đánh giá sản phẩm này')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Review comment', 'Mô tả đánh giá')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Review title', 'Tiêu đề đánh giá')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Posted by', 'Đánh giá bởi')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Submit review', 'Gửi đánh giá')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'You have', 'Bạn có')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'products in your cart', 'sản phẩm trong giỏ hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Continue shopping', 'Tiếp tục mua sắm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'View cart', 'Xem giỏ hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'The product has been added to your cart', 'Sản phẩm đã được thêm vào giỏ hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Cart subtotal', 'Thành tiền')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Shopping Cart', 'Giỏ hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product', 'Sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Price', 'Giá')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Quantity', 'Số lượng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'There are no items in this cart.', 'Chưa có sản phẩm nào trong giỏ hàng của bạn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Go to shopping', 'Đi mua sắm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Order summary', 'Tóm lược đơn hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Subtotal', 'Thành tiền')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Process to Checkout', 'Tiến hành thanh toán')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Shipping address', 'Địa chỉ giao hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Add another address', 'Thêm địa chỉ mới')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Contact name', 'Tên người liên hệ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Address', 'Địa chỉ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'State or Province', 'Thành phố / Tỉnh')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'District', 'Quận / Huyện')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Phone', 'Số điện thoại')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Order', 'Đặt hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'products', 'sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'reviews', 'nhận xét')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Add Review', 'Viết nhận xét')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Customer reviews', 'Nhận xét của khách hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Your review will be shown within the next 24h.', 'Nhận xét của bạn sẽ được hiển thị trong vòng 24 tiếng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Thank you {0} for your review', 'Cảm ơn {0} đã gửi nhận xét')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Rating average', 'Đánh giá trung bình')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'stars', 'sao')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Filter by', 'Tìm theo')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Category', 'Danh mục')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Brand', 'Nhãn hiệu')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Sort by:', 'Sắp xếp theo:')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'results', 'kết quả')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'View options', 'Xem các tùy chọn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Associate your {0} account.', 'Liên kết với tài khoản {0} của bạn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Users', 'Người dùng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Vendors', 'Người bán')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Reviews', 'Đánh giá')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Products', 'Sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Categories', 'Danh mục')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Brands', 'Nhãn hiệu')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Options', 'Tùy chọn sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Attribute', 'Thuộc tính sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Attribute Groups', 'Nhóm thuộc tính sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Templates', 'Mẫu sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Sales', 'Bán hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Orders', 'Đơn hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Content Management', 'Quán lý nội dung')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Pages', 'Trang')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Widgets', 'Widgets')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'System', 'Hệ thống')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Configuration', 'Cấu hình')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Translations', 'Translations')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Dashboard', 'Dashboard')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Incomplete orders', 'Đơn hàng chưa xong')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Pending reviews', 'Đánh giá đang chờ duyệt')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Most searched keywords', 'Từ khóa được tìm kiếm nhiều nhất')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Most viewed products', 'Sản phẩm được xem nhiều nhất')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'OrderId', 'Số đơn hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Order Status', 'Trạng thái đơn hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Customer', 'Khách hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Created On', 'Ngày tạo')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'SubTotal', 'Tổng tiền')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Actions', 'Hành động')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Site', 'Site')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Catalog', 'Quản lý sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Title', 'Tiêu đề')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Comment', 'Bình luận')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Status', 'Trạng thái')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Rating', 'Xếp hạng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Keyword', 'Từ khóa')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Count', 'Số lần')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create User', 'Tạo người dùng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'FullName', 'Họ và tên')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Roles', 'Roles')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit User', 'Chỉnh sửa user')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Manager of Vendor', 'Manager of Vendor')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Save', 'Lưu lại')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Cancel', 'Hủy')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Phone Number', 'Số điện thoại')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Vendor', 'Tạo người bán')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Is Active', 'Đang hoạt động')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Vendor', 'Chỉnh sửa người bán')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Managers', 'Quản lý')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Description', 'Mô tả')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Pending', 'Đang chờ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Approved', 'Đã duyệt')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Not Approved', 'Không duyệt')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Approve', 'Duyệt')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Product', 'Tạo sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Has Options', 'Tùy chọn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Is Visible Individually', 'Hiển thị riêng lẻ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Is Featured', 'Nổi bậc')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Is Allowed To Order', 'Cho phép đặt hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Is Called For Pricing', 'Gọi để biết giá')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Stock Quantity', 'Số lượng trong kho')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Is Published', 'Công bố')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Yes', 'Có')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'No', 'Không')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Product', 'Chỉnh sửa sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Name', 'Tên sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Short Description', 'Mô tả ngắn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Specification', 'Thông số kỹ thuật')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Old Price', 'Giá cũ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Special Price', 'Giá đặc biệt')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Special Price Start', 'Bắt đầu giá đặc biệt')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Special Price End', 'Kết thúc giá đặc biệt')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Thumbnail', 'Hình đại diện')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Images', 'Hình sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Documents', 'Tài liệu kỹ thuật')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Out Of Stock', 'Hết hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Available Options', 'Tùy chọn khả dụng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Add Option', 'Thêm tùy chọn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Option Values', 'Giá trị của tùy chọn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Delete Option', 'Xóa tùy chọn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Generate Combinations', 'Tự động tạo tùy chọn sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Variations', 'Những tùy chọn sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Option Combinations', 'Sự kết hợp của những tùy chọn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Images', 'Hình ảnh')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Apply', 'Áp dụng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Available Attributes', 'Đặt tính khả dụng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Add Attribute', 'Thêm đặc tính')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Attributes', 'Đặc tính của sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Attribute Name', 'Tên đặc tính')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Value', 'Giá trị')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'General Information', 'Thông tin chung')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Category Mapping', 'Danh mục')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Related Products', 'Sản phẩm tương tự')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Manage Related Products', 'Quản lý sản phẩm tương tự')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Category', 'Tạo danh mục')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Category', 'Chỉnh sửa danh mục')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Brand', 'Tạo nhãn hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Brand', 'Chỉnh sửa nhãn hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Name', 'Tên')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Parent Category', 'Danh mục cha')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Group', 'Nhóm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Product Attribute', 'Tạo đặt tính sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Product Attribute', 'Chỉnh sửa đặt tính sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Product Attribute Group', 'Tạo nhóm đặt tính sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Product Attribute Group', 'Chỉnh sửa nhóm đặt tính sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Product Option', 'Tạo tùy chọn sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Product Option', 'Chỉnh sửa tùy chọn sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Product Display Widget', 'Create Product Display Widget')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Product Display Widget', 'Edit Product Display Widget')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Widget Name', 'Widget Name')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Widget Zone', 'Widget Zone')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Publish Start', 'Thời gian bắt đầu công bố')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Publish End', 'Thời gian kết thúc')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Number of Products', 'Số lượng sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Order By', 'Sắp xếp theo')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Product Template', 'Tạo mẫu sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Product Template', 'Chỉnh sửa mẫu sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Added Attributes', 'Những đặt tính đã thêm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Back', 'Quay về')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Order Detail', 'Chi tiết đơn hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Order Information', 'Thông tin đơn hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Change', 'Thay đổi')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Product Information', 'Thông tin sản phẩm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Shipping Information', 'Thông tin giao hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Application Settings', 'Application Settings')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Page', 'Tạo trang')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Page', 'Chỉnh sửa trang')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Body', 'Nội dung chính')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Account Dashboard', 'Quản lý tài khoản')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Account Information', 'Thông tin tài khoản')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit', 'Chỉnh sửa')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Security', 'Bảo mật')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create', 'Tạo mới')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'External Logins', 'Đăng nhập từ mạng xã hội')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Manage', 'Quản lý')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Default shipping address', 'Địa chỉ nhận hàng mặc định')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Manage address', 'Quản lý địa chỉ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'You don''t have any default address', 'Bạn chưa có địa chỉ mặc định nào')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Order History', 'Lịch sử mua hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Address Book', 'Sổ địa chỉ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Add Address', 'Thêm địa chỉ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Delete', 'Xóa')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Set as default shipping address', 'Chọn làm địa chỉ mặc định khi nhận hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Edit Address', 'Chỉnh sửa địa chỉ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Create Address', 'Tạo địa chỉ mới')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Your account', 'Tài khoản của bạn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Date', 'Ngày')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Customer Groups', 'Nhóm khách hàng')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Add to Compare', 'Thêm vào để so sánh')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Not available', 'Không có sẵn')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'You save', 'Bạn tiết kiệm')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Submit', 'Gửi đi')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'All Categories', 'Tất cả danh mục')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Search here...', 'Tìm kiếm ở đây...')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'The {0} field is required.', 'Trường {0} là bắt buộc.')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'The value {0} is not valid for {1}.', 'Giá trị {0} thì không hợp lệ cho {1}.')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'The value {0} is invalid.', 'Giá trị {0} thì không hợp lệ.')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'The supplied value is invalid for {0}.', 'Giá trị đã cung cấp không hợp lệ cho {0}.')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'Null value is invalid.', 'Giá trị trống thì không hợp lệ')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'A value is required.', 'Một giá trị là bắt buộc')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-INSERT INTO "Localization_Resource" ("CultureId", "Key", "Value")
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+INSERT INTO "localization_resources" ("CultureId", "Key", "Value")
 SELECT "CultureId", "Key", "Value" FROM (VALUES
 ('vi-VN', 'A value for the {0} property was not provided.', 'Giá trị cho {0} đã không được cung cấp.')
 ) AS v ("CultureId", "Key", "Value")
-WHERE NOT EXISTS (SELECT 1 FROM "Localization_Resource" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
-SELECT setval(pg_get_serial_sequence('"Core_District"', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "Core_District"));
-SELECT setval(pg_get_serial_sequence('"Core_StateOrProvince"', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "Core_StateOrProvince"));
-SELECT setval(pg_get_serial_sequence('"ShippingTableRate_PriceAndDestination"', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "ShippingTableRate_PriceAndDestination"));
+WHERE NOT EXISTS (SELECT 1 FROM "localization_resources" t WHERE t."CultureId" = v."CultureId" AND t."Key" = v."Key");
+SELECT setval(pg_get_serial_sequence('"core_districts"', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "core_districts"));
+SELECT setval(pg_get_serial_sequence('"core_state_or_provinces"', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "core_state_or_provinces"));
+SELECT setval(pg_get_serial_sequence('"shipping_table_rate_price_and_destinations"', 'Id'), (SELECT COALESCE(MAX("Id"), 1) FROM "shipping_table_rate_price_and_destinations"));

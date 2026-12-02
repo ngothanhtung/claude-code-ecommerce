@@ -8,7 +8,7 @@ namespace VibeCommerce.Module.Payments.Data
     {
         public void Build(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<PaymentProvider>().ToTable("Payments_PaymentProvider");
+            modelBuilder.Entity<PaymentProvider>().ToTable("payments_payment_providers");
         }
     }
 }

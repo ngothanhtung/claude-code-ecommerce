@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Humanizer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -89,8 +90,12 @@ namespace VibeCommerce.Module.Core.Data
                 if (entity.ClrType.Namespace != null)
                 {
                     var nameParts = entity.ClrType.Namespace.Split('.');
-                    var tableName = string.Concat(nameParts[2], "_", entity.ClrType.Name);
-                    modelBuilder.Entity(entity.Name).ToTable(tableName);
+                    var moduleName = nameParts[2].Underscore();
+                    var entityName = entity.ClrType.Name.Underscore();
+                    var lastWordStart = entityName.LastIndexOf('_') + 1;
+                    var pluralName = entityName[..lastWordStart]
+                        + entityName[lastWordStart..].Pluralize(inputIsKnownToBeSingular: false);
+                    modelBuilder.Entity(entity.Name).ToTable($"{moduleName}_{pluralName}");
                 }
             }
 

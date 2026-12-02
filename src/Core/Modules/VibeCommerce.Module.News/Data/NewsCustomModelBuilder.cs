@@ -14,7 +14,7 @@ namespace VibeCommerce.Module.News.Data
                 b.HasKey(ur => new { ur.CategoryId, ur.NewsItemId });
                 b.HasOne(ur => ur.Category).WithMany(r => r.NewsItems).HasForeignKey(r => r.CategoryId).OnDelete(DeleteBehavior.Cascade);
                 b.HasOne(ur => ur.NewsItem).WithMany(u => u.Categories).HasForeignKey(u => u.NewsItemId).OnDelete(DeleteBehavior.Cascade);
-                b.ToTable("News_NewsItemCategory");
+                b.ToTable("news_news_item_categories");
             });
 
             modelBuilder.Entity<AppSetting>().HasData(
