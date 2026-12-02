@@ -24,6 +24,16 @@ const queryClient = new QueryClient({
   }),
 })
 
+// Each build replaces the hashed page chunks; a tab opened before a rebuild/deploy then fails to load
+// the next page's chunk. Reload once to pick up the new index.html (guarded so it can't loop).
+window.addEventListener("vite:preloadError", (event) => {
+  const key = "vibe-chunk-reload"
+  if (sessionStorage.getItem(key) === location.pathname) return
+  sessionStorage.setItem(key, location.pathname)
+  event.preventDefault()
+  location.reload()
+})
+
 const router = createBrowserRouter(routes)
 
 createRoot(document.getElementById("root")!).render(

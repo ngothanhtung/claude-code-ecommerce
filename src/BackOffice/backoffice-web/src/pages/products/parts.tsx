@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState, type KeyboardEvent } from "reac
 import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { useMoney } from "@/lib/format"
+import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import {
   Combobox,
@@ -57,10 +58,9 @@ function keepOnEscape(reason: string, apply: () => void) {
   if (reason !== "escape-key") apply()
 }
 
-function ValueChips({ option, onChange }: { option: ProductOption; onChange: (values: OptionValue[]) => void }) {
+/** Option values as chips; type a value and press Enter to add it. Values are plain text (no color swatches). */
+function ValueChips({ id, option, onChange }: { id: string; option: ProductOption; onChange: (values: OptionValue[]) => void }) {
   const [draft, setDraft] = useState("")
-  const [color, setColor] = useState("#1f2937")
-  const isColor = option.displayType === "color"
 
   const add = () => {
     const key = draft.trim()
@@ -69,64 +69,70 @@ function ValueChips({ option, onChange }: { option: ProductOption; onChange: (va
       toast.error(t("“{0}” đã có trong {1}.", [key, option.name]))
       return
     }
-    onChange([...option.values, { key, display: isColor ? color : key }])
+    onChange([...option.values, { key, display: key }])
     setDraft("")
   }
 
   return (
-    <div className="grid gap-2">
-      <Combobox
-        multiple
-        items={option.values}
-        value={option.values}
-        onValueChange={(next: OptionValue[], details) => keepOnEscape(details.reason, () => onChange(next))}
-        inputValue={draft}
-        onInputValueChange={setDraft}
-        itemToStringLabel={(v: OptionValue) => v.key}
-        isItemEqualToValue={(x: OptionValue, y: OptionValue) => x.key === y.key}
-      >
-        <ComboboxChips className="w-full">
-          <ComboboxValue>
-            {(values: OptionValue[]) => (
-              <Fragment>
-                {values.map((v) => (
-                  <ComboboxChip key={v.key}>
-                    {isColor ? <span className="size-3 rounded-full border" style={{ background: v.display ?? undefined }} aria-hidden /> : null}
-                    {v.key}
-                  </ComboboxChip>
-                ))}
-                <ComboboxChipsInput
-                  aria-label={t("Thêm giá trị cho {0}", [option.name])}
-                  placeholder={isColor ? t("Tên màu, ví dụ Đen") : t("Ví dụ S, M, L")}
-                  onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      add()
-                    }
-                  }}
-                />
-              </Fragment>
-            )}
-          </ComboboxValue>
-        </ComboboxChips>
-      </Combobox>
-      <div className="flex flex-wrap gap-2">
-        {isColor ? <input type="color" aria-label={t("Mã màu")} value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-10 cursor-pointer rounded border bg-transparent" /> : null}
-        <Button type="button" variant="outline" size="sm" onClick={add}>
-          {t("Thêm")}
-        </Button>
-      </div>
-    </div>
+    <Combobox
+      multiple
+      items={option.values}
+      value={option.values}
+      onValueChange={(next: OptionValue[], details) => keepOnEscape(details.reason, () => onChange(next))}
+      inputValue={draft}
+      // A multiple combobox clears the typed text when its popup closes ("input-clear", e.g. clicking
+      // elsewhere); keep it so Enter can still add it.
+      onInputValueChange={(next, details) => {
+        if (details.reason !== "input-clear") setDraft(next)
+      }}
+      itemToStringLabel={(v: OptionValue) => v.key}
+      isItemEqualToValue={(x: OptionValue, y: OptionValue) => x.key === y.key}
+    >
+      <ComboboxChips className="w-full">
+        <ComboboxValue>
+          {(values: OptionValue[]) => (
+            <Fragment>
+              {values.map((v) => (
+                <ComboboxChip key={v.key}>{v.key}</ComboboxChip>
+              ))}
+              <ComboboxChipsInput
+                id={id}
+                placeholder={t("Gõ giá trị rồi nhấn Enter, ví dụ S, M, L")}
+                onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault()
+                    add()
+                  }
+                }}
+              />
+            </Fragment>
+          )}
+        </ComboboxValue>
+      </ComboboxChips>
+    </Combobox>
   )
 }
 
-function buildVariation(productName: string, base: { price: number; oldPrice: number | null }, combos: OptionCombination[]): ProductVariation {
+/** Variant SKU = the product's SKU + "-01", "-02", … (left empty while the product has no SKU). */
+function variantSku(baseSku: string | null, n: number) {
+  const base = baseSku?.trim()
+  return base ? `${base}-${String(n).padStart(2, "0")}` : null
+}
+
+/** Next free suffix number: after the highest "-NN" already used with this SKU, and never below the row count. */
+function nextSkuNumber(baseSku: string | null, variations: ProductVariation[]) {
+  const prefix = `${baseSku?.trim()}-`
+  const used = variations.map((v) => (v.sku?.startsWith(prefix) ? Number(v.sku.slice(prefix.length)) : Number.NaN)).filter(Number.isInteger)
+  return Math.max(variations.length, ...used) + 1
+}
+
+function buildVariation(productName: string, base: { sku: string | null; price: number; oldPrice: number | null }, combos: OptionCombination[]): ProductVariation {
   const values = combos.map((c) => c.value)
   return {
     id: 0,
     name: `${productName} ${values.join(" ")}`.trim(),
     normalizedName: values.join("-"),
-    sku: null,
+    sku: base.sku,
     gtin: null,
     price: base.price,
     oldPrice: base.oldPrice,
@@ -154,6 +160,7 @@ function VariationThumb({ variation, onPick }: { variation: ProductVariation; on
 
 export function VariationsEditor({
   productName,
+  baseSku,
   basePrice,
   baseOldPrice,
   options,
@@ -161,6 +168,7 @@ export function VariationsEditor({
   onChange,
 }: {
   productName: string
+  baseSku: string | null
   basePrice: number
   baseOldPrice: number | null
   options: ProductOption[]
@@ -196,7 +204,7 @@ export function VariationsEditor({
     const out: ProductVariation[] = []
     const walk = (index: number, acc: OptionCombination[]) => {
       if (index === options.length) {
-        out.push(buildVariation(productName, { price: basePrice, oldPrice: baseOldPrice }, acc))
+        out.push(buildVariation(productName, { sku: variantSku(baseSku, out.length + 1), price: basePrice, oldPrice: baseOldPrice }, acc))
         return
       }
       for (const v of options[index].values) walk(index + 1, [...acc, { optionId: options[index].id, optionName: options[index].name, value: v.key, sortIndex: index }])
@@ -213,7 +221,7 @@ export function VariationsEditor({
     }
     const v = buildVariation(
       productName,
-      { price: basePrice, oldPrice: baseOldPrice },
+      { sku: variantSku(baseSku, nextSkuNumber(baseSku, variations)), price: basePrice, oldPrice: baseOldPrice },
       options.map((o, i) => ({ optionId: o.id, optionName: o.name, value: manual[o.name], sortIndex: i }))
     )
     if (variations.some((x) => x.normalizedName === v.normalizedName)) {
@@ -231,15 +239,18 @@ export function VariationsEditor({
       <div className="grid gap-3">
         {options.map((o) => (
           <div key={o.id} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto]">
-            <div className="grid content-start gap-1.5">
-              <span className="font-medium">{o.name}</span>
-              <NativeSelect className="w-full" aria-label={t("Kiểu hiển thị của {0}", [o.name])} value={o.displayType} onChange={(e) => updateOption(o.id, { displayType: e.target.value })}>
-                <NativeSelectOption value="text">{t("Chữ")}</NativeSelectOption>
-                <NativeSelectOption value="color">{t("Ô màu")}</NativeSelectOption>
-              </NativeSelect>
+            {/* Option name, on the same line as the "Giá trị" label. */}
+            <span className="text-sm leading-snug font-medium">{o.name}</span>
+            <div className="grid min-w-0 content-start gap-1.5">
+              <Label htmlFor={`option-values-${o.id}`}>{t("Giá trị")}</Label>
+              <ValueChips
+                id={`option-values-${o.id}`}
+                option={o}
+                // Text only: editing an older "color" option turns it into plain text values.
+                onChange={(values) => updateOption(o.id, { displayType: "text", values: values.map((v) => ({ ...v, display: v.key })) })}
+              />
             </div>
-            <ValueChips option={o} onChange={(values) => updateOption(o.id, { values })} />
-            <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={t("Bỏ tuỳ chọn {0}", [o.name])} onClick={() => removeOption(o.id)}>
+            <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive sm:mt-5.5" aria-label={t("Bỏ tuỳ chọn {0}", [o.name])} onClick={() => removeOption(o.id)}>
               <Trash2Icon />
             </Button>
           </div>
@@ -291,7 +302,12 @@ export function VariationsEditor({
                 <TableHeader>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
                     <TableHead className="w-12 px-3">{t("Ảnh")}</TableHead>
-                    <TableHead className="px-3">{t("Biến thể")}</TableHead>
+                    {/* One column per option (Color, Size, …), like the option rows above. */}
+                    {options.map((o) => (
+                      <TableHead key={o.id} className="px-3">
+                        {o.name}
+                      </TableHead>
+                    ))}
                     <TableHead className="px-3">SKU</TableHead>
                     <TableHead className="px-3">{t("Giá bán")}</TableHead>
                     <TableHead className="px-3">{t("Giá gốc")}</TableHead>
@@ -306,10 +322,12 @@ export function VariationsEditor({
                       <TableCell className="px-3 py-2">
                         <VariationThumb variation={v} onPick={(file) => updateVariation(index, { thumbnailImage: file })} />
                       </TableCell>
-                      <TableCell className="px-3 py-2">
-                        <div className="font-medium">{v.optionCombinations.map((c) => c.value).join(" / ")}</div>
-                        <div className="text-xs text-muted-foreground">{v.id ? `#${v.id}` : t("Mới")}</div>
-                      </TableCell>
+                      {options.map((o, i) => (
+                        <TableCell key={o.id} className="px-3 py-2">
+                          <div className="font-medium">{v.optionCombinations.find((c) => c.optionId === o.id)?.value ?? "—"}</div>
+                          {i === 0 ? <div className="text-xs text-muted-foreground">{v.id ? `#${v.id}` : t("Mới")}</div> : null}
+                        </TableCell>
+                      ))}
                       <TableCell className="px-3 py-2">
                         <Input className="w-32" aria-label={t("SKU của {0}", [v.name])} value={v.sku ?? ""} onChange={(e) => updateVariation(index, { sku: e.target.value || null })} />
                       </TableCell>

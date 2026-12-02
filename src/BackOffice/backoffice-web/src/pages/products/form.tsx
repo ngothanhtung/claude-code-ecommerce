@@ -371,6 +371,7 @@ export default function ProductFormPage() {
           >
             <VariationsEditor
               productName={form.name}
+              baseSku={form.sku}
               basePrice={form.price}
               baseOldPrice={form.oldPrice}
               options={form.options}
