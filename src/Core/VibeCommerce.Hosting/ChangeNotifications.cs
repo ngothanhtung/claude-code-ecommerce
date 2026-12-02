@@ -18,7 +18,7 @@ namespace VibeCommerce.Hosting
 {
     /// <summary>
     /// BackOfficeHost and FrontStoreWeb are separate processes with their own in-memory state
-    /// (configuration loaded from core_app_settings, cached UI strings and content translations).
+    /// (configuration loaded from t_vibecommerce_core_app_settings, cached UI strings and content translations).
     /// When a save touches that data, <see cref="ChangeNotificationInterceptor"/> sends a PostgreSQL
     /// NOTIFY and <see cref="ChangeNotificationListener"/> in every host reloads what is affected.
     /// </summary>

@@ -15,7 +15,7 @@ using VibeCommerce.Module.Core.Models;
 namespace VibeCommerce.Module.Localization.BackOffice.Controllers
 {
     /// <summary>
-    /// The store's languages (localization_cultures) and its default language (setting Global.DefaultCultureUI).
+    /// The store's languages (t_vibecommerce_localization_cultures) and its default language (setting Global.DefaultCultureUI).
     /// Saving notifies both hosts (pg_notify), which reload their languages without a restart.
     /// </summary>
     [Area("Localization")]

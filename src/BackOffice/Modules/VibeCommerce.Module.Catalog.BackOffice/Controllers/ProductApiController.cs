@@ -375,7 +375,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
             product.PriceHistories.Add(productPriceHistory);
 
             _productService.Create(product);
-            return CreatedAtAction(nameof(Get), new { id = product.Id }, null);
+            return CreatedAtAction(nameof(Get), new { id = product.Id }, new { id = product.Id });
         }
 
         [HttpPut("{id}")]

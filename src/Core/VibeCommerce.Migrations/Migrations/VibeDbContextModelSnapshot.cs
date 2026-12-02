@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202062612_PluralSnakeCaseTableNames";
+    public override string LastMigrationId => "20261202121039_RemoveVariantIdentifiers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -49,7 +49,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("RoleId");
 
-                b.ToTable("core_role_claims");
+                b.ToTable("t_vibecommerce_core_role_claims");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<long>", b =>
@@ -73,7 +73,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("core_user_claims");
+                b.ToTable("t_vibecommerce_core_user_claims");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<long>", b =>
@@ -94,7 +94,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("core_user_logins");
+                b.ToTable("t_vibecommerce_core_user_logins");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<long>", b =>
@@ -113,7 +113,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("UserId", "LoginProvider", "Name");
 
-                b.ToTable("core_user_tokens");
+                b.ToTable("t_vibecommerce_core_user_tokens");
             });
 
         modelBuilder.Entity("VibeCommerce.Infrastructure.Localization.Culture", b =>
@@ -131,7 +131,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("localization_cultures");
+                b.ToTable("t_vibecommerce_localization_cultures");
 
                 b.HasData(
                     new
@@ -179,7 +179,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CultureId");
 
-                b.ToTable("localization_localized_content_properties");
+                b.ToTable("t_vibecommerce_localization_localized_content_properties");
             });
 
         modelBuilder.Entity("VibeCommerce.Infrastructure.Localization.Resource", b =>
@@ -207,7 +207,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CultureId", "Key")
                     .IsUnique();
 
-                b.ToTable("localization_resources");
+                b.ToTable("t_vibecommerce_localization_resources");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.ActivityLog.Models.Activity", b =>
@@ -239,7 +239,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ActivityTypeId");
 
-                b.ToTable("activity_log_activities");
+                b.ToTable("t_vibecommerce_activity_log_activities");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.ActivityLog.Models.ActivityType", b =>
@@ -257,7 +257,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("activity_log_activity_types");
+                b.ToTable("t_vibecommerce_activity_log_activity_types");
 
                 b.HasData(
                     new
@@ -296,7 +296,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("catalog_brands");
+                b.ToTable("t_vibecommerce_catalog_brands");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.Category", b =>
@@ -355,7 +355,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ThumbnailImageId");
 
-                b.ToTable("catalog_categories");
+                b.ToTable("t_vibecommerce_catalog_categories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.Product", b =>
@@ -499,7 +499,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ThumbnailImageId");
 
-                b.ToTable("catalog_products");
+                b.ToTable("t_vibecommerce_catalog_products");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductAttribute", b =>
@@ -522,7 +522,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("GroupId");
 
-                b.ToTable("catalog_product_attributes");
+                b.ToTable("t_vibecommerce_catalog_product_attributes");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductAttributeGroup", b =>
@@ -540,7 +540,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("catalog_product_attribute_groups");
+                b.ToTable("t_vibecommerce_catalog_product_attribute_groups");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductAttributeValue", b =>
@@ -566,7 +566,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("catalog_product_attribute_values");
+                b.ToTable("t_vibecommerce_catalog_product_attribute_values");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductCategory", b =>
@@ -595,7 +595,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("catalog_product_categories");
+                b.ToTable("t_vibecommerce_catalog_product_categories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductLink", b =>
@@ -621,7 +621,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("catalog_product_links");
+                b.ToTable("t_vibecommerce_catalog_product_links");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductMedia", b =>
@@ -647,7 +647,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("catalog_product_media");
+                b.ToTable("t_vibecommerce_catalog_product_media");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductOption", b =>
@@ -665,7 +665,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("catalog_product_options");
+                b.ToTable("t_vibecommerce_catalog_product_options");
 
                 b.HasData(
                     new
@@ -707,7 +707,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("catalog_product_option_combinations");
+                b.ToTable("t_vibecommerce_catalog_product_option_combinations");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductOptionValue", b =>
@@ -741,7 +741,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("catalog_product_option_values");
+                b.ToTable("t_vibecommerce_catalog_product_option_values");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductPriceHistory", b =>
@@ -782,7 +782,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("catalog_product_price_histories");
+                b.ToTable("t_vibecommerce_catalog_product_price_histories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductTemplate", b =>
@@ -800,7 +800,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("catalog_product_templates");
+                b.ToTable("t_vibecommerce_catalog_product_templates");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Catalog.Models.ProductTemplateProductAttribute", b =>
@@ -815,7 +815,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductAttributeId");
 
-                b.ToTable("catalog_product_template_product_attributes");
+                b.ToTable("t_vibecommerce_catalog_product_template_product_attributes");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Checkouts.Models.Checkout", b =>
@@ -873,7 +873,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CustomerId");
 
-                b.ToTable("checkouts_checkouts");
+                b.ToTable("t_vibecommerce_checkouts_checkouts");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Checkouts.Models.CheckoutItem", b =>
@@ -902,7 +902,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("checkouts_checkout_items");
+                b.ToTable("t_vibecommerce_checkouts_checkout_items");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Cms.Models.Menu", b =>
@@ -926,7 +926,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("cms_menus");
+                b.ToTable("t_vibecommerce_cms_menus");
 
                 b.HasData(
                     new
@@ -981,7 +981,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ParentId");
 
-                b.ToTable("cms_menu_items");
+                b.ToTable("t_vibecommerce_cms_menu_items");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Cms.Models.Page", b =>
@@ -1043,7 +1043,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("LatestUpdatedById");
 
-                b.ToTable("cms_pages");
+                b.ToTable("t_vibecommerce_cms_pages");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Comments.Models.Comment", b =>
@@ -1086,7 +1086,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("comments_comments");
+                b.ToTable("t_vibecommerce_comments_comments");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Contacts.Models.Contact", b =>
@@ -1129,7 +1129,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ContactAreaId");
 
-                b.ToTable("contacts_contacts");
+                b.ToTable("t_vibecommerce_contacts_contacts");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Contacts.Models.ContactArea", b =>
@@ -1150,7 +1150,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("contacts_contact_areas");
+                b.ToTable("t_vibecommerce_contacts_contact_areas");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Address", b =>
@@ -1204,7 +1204,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("StateOrProvinceId");
 
-                b.ToTable("core_addresses");
+                b.ToTable("t_vibecommerce_core_addresses");
 
                 b.HasData(
                     new
@@ -1235,7 +1235,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("core_app_settings");
+                b.ToTable("t_vibecommerce_core_app_settings");
 
                 b.HasData(
                     new
@@ -1411,7 +1411,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("core_countries");
+                b.ToTable("t_vibecommerce_core_countries");
 
                 b.HasData(
                     new
@@ -1471,7 +1471,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Name")
                     .IsUnique();
 
-                b.ToTable("core_customer_groups");
+                b.ToTable("t_vibecommerce_core_customer_groups");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.CustomerGroupUser", b =>
@@ -1486,7 +1486,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CustomerGroupId");
 
-                b.ToTable("core_customer_group_users");
+                b.ToTable("t_vibecommerce_core_customer_group_users");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.District", b =>
@@ -1516,7 +1516,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("StateOrProvinceId");
 
-                b.ToTable("core_districts");
+                b.ToTable("t_vibecommerce_core_districts");
 
                 b.HasData(
                     new
@@ -1564,7 +1564,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("EntityTypeId");
 
-                b.ToTable("core_entities");
+                b.ToTable("t_vibecommerce_core_entities");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.EntityType", b =>
@@ -1589,7 +1589,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("core_entity_types");
+                b.ToTable("t_vibecommerce_core_entity_types");
 
                 b.HasData(
                     new
@@ -1674,7 +1674,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("core_media");
+                b.ToTable("t_vibecommerce_core_media");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Role", b =>
@@ -1703,7 +1703,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsUnique()
                     .HasDatabaseName("RoleNameIndex");
 
-                b.ToTable("core_roles");
+                b.ToTable("t_vibecommerce_core_roles");
 
                 b.HasData(
                     new
@@ -1765,7 +1765,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CountryId");
 
-                b.ToTable("core_state_or_provinces");
+                b.ToTable("t_vibecommerce_core_state_or_provinces");
 
                 b.HasData(
                     new
@@ -1891,7 +1891,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("VendorId");
 
-                b.ToTable("core_users");
+                b.ToTable("t_vibecommerce_core_users");
 
                 b.HasData(
                     new
@@ -1964,7 +1964,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("core_user_addresses");
+                b.ToTable("t_vibecommerce_core_user_addresses");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.UserRole", b =>
@@ -1979,7 +1979,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("RoleId");
 
-                b.ToTable("core_user_roles");
+                b.ToTable("t_vibecommerce_core_user_roles");
 
                 b.HasData(
                     new
@@ -2027,7 +2027,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("core_vendors");
+                b.ToTable("t_vibecommerce_core_vendors");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Widget", b =>
@@ -2060,7 +2060,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("core_widgets");
+                b.ToTable("t_vibecommerce_core_widgets");
 
                 b.HasData(
                     new
@@ -2181,7 +2181,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("WidgetZoneId");
 
-                b.ToTable("core_widget_instances");
+                b.ToTable("t_vibecommerce_core_widget_instances");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetZone", b =>
@@ -2202,7 +2202,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("core_widget_zones");
+                b.ToTable("t_vibecommerce_core_widget_zones");
 
                 b.HasData(
                     new
@@ -2238,7 +2238,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("inventory_product_back_in_stock_subscriptions");
+                b.ToTable("t_vibecommerce_inventory_product_back_in_stock_subscriptions");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.Stock", b =>
@@ -2267,7 +2267,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("WarehouseId");
 
-                b.ToTable("inventory_stocks");
+                b.ToTable("t_vibecommerce_inventory_stocks");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockHistory", b =>
@@ -2305,7 +2305,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("WarehouseId");
 
-                b.ToTable("inventory_stock_histories");
+                b.ToTable("t_vibecommerce_inventory_stock_histories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.Warehouse", b =>
@@ -2333,7 +2333,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("VendorId");
 
-                b.ToTable("inventory_warehouses");
+                b.ToTable("t_vibecommerce_inventory_warehouses");
 
                 b.HasData(
                     new
@@ -2387,7 +2387,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("news_news_categories");
+                b.ToTable("t_vibecommerce_news_news_categories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.News.Models.NewsItem", b =>
@@ -2458,7 +2458,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ThumbnailImageId");
 
-                b.ToTable("news_news_items");
+                b.ToTable("t_vibecommerce_news_news_items");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.News.Models.NewsItemCategory", b =>
@@ -2473,7 +2473,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("NewsItemId");
 
-                b.ToTable("news_news_item_categories");
+                b.ToTable("t_vibecommerce_news_news_item_categories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Orders.Models.Order", b =>
@@ -2572,7 +2572,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ShippingAddressId");
 
-                b.ToTable("orders_orders");
+                b.ToTable("t_vibecommerce_orders_orders");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Orders.Models.OrderAddress", b =>
@@ -2625,7 +2625,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("StateOrProvinceId");
 
-                b.ToTable("orders_order_addresses");
+                b.ToTable("t_vibecommerce_orders_order_addresses");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Orders.Models.OrderHistory", b =>
@@ -2664,7 +2664,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("OrderId");
 
-                b.ToTable("orders_order_histories");
+                b.ToTable("t_vibecommerce_orders_order_histories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Orders.Models.OrderItem", b =>
@@ -2702,7 +2702,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("orders_order_items");
+                b.ToTable("t_vibecommerce_orders_order_items");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Payments.Models.Payment", b =>
@@ -2746,7 +2746,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("OrderId");
 
-                b.ToTable("payments_payments");
+                b.ToTable("t_vibecommerce_payments_payments");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Payments.Models.PaymentProvider", b =>
@@ -2775,7 +2775,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("payments_payment_providers");
+                b.ToTable("t_vibecommerce_payments_payment_providers");
 
                 b.HasData(
                     new
@@ -2891,7 +2891,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("pricing_cart_rules");
+                b.ToTable("t_vibecommerce_pricing_cart_rules");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleCategory", b =>
@@ -2906,7 +2906,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CategoryId");
 
-                b.ToTable("pricing_cart_rule_categories");
+                b.ToTable("t_vibecommerce_pricing_cart_rule_categories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleCustomerGroup", b =>
@@ -2921,7 +2921,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CustomerGroupId");
 
-                b.ToTable("pricing_cart_rule_customer_groups");
+                b.ToTable("t_vibecommerce_pricing_cart_rule_customer_groups");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleProduct", b =>
@@ -2936,7 +2936,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("pricing_cart_rule_products");
+                b.ToTable("t_vibecommerce_pricing_cart_rule_products");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleUsage", b =>
@@ -2970,7 +2970,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("pricing_cart_rule_usages");
+                b.ToTable("t_vibecommerce_pricing_cart_rule_usages");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CatalogRule", b =>
@@ -3010,7 +3010,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("pricing_catalog_rules");
+                b.ToTable("t_vibecommerce_pricing_catalog_rules");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CatalogRuleCustomerGroup", b =>
@@ -3025,7 +3025,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CustomerGroupId");
 
-                b.ToTable("pricing_catalog_rule_customer_groups");
+                b.ToTable("t_vibecommerce_pricing_catalog_rule_customer_groups");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.Coupon", b =>
@@ -3051,7 +3051,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CartRuleId");
 
-                b.ToTable("pricing_coupons");
+                b.ToTable("t_vibecommerce_pricing_coupons");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.ProductComparison.Models.ComparingProduct", b =>
@@ -3077,7 +3077,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("product_comparison_comparing_products");
+                b.ToTable("t_vibecommerce_product_comparison_comparing_products");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.ProductRecentlyViewed.Models.RecentlyViewedProduct", b =>
@@ -3099,7 +3099,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("product_recently_viewed_recently_viewed_products");
+                b.ToTable("t_vibecommerce_product_recently_viewed_recently_viewed_products");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Reviews.Models.Reply", b =>
@@ -3135,7 +3135,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("reviews_replies");
+                b.ToTable("t_vibecommerce_reviews_replies");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Reviews.Models.Review", b =>
@@ -3180,7 +3180,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("reviews_reviews");
+                b.ToTable("t_vibecommerce_reviews_reviews");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Search.Models.Query", b =>
@@ -3204,7 +3204,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("search_queries");
+                b.ToTable("t_vibecommerce_search_queries");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.Shipment", b =>
@@ -3245,7 +3245,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("WarehouseId");
 
-                b.ToTable("shipments_shipments");
+                b.ToTable("t_vibecommerce_shipments_shipments");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.ShipmentItem", b =>
@@ -3274,7 +3274,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ShipmentId");
 
-                b.ToTable("shipments_shipment_items");
+                b.ToTable("t_vibecommerce_shipments_shipment_items");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Shipping.Models.ShippingProvider", b =>
@@ -3317,7 +3317,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("shipping_shipping_providers");
+                b.ToTable("t_vibecommerce_shipping_shipping_providers");
 
                 b.HasData(
                     new
@@ -3382,7 +3382,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("StateOrProvinceId");
 
-                b.ToTable("shipping_table_rate_price_and_destinations");
+                b.ToTable("t_vibecommerce_shipping_table_rate_price_and_destinations");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.ShoppingCart.Models.CartItem", b =>
@@ -3417,7 +3417,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.ToTable("shopping_cart_cart_items");
+                b.ToTable("t_vibecommerce_shopping_cart_cart_items");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Tax.Models.TaxClass", b =>
@@ -3435,7 +3435,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("tax_tax_classes");
+                b.ToTable("t_vibecommerce_tax_tax_classes");
 
                 b.HasData(
                     new
@@ -3478,7 +3478,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("TaxClassId");
 
-                b.ToTable("tax_tax_rates");
+                b.ToTable("t_vibecommerce_tax_tax_rates");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.WishList.Models.WishList", b =>
@@ -3506,7 +3506,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("wish_list_wish_lists");
+                b.ToTable("t_vibecommerce_wish_list_wish_lists");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.WishList.Models.WishListItem", b =>
@@ -3541,7 +3541,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("WishListId");
 
-                b.ToTable("wish_list_wish_list_items");
+                b.ToTable("t_vibecommerce_wish_list_wish_list_items");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
@@ -3693,7 +3693,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany("AttributeValues")
                     .HasForeignKey("ProductId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_catalog_product_attribute_values_t_vibecomm~1");
 
                 b.Navigation("Attribute");
 
@@ -3712,7 +3713,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany("Categories")
                     .HasForeignKey("ProductId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_catalog_product_categories_t_vibecommerce_c~1");
 
                 b.Navigation("Category");
 
@@ -3731,7 +3733,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany("ProductLinks")
                     .HasForeignKey("ProductId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_catalog_product_links_t_vibecommerce_catalo~1");
 
                 b.Navigation("LinkedProduct");
 
@@ -3769,7 +3772,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany("OptionCombinations")
                     .HasForeignKey("ProductId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_catalog_product_option_combinations_t_vibec~1");
 
                 b.Navigation("Option");
 
@@ -3788,7 +3792,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany("OptionValues")
                     .HasForeignKey("ProductId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_catalog_product_option_values_t_vibecommerc~1");
 
                 b.Navigation("Option");
 
@@ -3806,7 +3811,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Product")
                     .WithMany("PriceHistories")
                     .HasForeignKey("ProductId")
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_catalog_product_price_histories_t_vibecomme~1");
 
                 b.Navigation("CreatedBy");
 
@@ -3826,7 +3832,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ProductTemplateId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
-                    .HasConstraintName("FK_catalog_product_template_product_attributes_catalog_produc~1");
+                    .HasConstraintName("FK_t_vibecommerce_catalog_product_template_product_attributes~1");
 
                 b.Navigation("ProductAttribute");
 
@@ -3845,7 +3851,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("CustomerId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_checkouts_checkouts_t_vibecommerce_core_use~1");
 
                 b.Navigation("CreatedBy");
 
@@ -3982,7 +3989,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany("CustomerGroups")
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_core_customer_group_users_t_vibecommerce_co~1");
 
                 b.Navigation("CustomerGroup");
 
@@ -4030,7 +4038,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("VibeCommerce.Module.Core.Models.UserAddress", "DefaultShippingAddress")
                     .WithMany()
                     .HasForeignKey("DefaultShippingAddressId")
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_core_users_t_vibecommerce_core_user_address~1");
 
                 b.HasOne("VibeCommerce.Module.Core.Models.Vendor", null)
                     .WithMany("Users")
@@ -4091,7 +4100,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("WidgetZoneId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_core_widget_instances_t_vibecommerce_core_w~1");
 
                 b.Navigation("Widget");
 
@@ -4200,7 +4210,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany("Categories")
                     .HasForeignKey("NewsItemId")
                     .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_news_news_item_categories_t_vibecommerce_ne~1");
 
                 b.Navigation("Category");
 
@@ -4242,7 +4253,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("ShippingAddressId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_orders_orders_t_vibecommerce_orders_order_a~1");
 
                 b.Navigation("BillingAddress");
 
@@ -4342,7 +4354,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("CategoryId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_pricing_cart_rule_categories_t_vibecommerce~1");
 
                 b.Navigation("CartRule");
 
@@ -4361,7 +4374,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("CustomerGroupId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_pricing_cart_rule_customer_groups_t_vibecom~1");
 
                 b.Navigation("CartRule");
 
@@ -4398,7 +4412,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("VibeCommerce.Module.Pricing.Models.Coupon", "Coupon")
                     .WithMany()
                     .HasForeignKey("CouponId")
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_pricing_cart_rule_usages_t_vibecommerce_pri~1");
 
                 b.HasOne("VibeCommerce.Module.Core.Models.User", "User")
                     .WithMany()
@@ -4425,7 +4440,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("CustomerGroupId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_pricing_catalog_rule_customer_groups_t_vibe~1");
 
                 b.Navigation("CatalogRule");
 
@@ -4455,7 +4471,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_product_comparison_comparing_products_t_vib~1");
 
                 b.Navigation("Product");
 
@@ -4548,12 +4565,14 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("VibeCommerce.Module.Core.Models.District", "District")
                     .WithMany()
                     .HasForeignKey("DistrictId")
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_shipping_table_rate_price_and_destinations_~1");
 
                 b.HasOne("VibeCommerce.Module.Core.Models.StateOrProvince", "StateOrProvince")
                     .WithMany()
                     .HasForeignKey("StateOrProvinceId")
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_shipping_table_rate_price_and_destinations_~2");
 
                 b.Navigation("Country");
 

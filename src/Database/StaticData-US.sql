@@ -1,5 +1,5 @@
 -- PostgreSQL. Run with: psql -d <database> -f <this file>
-INSERT INTO "core_state_or_provinces" ("CountryId", "Code", "Name")
+INSERT INTO "t_vibecommerce_core_state_or_provinces" ("CountryId", "Code", "Name")
 SELECT "CountryId", "Code", "Name" FROM (VALUES
 ('US', 'AL', 'Alabama'),
 ('US', 'AK', 'Alaska'),
@@ -66,4 +66,4 @@ SELECT "CountryId", "Code", "Name" FROM (VALUES
 ('US', 'WI', 'Wisconsin'),
 ('US', 'WY', 'Wyoming')
 ) AS v ("CountryId", "Code", "Name")
-WHERE NOT EXISTS (SELECT 1 FROM "core_state_or_provinces" t WHERE t."CountryId" = v."CountryId" AND t."Name" = v."Name");
+WHERE NOT EXISTS (SELECT 1 FROM "t_vibecommerce_core_state_or_provinces" t WHERE t."CountryId" = v."CountryId" AND t."Name" = v."Name");

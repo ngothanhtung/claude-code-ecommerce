@@ -14,7 +14,7 @@ import { t } from "@/lib/i18n"
   the list route renders <Outlet />, the child route wraps the form in <RouteDialog>.
 */
 
-type RouteDialogValue = { close: () => void }
+type RouteDialogValue = { close: () => void; replacePath: (pathname: string) => void }
 const RouteDialogContext = createContext<RouteDialogValue | null>(null)
 
 /** close() for the dialog the current form lives in. */
@@ -39,15 +39,22 @@ const SIZES = {
 export function RouteDialog({ up = 1, size = "lg", children }: { up?: number; size?: keyof typeof SIZES; children: ReactNode }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const openedDirectly = location.key === "default" || location.state?.dialogOpenedDirectly === true
   const close = useCallback(() => {
-    if (location.key !== "default") {
+    if (!openedDirectly) {
       navigate(-1)
       return
     }
     const parts = location.pathname.split("/").filter(Boolean)
     navigate({ pathname: `/${parts.slice(0, Math.max(parts.length - up, 0)).join("/")}`, search: location.search }, { replace: true })
-  }, [location.key, location.pathname, location.search, navigate, up])
-  const value = useMemo(() => ({ close }), [close])
+  }, [openedDirectly, location.pathname, location.search, navigate, up])
+  const replacePath = useCallback((pathname: string) => {
+    navigate({ pathname, search: location.search }, {
+      replace: true,
+      state: { ...location.state, dialogOpenedDirectly: openedDirectly },
+    })
+  }, [location.search, location.state, navigate, openedDirectly])
+  const value = useMemo(() => ({ close, replacePath }), [close, replacePath])
   // A child route of a dialog route is a nested dialog (e.g. "Tạo vận đơn" over the order detail).
   const nested = useOutlet()
 
@@ -68,6 +75,7 @@ export function DialogForm({
   onSubmit,
   submitting,
   submitLabel = t("Lưu thay đổi"),
+  continueLabel,
   submitDisabled,
   extra,
   children,
@@ -77,6 +85,7 @@ export function DialogForm({
   onSubmit: FormEventHandler<HTMLFormElement>
   submitting?: boolean
   submitLabel?: string
+  continueLabel?: string
   submitDisabled?: boolean
   extra?: ReactNode
   children: ReactNode
@@ -97,6 +106,11 @@ export function DialogForm({
         <Button type="submit" disabled={submitting || submitDisabled}>
           {submitting ? t("Đang lưu…") : submitLabel}
         </Button>
+        {continueLabel && (
+          <Button type="submit" name="intent" value="continue" variant="outline" disabled={submitting || submitDisabled}>
+            {continueLabel}
+          </Button>
+        )}
       </DialogFooter>
     </form>
   )

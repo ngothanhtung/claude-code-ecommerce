@@ -50,6 +50,8 @@ namespace VibeCommerce.Module.Core.Data
 
             RegisterCustomMappings(modelBuilder, typeToRegisters);
 
+            DatabaseObjectNames.ApplyPrefixes(modelBuilder);
+
             modelBuilder.HasPostgresExtension("unaccent");
 
             // PostgreSQL "timestamp with time zone" only stores UTC instants, and Npgsql refuses

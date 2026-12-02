@@ -9,9 +9,9 @@ using VibeCommerce.Infrastructure.Localization;
 namespace VibeCommerce.Module.Localization
 {
     /// <summary>
-    /// Loads the UI strings shipped with the code into localization_resources:
+    /// Loads the UI strings shipped with the code into t_vibecommerce_localization_resources:
     /// the key catalogue (one <see cref="GlobalConfiguration.SourceCulture"/> row per key, Value = key) and the
-    /// bundled translations (embedded Resources/{culture}.json) for the languages that exist in localization_cultures.
+    /// bundled translations (embedded Resources/{culture}.json) for the languages that exist in t_vibecommerce_localization_cultures.
     /// Only missing rows are added, so translations edited in the back office are kept. Run by the migrator.
     /// </summary>
     public static class LocalizationSeed

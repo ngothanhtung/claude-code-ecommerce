@@ -8,12 +8,12 @@ namespace VibeCommerce.Infrastructure
     {
         public static IList<ModuleInfo> Modules { get; set; } = new List<ModuleInfo>();
 
-        /// <summary>Enabled languages (localization_cultures.IsEnabled), refreshed when languages change.</summary>
+        /// <summary>Enabled languages (t_vibecommerce_localization_cultures.IsEnabled), refreshed when languages change.</summary>
         public static IList<Culture> Cultures { get; set; } = new List<Culture>();
 
         /// <summary>
         /// Language of the UI string keys written in code (<c>Localizer["Add to cart"]</c>). Its rows in
-        /// localization_resources are the catalogue of every key; other languages hold translations.
+        /// t_vibecommerce_localization_resources are the catalogue of every key; other languages hold translations.
         /// </summary>
         public const string SourceCulture = "en-US";
 

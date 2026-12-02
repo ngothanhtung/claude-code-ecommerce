@@ -142,16 +142,16 @@ DIALECTS = {
 }
 
 DELETE_ORDER = [
-    "inventory_product_back_in_stock_subscriptions", "cms_menu_items", "core_entities", "shopping_cart_cart_items",
-    "checkouts_checkout_items", "checkouts_checkouts", "wish_list_wish_list_items", "wish_list_wish_lists",
-    "payments_payments", "shipments_shipment_items", "shipments_shipments", "pricing_cart_rule_usages",
-    "pricing_cart_rules", "orders_order_histories", "orders_order_items", "orders_orders", "inventory_stock_histories",
-    "inventory_stocks", "product_comparison_comparing_products", "catalog_product_attribute_values",
-    "catalog_product_option_combinations", "catalog_product_option_values", "catalog_product_attributes",
-    "catalog_product_attribute_groups", "catalog_product_media", "catalog_product_categories", "catalog_product_links",
-    "catalog_product_price_histories", "catalog_products", "catalog_categories", "news_news_items", "core_media",
-    "catalog_brands", "catalog_product_template_product_attributes", "catalog_product_templates", "cms_pages",
-    "core_widget_instances", "reviews_replies", "reviews_reviews",
+    "t_vibecommerce_inventory_product_back_in_stock_subscriptions", "t_vibecommerce_cms_menu_items", "t_vibecommerce_core_entities", "t_vibecommerce_shopping_cart_cart_items",
+    "t_vibecommerce_checkouts_checkout_items", "t_vibecommerce_checkouts_checkouts", "t_vibecommerce_wish_list_wish_list_items", "t_vibecommerce_wish_list_wish_lists",
+    "t_vibecommerce_payments_payments", "t_vibecommerce_shipments_shipment_items", "t_vibecommerce_shipments_shipments", "t_vibecommerce_pricing_cart_rule_usages",
+    "t_vibecommerce_pricing_cart_rules", "t_vibecommerce_orders_order_histories", "t_vibecommerce_orders_order_items", "t_vibecommerce_orders_orders", "t_vibecommerce_inventory_stock_histories",
+    "t_vibecommerce_inventory_stocks", "t_vibecommerce_product_comparison_comparing_products", "t_vibecommerce_catalog_product_attribute_values",
+    "t_vibecommerce_catalog_product_option_combinations", "t_vibecommerce_catalog_product_option_values", "t_vibecommerce_catalog_product_attributes",
+    "t_vibecommerce_catalog_product_attribute_groups", "t_vibecommerce_catalog_product_media", "t_vibecommerce_catalog_product_categories", "t_vibecommerce_catalog_product_links",
+    "t_vibecommerce_catalog_product_price_histories", "t_vibecommerce_catalog_products", "t_vibecommerce_catalog_categories", "t_vibecommerce_news_news_items", "t_vibecommerce_core_media",
+    "t_vibecommerce_catalog_brands", "t_vibecommerce_catalog_product_template_product_attributes", "t_vibecommerce_catalog_product_templates", "t_vibecommerce_cms_pages",
+    "t_vibecommerce_core_widget_instances", "t_vibecommerce_reviews_replies", "t_vibecommerce_reviews_reviews",
 ]
 
 
@@ -205,7 +205,7 @@ def build_rows():
     media_ids = {}
     for i, key in enumerate(sorted(CREDITS), start=1):
         media_ids[key] = i
-        add("core_media", ["Id", "Caption", "FileSize", "FileName", "MediaType"], [i, None, 0, key, 1])  # 1 = MediaType.Image
+        add("t_vibecommerce_core_media", ["Id", "Caption", "FileSize", "FileName", "MediaType"], [i, None, 0, key, 1])  # 1 = MediaType.Image
 
     def media(key):
         return media_ids[f"greenstore-{key}.jpg"]
@@ -213,19 +213,19 @@ def build_rows():
     entity_id = 0
     entity_for_category = {}
     for cid, name, slug, parent, order in CATEGORIES:
-        add("catalog_categories",
+        add("t_vibecommerce_catalog_categories",
             ["Id", "Name", "Slug", "MetaTitle", "MetaKeywords", "MetaDescription", "Description", "DisplayOrder",
              "IsPublished", "IncludeInMenu", "IsDeleted", "ParentId", "ThumbnailImageId"],
             [cid, name, slug, None, None, None, None, order, Bool(True), Bool(True), Bool(False), parent, None])
         entity_id += 1
         entity_for_category[cid] = entity_id
-        add("core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, cid, "Category"])
+        add("t_vibecommerce_core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, cid, "Category"])
 
     for bid, name, slug in BRANDS:
-        add("catalog_brands", ["Id", "Name", "Slug", "Description", "IsPublished", "IsDeleted"],
+        add("t_vibecommerce_catalog_brands", ["Id", "Name", "Slug", "Description", "IsPublished", "IsDeleted"],
             [bid, name, slug, None, Bool(True), Bool(False)])
         entity_id += 1
-        add("core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, bid, "Brand"])
+        add("t_vibecommerce_core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, bid, "Brand"])
 
     review_stats = {}
     for pid, rating, *_ in REVIEWS:
@@ -245,26 +245,26 @@ def build_rows():
         rating = Raw(f"{total / count:.1f}") if count else None
         spec = (f"<table><tbody><tr><td>Xuất xứ</td><td>{origin}</td></tr>"
                 f"<tr><td>Bảo quản</td><td>{storage}</td></tr></tbody></table>")
-        add("catalog_products", product_cols, [
+        add("t_vibecommerce_catalog_products", product_cols, [
             pid, Bool(True), name, slug, None, None, None, Bool(True), Ts(), Bool(False), ADMIN_ID, Ts(), Ts(),
             ADMIN_ID, f"<p>{short}</p>", f"<p>{desc}</p>", spec, Money(price),
             Money(old) if old else None, None, None, None, Bool(False), Bool(True), Bool(featured), Bool(False),
             Bool(True), 200, f"GS-{pid:03d}", None, name.upper(), pid, None, media(img), count, rating, brand,
             TAX_CLASS_ID])
         entity_id += 1
-        add("core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, pid, "Product"])
+        add("t_vibecommerce_core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, pid, "Product"])
         for cid in cats:
             pc_id += 1
-            add("catalog_product_categories", ["Id", "IsFeaturedProduct", "DisplayOrder", "CategoryId", "ProductId"],
+            add("t_vibecommerce_catalog_product_categories", ["Id", "IsFeaturedProduct", "DisplayOrder", "CategoryId", "ProductId"],
                 [pc_id, Bool(featured), 0, cid, pid])
-        add("catalog_product_media", ["Id", "ProductId", "MediaId", "DisplayOrder"], [pid, pid, media(img), 0])
-        add("catalog_product_price_histories",
+        add("t_vibecommerce_catalog_product_media", ["Id", "ProductId", "MediaId", "DisplayOrder"], [pid, pid, media(img), 0])
+        add("t_vibecommerce_catalog_product_price_histories",
             ["Id", "ProductId", "CreatedById", "CreatedOn", "Price", "OldPrice", "SpecialPrice", "SpecialPriceStart",
              "SpecialPriceEnd"],
             [pid, pid, ADMIN_ID, Ts(), Money(price), Money(old) if old else None, None, None, None])
-        add("inventory_stocks", ["Id", "ProductId", "WarehouseId", "Quantity", "ReservedQuantity"],
+        add("t_vibecommerce_inventory_stocks", ["Id", "ProductId", "WarehouseId", "Quantity", "ReservedQuantity"],
             [pid, pid, WAREHOUSE_ID, 200, 0])
-        add("inventory_stock_histories",
+        add("t_vibecommerce_inventory_stock_histories",
             ["Id", "ProductId", "WarehouseId", "CreatedOn", "CreatedById", "AdjustedQuantity", "Note"],
             [pid, pid, WAREHOUSE_ID, Ts(), ADMIN_ID, 200, "Nhập kho dữ liệu mẫu"])
 
@@ -277,40 +277,40 @@ def build_rows():
         for a, b in zip(ids, ids[1:] + ids[:1]):
             if a != b:
                 link_id += 1
-                add("catalog_product_links", ["Id", "ProductId", "LinkedProductId", "LinkType"], [link_id, a, b, 2])  # 2 = Related (1 = Super/variation)
+                add("t_vibecommerce_catalog_product_links", ["Id", "ProductId", "LinkedProductId", "LinkType"], [link_id, a, b, 2])  # 2 = Related (1 = Super/variation)
 
     page_entity = {}
     for pid, name, slug, body in PAGES:
-        add("cms_pages",
+        add("t_vibecommerce_cms_pages",
             ["Id", "Name", "Slug", "MetaTitle", "MetaKeywords", "MetaDescription", "IsPublished", "PublishedOn",
              "IsDeleted", "CreatedById", "CreatedOn", "LatestUpdatedOn", "LatestUpdatedById", "Body"],
             [pid, name, slug, None, None, None, Bool(True), None, Bool(False), ADMIN_ID, Ts(), Ts(), ADMIN_ID, body])
         entity_id += 1
         page_entity[pid] = entity_id
-        add("core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, pid, "Page"])
+        add("t_vibecommerce_core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, pid, "Page"])
 
     menu_cols = ["Id", "ParentId", "MenuId", "EntityId", "CustomLink", "Name", "DisplayOrder"]
     menu_id = 0
     for order, (cid, name, _slug, parent, _o) in enumerate(c for c in CATEGORIES if c[3] is None):
         menu_id += 1
-        add("cms_menu_items", menu_cols, [menu_id, None, 2, entity_for_category[cid], None, name, order])
+        add("t_vibecommerce_cms_menu_items", menu_cols, [menu_id, None, 2, entity_for_category[cid], None, name, order])
     for order, (pid, name, _slug, _body) in enumerate(PAGES):
         menu_id += 1
-        add("cms_menu_items", menu_cols, [menu_id, None, 1, page_entity[pid], None, name, order])
+        add("t_vibecommerce_cms_menu_items", menu_cols, [menu_id, None, 1, page_entity[pid], None, name, order])
 
     widget_cols = ["Id", "Name", "CreatedOn", "LatestUpdatedOn", "PublishStart", "PublishEnd", "WidgetId",
                    "WidgetZoneId", "DisplayOrder", "Data", "HtmlData"]
     slides = [{"Image": f"greenstore-{img}.jpg", "ImageUrl": None, "Caption": cap, "SubCaption": sub,
                "LinkText": link, "TargetUrl": url} for img, cap, sub, link, url in CAROUSEL]
-    add("core_widget_instances", widget_cols,
+    add("t_vibecommerce_core_widget_instances", widget_cols,
         [1, "Ưu đãi trang chủ", Ts(), Ts(), Ts(), None, "CarouselWidget", 1, 0, Raw("@@JSON@@" + json_literal(slides)), None])
     for order, (wid, name, cat, number, order_by) in enumerate(PRODUCT_WIDGETS):
         data = {"NumberOfProducts": number, "CategoryId": cat, "OrderBy": order_by, "FeaturedOnly": False}
-        add("core_widget_instances", widget_cols,
+        add("t_vibecommerce_core_widget_instances", widget_cols,
             [wid, name, Ts(), Ts(), Ts(), None, "ProductWidget", 2, order, Raw("@@JSON@@" + json_literal(data)), None])
 
     for rid, (pid, rating, title, comment, reviewer) in enumerate(REVIEWS, start=1):
-        add("reviews_reviews",
+        add("t_vibecommerce_reviews_reviews",
             ["Id", "UserId", "Title", "Comment", "Rating", "ReviewerName", "Status", "CreatedOn", "EntityTypeId",
              "EntityId"],
             [rid, ADMIN_ID, title, comment, rating, reviewer, 5, Ts(), "Product", pid])
@@ -319,9 +319,9 @@ def build_rows():
 
 
 INSERT_ORDER = [
-    "core_media", "catalog_categories", "catalog_brands", "core_entities", "catalog_products", "catalog_product_categories",
-    "catalog_product_media", "catalog_product_links", "catalog_product_price_histories", "inventory_stocks",
-    "inventory_stock_histories", "cms_pages", "cms_menu_items", "core_widget_instances", "reviews_reviews",
+    "t_vibecommerce_core_media", "t_vibecommerce_catalog_categories", "t_vibecommerce_catalog_brands", "t_vibecommerce_core_entities", "t_vibecommerce_catalog_products", "t_vibecommerce_catalog_product_categories",
+    "t_vibecommerce_catalog_product_media", "t_vibecommerce_catalog_product_links", "t_vibecommerce_catalog_product_price_histories", "t_vibecommerce_inventory_stocks",
+    "t_vibecommerce_inventory_stock_histories", "t_vibecommerce_cms_pages", "t_vibecommerce_cms_menu_items", "t_vibecommerce_core_widget_instances", "t_vibecommerce_reviews_reviews",
 ]
 
 
@@ -331,7 +331,7 @@ def emit(name, rows):
     out = []
 
     for t in DELETE_ORDER:
-        if t == "catalog_categories":
+        if t == "t_vibecommerce_catalog_categories":
             # Detach children first (self-referencing foreign key).
             out.append(f"UPDATE {table(t)} SET {q('ParentId')} = NULL;")
         out.append(f"DELETE FROM {table(t)};")
@@ -356,7 +356,7 @@ def emit(name, rows):
 
     # Prices are in VND.
     for key, value in (("Global.CurrencyCulture", "vi-VN"), ("Global.CurrencyDecimalPlace", "0")):
-        stmt = f"UPDATE {table('core_app_settings')} SET {q('Value')} = {d['nstr']}'{value}' WHERE {q('Id')} = {d['nstr']}'{key}'"
+        stmt = f"UPDATE {table('t_vibecommerce_core_app_settings')} SET {q('Value')} = {d['nstr']}'{value}' WHERE {q('Id')} = {d['nstr']}'{key}'"
         out.append(stmt + ";")
 
     return "\n".join(out) + "\n"

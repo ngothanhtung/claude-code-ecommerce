@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { CopyIcon, FileIcon, ImagePlusIcon, LanguagesIcon, XIcon } from "lucide-react"
-import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { ApiError, api, toFormData } from "@/lib/api"
@@ -132,7 +132,7 @@ function numberOrNull(value: string) {
 export default function ProductFormPage() {
   const { id } = useParams()
   const isNew = !id || id === "new"
-  const { close } = useRouteDialog()
+  const { close, replacePath } = useRouteDialog()
   const queryClient = useQueryClient()
 
   const product = useQuery({ queryKey: ["product", id], queryFn: () => api<ProductVm>(`/api/products/${id}`), enabled: !isNew })
@@ -147,6 +147,13 @@ export default function ProductFormPage() {
   const [newImages, setNewImages] = useState<File[]>([])
   const [newDocuments, setNewDocuments] = useState<File[]>([])
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [refreshRequired, setRefreshRequired] = useState(false)
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
 
   useEffect(() => {
     if (product.data) setForm({ ...EMPTY, ...product.data, deletedMediaIds: [] })
@@ -165,8 +172,20 @@ export default function ProductFormPage() {
 
   const set = <K extends keyof ProductVm>(key: K, value: ProductVm[K]) => setForm((f) => ({ ...f, [key]: value }))
 
+  const refreshProduct = async () => {
+    try {
+      const { data } = await product.refetch({ throwOnError: true })
+      if (data) {
+        setForm({ ...EMPTY, ...data, deletedMediaIds: [] })
+        setRefreshRequired(false)
+      }
+    } catch {
+      setRefreshRequired(true)
+    }
+  }
+
   const save = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (_keepOpen: boolean) => {
       const payload = toFormData({
         product: {
           ...form,
@@ -177,15 +196,28 @@ export default function ProductFormPage() {
         productImages: newImages,
         productDocuments: newDocuments,
       })
-      return isNew
-        ? api("/api/products", { method: "POST", form: payload })
-        : api(`/api/products/${form.id}`, { method: "PUT", form: payload })
+      if (isNew) return api<{ id: number }>("/api/products", { method: "POST", form: payload })
+      await api(`/api/products/${form.id}`, { method: "PUT", form: payload })
+      return { id: form.id }
     },
-    onSuccess: () => {
+    onSuccess: async (saved, keepOpen) => {
       toast.success(isNew ? t("Đã thêm “{0}”", [form.name]) : t("Đã lưu “{0}”", [form.name]))
-      queryClient.invalidateQueries({ queryKey: ["products"] })
-      queryClient.invalidateQueries({ queryKey: ["product", id] })
-      close()
+      void queryClient.invalidateQueries({ queryKey: ["products"] })
+      if (!keepOpen || !mounted.current) {
+        if (!isNew) void queryClient.invalidateQueries({ queryKey: ["product", id] })
+        if (mounted.current) close()
+        return
+      }
+
+      setThumbnail(null)
+      setNewImages([])
+      setNewDocuments([])
+      if (isNew) {
+        setSlugTouched(true)
+        replacePath(`/products/${saved.id}`)
+      } else {
+        await refreshProduct()
+      }
     },
     onError: (error) => {
       if (error instanceof ApiError) {
@@ -194,8 +226,9 @@ export default function ProductFormPage() {
     },
   })
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (save.isPending || refreshRequired) return
     const next: Record<string, string> = {}
     if (!form.name.trim()) next.name = t("Nhập tên sản phẩm.")
     if (!form.slug.trim()) next.slug = t("Nhập đường dẫn (slug).")
@@ -206,7 +239,8 @@ export default function ProductFormPage() {
       toast.error(t("Kiểm tra lại các trường được đánh dấu."))
       return
     }
-    save.mutate()
+    const submitter = (event.nativeEvent as SubmitEvent).submitter
+    save.mutate(submitter?.getAttribute("value") === "continue")
   }
   if (!isNew && !product.data) return <DialogLoading title={t("Sửa sản phẩm")} error={product.error} />
 
@@ -219,6 +253,8 @@ export default function ProductFormPage() {
       onSubmit={submit}
       submitting={save.isPending}
       submitLabel={isNew ? t("Thêm sản phẩm") : t("Lưu thay đổi")}
+      continueLabel={t("Lưu và tiếp tục")}
+      submitDisabled={refreshRequired}
       extra={
           <>
             {!isNew ? (
@@ -234,8 +270,15 @@ export default function ProductFormPage() {
           </>
         }
     >
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+      {refreshRequired && (
+        <div className="mb-4 flex flex-wrap items-center gap-3" role="alert">
+          <FieldError>{t("Sản phẩm đã lưu. Tải lại dữ liệu để tiếp tục chỉnh sửa.")}</FieldError>
+          <Button type="button" variant="outline" disabled={product.isFetching} onClick={() => void refreshProduct()}>
+            {t("Tải lại sản phẩm")}
+          </Button>
+        </div>
+      )}
+      <div inert={save.isPending || refreshRequired} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 content-start gap-6">
           <Section title={t("Thông tin chung")}>
             <Field label={t("Tên sản phẩm")} htmlFor="name" required error={errors.name}>

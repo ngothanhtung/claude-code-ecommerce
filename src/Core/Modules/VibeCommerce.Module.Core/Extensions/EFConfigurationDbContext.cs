@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Core.Extensions
@@ -14,6 +15,7 @@ namespace VibeCommerce.Module.Core.Extensions
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<AppSetting>().ToTable("core_app_settings");
+            DatabaseObjectNames.ApplyPrefixes(modelBuilder);
         }
     }
 }

@@ -180,7 +180,7 @@ Hai host dùng chung schema, nên luôn deploy **cùng một phiên bản** cho 
 | Lỗi | Cách xử lý |
 |---|---|
 | `A compatible .NET SDK was not found` | Chưa cài .NET 11 SDK, xem mục 1. |
-| `relation "core_app_settings" does not exist` khi khởi động | Chưa áp migration: `dotnet run --project src/Core/VibeCommerce.Migrations`. |
+| `relation "t_vibecommerce_core_app_settings" does not exist` khi khởi động | Chưa áp migration: `dotnet run --project src/Core/VibeCommerce.Migrations`. |
 | `function unaccent(...) does not exist` | Tài khoản DB không tạo được extension. Chạy một lần bằng superuser: `CREATE EXTENSION unaccent;`. |
 | `Invalid modules.json: ... depends on ...` | Thêm module còn thiếu vào `modules.json` của host (và `ProjectReference` trong csproj). |
 | Trang quản trị báo hết phiên đăng nhập liên tục | Phải chạy qua HTTPS; kiểm tra `DataProtection:KeysPath` ghi được. |
