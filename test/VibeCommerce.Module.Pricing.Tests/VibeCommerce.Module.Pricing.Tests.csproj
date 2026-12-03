@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\BackOfficeApi\Modules\VibeCommerce.Module.Pricing.BackOffice\VibeCommerce.Module.Pricing.BackOffice.csproj" />
+    <ProjectReference Include="..\..\src\BackOffice\Modules\VibeCommerce.Module.Pricing.BackOffice\VibeCommerce.Module.Pricing.BackOffice.csproj" />
   </ItemGroup>
 
 </Project>

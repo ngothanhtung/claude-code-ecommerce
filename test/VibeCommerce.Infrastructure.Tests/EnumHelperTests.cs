@@ -1,31 +1,30 @@
 ﻿using VibeCommerce.Infrastructure.Helpers;
 using Xunit;
 
-namespace VibeCommerce.Infrastructure.Tests
+namespace VibeCommerce.Infrastructure.Tests;
+
+public class EnumHelperTests
 {
-    public class EnumHelperTests
+    enum Importance
     {
-        enum Importance
-        {
-            None,
-            Trivial,
-            Regular,
-            Important,
-            Critical
-        };
+        None,
+        Trivial,
+        Regular,
+        Important,
+        Critical
+    };
 
-        [Fact]
-        public void GetDisplayNameImportanceEnumCriticalShouldReturnsCritical()
-        {
-            var foo = Importance.Critical.GetDisplayName();
-            Assert.Equal("Critical", foo);
-        }
+    [Fact]
+    public void GetDisplayNameImportanceEnumCriticalShouldReturnsCritical()
+    {
+        var foo = Importance.Critical.GetDisplayName();
+        Assert.Equal("Critical", foo);
+    }
 
-        [Fact]
-        public void EnumToDictionaryShouldReturnsDictionary()
-        {
-            var dic = EnumHelper.ToDictionary(typeof(Importance));
-            Assert.Equal(5, dic.Count);
-        }
+    [Fact]
+    public void EnumToDictionaryShouldReturnsDictionary()
+    {
+        var dic = EnumHelper.ToDictionary(typeof(Importance));
+        Assert.Equal(5, dic.Count);
     }
 }

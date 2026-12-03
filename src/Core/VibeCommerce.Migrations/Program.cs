@@ -5,7 +5,8 @@ using VibeCommerce.Migrations;
 
 // Applies pending migrations to the database in ConnectionStrings:DefaultConnection.
 // Run this before starting a new version of BackOfficeApi/FrontStoreWeb.
-// Then loads the UI strings shipped with the code (key catalogue + bundled translations), adding only missing rows.
+// Then loads the reference data shipped with the code, adding only missing rows: locations (countries,
+// US states, Vietnamese provinces and wards) and UI strings (key catalogue + bundled translations).
 using var db = new MigrationVibeDbContextFactory().CreateDbContext(args);
 var pending = db.Database.GetPendingMigrations().ToList();
 if (pending.Count == 0)
@@ -17,6 +18,9 @@ else
     Console.WriteLine($"Applying {pending.Count} migration(s): {string.Join(", ", pending)}");
     db.Database.Migrate();
 }
+
+var locations = VibeCommerce.Module.Core.Data.LocationSeed.Apply(db);
+Console.WriteLine(locations > 0 ? $"Added {locations} location row(s) (countries, states/provinces, districts)." : "Locations are up to date.");
 
 var strings = VibeCommerce.Module.Localization.LocalizationSeed.Apply(db);
 Console.WriteLine(strings > 0 ? $"Added {strings} UI string(s)." : "UI strings are up to date.");

@@ -4,55 +4,48 @@ using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels;
-using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.Catalog.FrontStoreWeb.Components
+namespace VibeCommerce.Module.Catalog.FrontStoreWeb.Components;
+
+public class CategoryMenuViewComponent(IRepository<Category> categoryRepository, IContentLocalizationService contentLocalizationService) : ViewComponent
 {
-    public class CategoryMenuViewComponent : ViewComponent
+    private readonly IRepository<Category> _categoryRepository = categoryRepository;
+    private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
+
+    public IViewComponentResult Invoke()
     {
-        private readonly IRepository<Category> _categoryRepository;
-        private readonly IContentLocalizationService _contentLocalizationService;
+        var categories = _categoryRepository.Query().Where(x => !x.IsDeleted && x.IncludeInMenu).ToList();
 
-        public CategoryMenuViewComponent(IRepository<Category> categoryRepository, IContentLocalizationService contentLocalizationService)
+        var categoryMenuItems = new List<CategoryMenuItem>();
+        var topCategories = categories.Where(x => !x.ParentId.HasValue).OrderByDescending(x => x.DisplayOrder);
+        foreach (var category in topCategories)
         {
-            _categoryRepository = categoryRepository;
-            _contentLocalizationService = contentLocalizationService;
+            var categoryMenuItem = Map(category);
+            categoryMenuItems.Add(categoryMenuItem);
         }
 
-        public IViewComponentResult Invoke()
+        return View(this.GetViewPath(), categoryMenuItems);
+    }
+
+    private CategoryMenuItem Map(Category category)
+    {
+        var categoryMenuItem = new CategoryMenuItem
         {
-            var categories = _categoryRepository.Query().Where(x => !x.IsDeleted && x.IncludeInMenu).ToList();
+            Id = category.Id,
+            Name = _contentLocalizationService.GetLocalizedProperty(category, nameof(category.Name), category.Name),
+            Slug = category.Slug
+        };
 
-            var categoryMenuItems = new List<CategoryMenuItem>();
-            var topCategories = categories.Where(x => !x.ParentId.HasValue).OrderByDescending(x => x.DisplayOrder);
-            foreach (var category in topCategories)
-            {
-                var categoryMenuItem = Map(category);
-                categoryMenuItems.Add(categoryMenuItem);
-            }
-
-            return View(this.GetViewPath(), categoryMenuItems);
+        var childCategories = category.Children;
+        foreach (var childCategory in childCategories.OrderByDescending(x => x.DisplayOrder))
+        {
+            var childCategoryMenuItem = Map(childCategory);
+            categoryMenuItem.AddChildItem(childCategoryMenuItem);
         }
 
-        private CategoryMenuItem Map(Category category)
-        {
-            var categoryMenuItem = new CategoryMenuItem
-            {
-                Id = category.Id,
-                Name = _contentLocalizationService.GetLocalizedProperty(category, nameof(category.Name), category.Name),
-                Slug = category.Slug
-            };
-
-            var childCategories = category.Children;
-            foreach (var childCategory in childCategories.OrderByDescending(x => x.DisplayOrder))
-            {
-                var childCategoryMenuItem = Map(childCategory);
-                categoryMenuItem.AddChildItem(childCategoryMenuItem);
-            }
-
-            return categoryMenuItem;
-        }
+        return categoryMenuItem;
     }
 }

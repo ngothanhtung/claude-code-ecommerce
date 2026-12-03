@@ -1,0 +1,19 @@
+<Project>
+  <!-- BackOffice modules: admin business logic (services, DTOs/view models, admin-only event handlers) over the Core
+       modules. No controllers, no views, no entities. Loaded by the BackOfficeApi host, whose *.BackOfficeApi
+       modules expose them as JSON APIs. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- module.json is embedded so the host can check the module kind and dependencies at startup. -->
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" LogicalName="VibeCommerce.ModuleManifest.json" />
+    <None Remove="module.json" />
+  </ItemGroup>
+</Project>

@@ -19,6 +19,11 @@ public class ModuleInitializer : IModuleInitializer
         serviceCollection.AddTransient<IEntityService, EntityService>();
         serviceCollection.AddTransient<IMediaService, MediaService>();
         serviceCollection.AddTransient<IThemeService, ThemeService>();
+        if (GlobalConfiguration.HostKind == ModuleKind.FrontStoreWeb)
+        {
+            serviceCollection.AddHostedService<ThemeCatalogPublisher>();
+        }
+
         serviceCollection.AddTransient<IWidgetInstanceService, WidgetInstanceService>();
         serviceCollection.AddScoped<IWorkContext, WorkContext>();
         serviceCollection.AddScoped<ISmsSender, SmsSender>();

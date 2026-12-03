@@ -1,26 +1,23 @@
 /*
   Fashion Store theme for VibeCommerce.
-  Build: `npm run build` in src/FrontStoreWeb/theme-src/FashionStore (outputs wwwroot/themes/FashionStore/site.css).
+  Build: `npm run build` in src/FrontStoreWeb/Themes/VibeCommerce.Theme.FashionStore (outputs wwwroot/site.css,
+  served at /_content/VibeCommerce.Theme.FashionStore/site.css); dotnet build runs it when the npm workspace is installed.
 
   Module pages (cart, checkout, account, reviews…) use Tailwind utilities and the shared ui-*
-  components from ../../shared/ui.css, coloured by the semantic tokens below. Layers:
+  components from ../../theme-kit/ui.css, coloured by the semantic tokens below. Layers:
   vendor (third-party CSS) < theme < base (shared reboot + theme base) < components < utilities.
 */
 @layer vendor, theme, base, components, utilities;
 
 @import "animate.css/animate.css" layer(vendor);
-/* Shared storefront styles that module pages (cart, checkout, account) depend on. */
-@import "../../../Modules/VibeCommerce.Module.Core.FrontStoreWeb/wwwroot/site.css" layer(vendor);
-/* Catalog module product page styles (also styles reviews); layered so the theme can override them. */
-@import "../../../Modules/VibeCommerce.Module.Catalog.FrontStoreWeb/wwwroot/product-detail.css" layer(vendor);
-@import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/smoothproducts/css/smoothproducts.css" layer(vendor);
-@import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/nouislider/distribute/nouislider.min.css" layer(vendor);
-@import "../../shared/reboot.css" layer(base);
-@import "../../shared/ui.css" layer(components);
+/* Module styles every theme compiles in (storefront base, product page, gallery, price slider). */
+@import "../../theme-kit/storefront.css" layer(vendor);
+@import "../../theme-kit/reboot.css" layer(base);
+@import "../../theme-kit/ui.css" layer(components);
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
-@source "../../../VibeCommerce.FrontStoreWeb/Themes/FashionStore";
+@source "../Themes/FashionStore";
 /* Module views and scripts, and the host partials, also use tw: utilities. */
 @source "../../../Modules";
 @source "../../../VibeCommerce.FrontStoreWeb/Views";
@@ -54,7 +51,7 @@
   --radius-cut: 0.25rem;
   --radius-panel: 0.5rem;
 
-  /* Semantic tokens used by the shared module UI (../../shared/ui.css) and module views. */
+  /* Semantic tokens used by the shared module UI (../../theme-kit/ui.css) and module views. */
   --color-action: #14172b;
   --color-action-hover: #283c8f;
   --color-accent: #283c8f;

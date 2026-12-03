@@ -21,6 +21,23 @@ public class ModuleInfo
 
     /// <summary>Ids of the modules this module needs (from the module's embedded module.json).</summary>
     public IList<string> DependsOn { get; set; } = [];
+
+    /// <summary>For a <see cref="ModuleKind.Theme"/> module: the theme it provides (module.json "theme").</summary>
+    public ThemeInfo Theme { get; set; }
+}
+
+/// <summary>A storefront theme, from the "theme" section of its module.json.</summary>
+public class ThemeInfo
+{
+    /// <summary>Folder name of its views (/Themes/&lt;Name&gt;/…), stored in the Theme setting.</summary>
+    public string Name { get; set; }
+
+    public string DisplayName { get; set; }
+
+    public string Version { get; set; }
+
+    /// <summary>Root-relative URL of the preview image (/_content/&lt;module id&gt;/thumbnail.png).</summary>
+    public string ThumbnailUrl { get; set; }
 }
 
 public enum ModuleKind
@@ -28,8 +45,14 @@ public enum ModuleKind
     /// <summary>Entities, data mappings and domain services, loaded by every host.</summary>
     Core,
 
-    /// <summary>Admin JSON APIs (back office host).</summary>
+    /// <summary>
+    /// Admin business logic (services, DTOs, admin-only event handlers) over the Core modules: no controllers, views
+    /// or entities. Loaded by the BackOfficeApi host.
+    /// </summary>
     BackOffice,
+
+    /// <summary>Admin JSON API controllers over the BackOffice modules (and the back office host's kind).</summary>
+    BackOfficeApi,
 
     /// <summary>
     /// Shopper logic shared by the two storefront hosts (FrontStoreWeb and FrontStoreApi): services and DTOs,
@@ -41,7 +64,13 @@ public enum ModuleKind
     FrontStoreWeb,
 
     /// <summary>Headless storefront API (JSON for Next.js, mobile apps…); no views.</summary>
-    FrontStoreApi
+    FrontStoreApi,
+
+    /// <summary>
+    /// A storefront theme (Razor class library): precompiled views under /Themes/&lt;Name&gt;/ that override module
+    /// views, plus its static assets. Loaded only by the FrontStoreWeb host.
+    /// </summary>
+    Theme
 }
 
 public static class ModuleKindExtensions
@@ -51,6 +80,8 @@ public static class ModuleKindExtensions
     {
         ModuleKind.Core => true,
         ModuleKind.FrontStore => hostKind is ModuleKind.FrontStoreWeb or ModuleKind.FrontStoreApi,
+        ModuleKind.BackOffice => hostKind == ModuleKind.BackOfficeApi,
+        ModuleKind.Theme => hostKind == ModuleKind.FrontStoreWeb,
         _ => moduleKind == hostKind
     };
 }

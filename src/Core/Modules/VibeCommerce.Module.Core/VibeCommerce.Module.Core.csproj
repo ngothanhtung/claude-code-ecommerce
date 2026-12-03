@@ -9,4 +9,8 @@
     <ProjectReference Include="..\..\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Data\Locations\*.json" LogicalName="VibeCommerce.Module.Core.Locations.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   </Project>

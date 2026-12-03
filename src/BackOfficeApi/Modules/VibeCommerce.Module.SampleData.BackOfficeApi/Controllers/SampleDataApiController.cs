@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.SampleData.Services;
 using VibeCommerce.Module.SampleData.ViewModels;
 
-namespace VibeCommerce.Module.SampleData.BackOffice.Controllers;
+namespace VibeCommerce.Module.SampleData.BackOfficeApi.Controllers;
 
 /// <summary>Replaces the whole catalog/content with one of the bundled sample data sets (admin only).</summary>
 [ApiController]

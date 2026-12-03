@@ -1,158 +1,52 @@
-﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Vendors.BackOffice.Services;
 using VibeCommerce.Module.Vendors.BackOffice.ViewModels;
-using VibeCommerce.Module.Vendors.Services;
 
-namespace VibeCommerce.Module.Vendors.BackOffice.Controllers;
+namespace VibeCommerce.Module.Vendors.BackOfficeApi.Controllers;
 
 [Area("Vendors")]
 [Authorize(Roles = "admin")]
 [Route("api/vendors")]
-public class VendorApiController(IRepository<Vendor> vendorRepository, IVendorService vendorService) : Controller
+public class VendorApiController(IVendorAdminService vendorService) : Controller
 {
-    private readonly IRepository<Vendor> _vendorRepository = vendorRepository;
-    private readonly IVendorService _vendorService = vendorService;
+    private readonly IVendorAdminService _vendorService = vendorService;
 
     [HttpPost("grid")]
-    public ActionResult List([FromBody] SmartTableParam param)
-    {
-        var query = _vendorRepository.Query()
-            .Where(x => !x.IsDeleted);
-
-        {
-            var search = param.ReadFilter<VendorGridSearch>();
-            if (!string.IsNullOrWhiteSpace(search.Email))
-            {
-                query = query.WhereContainsText(x => x.Email, search.Email);
-            }
-
-            if (search.CreatedOn?.Before is { } before)
-            {
-                query = query.Where(x => x.CreatedOn <= before);
-            }
-
-            if (search.CreatedOn?.After is { } after)
-            {
-                query = query.Where(x => x.CreatedOn >= after);
-            }
-        }
-
-        var vendors = query.ToSmartTableResult(
-            param,
-            x => new
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Email = x.Email,
-                IsActive = x.IsActive,
-                Slug = x.Slug,
-                CreatedOn = x.CreatedOn
-            });
-
-        return Json(vendors);
-    }
+    public IActionResult List([FromBody] SmartTableParam param) => Json(_vendorService.GetGrid(param));
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var vendors = await _vendorRepository.Query().Select(x => new
-        {
-            Id = x.Id,
-            Name = x.Name,
-            Slug = x.Slug
-        }).ToListAsync();
-
-        return Json(vendors);
-    }
+    public async Task<IActionResult> Get() => Json(await _vendorService.GetAll());
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var vendor = await _vendorRepository.Query().Include(x => x.Users).FirstOrDefaultAsync(x => x.Id == id);
-        if(vendor == null)
-        {
-            return NotFound();
-        }
-
-        var model = new VendorForm
-        {
-            Id = vendor.Id,
-            Name = vendor.Name,
-            Slug = vendor.Slug,
-            Email = vendor.Email,
-            Description = vendor.Description,
-            IsActive = vendor.IsActive,
-            Managers = [.. vendor.Users.Select(x => new VendorManager { UserId = x.Id, Email = x.Email })]
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _vendorService.Get(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] VendorForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var vendor = new Vendor
-            {
-                Name = model.Name,
-                Slug = model.Slug,
-                Email = model.Email,
-                Description = model.Description,
-                IsActive = model.IsActive
-            };
-
-            await _vendorService.Create(vendor);
-            return CreatedAtAction(nameof(Get), new { id = vendor.Id }, null);
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        var id = await _vendorService.Create(model);
+        return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] VendorForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var vendor = _vendorRepository.Query().FirstOrDefault(x => x.Id == id);
-            vendor.Name = model.Name;
-            vendor.Slug = model.Slug;
-            vendor.Email = model.Email;
-            vendor.Description = model.Description;
-            vendor.IsActive = model.IsActive;
-            vendor.LatestUpdatedOn = DateTimeOffset.UtcNow;
-
-            await _vendorService.Update(vendor);
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _vendorService.Update(id, model), Accepted);
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var vendor = await _vendorRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (vendor == null)
-        {
-            return NotFound();
-        }
-
-        await _vendorService.Delete(vendor);
-        return NoContent();
-    }
-
-    /// <summary>Filter values of the grid (search.predicateObject).</summary>
-    public sealed class VendorGridSearch
-    {
-        public string Email { get; set; }
-
-        public GridDateRange CreatedOn { get; set; }
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _vendorService.Delete(id), NoContent);
 }

@@ -1,41 +1,32 @@
-﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentPaypalExpress.Models;
 using VibeCommerce.Module.PaymentPaypalExpress.ViewModels;
+using VibeCommerce.Module.Payments.BackOffice.Services;
 using VibeCommerce.Module.Payments.Models;
 
-namespace VibeCommerce.Module.PaymentPaypalExpress.BackOffice.Controllers;
+namespace VibeCommerce.Module.PaymentPaypalExpress.BackOfficeApi.Controllers;
 
 [Area("PaymentPaypalExpress")]
 [Authorize(Roles = "admin")]
 [Route("api/paypal-express")]
-public class PaypalExpressApiController(IRepositoryWithTypedId<PaymentProvider, string> paymentProviderRepository) : Controller
+public class PaypalExpressApiController(IPaymentProviderAdminService paymentProviderService) : Controller
 {
-    private readonly IRepositoryWithTypedId<PaymentProvider, string> _paymentProviderRepository = paymentProviderRepository;
+    private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
     [HttpGet("config")]
-    public async Task<IActionResult> Config()
-    {
-        var stripeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.PaypalExpressProviderId);
-        var model = VibeJson.Deserialize<PaypalExpressConfigForm>(stripeProvider.AdditionalSettings);
-        return Ok(model);
-    }
+    public async Task<IActionResult> Config() =>
+        await _paymentProviderService.GetSettings<PaypalExpressConfigForm>(PaymentProviderHelper.PaypalExpressProviderId) is { } settings ? Ok(settings) : NotFound();
 
     [HttpPut("config")]
     public async Task<IActionResult> Config([FromBody] PaypalExpressConfigForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var stripeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.PaypalExpressProviderId);
-            stripeProvider.AdditionalSettings = VibeJson.Serialize(model);
-            await _paymentProviderRepository.SaveChangesAsync();
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return await _paymentProviderService.SaveSettings(PaymentProviderHelper.PaypalExpressProviderId, model) ? Accepted() : NotFound();
     }
 }

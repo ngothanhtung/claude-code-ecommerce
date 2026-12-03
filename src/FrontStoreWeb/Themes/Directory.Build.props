@@ -1,0 +1,22 @@
+<Project>
+  <!-- Storefront themes: one Razor class library per theme (module kind "Theme", loaded only by FrontStoreWeb).
+       Views live under Themes/<Name>/ inside the project, so their compiled paths stay /Themes/<Name>/...
+       (ThemeableViewLocationExpander); wwwroot is served at /_content/VibeCommerce.Theme.<Name>/. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;sample-data/**;package.json</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- module.json (kind "Theme" + the theme's name and display name) is embedded: the storefront reads it to
+       know the installed themes. -->
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" LogicalName="VibeCommerce.ModuleManifest.json" />
+    <Content Remove="module.json" />
+  </ItemGroup>
+</Project>

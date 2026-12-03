@@ -1,78 +1,49 @@
-﻿using System.Linq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Json;
+using VibeCommerce.Infrastructure.Helpers;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Catalog.BackOffice.Services;
 using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
+using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.BackOffice.Services;
 
-namespace VibeCommerce.Module.Catalog.BackOffice.Controllers;
+namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
 [Authorize(Roles = "admin")]
 [Route("api/category-widgets")]
-public class CategoryWidgetApiController(IRepository<WidgetInstance> widgetInstanceRepository) : Controller
+public class CategoryWidgetApiController(IWidgetFormService<CategoryWidgetForm> widgetService) : Controller
 {
-    private readonly IRepository<WidgetInstance> _widgetInstanceRepository = widgetInstanceRepository;
+    private readonly IWidgetFormService<CategoryWidgetForm> _widgetService = widgetService;
 
     [HttpGet("{id}")]
-    public IActionResult Get(long id)
-    {
-        var widgetInstance = _widgetInstanceRepository.Query().FirstOrDefault(x => x.Id == id);
-        var model = new CategoryWidgetForm
-        {
-            Id = widgetInstance.Id,
-            Name = widgetInstance.Name,
-            WidgetZoneId = widgetInstance.WidgetZoneId,
-            PublishStart = widgetInstance.PublishStart,
-            PublishEnd = widgetInstance.PublishEnd,
-            DisplayOrder = widgetInstance.DisplayOrder,
-            Settings = VibeJson.Deserialize<CategoryWidgetSettings>(widgetInstance.Data)
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
-    public IActionResult Post([FromBody] CategoryWidgetForm model)
+    public async Task<IActionResult> Post([FromBody] CategoryWidgetForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var widgetInstance = new WidgetInstance
-            {
-                Name = model.Name,
-                WidgetId = "CategoryWidget",
-                WidgetZoneId = model.WidgetZoneId,
-                PublishStart = model.PublishStart,
-                PublishEnd = model.PublishEnd,
-                DisplayOrder = model.DisplayOrder,
-                Data = VibeJson.Serialize(model.Settings)
-            };
-
-            _widgetInstanceRepository.Add(widgetInstance);
-            _widgetInstanceRepository.SaveChanges();
-            return Ok();
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        return this.ToActionResult(await _widgetService.Create(model), _ => Ok());
     }
 
     [HttpPut("{id}")]
-    public IActionResult Put(long id, [FromBody] CategoryWidgetForm model)
+    public async Task<IActionResult> Put(long id, [FromBody] CategoryWidgetForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var widgetInstance = _widgetInstanceRepository.Query().FirstOrDefault(x => x.Id == id);
-            widgetInstance.Name = model.Name;
-            widgetInstance.WidgetZoneId = model.WidgetZoneId;
-            widgetInstance.PublishStart = model.PublishStart;
-            widgetInstance.PublishEnd = model.PublishEnd;
-            widgetInstance.DisplayOrder = model.DisplayOrder;
-            widgetInstance.Data = VibeJson.Serialize(model.Settings);
-            _widgetInstanceRepository.SaveChanges();
-            return Ok();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _widgetService.Update(id, model), Ok);
     }
 }

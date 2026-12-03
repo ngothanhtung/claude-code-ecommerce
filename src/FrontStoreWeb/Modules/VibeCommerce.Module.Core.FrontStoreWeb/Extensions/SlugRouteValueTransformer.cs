@@ -4,49 +4,43 @@ using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Extensions;
+using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Core.FrontStoreWeb.Extensions
+namespace VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
+
+public class SlugRouteValueTransformer(IRepository<Entity> entityRepository) : DynamicRouteValueTransformer
 {
-    public class SlugRouteValueTransformer : DynamicRouteValueTransformer
+    private readonly IRepository<Entity> _entityRepository = entityRepository;
+
+    public override async ValueTask<RouteValueDictionary> TransformAsync(HttpContext httpContext, RouteValueDictionary values)
     {
-        private readonly IRepository<Entity> _entityRepository;
+        var requestPath = httpContext.Request.Path.Value;
 
-        public SlugRouteValueTransformer(IRepository<Entity> entityRepository)
+        if (!string.IsNullOrEmpty(requestPath) && requestPath[0] == '/')
         {
-            _entityRepository = entityRepository;
+            // Trim the leading slash
+            requestPath = requestPath.Substring(1);
         }
 
-        public override async ValueTask<RouteValueDictionary> TransformAsync(HttpContext httpContext, RouteValueDictionary values)
+        // Slugs are stored lower case; match /Ca-Rot too (PostgreSQL compares text case-sensitively).
+        var slug = (requestPath ?? string.Empty).ToLowerInvariant();
+        var entity = await _entityRepository
+            .Query()
+            .Include(x => x.EntityType)
+            .FirstOrDefaultAsync(x => x.Slug.ToLower() == slug);
+
+        if(entity == null)
         {
-            var requestPath = httpContext.Request.Path.Value;
-
-            if (!string.IsNullOrEmpty(requestPath) && requestPath[0] == '/')
-            {
-                // Trim the leading slash
-                requestPath = requestPath.Substring(1);
-            }
-
-            // Slugs are stored lower case; match /Ca-Rot too (PostgreSQL compares text case-sensitively).
-            var slug = (requestPath ?? string.Empty).ToLowerInvariant();
-            var entity = await _entityRepository
-                .Query()
-                .Include(x => x.EntityType)
-                .FirstOrDefaultAsync(x => x.Slug.ToLower() == slug);
-
-            if(entity == null)
-            {
-                return null;
-            }
-
-            return new RouteValueDictionary
-            {
-                { "area", entity.EntityType.AreaName },
-                { "controller", entity.EntityType.RoutingController },
-                { "action", entity.EntityType.RoutingAction },
-                { "id", entity.EntityId }
-            };
+            return null;
         }
+
+        return new RouteValueDictionary
+        {
+            { "area", entity.EntityType.AreaName },
+            { "controller", entity.EntityType.RoutingController },
+            { "action", entity.EntityType.RoutingAction },
+            { "id", entity.EntityId }
+        };
     }
 }

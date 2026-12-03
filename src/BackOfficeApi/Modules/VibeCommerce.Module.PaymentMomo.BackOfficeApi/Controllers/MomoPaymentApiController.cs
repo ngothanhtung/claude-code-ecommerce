@@ -1,41 +1,32 @@
-﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentMomo.Models;
 using VibeCommerce.Module.PaymentMomo.ViewModels;
+using VibeCommerce.Module.Payments.BackOffice.Services;
 using VibeCommerce.Module.Payments.Models;
 
-namespace VibeCommerce.Module.PaymentMomo.BackOffice.Controllers;
+namespace VibeCommerce.Module.PaymentMomo.BackOfficeApi.Controllers;
 
 [Area("PaymentMomo")]
 [Authorize(Roles = "admin")]
 [Route("api/momo")]
-public class MomoPaymentApiController(IRepositoryWithTypedId<PaymentProvider, string> paymentProviderRepository) : Controller
+public class MomoPaymentApiController(IPaymentProviderAdminService paymentProviderService) : Controller
 {
-    private readonly IRepositoryWithTypedId<PaymentProvider, string> _paymentProviderRepository = paymentProviderRepository;
+    private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
     [HttpGet("config")]
-    public async Task<IActionResult> Config()
-    {
-        var momoProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.MomoPaymentProviderId);
-        var model = VibeJson.Deserialize<MomoPaymentConfigForm>(momoProvider.AdditionalSettings);
-        return Ok(model);
-    }
+    public async Task<IActionResult> Config() =>
+        await _paymentProviderService.GetSettings<MomoPaymentConfigForm>(PaymentProviderHelper.MomoPaymentProviderId) is { } settings ? Ok(settings) : NotFound();
 
     [HttpPut("config")]
     public async Task<IActionResult> Config([FromBody] MomoPaymentConfigForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var momoProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.MomoPaymentProviderId);
-            momoProvider.AdditionalSettings = VibeJson.Serialize(model);
-            await _paymentProviderRepository.SaveChangesAsync();
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return await _paymentProviderService.SaveSettings(PaymentProviderHelper.MomoPaymentProviderId, model) ? Accepted() : NotFound();
     }
 }

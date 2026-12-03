@@ -1,16 +1,10 @@
 {
-  "id": "VibeCommerce.Module.Reviews.BackOffice",
-  "name": "Reviews BackOffice",
+  "id": "VibeCommerce.Module.Reviews.BackOfficeApi",
+  "name": "Reviews BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
-    "VibeCommerce.Module.Reviews",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Orders.BackOffice",
-    "VibeCommerce.Module.Pricing.BackOffice",
-    "VibeCommerce.Module.Shipping.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Reviews.BackOffice"
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "name": "vibecommerce-theme-greenstore",
+  "private": true,
+  "description": "Build pipeline of the Green Store theme (Tailwind CSS + Lucide icon bundle)",
+  "scripts": {
+    "build": "node ../theme-kit/build-icons.mjs Themes/GreenStore wwwroot/vendor/lucide.min.js && tailwindcss -i Styles/site.css -o wwwroot/site.css --minify",
+    "watch": "tailwindcss -i Styles/site.css -o wwwroot/site.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "animate.css": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.84.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

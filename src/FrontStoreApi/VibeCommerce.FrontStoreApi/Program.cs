@@ -37,7 +37,7 @@ services
     });
 
 // Any origin unless FrontStoreApi:AllowedOrigins lists some: the API uses bearer tokens, not cookies.
-var allowedOrigins = builder.Configuration.GetSection("FrontStoreApi:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+var allowedOrigins = builder.Configuration.GetSection("FrontStoreApi:AllowedOrigins").Get<string[]>() ?? [];
 services.AddCors(options => options.AddDefaultPolicy(policy =>
 {
     if (allowedOrigins.Length > 0)

@@ -1,30 +1,22 @@
-﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Authorize(Roles = "admin")]
 [Route("api/widget-zones")]
-public class WidgetZoneApiController(IRepository<WidgetZone> widgetZoneRespository) : Controller
+public class WidgetZoneApiController(IWidgetAdminService widgetService) : Controller
 {
-    private readonly IRepository<WidgetZone> _widgetZoneRespository = widgetZoneRespository;
+    private readonly IWidgetAdminService _widgetService = widgetService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var widgetZones = await _widgetZoneRespository.Query().Select(x => new
-        {
-            Id = x.Id,
-            Name = x.Name,
-            Description = x.Description
-        }).ToListAsync();
-
-        return Json(widgetZones);
-    }
+    public async Task<IActionResult> Get() => Json(await _widgetService.GetZones());
 }

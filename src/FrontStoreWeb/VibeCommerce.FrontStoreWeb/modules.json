@@ -353,5 +353,15 @@
     "id": "VibeCommerce.Module.WishList.FrontStore",
     "isBundledWithHost": true,
     "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Theme.FashionStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Theme.GreenStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
   }
 ]

@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.Payments.FrontStoreWeb.ViewModels
+﻿namespace VibeCommerce.Module.Payments.FrontStoreWeb.ViewModels;
+
+public class PaymentProviderVm
 {
-    public class PaymentProviderVm
-    {
-        public string Id { get; set; }
+    public string Id { get; set; }
 
-        public string Name { get; set; }
+    public string Name { get; set; }
 
-        public string LandingViewComponentName { get; set; }
-    }
+    public string LandingViewComponentName { get; set; }
 }

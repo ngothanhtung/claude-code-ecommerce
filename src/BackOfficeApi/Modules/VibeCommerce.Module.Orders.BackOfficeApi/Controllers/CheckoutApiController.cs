@@ -1,161 +1,39 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Json;
-using VibeCommerce.Module.Checkouts.Models;
-using VibeCommerce.Module.Checkouts.Services;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Checkouts.ViewModels;
-using VibeCommerce.Module.Core.Extensions;
-using VibeCommerce.Module.Core.Models;
-using VibeCommerce.Module.Orders.Services;
-using VibeCommerce.Module.ShoppingCart.Models;
+using VibeCommerce.Module.Orders.BackOffice.Services;
+using VibeCommerce.Module.Orders.BackOffice.ViewModels;
 
-namespace VibeCommerce.Module.Orders.BackOffice.Controllers;
+namespace VibeCommerce.Module.Orders.BackOfficeApi.Controllers;
 
+/// <summary>"Create order" in the back office (see <see cref="IAdminCheckoutService"/>).</summary>
 [Area("ShoppingCart")]
 [Authorize(Roles = "admin")]
-public class CheckoutApiController(
-    IOrderService orderService,
-    ICheckoutService checkoutService,
-    IRepositoryWithTypedId<Checkout, Guid> checkoutRepository,
-    IWorkContext workContext) : Controller
+public class CheckoutApiController(IAdminCheckoutService checkoutService) : Controller
 {
-    private readonly IOrderService _orderService = orderService;
-    private readonly ICheckoutService _checkoutService = checkoutService;
-    private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
-    private readonly IWorkContext _workContext = workContext;
-
-    public class AdminCheckoutRequest
-    {
-        public long CustomerId { get; set; }
-        public string CouponCode { get; set; }
-        public IList<CartItemToCheckoutVm> Items { get; set; } = [];
-    }
+    private readonly IAdminCheckoutService _checkoutService = checkoutService;
 
     /// <summary>Starts an order on behalf of a customer (admin "create order"). Prices come from the catalog.</summary>
     [HttpPost("api/checkout/for-customer")]
-    public async Task<IActionResult> CreateForCustomer([FromBody] AdminCheckoutRequest model, [FromServices] IRepository<User> userRepository)
-    {
-        if (model == null || model.Items == null || !model.Items.Any(x => x.Quantity > 0))
-        {
-            return BadRequest(new { error = "Add at least one product." });
-        }
-
-        if (!await userRepository.Query().AnyAsync(x => x.Id == model.CustomerId))
-        {
-            return BadRequest(new { error = "Customer not found." });
-        }
-
-        var currentUser = await _workContext.GetCurrentUser();
-        var items = model.Items
-            .Where(x => x.Quantity > 0)
-            .GroupBy(x => x.ProductId)
-            .Select(g => new CartItemToCheckoutVm { ProductId = g.Key, Quantity = g.Sum(x => x.Quantity) })
-            .ToList();
-        var checkout = await _checkoutService.Create(model.CustomerId, currentUser.Id, items, model.CouponCode);
-        return Ok(await _checkoutService.GetCheckoutDetails(checkout.Id));
-    }
+    public async Task<IActionResult> CreateForCustomer([FromBody] AdminCheckoutRequest model) =>
+        this.ToActionResult(await _checkoutService.CreateForCustomer(model), checkout => Ok(checkout));
 
     [HttpGet("api/checkout/{checkoutId}")]
-    public async Task<IActionResult> GetCheckout(Guid checkoutId)
-    {
-        var currentUser = await _workContext.GetCurrentUser();
-        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
-        if (checkout == null)
-        {
-            return NotFound();
-        }
-
-        if (checkout.CreatedById != currentUser.Id)
-        {
-            return Forbid();
-        }
-
-        return Ok(await _checkoutService.GetCheckoutDetails(checkoutId));
-    }
+    public async Task<IActionResult> GetCheckout(Guid checkoutId) =>
+        this.ToActionResult(await _checkoutService.Get(checkoutId), checkout => Ok(checkout));
 
     [HttpPost("api/checkout/{checkoutId}/update-tax-and-shipping-prices")]
-    public async Task<IActionResult> UpdateTaxAndShippingPrices(Guid checkoutId, [FromBody] TaxAndShippingPriceRequestVm model)
-    {
-        var currentUser = await _workContext.GetCurrentUser();
-        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
-        if (checkout == null)
-        {
-            return NotFound();
-        }
-
-        if (checkout.CreatedById != currentUser.Id)
-        {
-            return Forbid();
-        }
-
-        var orderTaxAndShippingPrice = await _checkoutService.UpdateTaxAndShippingPrices(checkout.Id, model);
-        return Ok(orderTaxAndShippingPrice);
-    }
+    public async Task<IActionResult> UpdateTaxAndShippingPrices(Guid checkoutId, [FromBody] TaxAndShippingPriceRequestVm model) =>
+        this.ToActionResult(await _checkoutService.UpdateTaxAndShippingPrices(checkoutId, model), prices => Ok(prices));
 
     [HttpPost("api/checkout/{checkoutId}/order")]
-    public async Task<IActionResult> CreateOrder(Guid checkoutId, [FromBody] DeliveryInformationVm deliveryInformationVm)
-    {
-        var currentUser = await _workContext.GetCurrentUser();
-        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
-        if (checkout == null)
-        {
-            return NotFound();
-        }
+    public async Task<IActionResult> CreateOrder(Guid checkoutId, [FromBody] DeliveryInformationVm deliveryInformationVm) =>
+        this.ToActionResult(await _checkoutService.PlaceOrder(checkoutId, deliveryInformationVm), id => Created($"/api/orders/{id}", new { id }));
 
-        if (checkout.CreatedById != currentUser.Id)
-        {
-            return Forbid();
-        }
-
-        checkout.ShippingData = VibeJson.Serialize(deliveryInformationVm);
-        checkout.OrderNote = deliveryInformationVm.OrderNote;
-        _checkoutRepository.SaveChanges();
-        var orderCreateResult = await _orderService.CreateOrder(checkout.Id, "CashOnDelivery", 0);
-
-        if (!orderCreateResult.Success)
-        {
-            return BadRequest(orderCreateResult.Error);
-        }
-
-        return Created($"/api/orders/{orderCreateResult.Value.Id}", new { id = orderCreateResult.Value.Id });
-    }
-
-    // TODO might need to move to another place
     [HttpGet("api/users/{userId}/addresses")]
-    public async Task<IActionResult> UserAddress(long userId, [FromServices] IRepository<UserAddress> userAddressRepository, [FromServices] IRepository<User> userRepository)
-    {
-        var user = await userRepository.Query().FirstOrDefaultAsync(x => x.Id == userId);
-        if(user == null)
-        {
-            return NotFound();
-        }
-
-        var defaultAddressId = user.DefaultShippingAddressId.HasValue ? user.DefaultShippingAddressId : 0;
-        var userAddress = await userAddressRepository
-            .Query()
-            .Where(x => (x.AddressType == AddressType.Shipping) && (x.UserId == userId))
-            .Select(x => new ShippingAddressVm
-            {
-                UserAddressId = x.Id,
-                ContactName = x.Address.ContactName,
-                Phone = x.Address.Phone,
-                AddressLine1 = x.Address.AddressLine1,
-                CityName = x.Address.City,
-                ZipCode = x.Address.ZipCode,
-                DistrictName = x.Address.District.Name,
-                StateOrProvinceName = x.Address.StateOrProvince.Name,
-                CountryName = x.Address.Country.Name,
-                IsCityEnabled = x.Address.Country.IsCityEnabled,
-                IsZipCodeEnabled = x.Address.Country.IsZipCodeEnabled,
-                IsDistrictEnabled = x.Address.Country.IsDistrictEnabled
-            }).ToListAsync();
-
-        return Ok(new { Addresses = userAddress, DefaultShippingAddressId = defaultAddressId });
-    }
+    public async Task<IActionResult> UserAddress(long userId) =>
+        await _checkoutService.GetCustomerAddresses(userId) is { } addresses ? Ok(addresses) : NotFound();
 }

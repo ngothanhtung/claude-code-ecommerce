@@ -9,16 +9,10 @@ namespace VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 
 /// <summary>Store-wide settings a client needs before rendering: languages, currency, time zone.</summary>
 [Route(Prefix + "/store")]
-public class StoreInfoApiController : StoreApiControllerBase
+public class StoreInfoApiController(ICurrencyService currencyService, IConfiguration configuration) : StoreApiControllerBase
 {
-    private readonly ICurrencyService _currencyService;
-    private readonly IConfiguration _configuration;
-
-    public StoreInfoApiController(ICurrencyService currencyService, IConfiguration configuration)
-    {
-        _currencyService = currencyService;
-        _configuration = configuration;
-    }
+    private readonly ICurrencyService _currencyService = currencyService;
+    private readonly IConfiguration _configuration = configuration;
 
     [HttpGet]
     public IActionResult Get()

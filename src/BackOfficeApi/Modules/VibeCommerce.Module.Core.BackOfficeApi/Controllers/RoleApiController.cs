@@ -1,29 +1,22 @@
-﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Authorize(Roles = "admin")]
 [Route("api/roles")]
-public class RoleApiController(IRepository<Role> roleRepository) : Controller
+public class RoleApiController(ILookupAdminService lookupService) : Controller
 {
-    private readonly IRepository<Role> _roleRepository = roleRepository;
+    private readonly ILookupAdminService _lookupService = lookupService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var roles = await _roleRepository.Query().Select(x => new
-        {
-            x.Id,
-            x.Name
-        }).ToListAsync();
-
-        return Json(roles);
-    }
+    public async Task<IActionResult> Get() => Json(await _lookupService.GetRoles());
 }

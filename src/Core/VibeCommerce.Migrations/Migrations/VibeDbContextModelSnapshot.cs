@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203102911_MomoApiV2Sandbox";
+    public override string LastMigrationId => "20261203133138_VietnamAdministrativeUnits2025";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1216,7 +1216,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         AddressLine1 = "364 Cong Hoa",
                         ContactName = "Thien Nguyen",
                         CountryId = "VN",
-                        StateOrProvinceId = 1L
+                        StateOrProvinceId = 79L
                     });
             });
 
@@ -1520,22 +1520,6 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("StateOrProvinceId");
 
                 b.ToTable("t_vibecommerce_core_districts");
-
-                b.HasData(
-                    new
-                    {
-                        Id = 1L,
-                        Name = "Quận 1",
-                        StateOrProvinceId = 1L,
-                        Type = "Quận"
-                    },
-                    new
-                    {
-                        Id = 2L,
-                        Name = "Quận 2",
-                        StateOrProvinceId = 1L,
-                        Type = "Quận"
-                    });
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Entity", b =>
@@ -1773,10 +1757,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasData(
                     new
                     {
-                        Id = 1L,
+                        Id = 79L,
+                        Code = "79",
                         CountryId = "VN",
                         Name = "Hồ Chí Minh",
-                        Type = "Thành Phố"
+                        Type = "Thành phố"
                     },
                     new
                     {

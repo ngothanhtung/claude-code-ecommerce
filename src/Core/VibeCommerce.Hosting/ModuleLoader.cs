@@ -44,6 +44,10 @@ public static class ModuleLoader
         }
 
         Validate(modules, hostKind);
+        foreach (var duplicate in modules.Where(m => m.Theme != null).GroupBy(m => m.Theme.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+        {
+            throw new InvalidOperationException($"Two theme modules are named {duplicate.Key}: {string.Join(", ", duplicate.Select(m => m.Id))}.");
+        }
         return modules;
     }
 
@@ -93,6 +97,18 @@ public static class ModuleLoader
         }
 
         module.DependsOn = manifest["dependsOn"]?.AsArray().Select(x => (string)x).ToList() ?? [];
+
+        if (manifest["theme"] is JsonObject theme)
+        {
+            var thumbnail = (string)theme["thumbnail"];
+            module.Theme = new ThemeInfo
+            {
+                Name = (string)theme["name"],
+                DisplayName = (string)theme["displayName"] ?? (string)theme["name"],
+                Version = (string)manifest["version"],
+                ThumbnailUrl = string.IsNullOrEmpty(thumbnail) ? null : $"/_content/{module.Id}/{thumbnail}"
+            };
+        }
     }
 
     private static void Validate(IList<ModuleInfo> modules, ModuleKind hostKind)
@@ -104,6 +120,11 @@ public static class ModuleLoader
             if (!module.Kind.CanBeLoadedBy(hostKind))
             {
                 errors.Add($"{module.Id} is a {module.Kind} module and cannot be loaded by a {hostKind} host.");
+            }
+
+            if ((module.Kind == ModuleKind.Theme) != (module.Theme?.Name != null))
+            {
+                errors.Add($"{module.Id}: a module.json has a \"theme\" section (with a name) exactly when its kind is Theme.");
             }
 
             foreach (var dependency in module.DependsOn.Where(d => !ids.Contains(d)))

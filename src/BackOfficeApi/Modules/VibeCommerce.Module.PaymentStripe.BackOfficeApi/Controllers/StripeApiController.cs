@@ -1,41 +1,32 @@
-﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Json;
-using VibeCommerce.Module.Payments.Models;
+using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentStripe.Models;
 using VibeCommerce.Module.PaymentStripe.ViewModels;
+using VibeCommerce.Module.Payments.BackOffice.Services;
+using VibeCommerce.Module.Payments.Models;
 
-namespace VibeCommerce.Module.PaymentStripe.BackOffice.Controllers;
+namespace VibeCommerce.Module.PaymentStripe.BackOfficeApi.Controllers;
 
 [Area("PaymentStripe")]
 [Authorize(Roles = "admin")]
 [Route("api/stripe")]
-public class StripeApiController(IRepositoryWithTypedId<PaymentProvider, string> paymentProviderRepository) : Controller
+public class StripeApiController(IPaymentProviderAdminService paymentProviderService) : Controller
 {
-    private readonly IRepositoryWithTypedId<PaymentProvider, string> _paymentProviderRepository = paymentProviderRepository;
+    private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
     [HttpGet("config")]
-    public async Task<IActionResult> Config()
-    {
-        var stripeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.StripeProviderId);
-        var model = VibeJson.Deserialize<StripeConfigForm>(stripeProvider.AdditionalSettings);
-        return Ok(model);
-    }
+    public async Task<IActionResult> Config() =>
+        await _paymentProviderService.GetSettings<StripeConfigForm>(PaymentProviderHelper.StripeProviderId) is { } settings ? Ok(settings) : NotFound();
 
     [HttpPut("config")]
     public async Task<IActionResult> Config([FromBody] StripeConfigForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var stripeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.StripeProviderId);
-            stripeProvider.AdditionalSettings = VibeJson.Serialize(model);
-            await _paymentProviderRepository.SaveChangesAsync();
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return await _paymentProviderService.SaveSettings(PaymentProviderHelper.StripeProviderId, model) ? Accepted() : NotFound();
     }
 }

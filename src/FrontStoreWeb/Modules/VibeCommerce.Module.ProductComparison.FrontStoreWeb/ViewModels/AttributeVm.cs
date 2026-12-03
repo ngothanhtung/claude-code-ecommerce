@@ -1,9 +1,8 @@
-﻿namespace VibeCommerce.Module.ProductComparison.FrontStoreWeb.ViewModels
-{
-    public class AttributeVm
-    {
-        public long AttributeId { get; set; }
+﻿namespace VibeCommerce.Module.ProductComparison.FrontStoreWeb.ViewModels;
 
-        public string Name { get; set; }
-    }
+public class AttributeVm
+{
+    public long AttributeId { get; set; }
+
+    public string Name { get; set; }
 }

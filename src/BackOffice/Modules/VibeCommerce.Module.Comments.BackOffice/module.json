@@ -1,0 +1,13 @@
+{
+  "id": "VibeCommerce.Module.Comments.BackOffice",
+  "name": "Comments BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.Comments",
+    "VibeCommerce.Module.Catalog.BackOffice",
+    "VibeCommerce.Module.Core.BackOffice",
+    "VibeCommerce.Module.Tax.BackOffice"
+  ]
+}

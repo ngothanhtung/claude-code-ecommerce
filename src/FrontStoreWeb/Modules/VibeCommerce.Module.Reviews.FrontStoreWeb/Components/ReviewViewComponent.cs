@@ -8,86 +8,78 @@ using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Reviews.FrontStoreWeb.ViewModels;
-using VibeCommerce.Module.Reviews.ViewModels;
 using VibeCommerce.Module.Reviews.Models;
+using VibeCommerce.Module.Reviews.ViewModels;
 
-namespace VibeCommerce.Module.Reviews.FrontStoreWeb.Components
+namespace VibeCommerce.Module.Reviews.FrontStoreWeb.Components;
+
+public class ReviewViewComponent(IRepository<Review> reviewRepository, IWorkContext workContext, IRepository<OrderItem> orderItemRepository) : ViewComponent
 {
-    public class ReviewViewComponent : ViewComponent
+    private readonly IRepository<Review> _reviewRepository = reviewRepository;
+    private readonly IWorkContext _workContext = workContext;
+    private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
+
+    public async Task<IViewComponentResult> InvokeAsync(long entityId, string entityTypeId)
     {
-        private readonly IRepository<Review> _reviewRepository;
-        private readonly IWorkContext _workContext;
-        private readonly IRepository<OrderItem> _orderItemRepository;
-
-        public ReviewViewComponent(IRepository<Review> reviewRepository, IWorkContext workContext, IRepository<OrderItem> orderItemRepository )
+        var model = new ReviewVm
         {
-            _reviewRepository = reviewRepository;
-            _workContext = workContext;
-            _orderItemRepository = orderItemRepository;
-        }
+            EntityId = entityId,
+            EntityTypeId = entityTypeId
+        };
 
-        public async Task<IViewComponentResult> InvokeAsync(long entityId, string entityTypeId)
+        model.Items.Data = await _reviewRepository
+            .Query()
+            .Where(x => (x.EntityId == entityId) && (x.EntityTypeId == entityTypeId) && (x.Status == ReviewStatus.Approved))
+            .OrderByDescending(x => x.CreatedOn)
+            .Select(x => new ReviewItem
+            {
+                Id = x.Id,
+                Title = x.Title,
+                Rating = x.Rating,
+                Comment = x.Comment,
+                ReviewerName = x.ReviewerName,
+                CreatedOn = x.CreatedOn,
+                Replies = x.Replies
+                    .Where(r => r.Status == ReplyStatus.Approved)
+                    .OrderByDescending(r => r.CreatedOn)
+                    .Select(r => new VibeCommerce.Module.Reviews.ViewModels.Reply
+                    {
+                        Comment = r.Comment,
+                        ReplierName = r.ReplierName,
+                        CreatedOn = r.CreatedOn
+                    })
+                    .ToList()
+            }).ToListAsync();
+
+        model.ReviewsCount = model.Items.Data.Count;
+        model.Rating1Count = model.Items.Data.Count(x => x.Rating == 1);
+        model.Rating2Count = model.Items.Data.Count(x => x.Rating == 2);
+        model.Rating3Count = model.Items.Data.Count(x => x.Rating == 3);
+        model.Rating4Count = model.Items.Data.Count(x => x.Rating == 4);
+        model.Rating5Count = model.Items.Data.Count(x => x.Rating == 5);
+
+        if (User.Identity.IsAuthenticated)
         {
-            var model = new ReviewVm
+            var user = await _workContext.GetCurrentUser();
+            model.LoggedUserName = user.FullName;
+
+            var query = _orderItemRepository.Query().Where(x => x.Order.CustomerId == user.Id && (x.Product.Id == entityId || x.Product.LinkedProductLinks.Any(i => i.Product.Id == entityId)));
+            if(query.Count() > 0)
             {
-                EntityId = entityId,
-                EntityTypeId = entityTypeId
-            };
-
-            model.Items.Data = await _reviewRepository
-                .Query()
-                .Where(x => (x.EntityId == entityId) && (x.EntityTypeId == entityTypeId) && (x.Status == ReviewStatus.Approved))
-                .OrderByDescending(x => x.CreatedOn)
-                .Select(x => new ReviewItem
-                {
-                    Id = x.Id,
-                    Title = x.Title,
-                    Rating = x.Rating,
-                    Comment = x.Comment,
-                    ReviewerName = x.ReviewerName,
-                    CreatedOn = x.CreatedOn,
-                    Replies = x.Replies
-                        .Where(r => r.Status == ReplyStatus.Approved)
-                        .OrderByDescending(r => r.CreatedOn)
-                        .Select(r => new VibeCommerce.Module.Reviews.ViewModels.Reply
-                        {
-                            Comment = r.Comment,
-                            ReplierName = r.ReplierName,
-                            CreatedOn = r.CreatedOn
-                        })
-                        .ToList()
-                }).ToListAsync();
-
-            model.ReviewsCount = model.Items.Data.Count;
-            model.Rating1Count = model.Items.Data.Count(x => x.Rating == 1);
-            model.Rating2Count = model.Items.Data.Count(x => x.Rating == 2);
-            model.Rating3Count = model.Items.Data.Count(x => x.Rating == 3);
-            model.Rating4Count = model.Items.Data.Count(x => x.Rating == 4);
-            model.Rating5Count = model.Items.Data.Count(x => x.Rating == 5);
-
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = await _workContext.GetCurrentUser();
-                model.LoggedUserName = user.FullName;
-
-                var query = _orderItemRepository.Query().Where(x => x.Order.CustomerId == user.Id && (x.Product.Id == entityId || x.Product.LinkedProductLinks.Any(i => i.Product.Id == entityId)));
-                if(query.Count() > 0)
-                {
-                    model.HasBoughtProduct = true;
-                }
-                else
-                {
-                    model.HasBoughtProduct = false;
-                }
+                model.HasBoughtProduct = true;
             }
             else
             {
-                model.LoggedUserName = string.Empty;
                 model.HasBoughtProduct = false;
             }
-
-            return View(this.GetViewPath(), model);
         }
+        else
+        {
+            model.LoggedUserName = string.Empty;
+            model.HasBoughtProduct = false;
+        }
+
+        return View(this.GetViewPath(), model);
     }
 }
 

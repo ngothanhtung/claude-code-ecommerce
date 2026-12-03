@@ -1,97 +1,59 @@
-﻿using System.Linq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Helpers;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Catalog.BackOffice.Services;
 using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
+using VibeCommerce.Module.Core.BackOffice.Services;
 
-namespace VibeCommerce.Module.Catalog.BackOffice.Controllers;
+namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
 [Authorize(Roles = "admin, vendor")]
 [Route("api/product-attributes")]
-public class ProductAttributeApiController(IRepository<ProductAttribute> productAttrRepository) : Controller
+public class ProductAttributeApiController(IProductAttributeAdminService attributeService) : Controller
 {
-    private readonly IRepository<ProductAttribute> _productAttrRepository = productAttrRepository;
+    private readonly IProductAttributeAdminService _attributeService = attributeService;
 
     [HttpGet]
-    public IActionResult List()
-    {
-        var attributes = _productAttrRepository
-            .Query()
-            .Select(x => new
-            {
-                Id = x.Id,
-                Name = x.Name,
-                GroupName = x.Group.Name
-            });
-
-        return Json(attributes);
-    }
+    public async Task<IActionResult> List() => Json(await _attributeService.GetAttributes());
 
     [HttpGet("{id}")]
-    public IActionResult Get(long id)
-    {
-        var productAttribute = _productAttrRepository.Query().FirstOrDefault(x => x.Id == id);
-        var model = new ProductAttributeFormVm
-        {
-            Id = productAttribute.Id,
-            Name = productAttribute.Name,
-            GroupId = productAttribute.GroupId
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _attributeService.GetAttribute(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     [Authorize(Roles = "admin")]
-    public IActionResult Post([FromBody] ProductAttributeFormVm model)
+    public async Task<IActionResult> Post([FromBody] ProductAttributeFormVm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var productAttribute = new ProductAttribute
-            {
-                Name = model.Name,
-                GroupId = model.GroupId
-            };
-
-            _productAttrRepository.Add(productAttribute);
-            _productAttrRepository.SaveChanges();
-
-            return Ok();
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        await _attributeService.CreateAttribute(model);
+        return Ok();
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "admin")]
-    public IActionResult Put(long id, [FromBody] ProductAttributeFormVm model)
+    public async Task<IActionResult> Put(long id, [FromBody] ProductAttributeFormVm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var productAttribute = _productAttrRepository.Query().FirstOrDefault(x => x.Id == id);
-            productAttribute.Name = model.Name;
-            productAttribute.GroupId = model.GroupId;
-
-            _productAttrRepository.SaveChanges();
-
-            return Ok();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _attributeService.UpdateAttribute(id, model), Ok);
     }
+
     [HttpDelete("{id}")]
     [Authorize(Roles = "admin")]
-    public IActionResult Delete(long id)
-    {
-        var productAttribute = _productAttrRepository.Query().FirstOrDefault(x => x.Id == id);
-        if (productAttribute == null)
-        {
-            return NotFound();
-        }
-
-        _productAttrRepository.Remove(productAttribute);
-        return Json(true);
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _attributeService.DeleteAttribute(id), () => Json(true));
 }

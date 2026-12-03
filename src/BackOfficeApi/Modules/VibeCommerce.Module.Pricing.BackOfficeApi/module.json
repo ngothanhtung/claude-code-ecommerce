@@ -1,13 +1,10 @@
 {
-  "id": "VibeCommerce.Module.Pricing.BackOffice",
-  "name": "Pricing BackOffice",
+  "id": "VibeCommerce.Module.Pricing.BackOfficeApi",
+  "name": "Pricing BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
-    "VibeCommerce.Module.Pricing",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Pricing.BackOffice"
   ]
 }

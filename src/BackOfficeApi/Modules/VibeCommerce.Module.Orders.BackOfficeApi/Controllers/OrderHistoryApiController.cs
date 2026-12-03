@@ -1,34 +1,16 @@
-﻿using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Orders.BackOffice.Services;
 
-namespace VibeCommerce.Module.Orders.BackOffice.Controllers;
+namespace VibeCommerce.Module.Orders.BackOfficeApi.Controllers;
 
 [Area("Orders")]
 [Authorize(Roles = "admin, vendor")]
-public class OrderHistoryApiController(IRepository<OrderHistory> orderHistoryRepository) : Controller
+public class OrderHistoryApiController(IOrderAdminService orderService) : Controller
 {
-    private readonly IRepository<OrderHistory> _orderHistoryRepository = orderHistoryRepository;
+    private readonly IOrderAdminService _orderService = orderService;
 
     [HttpGet("api/orders/{orderId}/history")]
-    public async Task<IActionResult> Get(long orderId)
-    {
-        var histories = await _orderHistoryRepository.Query()
-            .Where(x => x.OrderId == orderId)
-            .Select(x => new
-            {
-                OldStatus = x.OldStatus.ToString(),
-                NewStatus = x.NewStatus.ToString(),
-                CreatedById = x.CreatedById,
-                CreatedByFullName = x.CreatedBy.FullName,
-                x.Note,
-                x.CreatedOn
-            }).ToListAsync();
-
-        return Ok(histories);
-    }
+    public async Task<IActionResult> Get(long orderId) => Ok(await _orderService.GetHistory(orderId));
 }

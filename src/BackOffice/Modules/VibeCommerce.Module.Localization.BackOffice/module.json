@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Localization.BackOffice",
+  "name": "Localization BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.Localization",
+    "VibeCommerce.Module.Core.BackOffice"
+  ]
+}

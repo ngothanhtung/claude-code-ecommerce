@@ -7,45 +7,38 @@ using VibeCommerce.Module.PaymentCashfree.FrontStoreWeb.ViewModels;
 using VibeCommerce.Module.PaymentCashfree.Models;
 using VibeCommerce.Module.Payments.FrontStore.Services;
 
-namespace VibeCommerce.Module.PaymentCashfree.FrontStoreWeb.Components
+namespace VibeCommerce.Module.PaymentCashfree.FrontStoreWeb.Components;
+
+public class CashfreeLandingViewComponent(IPaymentGatewayRegistry gateways, IWorkContext workContext) : ViewComponent
 {
-    public class CashfreeLandingViewComponent : ViewComponent
+    private readonly IPaymentGatewayRegistry _gateways = gateways;
+    private readonly IWorkContext _workContext = workContext;
+
+    public async Task<IViewComponentResult> InvokeAsync(Guid checkoutId)
     {
-        private readonly IPaymentGatewayRegistry _gateways;
-        private readonly IWorkContext _workContext;
-
-        public CashfreeLandingViewComponent(IPaymentGatewayRegistry gateways, IWorkContext workContext)
+        var currentUser = await _workContext.GetCurrentUser();
+        var prepared = await _gateways.Find(PaymentProviderHelper.CashfreeProviderId).Prepare(new PaymentRequest { CheckoutId = checkoutId, CustomerId = currentUser.Id });
+        if (!prepared.Success)
         {
-            _gateways = gateways;
-            _workContext = workContext;
+            return Content(string.Empty);
         }
 
-        public async Task<IViewComponentResult> InvokeAsync(Guid checkoutId)
+        var values = prepared.Value;
+        string Get(string key) => values[key]?.ToString();
+        var model = new CashfreeCheckoutForm
         {
-            var currentUser = await _workContext.GetCurrentUser();
-            var prepared = await _gateways.Find(PaymentProviderHelper.CashfreeProviderId).Prepare(new PaymentRequest { CheckoutId = checkoutId, CustomerId = currentUser.Id });
-            if (!prepared.Success)
-            {
-                return Content(string.Empty);
-            }
+            AppId = Get("appId"),
+            PaymentToken = Get("paymentToken"),
+            OrderId = Get("orderId"),
+            OrderAmount = Get("orderAmount"),
+            CustomerName = Get("customerName"),
+            CustomerEmail = Get("customerEmail"),
+            CustomerPhone = Get("customerPhone"),
+            Mode = Get("mode"),
+            ReturnURL = Get("returnUrl"),
+            NotifyURL = Get("notifyUrl")
+        };
 
-            var values = prepared.Value;
-            string Get(string key) => values[key]?.ToString();
-            var model = new CashfreeCheckoutForm
-            {
-                AppId = Get("appId"),
-                PaymentToken = Get("paymentToken"),
-                OrderId = Get("orderId"),
-                OrderAmount = Get("orderAmount"),
-                CustomerName = Get("customerName"),
-                CustomerEmail = Get("customerEmail"),
-                CustomerPhone = Get("customerPhone"),
-                Mode = Get("mode"),
-                ReturnURL = Get("returnUrl"),
-                NotifyURL = Get("notifyUrl")
-            };
-
-            return View(this.GetViewPath(), model);
-        }
+        return View(this.GetViewPath(), model);
     }
 }

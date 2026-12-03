@@ -1,14 +1,10 @@
 {
-  "id": "VibeCommerce.Module.Search.BackOffice",
-  "name": "Search BackOffice",
+  "id": "VibeCommerce.Module.Search.BackOfficeApi",
+  "name": "Search BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
-    "VibeCommerce.Module.Search",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Localization.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Search.BackOffice"
   ]
 }

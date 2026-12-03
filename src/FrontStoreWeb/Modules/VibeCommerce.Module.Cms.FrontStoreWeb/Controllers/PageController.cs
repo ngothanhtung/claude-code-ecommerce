@@ -2,44 +2,37 @@
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels;
-using VibeCommerce.Module.Cms.ViewModels;
 using VibeCommerce.Module.Cms.Models;
+using VibeCommerce.Module.Cms.ViewModels;
 using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.Cms.FrontStoreWeb.Controllers
+namespace VibeCommerce.Module.Cms.FrontStoreWeb.Controllers;
+
+[Area("Cms")]
+[ApiExplorerSettings(IgnoreApi = true)]
+public class PageController(IRepository<Page> pageRepository, IContentLocalizationService contentLocalizationService) : Controller
 {
-    [Area("Cms")]
-    [ApiExplorerSettings(IgnoreApi = true)]
-    public class PageController : Controller
+    private readonly IRepository<Page> _pageRepository = pageRepository;
+    private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
+
+    public IActionResult PageDetail(long id)
     {
-        private readonly IRepository<Page> _pageRepository;
-        private readonly IContentLocalizationService _contentLocalizationService;
+        var page = _pageRepository.Query().FirstOrDefault(x => x.Id == id);
 
-        public PageController(IRepository<Page> pageRepository, IContentLocalizationService contentLocalizationService)
+        if(page == null)
         {
-            _pageRepository = pageRepository;
-            _contentLocalizationService = contentLocalizationService;
+            return NotFound();
         }
 
-        public IActionResult PageDetail(long id)
+        var model = new PageVm
         {
-            var page = _pageRepository.Query().FirstOrDefault(x => x.Id == id);
+            Name = _contentLocalizationService.GetLocalizedProperty(page, nameof(page.Name), page.Name),
+            Body = _contentLocalizationService.GetLocalizedProperty(page, nameof(page.Body), page.Body),
+            MetaTitle = page.MetaTitle,
+            MetaKeywords = page.MetaKeywords,
+            MetaDescription = page.MetaDescription
+        };
 
-            if(page == null)
-            {
-                return NotFound();
-            }
-
-            var model = new PageVm
-            {
-                Name = _contentLocalizationService.GetLocalizedProperty(page, nameof(page.Name), page.Name),
-                Body = _contentLocalizationService.GetLocalizedProperty(page, nameof(page.Body), page.Body),
-                MetaTitle = page.MetaTitle,
-                MetaKeywords = page.MetaKeywords,
-                MetaDescription = page.MetaDescription
-            };
-
-            return View(model);
-        }
+        return View(model);
     }
 }

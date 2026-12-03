@@ -1,23 +1,22 @@
 ﻿using System.Collections.Generic;
 using VibeCommerce.Module.Orders.ViewModels;
 
-namespace VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels
+namespace VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels;
+
+public class OrderHistoryProductVm
 {
-    public class OrderHistoryProductVm
+    public long ProductId { get; set; }
+
+    public string ProductName { get; set; }
+
+    public IEnumerable<string> ProductOptions { get; set; } = new List<string>();
+
+    public string ProductOptionString
     {
-        public long ProductId { get; set; }
-
-        public string ProductName { get; set; }
-
-        public IEnumerable<string> ProductOptions { get; set; } = new List<string>();
-
-        public string ProductOptionString
-        {
-            get { return string.Join(",", ProductOptions); }
-        }
-
-        public int Quantity { get; set; }
-
-        public string ThumbnailImage { get; set; }
+        get { return string.Join(",", ProductOptions); }
     }
+
+    public int Quantity { get; set; }
+
+    public string ThumbnailImage { get; set; }
 }

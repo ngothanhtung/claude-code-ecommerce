@@ -32,7 +32,7 @@ public class MenusApiController(IRepository<Menu> menuRepository, IContentLocali
 
         public long? EntityId { get; set; }
 
-        public IList<MenuItemDto> Children { get; set; } = new List<MenuItemDto>();
+        public IList<MenuItemDto> Children { get; set; } = [];
     }
 
     [HttpGet]
@@ -79,7 +79,7 @@ public class MenusApiController(IRepository<Menu> menuRepository, IContentLocali
             Link = item.Entity == null ? item.CustomLink : $"/{item.Entity.Slug}",
             EntityType = item.Entity?.EntityTypeId,
             EntityId = item.Entity?.EntityId,
-            Children = item.Children.OrderBy(x => x.DisplayOrder).Select(x => Map(x, translators)).ToList()
+            Children = [.. item.Children.OrderBy(x => x.DisplayOrder).Select(x => Map(x, translators))]
         };
     }
 }

@@ -1,137 +1,59 @@
-﻿using System.Linq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Helpers;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Catalog.BackOffice.Services;
 using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
-using VibeCommerce.Module.Catalog.Data;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
+using VibeCommerce.Module.Core.BackOffice.Services;
 
-namespace VibeCommerce.Module.Catalog.BackOffice.Controllers;
+namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
 [Authorize(Roles = "admin, vendor")]
 [Route("api/product-templates")]
-public class ProductTemplateApiController(IRepository<ProductTemplate> productTemplateRepository, IRepository<ProductAttribute> productAttributeRepository, IProductTemplateProductAttributeRepository productTemplateProductAttributeRepository) : Controller
+public class ProductTemplateApiController(IProductAttributeAdminService attributeService) : Controller
 {
-    private readonly IRepository<ProductTemplate> _productTemplateRepository = productTemplateRepository;
-    private readonly IRepository<ProductAttribute> _productAttributeRepository = productAttributeRepository;
-    private readonly IProductTemplateProductAttributeRepository _productTemplateProductAttributeRepository = productTemplateProductAttributeRepository;
+    private readonly IProductAttributeAdminService _attributeService = attributeService;
 
     [HttpGet]
-    public IActionResult Get()
-    {
-        var productTemplates = _productTemplateRepository
-            .Query()
-            .Select(x => new
-            {
-                x.Id,
-                x.Name
-            });
-
-        return Json(productTemplates);
-    }
+    public async Task<IActionResult> Get() => Json(await _attributeService.GetTemplates());
 
     [HttpGet("{id}")]
-    public IActionResult Get(long id)
-    {
-        var productTemplate = _productTemplateRepository
-            .Query()
-            .Include(x => x.ProductAttributes).ThenInclude(x => x.ProductAttribute).ThenInclude(x => x.Group)
-            .FirstOrDefault(x => x.Id == id);
-        var model = new ProductTemplateFrom
-        {
-            Id = productTemplate.Id,
-            Name = productTemplate.Name,
-            Attributes = [.. productTemplate.ProductAttributes.Select(
-                x => new ProductAttributeVm()
-                {
-                    Id = x.ProductAttributeId,
-                    Name = x.ProductAttribute.Name,
-                    GroupName = x.ProductAttribute.Group.Name
-                })]
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _attributeService.GetTemplate(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     [Authorize(Roles = "admin")]
-    public IActionResult Post([FromBody] ProductTemplateFrom model)
+    public async Task<IActionResult> Post([FromBody] ProductTemplateFrom model)
     {
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
 
-        var productTemplate = new ProductTemplate
-        {
-            Name = model.Name
-        };
-
-        foreach (var attributeVm in model.Attributes)
-        {
-            productTemplate.AddAttribute(attributeVm.Id);
-        }
-
-        _productTemplateRepository.Add(productTemplate);
-        _productAttributeRepository.SaveChanges();
-
+        await _attributeService.CreateTemplate(model);
         return Ok();
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "admin")]
-    public IActionResult Put(long id, [FromBody] ProductTemplateFrom model)
+    public async Task<IActionResult> Put(long id, [FromBody] ProductTemplateFrom model)
     {
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
 
-        var productTemplate = _productTemplateRepository
-            .Query()
-            .Include(x => x.ProductAttributes)
-            .FirstOrDefault(x => x.Id == id);
-
-        productTemplate.Name = model.Name;
-
-        foreach (var attribute in model.Attributes)
-        {
-            if (productTemplate.ProductAttributes.Any(x => x.ProductAttributeId == attribute.Id))
-            {
-                continue;
-            }
-
-            productTemplate.AddAttribute(attribute.Id);
-        }
-
-        var deletedAttributes = productTemplate.ProductAttributes.Where(attr => !model.Attributes.Select(x => x.Id).Contains(attr.ProductAttributeId));
-
-        foreach (var deletedAttribute in deletedAttributes)
-        {
-            deletedAttribute.ProductTemplate = null;
-            _productTemplateProductAttributeRepository.Remove(deletedAttribute);
-        }
-
-        _productAttributeRepository.SaveChanges();
-
-        return Ok();
+        return this.ToActionResult(await _attributeService.UpdateTemplate(id, model), Ok);
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "admin")]
-    public IActionResult Delete(long id)
-    {
-        var productTemplate = _productTemplateRepository.Query().FirstOrDefault(x => x.Id == id);
-        if (productTemplate == null)
-        {
-            return NotFound();
-        }
-
-        _productTemplateRepository.Remove(productTemplate);
-        _productAttributeRepository.SaveChanges();
-        return Json(true);
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _attributeService.DeleteTemplate(id), () => Json(true));
 }

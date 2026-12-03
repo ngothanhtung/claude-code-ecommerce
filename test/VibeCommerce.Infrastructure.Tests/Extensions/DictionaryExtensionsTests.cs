@@ -2,30 +2,29 @@
 using VibeCommerce.Infrastructure.Extensions;
 using Xunit;
 
-namespace VibeCommerce.Infrastructure.Tests
+namespace VibeCommerce.Infrastructure.Tests;
+
+public class DictionaryExtensionsTests
 {
-    public class DictionaryExtensionsTests
+    internal class MockClass
     {
-        internal class MockClass
-        {
-        }
+    }
 
-        [Fact]
-        public void GetOrDefaultShouldReturnDefaultWithNullDictionary()
-        {
-            Dictionary<string, MockClass> dict = null;
-            MockClass result = dict.GetOrDefault("key");
-            Assert.Null(result);
-        }
+    [Fact]
+    public void GetOrDefaultShouldReturnDefaultWithNullDictionary()
+    {
+        Dictionary<string, MockClass> dict = null;
+        MockClass result = dict.GetOrDefault("key");
+        Assert.Null(result);
+    }
 
-        [Fact]
-        public void GetOrDefaultShouldReturnCorrectValue()
-        {
-            MockClass mockClass = new MockClass();
-            Dictionary<string, MockClass> dict = new Dictionary<string, MockClass> { { "key", mockClass } };
-            MockClass result = dict.GetOrDefault("key");
-            Assert.NotNull(result);
-            Assert.Equal(mockClass, result);
-        }
+    [Fact]
+    public void GetOrDefaultShouldReturnCorrectValue()
+    {
+        MockClass mockClass = new MockClass();
+        Dictionary<string, MockClass> dict = new Dictionary<string, MockClass> { { "key", mockClass } };
+        MockClass result = dict.GetOrDefault("key");
+        Assert.NotNull(result);
+        Assert.Equal(mockClass, result);
     }
 }

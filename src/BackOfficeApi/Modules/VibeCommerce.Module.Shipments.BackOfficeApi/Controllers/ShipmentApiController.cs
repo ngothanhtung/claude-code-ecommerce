@@ -1,240 +1,42 @@
-﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
-using VibeCommerce.Module.Core.Extensions;
-using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Shipments.BackOffice.Services;
 using VibeCommerce.Module.Shipments.BackOffice.ViewModels;
-using VibeCommerce.Module.Shipments.Models;
-using VibeCommerce.Module.Shipments.Services;
 
-namespace VibeCommerce.Module.Shipments.BackOffice.Controllers;
+namespace VibeCommerce.Module.Shipments.BackOfficeApi.Controllers;
 
 [Area("Shipments")]
 [Authorize(Roles = "admin, vendor")]
 [Route("api/shipments")]
-public class ShipmentApiController(IRepository<Shipment> shipmentRepository, IShipmentService shipmentService, IRepository<Order> orderRepository, IWorkContext workContext) : Controller
+public class ShipmentApiController(IShipmentAdminService shipmentService) : Controller
 {
-    private readonly IRepository<Shipment> _shipmentRepository = shipmentRepository;
-    private readonly IShipmentService _shipmentService = shipmentService;
-    private readonly IRepository<Order> _orderRepository = orderRepository;
-    private readonly IWorkContext _workContext = workContext;
+    private readonly IShipmentAdminService _shipmentService = shipmentService;
 
     [HttpGet("/api/orders/{orderId}/items-to-ship")]
-    public async Task<IActionResult> GetItemsToShip(long orderId, long warehouseId)
-    {
-        var currentUser = await _workContext.GetCurrentUser();
-        var order = _orderRepository.Query().FirstOrDefault(x => x.Id == orderId);
-        if(order == null)
-        {
-            return NotFound();
-        }
-
-        if (!User.IsInRole("admin") && order.VendorId != currentUser.VendorId)
-        {
-            return BadRequest(new { error = "You don't have permission to manage this order" });
-        }
-
-        var model = new ShipmentForm
-        {
-            OrderId = orderId,
-            WarehouseId = warehouseId
-        };
-
-        var itemsToShip = await _shipmentService.GetItemToShip(orderId, warehouseId);
-        foreach (var item in itemsToShip)
-        {
-            item.QuantityToShip = item.OrderedQuantity - item.ShippedQuantity;
-        }
-
-        model.Items = itemsToShip;
-        return Ok(model);
-    }
+    public async Task<IActionResult> GetItemsToShip(long orderId, long warehouseId) =>
+        this.ToActionResult(await _shipmentService.GetItemsToShip(orderId, warehouseId), model => Ok(model));
 
     [HttpGet("/api/orders/{orderId}/shipments")]
-    public async Task<IActionResult> GetByOrder(long orderId)
-    {
-        var currentUser = await _workContext.GetCurrentUser();
-        var order = _orderRepository.Query().FirstOrDefault(x => x.Id == orderId);
-        if (order == null)
-        {
-            return NotFound();
-        }
-
-        if (!User.IsInRole("admin") && order.VendorId != currentUser.VendorId)
-        {
-            return BadRequest(new { error = "You don't have permission to manage this order" });
-        }
-
-        var shipments = await _shipmentRepository.Query()
-            .Where(x => x.OrderId == orderId)
-            .Select(x => new
-            {
-                x.Id,
-                x.TrackingNumber,
-                x.OrderId,
-                WarehouseName = x.Warehouse.Name,
-                x.CreatedOn
-            }).ToListAsync();
-
-        return Ok(shipments);
-    }
+    public async Task<IActionResult> GetByOrder(long orderId) =>
+        this.ToActionResult(await _shipmentService.GetByOrder(orderId), shipments => Ok(shipments));
 
     [HttpPost("grid")]
-    public async Task<IActionResult> List([FromBody] SmartTableParam param)
-    {
-        var query = _shipmentRepository.Query();
-
-        var currentUser = await _workContext.GetCurrentUser();
-        if (!User.IsInRole("admin"))
-        {
-            query = query.Where(x => x.VendorId == currentUser.VendorId);
-        }
-
-        {
-            var search = param.ReadFilter<ShipmentGridSearch>();
-            if (!string.IsNullOrWhiteSpace(search.TrackingNumber))
-            {
-                query = query.WhereContainsText(x => x.TrackingNumber, search.TrackingNumber);
-            }
-
-            if (search.OrderId is { } orderId)
-            {
-                query = query.Where(x => x.OrderId == orderId);
-            }
-
-            if (search.CreatedOn?.Before is { } before)
-            {
-                query = query.Where(x => x.CreatedOn <= before);
-            }
-
-            if (search.CreatedOn?.After is { } after)
-            {
-                query = query.Where(x => x.CreatedOn >= after);
-            }
-        }
-
-        var shipments = query.ToSmartTableResult(
-            param,
-            x => new
-            {
-                x.Id,
-                x.TrackingNumber,
-                x.OrderId,
-                WarehouseName = x.Warehouse.Name,
-                x.CreatedOn
-            });
-
-        return Json(shipments);
-    }
+    public async Task<IActionResult> List([FromBody] SmartTableParam param) => Json(await _shipmentService.GetGrid(param));
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var shipment = await _shipmentRepository.Query()
-            .Select(x => new {
-                x.Id,
-                x.OrderId,
-                x.VendorId,
-                WarehouseName = x.Warehouse.Name,
-                x.TrackingNumber,
-                x.CreatedOn,
-                ShippingAddress = new
-                {
-                    x.Order.ShippingAddress.AddressLine1,
-                    x.Order.ShippingAddress.AddressLine2,
-                    x.Order.ShippingAddress.ContactName,
-                    DistrictName = x.Order.ShippingAddress.District.Name,
-                    StateOrProvinceName = x.Order.ShippingAddress.StateOrProvince.Name,
-                    x.Order.ShippingAddress.Phone
-                },
-                Items = x.Items.Select(i => new
-                {
-                    i.Id,
-                    ProductId = i.Product.Id,
-                    ProductName = i.Product.Name,
-                    ProductSku = i.Product.Sku,
-                    i.Quantity
-                })
-            })
-            .FirstOrDefaultAsync(x => x.Id == id);
-
-        if(shipment == null)
-        {
-            return NotFound();
-        }
-
-        var currentUser = await _workContext.GetCurrentUser();
-        if (!User.IsInRole("admin") && shipment.VendorId != currentUser.VendorId)
-        {
-            return BadRequest(new { error = "You don't have permission to manage this order" });
-        }
-
-        return Ok(shipment);
-    }
+    public async Task<IActionResult> Get(long id) => this.ToActionResult(await _shipmentService.Get(id), shipment => Ok(shipment));
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] ShipmentForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var currentUser = await _workContext.GetCurrentUser();
-            var shipment = new Shipment
-            {
-                OrderId = model.OrderId,
-                WarehouseId = model.WarehouseId,
-                CreatedById = currentUser.Id,
-                TrackingNumber = model.TrackingNumber,
-                CreatedOn = DateTimeOffset.UtcNow,
-                LatestUpdatedOn = DateTimeOffset.UtcNow
-            };
-
-            if (!User.IsInRole("admin"))
-            {
-                shipment.VendorId = currentUser.VendorId;
-            }
-
-            foreach (var item in model.Items)
-            {
-                if(item.QuantityToShip <= 0)
-                {
-                    continue;
-                }
-
-                var shipmentItem = new ShipmentItem
-                {
-                    Shipment = shipment,
-                    Quantity = item.QuantityToShip,
-                    ProductId = item.ProductId,
-                    OrderItemId = item.OrderItemId
-                };
-
-                shipment.Items.Add(shipmentItem);
-            }
-
-            var result = await _shipmentService.CreateShipment(shipment);
-            if (result.Success)
-            {
-                return CreatedAtAction(nameof(Get), new { id = shipment.Id }, null);
-            }
-
-            return BadRequest(result.Error);
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
-    }
-
-    /// <summary>Filter values of the grid (search.predicateObject).</summary>
-    public sealed class ShipmentGridSearch
-    {
-        public string TrackingNumber { get; set; }
-
-        public long? OrderId { get; set; }
-
-        public GridDateRange CreatedOn { get; set; }
+        return this.ToActionResult(await _shipmentService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 }

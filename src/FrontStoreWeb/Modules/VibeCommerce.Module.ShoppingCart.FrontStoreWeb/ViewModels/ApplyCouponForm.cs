@@ -1,8 +1,7 @@
 ﻿using VibeCommerce.Module.ShoppingCart.ViewModels;
-namespace VibeCommerce.Module.ShoppingCart.FrontStoreWeb.ViewModels
+namespace VibeCommerce.Module.ShoppingCart.FrontStoreWeb.ViewModels;
+
+public class ApplyCouponForm
 {
-    public class ApplyCouponForm
-    {
-        public string CouponCode { get; set; }
-    }
+    public string CouponCode { get; set; }
 }

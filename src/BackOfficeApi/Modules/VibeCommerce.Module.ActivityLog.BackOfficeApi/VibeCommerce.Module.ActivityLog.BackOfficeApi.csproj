@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.ActivityLog\VibeCommerce.Module.ActivityLog.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Core.BackOffice\VibeCommerce.Module.Core.BackOffice.csproj" />
+    <ProjectReference Include="..\..\..\BackOffice\Modules\VibeCommerce.Module.ActivityLog.BackOffice\VibeCommerce.Module.ActivityLog.BackOffice.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- Fashion Store theme: views in Themes/FashionStore, assets in wwwroot (built from Styles/ by npm run build). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Modules\VibeCommerce.Module.Catalog.FrontStoreWeb\VibeCommerce.Module.Catalog.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\..\Modules\VibeCommerce.Module.Cms.FrontStoreWeb\VibeCommerce.Module.Cms.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\..\Modules\VibeCommerce.Module.Core.FrontStoreWeb\VibeCommerce.Module.Core.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\..\Modules\VibeCommerce.Module.Localization.FrontStoreWeb\VibeCommerce.Module.Localization.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\..\Modules\VibeCommerce.Module.ProductComparison.FrontStoreWeb\VibeCommerce.Module.ProductComparison.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\..\Modules\VibeCommerce.Module.Search.FrontStoreWeb\VibeCommerce.Module.Search.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\..\Modules\VibeCommerce.Module.ShoppingCart.FrontStoreWeb\VibeCommerce.Module.ShoppingCart.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\..\Modules\VibeCommerce.Module.WishList.FrontStoreWeb\VibeCommerce.Module.WishList.FrontStoreWeb.csproj" />
+  </ItemGroup>
+
+</Project>

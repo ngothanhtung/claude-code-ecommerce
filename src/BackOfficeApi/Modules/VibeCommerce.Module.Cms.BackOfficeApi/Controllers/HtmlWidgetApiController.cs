@@ -1,80 +1,41 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Cms.BackOffice.ViewModels;
-using VibeCommerce.Module.Cms.ViewModels;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.BackOffice.Services;
 
-namespace VibeCommerce.Module.Cms.BackOffice.Controllers;
+namespace VibeCommerce.Module.Cms.BackOfficeApi.Controllers;
 
 [Area("Cms")]
 [Authorize(Roles = "admin")]
 [Route("api/html-widgets")]
-public class HtmlWidgetApiController(IRepository<WidgetInstance> widgetInstanceRepository) : Controller
+public class HtmlWidgetApiController(IWidgetFormService<HtmlWidgetForm> widgetService) : Controller
 {
-    private readonly IRepository<WidgetInstance> _widgetInstanceRepository = widgetInstanceRepository;
+    private readonly IWidgetFormService<HtmlWidgetForm> _widgetService = widgetService;
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var widget = await _widgetInstanceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        var model = new HtmlWidgetForm
-        {
-            Id = widget.Id,
-            Name = widget.Name,
-            WidgetZoneId = widget.WidgetZoneId,
-            HtmlContent = widget.HtmlData,
-            PublishStart = widget.PublishStart,
-            PublishEnd = widget.PublishEnd,
-            DisplayOrder = widget.DisplayOrder,
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] HtmlWidgetForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var widgetInstance = new WidgetInstance
-            {
-                Name = model.Name,
-                WidgetId = "HtmlWidget",
-                WidgetZoneId = model.WidgetZoneId,
-                HtmlData = HtmlContent.Sanitize(model.HtmlContent),
-                PublishStart = model.PublishStart,
-                PublishEnd = model.PublishEnd,
-                DisplayOrder = model.DisplayOrder,
-            };
-
-            _widgetInstanceRepository.Add(widgetInstance);
-            await _widgetInstanceRepository.SaveChangesAsync();
-            return CreatedAtAction(nameof(Get), new { id = widgetInstance.Id }, null);
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        return this.ToActionResult(await _widgetService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] HtmlWidgetForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var widgetInstance = await _widgetInstanceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-            widgetInstance.Name = model.Name;
-            widgetInstance.WidgetZoneId = model.WidgetZoneId;
-            widgetInstance.HtmlData = HtmlContent.Sanitize(model.HtmlContent);
-            widgetInstance.PublishStart = model.PublishStart;
-            widgetInstance.PublishEnd = model.PublishEnd;
-            widgetInstance.DisplayOrder = model.DisplayOrder;
-
-            await _widgetInstanceRepository.SaveChangesAsync();
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _widgetService.Update(id, model), Accepted);
     }
 }

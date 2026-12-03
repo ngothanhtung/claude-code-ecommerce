@@ -1,13 +1,10 @@
 {
-  "id": "VibeCommerce.Module.Inventory.BackOffice",
-  "name": "Inventory BackOffice",
+  "id": "VibeCommerce.Module.Inventory.BackOfficeApi",
+  "name": "Inventory BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
-    "VibeCommerce.Module.Inventory",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Inventory.BackOffice"
   ]
 }

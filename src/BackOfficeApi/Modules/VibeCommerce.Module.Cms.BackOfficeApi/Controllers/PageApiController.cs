@@ -1,130 +1,48 @@
-using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Module.Cms.BackOffice.Services;
 using VibeCommerce.Module.Cms.BackOffice.ViewModels;
-using VibeCommerce.Module.Cms.Models;
-using VibeCommerce.Module.Cms.Services;
-using VibeCommerce.Module.Cms.ViewModels;
-using VibeCommerce.Module.Core.Extensions;
 
-namespace VibeCommerce.Module.Cms.BackOffice.Controllers;
+namespace VibeCommerce.Module.Cms.BackOfficeApi.Controllers;
 
 [Area("Cms")]
 [Authorize(Roles = "admin")]
 [Route("api/pages")]
-public class PageApiController(IRepository<Page> pageRepository, IPageService pageService, IWorkContext workContext) : Controller
+public class PageApiController(IPageAdminService pageService) : Controller
 {
-    private readonly IRepository<Page> _pageRepository = pageRepository;
-    private readonly IPageService _pageService = pageService;
-    private readonly IWorkContext _workContext = workContext;
+    private readonly IPageAdminService _pageService = pageService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var pageList = await _pageRepository.Query()
-            .Where(x => !x.IsDeleted)
-            .Select(x => new
-            {
-                x.Id,
-                x.Name,
-                x.Slug,
-                x.CreatedOn,
-                x.IsPublished
-            })
-            .ToListAsync();
-
-        return Json(pageList);
-    }
+    public async Task<IActionResult> Get() => Json(await _pageService.GetPages());
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var page = await _pageRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        var model = new PageForm
-        {
-            Id = page.Id,
-            Name = page.Name,
-            Slug = page.Slug,
-            MetaTitle = page.MetaTitle,
-            MetaKeywords = page.MetaKeywords,
-            MetaDescription = page.MetaDescription,
-            Body = page.Body,
-            IsPublished = page.IsPublished
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _pageService.Get(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] PageForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var currentUser = await _workContext.GetCurrentUser();
-            var page = new Page
-            {
-                Name = model.Name,
-                Slug = model.Slug,
-                MetaTitle = model.MetaTitle,
-                MetaKeywords = model.MetaKeywords,
-                MetaDescription = model.MetaDescription,
-                Body = HtmlContent.Sanitize(model.Body),
-                IsPublished = model.IsPublished,
-                CreatedBy = currentUser,
-                LatestUpdatedBy = currentUser
-            };
-
-            await _pageService.Create(page);
-            return CreatedAtAction(nameof(Get), new { id = page.Id }, null);
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        var id = await _pageService.Create(model);
+        return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] PageForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var page = await _pageRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-            if(page == null)
-            {
-                return NotFound();
-            }
-
-            var currentUser = await _workContext.GetCurrentUser();
-
-            page.Name = model.Name;
-            page.Slug = model.Slug;
-            page.MetaTitle = model.MetaTitle;
-            page.MetaKeywords = model.MetaKeywords;
-            page.MetaDescription = model.MetaDescription;
-            page.Body = HtmlContent.Sanitize(model.Body);
-            page.IsPublished = model.IsPublished;
-            page.LatestUpdatedOn = DateTimeOffset.UtcNow;
-            page.LatestUpdatedBy = currentUser;
-
-            await _pageService.Update(page);
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _pageService.Update(id, model), Accepted);
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var page = await _pageRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (page == null)
-        {
-            return NotFound();
-        }
-
-        await _pageService.Delete(page);
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _pageService.Delete(id), NoContent);
 }

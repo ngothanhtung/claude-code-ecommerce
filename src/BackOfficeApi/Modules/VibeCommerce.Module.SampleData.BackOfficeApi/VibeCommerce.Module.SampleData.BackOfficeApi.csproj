@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.SampleData\VibeCommerce.Module.SampleData.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Core.BackOffice\VibeCommerce.Module.Core.BackOffice.csproj" />
+    <ProjectReference Include="..\..\..\BackOffice\Modules\VibeCommerce.Module.Core.BackOffice\VibeCommerce.Module.Core.BackOffice.csproj" />
   </ItemGroup>
 
 </Project>

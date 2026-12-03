@@ -1,42 +1,22 @@
-﻿using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Authorize(Roles = "admin")]
 [Route("api/entities")]
-public class EntityApiController(IRepository<Entity> entityRepository) : Controller
+public class EntityApiController(ILookupAdminService lookupService) : Controller
 {
-    private IRepository<Entity> _entityRepository = entityRepository;
+    private readonly ILookupAdminService _lookupService = lookupService;
 
     [HttpGet]
-    public IActionResult Get(string entityTypeId, string name)
-    {
-        var query = _entityRepository.Query().Where(x => x.EntityType.IsMenuable);
-        if (!string.IsNullOrWhiteSpace(entityTypeId))
-        {
-            query = query.Where(x => x.EntityTypeId == entityTypeId);
-        }
-
-        if (!string.IsNullOrWhiteSpace(name))
-        {
-            query = query.WhereContainsText(x => x.Name, name);
-        }
-
-        var entities = query.Select(x => new
-        {
-            Id = x.Id,
-            Name = x.Name,
-            Slug = x.Slug,
-            EntityTypeId = x.EntityTypeId,
-            EntityTypeName = x.EntityType.Name
-        });
-
-        return Ok(entities);
-    }
+    public async Task<IActionResult> Get(string entityTypeId, string name) => Ok(await _lookupService.FindEntities(entityTypeId, name));
 }

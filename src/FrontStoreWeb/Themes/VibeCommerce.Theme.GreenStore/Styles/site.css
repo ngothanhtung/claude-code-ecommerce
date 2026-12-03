@@ -1,26 +1,23 @@
 /*
   Green Store theme for VibeCommerce.
-  Build: `npm run build` in src/FrontStoreWeb/theme-src/GreenStore (outputs wwwroot/themes/GreenStore/site.css).
+  Build: `npm run build` in src/FrontStoreWeb/Themes/VibeCommerce.Theme.GreenStore (outputs wwwroot/site.css,
+  served at /_content/VibeCommerce.Theme.GreenStore/site.css); dotnet build runs it when the npm workspace is installed.
 
   Module pages (cart, checkout, account, reviews…) use Tailwind utilities and the shared ui-*
-  components from ../../shared/ui.css, coloured by the semantic tokens below. Layers:
+  components from ../../theme-kit/ui.css, coloured by the semantic tokens below. Layers:
   vendor (third-party CSS) < theme < base (shared reboot + theme base) < components < utilities.
 */
 @layer vendor, theme, base, components, utilities;
 
 @import "animate.css/animate.css" layer(vendor);
-/* Shared storefront styles that module pages (cart, checkout, account) depend on. */
-@import "../../../Modules/VibeCommerce.Module.Core.FrontStoreWeb/wwwroot/site.css" layer(vendor);
-/* Catalog module product page styles (also styles reviews); layered so the theme can override them. */
-@import "../../../Modules/VibeCommerce.Module.Catalog.FrontStoreWeb/wwwroot/product-detail.css" layer(vendor);
-@import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/smoothproducts/css/smoothproducts.css" layer(vendor);
-@import "../../../VibeCommerce.FrontStoreWeb/wwwroot/lib/nouislider/distribute/nouislider.min.css" layer(vendor);
-@import "../../shared/reboot.css" layer(base);
-@import "../../shared/ui.css" layer(components);
+/* Module styles every theme compiles in (storefront base, product page, gallery, price slider). */
+@import "../../theme-kit/storefront.css" layer(vendor);
+@import "../../theme-kit/reboot.css" layer(base);
+@import "../../theme-kit/ui.css" layer(components);
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
-@source "../../../VibeCommerce.FrontStoreWeb/Themes/GreenStore";
+@source "../Themes/GreenStore";
 /* Module views and scripts, and the host partials, also use tw: utilities. */
 @source "../../../Modules";
 @source "../../../VibeCommerce.FrontStoreWeb/Views";
@@ -53,7 +50,7 @@
   --radius-tag: 0.35rem;
   --radius-card: 1rem;
 
-  /* Semantic tokens used by the shared module UI (../../shared/ui.css) and module views. */
+  /* Semantic tokens used by the shared module UI (../../theme-kit/ui.css) and module views. */
   --color-action: #2e6b3f;
   --color-action-hover: #23532f;
   --color-accent: #2e6b3f;

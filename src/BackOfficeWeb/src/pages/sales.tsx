@@ -558,7 +558,7 @@ export function OrderCreatePage() {
                         options={(states.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
                       />
                     </Field>
-                    <Field label={t("Quận / huyện")} htmlFor="a-district">
+                    <Field label={t("Phường / xã")} htmlFor="a-district">
                       <SelectInput
                         id="a-district"
                         className="w-full"

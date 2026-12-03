@@ -1,19 +1,18 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace VibeCommerce.Module.Comments.FrontStoreWeb.ViewModels
+namespace VibeCommerce.Module.Comments.FrontStoreWeb.ViewModels;
+
+public class CommentForm
 {
-    public class CommentForm
-    {
-        [Required(ErrorMessage = "The {0} field is required.")]
-        [StringLength(300, MinimumLength =10)]
-        public string CommentText { get; set; }
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(300, MinimumLength =10)]
+    public string CommentText { get; set; }
 
-        public string CommenterName { get; set; }
+    public string CommenterName { get; set; }
 
-        public long? ParentId { get; set; }
+    public long? ParentId { get; set; }
 
-        public long EntityId { get; set; }
+    public long EntityId { get; set; }
 
-        public string EntityTypeId { get; set; }
-    }
+    public string EntityTypeId { get; set; }
 }

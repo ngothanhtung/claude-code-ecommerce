@@ -22,7 +22,7 @@ public class BrandsApiController(IRepository<Brand> brandRepository, IContentLoc
     public async Task<IList<BrandDto>> List()
     {
         var brands = await _brandRepository.Query().Where(x => x.IsPublished && !x.IsDeleted).OrderBy(x => x.Name).ToListAsync();
-        return brands.Select(Map).ToList();
+        return [.. brands.Select(Map)];
     }
 
     [HttpGet("{id:long}")]

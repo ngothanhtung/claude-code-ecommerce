@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.ActivityLog.BackOffice",
+  "name": "ActivityLog BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.ActivityLog",
+    "VibeCommerce.Module.Core.BackOffice"
+  ]
+}

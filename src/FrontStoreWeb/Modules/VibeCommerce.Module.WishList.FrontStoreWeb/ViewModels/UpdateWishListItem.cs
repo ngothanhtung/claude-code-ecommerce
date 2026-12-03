@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.WishList.FrontStoreWeb.ViewModels
+﻿namespace VibeCommerce.Module.WishList.FrontStoreWeb.ViewModels;
+
+public class UpdateWishListItem
 {
-    public class UpdateWishListItem
-    {
-        public long ItemId { get; set; }
+    public long ItemId { get; set; }
 
-        public string Description { get; set; }
+    public string Description { get; set; }
 
-        public int Quantity { get; set; }
-    }
+    public int Quantity { get; set; }
 }

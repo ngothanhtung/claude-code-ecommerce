@@ -1,13 +1,12 @@
 ﻿using cloudscribe.Pagination.Models;
 
-namespace VibeCommerce.Module.WishList.FrontStoreWeb.ViewModels
+namespace VibeCommerce.Module.WishList.FrontStoreWeb.ViewModels;
+
+public class WishListVm
 {
-    public class WishListVm
-    {
-        public long Id { get; set; }
+    public long Id { get; set; }
 
-        public string SharingCode { get; set; }
+    public string SharingCode { get; set; }
 
-        public PagedResult<WishListItemVm> Items { get; set; } = new PagedResult<WishListItemVm>();
-    }
+    public PagedResult<WishListItemVm> Items { get; set; } = new PagedResult<WishListItemVm>();
 }

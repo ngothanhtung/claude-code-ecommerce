@@ -60,13 +60,13 @@ public class ProductsApiController(IStoreCatalogService storeCatalogService, IRe
             Total = result.Total,
             Page = result.Page,
             PageSize = result.PageSize,
-            Items = result.Products.Select(p => CatalogApiMapper.Summary(p, AbsoluteUrl)).ToList(),
+            Items = [.. result.Products.Select(p => CatalogApiMapper.Summary(p, AbsoluteUrl))],
             Facets = !facets ? null : new ProductFacetsDto
             {
                 MinPrice = result.Filters.Price.MinPrice,
                 MaxPrice = result.Filters.Price.MaxPrice,
-                Categories = result.Filters.Categories.Select(c => new FacetDto { Id = c.Id, Name = c.Name, Slug = c.Slug, ParentId = c.ParentId, Count = c.Count }).ToList(),
-                Brands = result.Filters.Brands.Select(b => new FacetDto { Id = b.Id, Name = b.Name, Slug = b.Slug, Count = b.Count }).ToList()
+                Categories = [.. result.Filters.Categories.Select(c => new FacetDto { Id = c.Id, Name = c.Name, Slug = c.Slug, ParentId = c.ParentId, Count = c.Count })],
+                Brands = [.. result.Filters.Brands.Select(b => new FacetDto { Id = b.Id, Name = b.Name, Slug = b.Slug, Count = b.Count })]
             }
         };
     }
@@ -93,5 +93,5 @@ public class ProductsApiController(IStoreCatalogService storeCatalogService, IRe
     }
 
     private static string[] Split(string value) =>
-        string.IsNullOrWhiteSpace(value) ? Array.Empty<string>() : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        string.IsNullOrWhiteSpace(value) ? [] : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

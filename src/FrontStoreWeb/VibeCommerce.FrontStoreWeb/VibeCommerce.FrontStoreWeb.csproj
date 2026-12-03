@@ -8,14 +8,20 @@
     <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
   </PropertyGroup>
 
-  <!-- Every view (host Views/ and Themes/**) is precompiled into this assembly; there is no runtime Razor
-       compilation. The .cshtml files are Content items only so the Razor SDK compiles them: they are not
-       published. Theme folders ship only their theme.json (theme list and selection read it). -->
+  <!-- Host views (Views/) are precompiled into this assembly, module views into their FrontStoreWeb assemblies and
+       theme views into their VibeCommerce.Theme.* assemblies; there is no runtime Razor compilation. The .cshtml
+       files are Content items only so the Razor SDK compiles them: they are not published. -->
   <ItemGroup>
-    <Content Include="wwwroot\**\*;modules.json;appsettings.json;Themes\**\*;Views\**\*">
+    <Content Include="wwwroot\**\*;modules.json;appsettings.json;Views\**\*">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
-    <Content Update="Themes\**\*.cshtml;Views\**\*.cshtml" CopyToPublishDirectory="Never" />
+    <Content Update="Views\**\*.cshtml" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <!-- Themes (module kind "Theme"): one Razor class library each, listed in modules.json too. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Themes\VibeCommerce.Theme.FashionStore\VibeCommerce.Theme.FashionStore.csproj" />
+    <ProjectReference Include="..\Themes\VibeCommerce.Theme.GreenStore\VibeCommerce.Theme.GreenStore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

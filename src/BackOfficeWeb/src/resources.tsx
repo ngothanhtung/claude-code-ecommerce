@@ -314,7 +314,7 @@ export const countries: ResourceConfig = {
       title: t("Trường địa chỉ"),
       description: t("Bật các trường khách cần nhập khi chọn quốc gia này."),
       fields: [
-        { name: "isDistrictEnabled", label: t("Quận / huyện"), type: "switch" },
+        { name: "isDistrictEnabled", label: t("Phường / xã"), type: "switch" },
         { name: "isCityEnabled", label: t("Thành phố"), type: "switch" },
         { name: "isZipCodeEnabled", label: t("Mã bưu chính"), type: "switch" },
       ],
@@ -386,7 +386,7 @@ export const warehouses: ResourceConfig = {
         { name: "addressLine2", label: t("Địa chỉ (dòng 2)"), type: "text" },
         { name: "countryId", label: t("Quốc gia"), type: "select", required: true, load: countryOptions },
         { name: "stateOrProvinceId", label: t("Tỉnh / thành"), type: "select", numeric: true, required: true, deps: ["countryId"], load: stateOptions },
-        { name: "districtId", label: t("Quận / huyện"), type: "select", numeric: true, deps: ["stateOrProvinceId"], load: districtOptions },
+        { name: "districtId", label: t("Phường / xã"), type: "select", numeric: true, deps: ["stateOrProvinceId"], load: districtOptions },
         { name: "city", label: t("Thành phố"), type: "text" },
         { name: "zipCode", label: t("Mã bưu chính"), type: "text" },
       ],

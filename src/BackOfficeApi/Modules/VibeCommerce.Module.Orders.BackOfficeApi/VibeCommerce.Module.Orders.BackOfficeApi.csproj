@@ -1,14 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
-    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Payments\VibeCommerce.Module.Payments.csproj" />
-    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Shipments\VibeCommerce.Module.Shipments.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Catalog.BackOffice\VibeCommerce.Module.Catalog.BackOffice.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Core.BackOffice\VibeCommerce.Module.Core.BackOffice.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Pricing.BackOffice\VibeCommerce.Module.Pricing.BackOffice.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Shipping.BackOffice\VibeCommerce.Module.Shipping.BackOffice.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Tax.BackOffice\VibeCommerce.Module.Tax.BackOffice.csproj" />
+    <ProjectReference Include="..\..\..\BackOffice\Modules\VibeCommerce.Module.Orders.BackOffice\VibeCommerce.Module.Orders.BackOffice.csproj" />
   </ItemGroup>
 
 </Project>

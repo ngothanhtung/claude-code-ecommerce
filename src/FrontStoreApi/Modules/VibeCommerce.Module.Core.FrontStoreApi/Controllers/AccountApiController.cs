@@ -13,16 +13,10 @@ namespace VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 /// <summary>The signed-in shopper's profile and password.</summary>
 [Authorize]
 [Route(Prefix + "/me")]
-public class AccountApiController : StoreApiControllerBase
+public class AccountApiController(UserManager<User> userManager, SignInManager<User> signInManager) : StoreApiControllerBase
 {
-    private readonly UserManager<User> _userManager;
-    private readonly SignInManager<User> _signInManager;
-
-    public AccountApiController(UserManager<User> userManager, SignInManager<User> signInManager)
-    {
-        _userManager = userManager;
-        _signInManager = signInManager;
-    }
+    private readonly UserManager<User> _userManager = userManager;
+    private readonly SignInManager<User> _signInManager = signInManager;
 
     public class ProfileDto
     {
@@ -130,7 +124,7 @@ public class AccountApiController : StoreApiControllerBase
         return SignIn(principal, IdentityConstants.BearerScheme);
     }
 
-    private static ProfileDto ToDto(User user) => new ProfileDto
+    private static ProfileDto ToDto(User user) => new()
     {
         Id = user.Id,
         Email = user.Email,

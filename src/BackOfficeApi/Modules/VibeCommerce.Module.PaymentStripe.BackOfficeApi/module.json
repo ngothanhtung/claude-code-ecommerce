@@ -1,17 +1,11 @@
 {
-  "id": "VibeCommerce.Module.PaymentStripe.BackOffice",
-  "name": "PaymentStripe BackOffice",
+  "id": "VibeCommerce.Module.PaymentStripe.BackOfficeApi",
+  "name": "PaymentStripe BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
     "VibeCommerce.Module.PaymentStripe",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Orders.BackOffice",
-    "VibeCommerce.Module.Payments.BackOffice",
-    "VibeCommerce.Module.Pricing.BackOffice",
-    "VibeCommerce.Module.Shipping.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Payments.BackOffice"
   ]
 }

@@ -32,16 +32,10 @@ public static class GlobalConfiguration
     /// Kind of the running host. Background jobs (IHostedService) are registered only when it is
     /// BackOffice, so that they do not run twice when both hosts are up.
     /// </summary>
-    public static ModuleKind HostKind { get; set; } = ModuleKind.BackOffice;
+    public static ModuleKind HostKind { get; set; } = ModuleKind.BackOfficeApi;
 
-    public static bool RunsBackgroundJobs => HostKind == ModuleKind.BackOffice;
+    public static bool RunsBackgroundJobs => HostKind == ModuleKind.BackOfficeApi;
 
     /// <summary>Folder holding uploaded media (served at /user-content by both hosts).</summary>
     public static string UserContentPath { get; set; }
-
-    /// <summary>Content root of VibeCommerce.FrontStoreWeb (its Themes folder). Equals ContentRootPath in the storefront.</summary>
-    public static string StorefrontContentRootPath { get; set; }
-
-    /// <summary>Web root of VibeCommerce.FrontStoreWeb (its wwwroot/themes folder). Equals WebRootPath in the storefront.</summary>
-    public static string StorefrontWebRootPath { get; set; }
 }

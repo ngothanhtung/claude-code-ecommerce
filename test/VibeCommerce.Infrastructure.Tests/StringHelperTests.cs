@@ -1,36 +1,35 @@
 using VibeCommerce.Infrastructure.Helpers;
 using Xunit;
 
-namespace VibeCommerce.Infrastructure.Tests
+namespace VibeCommerce.Infrastructure.Tests;
+
+public class StringHelperTests
 {
-    public class StringHelperTests
+    [Fact]
+    public void UrlWithOneSpaceShouldBeReplacedWithOneDash()
     {
-        [Fact]
-        public void UrlWithOneSpaceShouldBeReplacedWithOneDash()
-        {
-            var foo = "friendly url".ToUrlFriendly();
-            Assert.Equal("friendly-url", foo);
-        }
+        var foo = "friendly url".ToUrlFriendly();
+        Assert.Equal("friendly-url", foo);
+    }
 
-        [Fact]
-        public void UrlWithManySpacesShouldBeReplacedWithOneDash()
-        {
-            var foo = "friendly    url".ToUrlFriendly();
-            Assert.Equal("friendly-url", foo);
-        }
+    [Fact]
+    public void UrlWithManySpacesShouldBeReplacedWithOneDash()
+    {
+        var foo = "friendly    url".ToUrlFriendly();
+        Assert.Equal("friendly-url", foo);
+    }
 
-        [Fact]
-        public void UrlWithTwoDashesShouldBeReplacedWithOneDash()
-        {
-            var foo = "friendly--url".ToUrlFriendly();
-            Assert.Equal("friendly-url", foo);
-        }
+    [Fact]
+    public void UrlWithTwoDashesShouldBeReplacedWithOneDash()
+    {
+        var foo = "friendly--url".ToUrlFriendly();
+        Assert.Equal("friendly-url", foo);
+    }
 
-        [Fact]
-        public void UrlWithManyDashesShouldBeReplacedWithOneDash()
-        {
-            var foo = "friendly---url".ToUrlFriendly();
-            Assert.Equal("friendly-url", foo);
-        }
+    [Fact]
+    public void UrlWithManyDashesShouldBeReplacedWithOneDash()
+    {
+        var foo = "friendly---url".ToUrlFriendly();
+        Assert.Equal("friendly-url", foo);
     }
 }

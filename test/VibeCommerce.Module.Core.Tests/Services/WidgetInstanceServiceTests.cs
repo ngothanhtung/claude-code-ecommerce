@@ -6,52 +6,51 @@ using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using Xunit;
 
-namespace VibeCommerce.Module.Core.Tests.Services
+namespace VibeCommerce.Module.Core.Tests.Services;
+
+public class WidgetInstanceServiceTests
 {
-    public class WidgetInstanceServiceTests
+    [Fact]
+    public void GetPublished_ShouldReturnPublishedWidgetInstances()
     {
-        [Fact]
-        public void GetPublished_ShouldReturnPublishedWidgetInstances()
+        // Arrange
+        var widgetInstances = new[]
         {
-            // Arrange
-            var widgetInstances = new[]
-            {
-                new WidgetInstance { PublishStart = DateTimeOffset.Now.AddDays(-1), PublishEnd = DateTimeOffset.Now.AddDays(1) },
-                new WidgetInstance { PublishStart = DateTimeOffset.Now.AddDays(-2), PublishEnd = DateTimeOffset.Now.AddDays(2) }
-            };
+            new WidgetInstance { PublishStart = DateTimeOffset.Now.AddDays(-1), PublishEnd = DateTimeOffset.Now.AddDays(1) },
+            new WidgetInstance { PublishStart = DateTimeOffset.Now.AddDays(-2), PublishEnd = DateTimeOffset.Now.AddDays(2) }
+        };
 
-            var mockRepository = new Mock<IRepository<WidgetInstance>>();
-            mockRepository.Setup(x => x.Query()).Returns(widgetInstances.AsQueryable());
+        var mockRepository = new Mock<IRepository<WidgetInstance>>();
+        mockRepository.Setup(x => x.Query()).Returns(widgetInstances.AsQueryable());
 
-            var widgetInstanceService = new WidgetInstanceService(mockRepository.Object);
+        var widgetInstanceService = new WidgetInstanceService(mockRepository.Object);
 
-            // Act
-            var result = widgetInstanceService.GetPublished();
+        // Act
+        var result = widgetInstanceService.GetPublished();
 
-            // Assert
-            Assert.Equal(widgetInstances.Length, result.Count());
-        }
+        // Assert
+        Assert.Equal(widgetInstances.Length, result.Count());
+    }
 
-        [Fact]
-        public void GetPublished_ShouldNotReturnUnpublishedWidgetInstances()
+    [Fact]
+    public void GetPublished_ShouldNotReturnUnpublishedWidgetInstances()
+    {
+        // Arrange
+        var widgetInstances = new[]
         {
-            // Arrange
-            var widgetInstances = new[]
-            {
-                new WidgetInstance { PublishStart = DateTimeOffset.Now.AddDays(1), PublishEnd = DateTimeOffset.Now.AddDays(2) },
-                new WidgetInstance { PublishStart = null, PublishEnd = DateTimeOffset.Now.AddDays(-1) },
-            };
+            new WidgetInstance { PublishStart = DateTimeOffset.Now.AddDays(1), PublishEnd = DateTimeOffset.Now.AddDays(2) },
+            new WidgetInstance { PublishStart = null, PublishEnd = DateTimeOffset.Now.AddDays(-1) },
+        };
 
-            var mockRepository = new Mock<IRepository<WidgetInstance>>();
-            mockRepository.Setup(x => x.Query()).Returns(widgetInstances.AsQueryable());
+        var mockRepository = new Mock<IRepository<WidgetInstance>>();
+        mockRepository.Setup(x => x.Query()).Returns(widgetInstances.AsQueryable());
 
-            var widgetInstanceService = new WidgetInstanceService(mockRepository.Object);
+        var widgetInstanceService = new WidgetInstanceService(mockRepository.Object);
 
-            // Act
-            var result = widgetInstanceService.GetPublished();
+        // Act
+        var result = widgetInstanceService.GetPublished();
 
-            // Assert
-            Assert.Empty(result);
-        }
+        // Assert
+        Assert.Empty(result);
     }
 }

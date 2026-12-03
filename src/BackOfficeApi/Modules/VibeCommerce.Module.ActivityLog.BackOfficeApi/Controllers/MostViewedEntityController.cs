@@ -1,24 +1,20 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Module.ActivityLog.Data;
+using VibeCommerce.Module.ActivityLog.BackOffice.Services;
 using VibeCommerce.Module.ActivityLog.Models;
 
-namespace VibeCommerce.Module.ActivityLog.BackOffice.Controllers;
+namespace VibeCommerce.Module.ActivityLog.BackOfficeApi.Controllers;
 
 [Area("ActivityLog")]
 [Authorize(Roles = "admin")]
 [Route("api/activitylog")]
-public class MostViewedEntityController(IActivityTypeRepository activityTypeRepository) : Controller
+public class MostViewedEntityController(IActivityReportService activityReportService) : Controller
 {
-    private readonly IActivityTypeRepository _activityTypeRepository = activityTypeRepository;
+    private readonly IActivityReportService _activityReportService = activityReportService;
 
     [HttpGet("most-viewed-entities/{entityTypeId}")]
-    public async Task<IList<MostViewEntityDto>> GetMostViewedEntities(string entityTypeId)
-    {
-        return await _activityTypeRepository.List().Where(x => x.EntityTypeId == entityTypeId).Take(10).ToListAsync();
-    }
+    public Task<IList<MostViewEntityDto>> GetMostViewedEntities(string entityTypeId) =>
+        _activityReportService.GetMostViewedEntities(entityTypeId);
 }

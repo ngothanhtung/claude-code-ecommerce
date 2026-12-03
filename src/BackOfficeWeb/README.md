@@ -72,7 +72,8 @@ Sign in at `/login` (admin@vibecommerce.com / 1qazZAQ!).
 - Menu items linked to a category/page always show that entity's name on the storefront, so only
   custom links can be renamed.
 - The auth cookie is `Secure`, so the app only works over HTTPS.
-- Theme thumbnails come from `GET /api/themes/{name}/thumbnail`; "Xem thử" opens the storefront with
+- `GET /api/themes` lists the themes the storefront published at startup; thumbnails are storefront URLs
+  (`/_content/VibeCommerce.Theme.<Name>/thumbnail.png`); "Xem thử" opens the storefront with
   `?previewTheme=<Name>` (`storefrontUrl` from `/api/admin-shell/me`).
 
 ## Rich text safety

@@ -14,7 +14,7 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.ModelBinders;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.AddVibeCommerce(ModuleKind.BackOffice);
+builder.AddVibeCommerce(ModuleKind.BackOfficeApi);
 
 var services = builder.Services;
 services.ConfigureApplicationCookie(options =>

@@ -50,19 +50,6 @@ public static class VibeHostingExtensions
         Directory.CreateDirectory(GlobalConfiguration.UserContentPath);
         EnsurePlaceholderImage(GlobalConfiguration.UserContentPath);
 
-        if (hostKind == ModuleKind.FrontStoreWeb)
-        {
-            GlobalConfiguration.StorefrontContentRootPath = environment.ContentRootPath;
-            GlobalConfiguration.StorefrontWebRootPath = environment.WebRootPath;
-        }
-        else
-        {
-            GlobalConfiguration.StorefrontContentRootPath = ResolvePath(environment, configuration["FrontStore:ContentRootPath"]);
-            GlobalConfiguration.StorefrontWebRootPath = GlobalConfiguration.StorefrontContentRootPath == null
-                ? null
-                : Path.Combine(GlobalConfiguration.StorefrontContentRootPath, "wwwroot");
-        }
-
         var services = builder.Services;
         services.AddModules(environment.ContentRootPath, hostKind);
         services.AddVibeDataStore(configuration, environment.IsDevelopment());

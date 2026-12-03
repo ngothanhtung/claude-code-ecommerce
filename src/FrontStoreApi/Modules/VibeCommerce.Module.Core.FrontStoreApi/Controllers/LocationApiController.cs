@@ -9,18 +9,11 @@ namespace VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 
 /// <summary>Countries, states/provinces and districts for address forms.</summary>
 [Route(Prefix)]
-public class LocationApiController : StoreApiControllerBase
+public class LocationApiController(IRepositoryWithTypedId<Country, string> countryRepository, IRepository<StateOrProvince> stateOrProvinceRepository, IRepository<District> districtRepository) : StoreApiControllerBase
 {
-    private readonly IRepositoryWithTypedId<Country, string> _countryRepository;
-    private readonly IRepository<StateOrProvince> _stateOrProvinceRepository;
-    private readonly IRepository<District> _districtRepository;
-
-    public LocationApiController(IRepositoryWithTypedId<Country, string> countryRepository, IRepository<StateOrProvince> stateOrProvinceRepository, IRepository<District> districtRepository)
-    {
-        _countryRepository = countryRepository;
-        _stateOrProvinceRepository = stateOrProvinceRepository;
-        _districtRepository = districtRepository;
-    }
+    private readonly IRepositoryWithTypedId<Country, string> _countryRepository = countryRepository;
+    private readonly IRepository<StateOrProvince> _stateOrProvinceRepository = stateOrProvinceRepository;
+    private readonly IRepository<District> _districtRepository = districtRepository;
 
     /// <summary>Countries that can be shipped to.</summary>
     [HttpGet("countries")]

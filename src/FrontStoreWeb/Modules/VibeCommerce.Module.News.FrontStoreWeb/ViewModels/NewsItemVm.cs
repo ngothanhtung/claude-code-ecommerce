@@ -1,33 +1,32 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace VibeCommerce.Module.News.FrontStoreWeb.ViewModels
+namespace VibeCommerce.Module.News.FrontStoreWeb.ViewModels;
+
+public class NewsItemVm
 {
-    public class NewsItemVm
+    public NewsItemVm()
     {
-        public NewsItemVm()
-        {
-            IsPublished = true;
-        }
-
-        public long Id { get; set; }
-
-        [Required(ErrorMessage = "The {0} field is required.")]
-        public string Name { get; set; }
-
-        [Required(ErrorMessage = "The {0} field is required.")]
-        public string Slug { get; set; }
-
-        [Required(ErrorMessage = "The {0} field is required.")]
-        public string ShortContent { get; set; }
-
-        [Required(ErrorMessage = "The {0} field is required.")]
-        public string FullContent { get; set; }
-
-        public bool IsPublished { get; set; }
-
-        public string ThumbnailImageUrl { get; set; }
-
-        public IList<long> NewsCategoryIds { get; set; } = new List<long>();
+        IsPublished = true;
     }
+
+    public long Id { get; set; }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public string Name { get; set; }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public string Slug { get; set; }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public string ShortContent { get; set; }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public string FullContent { get; set; }
+
+    public bool IsPublished { get; set; }
+
+    public string ThumbnailImageUrl { get; set; }
+
+    public IList<long> NewsCategoryIds { get; set; } = [];
 }

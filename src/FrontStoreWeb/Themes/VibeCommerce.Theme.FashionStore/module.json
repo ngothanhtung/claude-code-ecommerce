@@ -1,0 +1,22 @@
+{
+  "id": "VibeCommerce.Theme.FashionStore",
+  "name": "Fashion Store theme",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Theme",
+  "theme": {
+    "name": "FashionStore",
+    "displayName": "Fashion Store",
+    "thumbnail": "thumbnail.png"
+  },
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog.FrontStoreWeb",
+    "VibeCommerce.Module.Cms.FrontStoreWeb",
+    "VibeCommerce.Module.Core.FrontStoreWeb",
+    "VibeCommerce.Module.Localization.FrontStoreWeb",
+    "VibeCommerce.Module.ProductComparison.FrontStoreWeb",
+    "VibeCommerce.Module.Search.FrontStoreWeb",
+    "VibeCommerce.Module.ShoppingCart.FrontStoreWeb",
+    "VibeCommerce.Module.WishList.FrontStoreWeb"
+  ]
+}

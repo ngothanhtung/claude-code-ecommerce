@@ -18,9 +18,11 @@ Mã nguồn chia theo lớp module (mỗi host nạp module qua `modules.json`):
 | Thư mục | Lớp | Nạp bởi |
 |---|---|---|
 | `src/Core/Modules` | Core: entity, dữ liệu, nghiệp vụ chung | cả ba host |
-| `src/BackOfficeApi/Modules` | BackOffice: API cho trang quản trị | BackOfficeApi |
+| `src/BackOffice/Modules` | BackOffice: nghiệp vụ trang quản trị (service, view model), không controller | BackOfficeApi |
+| `src/BackOfficeApi/Modules` | BackOfficeApi: controller API mỏng cho trang quản trị, gọi service của BackOffice | BackOfficeApi |
 | `src/FrontStore/Modules` | FrontStore: nghiệp vụ phía khách mua hàng dùng chung (catalog, tài khoản khách, cổng thanh toán, wishlist, so sánh) | FrontStoreWeb và FrontStoreApi |
-| `src/FrontStoreWeb/Modules` | FrontStoreWeb: controller MVC, view, view component, theme | FrontStoreWeb |
+| `src/FrontStoreWeb/Modules` | FrontStoreWeb: controller MVC, view, view component | FrontStoreWeb |
+| `src/FrontStoreWeb/Themes` | Theme: mỗi theme một project `VibeCommerce.Theme.<Tên>` (view, CSS, JS, ảnh xem trước) | FrontStoreWeb |
 | `src/FrontStoreApi/Modules` | FrontStoreApi: controller API headless | FrontStoreApi |
 
 ---
@@ -32,7 +34,7 @@ Mã nguồn chia theo lớp module (mỗi host nạp module qua `modules.json`):
 | .NET SDK | **11.0.x** (≥ 11.0.100) | `global.json` yêu cầu `11.0.100` với `rollForward: latestFeature`. |
 | dotnet-ef | 11.x | Chỉ cần khi tạo migration mới. |
 | PostgreSQL | 15+ (khuyến nghị 17) | Cần extension `unaccent` (có sẵn trong bản PostgreSQL chuẩn và image Docker `postgres`). |
-| Node.js | 22+ | Chỉ cần khi sửa trang quản trị (`BackOfficeWeb`) hoặc CSS theme (`theme-src`). Frontend quản trị được build riêng khi triển khai. |
+| Node.js | 22+ | Chỉ cần khi sửa trang quản trị (`BackOfficeWeb`) hoặc CSS theme (`src/FrontStoreWeb/Themes`). Frontend quản trị được build riêng khi triển khai. |
 | Docker | bất kỳ | Cách nhanh nhất để có PostgreSQL trên máy dev. |
 
 ```bash
@@ -75,8 +77,7 @@ Các cấu hình khác (đã đặt sẵn trong `appsettings.Development.json` c
 |---|---|---|
 | `Storage:LocalPath` | Thư mục ảnh upload, **dùng chung** cho các host (mỗi host phục vụ ở `/user-content`) | `<repo>/.data/user-content` |
 | `DataProtection:KeysPath` | Nơi lưu khoá mã hoá cookie, để đăng nhập không mất khi khởi động lại | `<repo>/.data/keys/<host>` |
-| `FrontStore:BaseUrl` | Địa chỉ công khai của cửa hàng, dùng trong email và cho nút "Xem cửa hàng"/"Xem thử" ở trang quản trị | `https://localhost:7100` |
-| `FrontStore:ContentRootPath` (BackOffice) | Thư mục của FrontStoreWeb, để trang quản trị đọc/đổi theme | `../../FrontStoreWeb/VibeCommerce.FrontStoreWeb` |
+| `FrontStore:BaseUrl` | Địa chỉ công khai của cửa hàng, dùng trong email, cho nút "Xem cửa hàng"/"Xem thử" và ảnh theme ở trang quản trị | `https://localhost:7100` |
 
 Thư mục `.data/` đã nằm trong `.gitignore`.
 
@@ -93,13 +94,7 @@ dotnet run --project src/Core/VibeCommerce.Migrations     # tạo bảng + dữ 
 
 Dữ liệu hệ thống gồm tài khoản admin, theme mặc định **Green Store**, tiền tệ **VND** (`vi-VN`, 0 số lẻ) và múi giờ cửa hàng **Asia/Ho_Chi_Minh** (`Global.TimeZoneId`). Database lưu mọi thời điểm theo UTC; giao diện, email và hoá đơn đổi sang múi giờ cửa hàng khi hiển thị.
 
-### (Tuỳ chọn) Dữ liệu tỉnh/thành Việt Nam, quốc gia, bản dịch
-
-```bash
-psql "postgresql://postgres:postgres@localhost:5432/vibecommerce" -f src/Database/StaticData-VN.sql
-```
-
-Xem `src/Database/README.md`. Script chạy lại nhiều lần vẫn an toàn.
+Migrator cũng nạp dữ liệu địa chỉ (chỉ thêm dòng còn thiếu, giữ nguyên chỗ đã sửa trong trang quản trị): 245 quốc gia (ngoài Việt Nam và Mỹ, các nước tắt sẵn thanh toán/giao hàng: bật nước bạn bán trong **Quốc gia**), các bang của Mỹ, và 34 tỉnh/thành cùng 3.321 phường/xã của Việt Nam theo địa giới từ 1/7/2025 (không còn cấp quận/huyện; Id = mã hành chính, ví dụ TP. Hồ Chí Minh = 79). Nguồn và cách cập nhật khi có nghị quyết mới: `src/Core/Modules/VibeCommerce.Module.Core/Data/Locations/build_vn_units.py`.
 
 ---
 
@@ -139,7 +134,7 @@ Database mới chưa có sản phẩm. Dữ liệu mẫu chỉ nạp được tr
 
 > Nạp dữ liệu mẫu **xoá toàn bộ** danh mục, sản phẩm, đơn hàng và nội dung hiện có. Chỉ dùng trên môi trường thử nghiệm.
 
-Đổi theme ở **Hệ thống > Giao diện cửa hàng**. Nút **Xem thử** mở cửa hàng với `?previewTheme=<Tên>` (lưu trong cookie 1 giờ, `?previewTheme=` để tắt).
+Đổi theme ở **Hệ thống > Giao diện cửa hàng**. Danh sách theme do cửa hàng ghi vào database mỗi lần khởi động (các setting `Theme.Installed.*`), nên cần chạy FrontStoreWeb ít nhất một lần. Nút **Xem thử** mở cửa hàng với `?previewTheme=<Tên>` (lưu trong cookie 1 giờ, `?previewTheme=` để tắt).
 
 ### Sửa trang quản trị hoặc CSS theme
 
@@ -147,8 +142,13 @@ Database mới chưa có sản phẩm. Dữ liệu mẫu chỉ nạp được tr
 cd src/BackOfficeWeb && npm install && npm run dev     # http://localhost:5173, proxy API sang https://localhost:7200
 npm run build                                                      # ghi vào src/BackOfficeWeb/dist
 
-cd src/FrontStoreWeb/theme-src/GreenStore && npm install && npm run build   # tương tự cho FashionStore
+cd src/FrontStoreWeb/Themes && npm install     # một lần: workspace npm chung cho mọi theme
+npm run build                                  # build CSS + icon của mọi theme (hoặc trong VibeCommerce.Theme.GreenStore: npm run build / npm run watch)
 ```
+
+Khi đã `npm install` trong `src/FrontStoreWeb/Themes`, `dotnet build` tự build lại CSS của theme nếu style hoặc view thay đổi (bỏ qua bằng `-p:SkipThemeAssets=true`). File CSS/JS đã build được commit, nên máy không có Node vẫn build và chạy được.
+
+Thêm theme mới: xem `src/FrontStoreWeb/Themes/README.md`.
 
 ---
 

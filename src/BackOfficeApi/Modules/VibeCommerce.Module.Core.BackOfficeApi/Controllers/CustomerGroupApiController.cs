@@ -1,156 +1,54 @@
-﻿using System;
-using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
-using VibeCommerce.Module.Core.Models;
-using VibeCommerce.Module.Core.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Authorize(Roles = "admin")]
 [Route("api/customergroups")]
-public class CustomerGroupApiController(IRepository<CustomerGroup> customergroupRepository) : Controller
+public class CustomerGroupApiController(ICustomerGroupAdminService customerGroupService) : Controller
 {
-    private readonly IRepository<CustomerGroup> _customerGroupRepository = customergroupRepository;
+    private readonly ICustomerGroupAdminService _customerGroupService = customerGroupService;
 
     [HttpPost("grid")]
-    public ActionResult List([FromBody] SmartTableParam param)
-    {
-        var query = _customerGroupRepository.Query()
-            .Where(x => !x.IsDeleted);
-
-        {
-            var search = param.ReadFilter<CustomerGroupGridSearch>();
-            if (!string.IsNullOrWhiteSpace(search.Name))
-            {
-                query = query.WhereContainsText(x => x.Name, search.Name);
-            }
-
-            if (search.CreatedOn?.Before is { } before)
-            {
-                query = query.Where(x => x.CreatedOn <= before);
-            }
-
-            if (search.CreatedOn?.After is { } after)
-            {
-                query = query.Where(x => x.CreatedOn >= after);
-            }
-        }
-
-        var customerGroups = query.ToSmartTableResult(
-            param,
-            x => new
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Description = x.Description,
-                IsActive = x.IsActive,
-                CreatedOn = x.CreatedOn
-            });
-
-        return Json(customerGroups);
-    }
+    public IActionResult List([FromBody] SmartTableParam param) => Json(_customerGroupService.GetGrid(param));
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var customerGroups = await _customerGroupRepository.Query().Select(x => new
-        {
-            Id = x.Id,
-            Name = x.Name
-        }).ToListAsync();
-
-        return Json(customerGroups);
-    }
+    public async Task<IActionResult> Get() => Json(await _customerGroupService.GetAll());
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var customerGroup = await _customerGroupRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if(customerGroup == null)
-        {
-            return NotFound();
-        }
-
-        var model = new CustomerGroupForm
-        {
-            Id = customerGroup.Id,
-            Name = customerGroup.Name,
-            Description = customerGroup.Description,
-            IsActive = customerGroup.IsActive
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _customerGroupService.Get(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] CustomerGroupForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var customerGroup = new CustomerGroup
-            {
-                Name = model.Name,
-                Description = model.Description,
-                IsActive = model.IsActive
-            };
-
-            _customerGroupRepository.Add(customerGroup);
-            await _customerGroupRepository.SaveChangesAsync();
-            return CreatedAtAction(nameof(Get), new { id = customerGroup.Id }, null);
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        var id = await _customerGroupService.Create(model);
+        return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] CustomerGroupForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var customerGroup = await _customerGroupRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-            if(customerGroup == null)
-            {
-                return NotFound();
-            }
-
-            customerGroup.Name = model.Name;
-            customerGroup.Description = model.Description;
-            customerGroup.IsActive = model.IsActive;
-            customerGroup.LatestUpdatedOn = DateTimeOffset.UtcNow;
-
-            await  _customerGroupRepository.SaveChangesAsync();
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _customerGroupService.Update(id, model), Accepted);
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var customerGroup = await _customerGroupRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (customerGroup == null)
-        {
-            return NotFound();
-        }
-
-        customerGroup.IsDeleted = true;
-        await  _customerGroupRepository.SaveChangesAsync();
-        return NoContent();
-    }
-
-    /// <summary>Filter values of the grid (search.predicateObject).</summary>
-    public sealed class CustomerGroupGridSearch
-    {
-        public string Name { get; set; }
-
-        public GridDateRange CreatedOn { get; set; }
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _customerGroupService.Delete(id), NoContent);
 }

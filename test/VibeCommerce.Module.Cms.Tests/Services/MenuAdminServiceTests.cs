@@ -1,47 +1,29 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Cms.BackOffice.Controllers;
-using VibeCommerce.Module.Cms.FrontStoreWeb.Controllers;
+using VibeCommerce.Module.Cms.BackOffice.Services;
 using VibeCommerce.Module.Cms.BackOffice.ViewModels;
-using VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels;
-using VibeCommerce.Module.Cms.ViewModels;
 using VibeCommerce.Module.Cms.Models;
 using Xunit;
 
-namespace VibeCommerce.Module.Cms.Tests.Controllers
+namespace VibeCommerce.Module.Cms.Tests.Services;
+
+public class MenuAdminServiceTests
 {
-    public class MenuApiControllerTests
+    [Fact]
+    public async Task Create_AddsAndReturnsTheMenu()
     {
-        [Fact]
-        public async Task Post_CreatesMenu()
-        {
-            // Arrange
-            var menuRepositoryMock = new Mock<IRepository<Menu>>();
-            var menuItemRepositoryMock = new Mock<IRepository<MenuItem>>();
+        var menus = new Mock<IRepository<Menu>>();
+        Menu added = null;
+        menus.Setup(x => x.Add(It.IsAny<Menu>())).Callback<Menu>(x => added = x);
+        var service = new MenuAdminService(menus.Object, Mock.Of<IRepository<MenuItem>>());
 
-            var controller = new MenuApiController(menuRepositoryMock.Object, menuItemRepositoryMock.Object);
+        var created = await service.Create(new MenuForm { Name = "NewMenu", IsPublished = true });
 
-            var menuForm = new MenuForm
-            {
-                Name = "NewMenu",
-                IsPublished = true
-            };
-
-            // Act
-            var result = await controller.Post(menuForm);
-
-            // Assert
-            var okResult = Assert.IsType<JsonResult>(result);
-            var createdMenu = Assert.IsType<Menu>(okResult.Value);
-            Assert.Equal("NewMenu", createdMenu.Name);
-            Assert.True(createdMenu.IsPublished);
-        }
+        menus.Verify(x => x.SaveChangesAsync(), Times.Once);
+        Assert.Equal("NewMenu", added.Name);
+        Assert.Equal("NewMenu", created.Name);
+        Assert.True(created.IsPublished);
+        Assert.False(created.IsSystem);
     }
 }

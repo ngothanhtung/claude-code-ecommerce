@@ -1,9 +1,8 @@
-﻿namespace VibeCommerce.Module.WishList.FrontStoreWeb.ViewModels
-{
-    public class AddToWishList
-    {
-        public long ProductId { get; set; }
+﻿namespace VibeCommerce.Module.WishList.FrontStoreWeb.ViewModels;
 
-        public int Quantity { get; set; }
-    }
+public class AddToWishList
+{
+    public long ProductId { get; set; }
+
+    public int Quantity { get; set; }
 }

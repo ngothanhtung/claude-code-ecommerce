@@ -1,30 +1,22 @@
-﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Authorize(Roles = "admin")]
 [Route("api/widgets")]
-public class WidgetApiController(IRepositoryWithTypedId<Widget, string> widgetRespository) : Controller
+public class WidgetApiController(IWidgetAdminService widgetService) : Controller
 {
-    private readonly IRepositoryWithTypedId<Widget, string> _widgetRespository = widgetRespository;
+    private readonly IWidgetAdminService _widgetService = widgetService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var widgets = await _widgetRespository.Query().Select(x => new
-        {
-            Id = x.Id,
-            Name = x.Name,
-            CreateUrl = x.CreateUrl
-        }).ToListAsync();
-
-        return Json(widgets);
-    }
+    public async Task<IActionResult> Get() => Json(await _widgetService.GetWidgetTypes());
 }

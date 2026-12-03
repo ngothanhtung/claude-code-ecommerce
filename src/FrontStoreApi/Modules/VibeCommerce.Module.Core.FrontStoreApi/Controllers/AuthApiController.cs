@@ -23,27 +23,18 @@ namespace VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 /// </summary>
 [Route(Prefix + "/auth")]
 [EnableRateLimiting(RateLimits.Auth)]
-public class AuthApiController : StoreApiControllerBase
+public class AuthApiController(
+    SignInManager<User> signInManager,
+    UserManager<User> userManager,
+    IOptionsMonitor<BearerTokenOptions> bearerTokenOptions,
+    ICustomerAccountService customerAccountService,
+    IConfiguration configuration) : StoreApiControllerBase
 {
-    private readonly SignInManager<User> _signInManager;
-    private readonly UserManager<User> _userManager;
-    private readonly IOptionsMonitor<BearerTokenOptions> _bearerTokenOptions;
-    private readonly ICustomerAccountService _customerAccountService;
-    private readonly IConfiguration _configuration;
-
-    public AuthApiController(
-        SignInManager<User> signInManager,
-        UserManager<User> userManager,
-        IOptionsMonitor<BearerTokenOptions> bearerTokenOptions,
-        ICustomerAccountService customerAccountService,
-        IConfiguration configuration)
-    {
-        _signInManager = signInManager;
-        _userManager = userManager;
-        _bearerTokenOptions = bearerTokenOptions;
-        _customerAccountService = customerAccountService;
-        _configuration = configuration;
-    }
+    private readonly SignInManager<User> _signInManager = signInManager;
+    private readonly UserManager<User> _userManager = userManager;
+    private readonly IOptionsMonitor<BearerTokenOptions> _bearerTokenOptions = bearerTokenOptions;
+    private readonly ICustomerAccountService _customerAccountService = customerAccountService;
+    private readonly IConfiguration _configuration = configuration;
 
     public class RegisterRequest
     {

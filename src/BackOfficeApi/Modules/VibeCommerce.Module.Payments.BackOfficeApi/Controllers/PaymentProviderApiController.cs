@@ -1,50 +1,23 @@
-﻿using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Payments.Models;
+using VibeCommerce.Module.Payments.BackOffice.Services;
 
-namespace VibeCommerce.Module.Payments.BackOffice.Controllers;
+namespace VibeCommerce.Module.Payments.BackOfficeApi.Controllers;
 
 [Area("Payments")]
 [Authorize(Roles = "admin")]
 [Route("api/payments-providers")]
-public class PaymentProviderApiController(IRepositoryWithTypedId<PaymentProvider, string> paymentProviderRepositor) : Controller
+public class PaymentProviderApiController(IPaymentProviderAdminService paymentProviderService) : Controller
 {
-    private readonly IRepositoryWithTypedId<PaymentProvider, string> _paymentProviderRepository = paymentProviderRepositor;
+    private readonly IPaymentProviderAdminService _paymentProviderService = paymentProviderService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var providers = await _paymentProviderRepository.Query()
-            .Select(x => new
-            {
-                x.Id,
-                x.Name,
-                x.IsEnabled,
-                x.ConfigureUrl
-            }).ToListAsync();
-
-        return Json(providers);
-    }
+    public async Task<IActionResult> Get() => Json(await _paymentProviderService.GetProviders());
 
     [HttpPost("{id}/enable")]
-    public async Task<IActionResult> Enable(string id)
-    {
-        var provider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        provider.IsEnabled = true;
-        await _paymentProviderRepository.SaveChangesAsync();
-        return NoContent();
-    }
+    public async Task<IActionResult> Enable(string id) => await _paymentProviderService.SetEnabled(id, true) ? NoContent() : NotFound();
 
     [HttpPost("{id}/disable")]
-    public async Task<IActionResult> Disable(string id)
-    {
-        var provider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        provider.IsEnabled = false;
-        await _paymentProviderRepository.SaveChangesAsync();
-        return NoContent();
-    }
+    public async Task<IActionResult> Disable(string id) => await _paymentProviderService.SetEnabled(id, false) ? NoContent() : NotFound();
 }

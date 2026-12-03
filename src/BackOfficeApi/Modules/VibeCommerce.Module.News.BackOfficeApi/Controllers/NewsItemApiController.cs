@@ -1,103 +1,25 @@
-﻿using System;
-using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
-using Ganss.Xss;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Net.Http.Headers;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
-using VibeCommerce.Module.Core.Extensions;
-using VibeCommerce.Module.Core.Models;
-using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.News.BackOffice.Services;
 using VibeCommerce.Module.News.BackOffice.ViewModels;
-using VibeCommerce.Module.News.Models;
-using VibeCommerce.Module.News.Services;
 
-namespace VibeCommerce.Module.News.BackOffice.Controllers;
+namespace VibeCommerce.Module.News.BackOfficeApi.Controllers;
 
 [Area("News")]
 [Authorize(Roles = "admin")]
 [Route("api/news-items")]
-public class NewsItemApiController(IRepository<NewsItem> newsItemRepository, INewsItemService newsItemService, IMediaService mediaService, IWorkContext workContext) : Controller
+public class NewsItemApiController(INewsAdminService newsService) : Controller
 {
-    private readonly IRepository<NewsItem> _newsItemRepository = newsItemRepository;
-    private readonly INewsItemService _newsItemService = newsItemService;
-    private readonly IMediaService _mediaService = mediaService;
-    private readonly IWorkContext _workContext = workContext;
-    private readonly HtmlSanitizer _htmlSanitizer = new();
+    private readonly INewsAdminService _newsService = newsService;
 
     [HttpPost("grid")]
-    public IActionResult Get([FromBody] SmartTableParam param)
-    {
-        var query = _newsItemRepository.Query().Where(x => !x.IsDeleted);
-
-        var filter = param.ReadFilter<NewsItemGridFilter>();
-        if (!string.IsNullOrWhiteSpace(filter.Name))
-        {
-            query = query.WhereContainsText(x => x.Name, filter.Name);
-        }
-
-        if (filter.Status.Count > 0)
-        {
-            var published = filter.Status.Contains("published");
-            var draft = filter.Status.Contains("draft");
-            query = query.Where(x => (published && x.IsPublished) || (draft && !x.IsPublished));
-        }
-
-        if (filter.CategoryIds.Count > 0)
-        {
-            query = query.Where(x => x.Categories.Any(c => filter.CategoryIds.Contains(c.CategoryId)));
-        }
-
-        query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
-
-        var newsItems = query.ToSmartTableResult(
-            param,
-            x => new
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Slug = x.Slug,
-                IsPublished = x.IsPublished,
-                CreatedOn = x.CreatedOn
-            });
-        return Json(newsItems);
-    }
+    public IActionResult Get([FromBody] SmartTableParam param) => Json(_newsService.GetItemGrid(param));
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var newsItem = await _newsItemRepository.Query()
-           .Include(x => x.ThumbnailImage)
-           .Include(x => x.Categories)
-           .FirstOrDefaultAsync(x => x.Id == id);
-
-        if(newsItem == null)
-        {
-            return NotFound();
-        }
-
-        var model = new NewsItemForm()
-        {
-            Name = newsItem.Name,
-            Id = newsItem.Id,
-            Slug = newsItem.Slug,
-            MetaTitle = newsItem.MetaTitle,
-            MetaKeywords = newsItem.MetaKeywords,
-            MetaDescription = newsItem.MetaDescription,
-            ShortContent = newsItem.ShortContent,
-            FullContent = newsItem.FullContent,
-            IsPublished = newsItem.IsPublished,
-            ThumbnailImageUrl = _mediaService.GetThumbnailUrl(newsItem.ThumbnailImage),
-            NewsCategoryIds = [.. newsItem.Categories.Select( x => x.CategoryId)]
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _newsService.GetItem(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     public async Task<IActionResult> Post(NewsItemForm model)
@@ -107,33 +29,8 @@ public class NewsItemApiController(IRepository<NewsItem> newsItemRepository, INe
             return BadRequest(ModelState);
         }
 
-        var currentUser = await _workContext.GetCurrentUser();
-        var newsItem = new NewsItem
-        {
-            Name = model.Name,
-            Slug = model.Slug,
-            MetaTitle = model.MetaTitle,
-            MetaKeywords = model.MetaKeywords,
-            MetaDescription = model.MetaDescription,
-            ShortContent = _htmlSanitizer.Sanitize(model.ShortContent),
-            FullContent = _htmlSanitizer.Sanitize(model.FullContent),
-            IsPublished = model.IsPublished,
-            CreatedBy = currentUser,
-            LatestUpdatedBy = currentUser
-        };
-
-        foreach (var categoryId in model.NewsCategoryIds)
-        {
-            var newsItemCategory = new NewsItemCategory
-            {
-                CategoryId = categoryId
-            };
-            newsItem.AddNewsItemCategory(newsItemCategory);
-        }
-
-        await SaveServiceMedia(model.ThumbnailImage, newsItem);
-        await _newsItemService.Create(newsItem);
-        return CreatedAtAction(nameof(Get), new { id = newsItem.Id }, null);
+        var id = await _newsService.CreateItem(model);
+        return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
     [HttpPut("{id}")]
@@ -142,103 +39,11 @@ public class NewsItemApiController(IRepository<NewsItem> newsItemRepository, INe
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
-        } 
-
-        var newsItem = await _newsItemRepository.Query()
-           .Include(x => x.ThumbnailImage)
-           .Include(x => x.Categories)
-           .FirstOrDefaultAsync(x => x.Id == id);
-        if(newsItem == null)
-        {
-            return NotFound();
         }
 
-        var currentUser = await _workContext.GetCurrentUser();
-
-        newsItem.Name = model.Name;
-        newsItem.Slug = model.Slug;
-        newsItem.MetaTitle = model.MetaTitle;
-        newsItem.MetaKeywords = model.MetaKeywords;
-        newsItem.MetaDescription = model.MetaDescription;
-        newsItem.ShortContent = _htmlSanitizer.Sanitize(model.ShortContent);
-        newsItem.FullContent = _htmlSanitizer.Sanitize(model.FullContent);
-        newsItem.IsPublished = model.IsPublished;
-        newsItem.LatestUpdatedOn = DateTimeOffset.UtcNow;
-        newsItem.LatestUpdatedBy = currentUser;
-
-        AddOrDeleteCategories(model, newsItem);
-
-        if (model.ThumbnailImage != null && newsItem.ThumbnailImage != null)
-        {
-            await _mediaService.DeleteMediaAsync(newsItem.ThumbnailImage);
-        }
-
-        await SaveServiceMedia(model.ThumbnailImage, newsItem);
-        await _newsItemService.Update(newsItem);
-        return Accepted();
+        return this.ToActionResult(await _newsService.UpdateItem(id, model), Accepted);
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var newsItem = await _newsItemRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (newsItem == null)
-        {
-            return NotFound();
-        }
-
-        await _newsItemService.Delete(newsItem);
-        return NoContent();
-    }
-
-    private async Task<string> SaveFile(IFormFile file)
-    {
-        var originalFileName = ContentDispositionHeaderValue.Parse(file.ContentDisposition).FileName.Value.Trim('"');
-        var fileName = $"{Guid.NewGuid()}{Path.GetExtension(originalFileName)}";
-        await _mediaService.SaveMediaAsync(file.OpenReadStream(), fileName, file.ContentType);
-        return fileName;
-    }
-
-    private async Task SaveServiceMedia(IFormFile image, NewsItem newsItem)
-    {
-        if (image != null)
-        {
-            var fileName = await SaveFile(image);
-            if (newsItem.ThumbnailImage != null)
-            {
-                newsItem.ThumbnailImage.FileName = fileName;
-            }
-            else
-            {
-                newsItem.ThumbnailImage = new Media { FileName = fileName };
-            }
-        }
-    }
-
-    private void AddOrDeleteCategories(NewsItemForm model, NewsItem newsItem)
-    {
-        foreach (var categoryId in model.NewsCategoryIds)
-        {
-            if (newsItem.Categories.Any(x => x.CategoryId == categoryId))
-            {
-                continue;
-            }
-
-            var newsItemCategory = new NewsItemCategory
-            {
-                CategoryId = categoryId
-            };
-            newsItem.AddNewsItemCategory(newsItemCategory);
-        }
-
-        var deletedNewsItemCategories =
-            newsItem.Categories.Where(newsItemCategory => !model.NewsCategoryIds.Contains(newsItemCategory.CategoryId))
-                .ToList();
-
-        foreach (var deletedNewsItemCategory in deletedNewsItemCategories)
-        {
-            deletedNewsItemCategory.NewsItem = null;
-            newsItem.Categories.Remove(deletedNewsItemCategory);
-        }
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _newsService.DeleteItem(id), NoContent);
 }

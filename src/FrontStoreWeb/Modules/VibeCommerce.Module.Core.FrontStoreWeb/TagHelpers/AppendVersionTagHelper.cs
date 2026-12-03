@@ -1,56 +1,50 @@
 ﻿using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.Configuration;
 
-namespace VibeCommerce.Module.Core.FrontStoreWeb.TagHelpers
+namespace VibeCommerce.Module.Core.FrontStoreWeb.TagHelpers;
+
+[HtmlTargetElement(Attributes = AppendVersionAttributeName)]
+public class AppendVersionTagHelper(IConfiguration config) : TagHelper
 {
-    [HtmlTargetElement(Attributes = AppendVersionAttributeName)]
-    public class AppendVersionTagHelper : TagHelper
+    private const string AppendVersionAttributeName = "vibe-append-version";
+    private readonly IConfiguration _config = config;
+
+    [HtmlAttributeName(AppendVersionAttributeName)]
+    public bool AppendVersion { get; set; }
+
+    public override int Order => int.MinValue;
+
+    public override void Process(TagHelperContext context, TagHelperOutput output)
     {
-        private const string AppendVersionAttributeName = "vibe-append-version";
-        private readonly IConfiguration _config;
+        output.Attributes.RemoveAll(AppendVersionAttributeName);
 
-        public AppendVersionTagHelper(IConfiguration config)
+        if (!AppendVersion)
         {
-            _config = config;
+            return;
         }
 
-        [HtmlAttributeName(AppendVersionAttributeName)]
-        public bool AppendVersion { get; set; }
-
-        public override int Order => int.MinValue;
-
-        public override void Process(TagHelperContext context, TagHelperOutput output)
+        if (output.Attributes.ContainsName("href"))
         {
-            output.Attributes.RemoveAll(AppendVersionAttributeName);
-
-            if (!AppendVersion)
-            {
-                return;
-            }
-
-            if (output.Attributes.ContainsName("href"))
-            {
-                var href = output.Attributes["href"].Value.ToString();
-                output.Attributes.SetAttribute("href", AppendVersionToUrl(href));
-            }
-
-            if (output.Attributes.ContainsName("src"))
-            {
-                var src = output.Attributes["src"].Value.ToString();
-                output.Attributes.SetAttribute("src", AppendVersionToUrl(src));
-            }
+            var href = output.Attributes["href"].Value.ToString();
+            output.Attributes.SetAttribute("href", AppendVersionToUrl(href));
         }
 
-        private string AppendVersionToUrl(string url)
+        if (output.Attributes.ContainsName("src"))
         {
-            if (string.IsNullOrWhiteSpace(url))
-            {
-                return string.Empty;
-            }
-
-            var version = _config["Global.AssetVersion"];
-
-            return url.Contains("?") ? $"{url}&v={version}" : $"{url}?v={version}";
+            var src = output.Attributes["src"].Value.ToString();
+            output.Attributes.SetAttribute("src", AppendVersionToUrl(src));
         }
+    }
+
+    private string AppendVersionToUrl(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return string.Empty;
+        }
+
+        var version = _config["Global.AssetVersion"];
+
+        return url.Contains("?") ? $"{url}&v={version}" : $"{url}?v={version}";
     }
 }

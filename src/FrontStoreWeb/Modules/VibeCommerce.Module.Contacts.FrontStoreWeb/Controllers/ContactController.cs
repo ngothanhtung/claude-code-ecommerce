@@ -9,87 +9,77 @@ using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.Contacts.FrontStoreWeb.Controllers
-{
-    [Area("Contacts")]
-    [ApiExplorerSettings(IgnoreApi = true)]
-    public class ContactController : Controller
-    {
-        private readonly IRepository<Contact> _contactRepository;
-        private readonly IRepository<ContactArea> _contactAreaRepository;
-        private readonly IWorkContext _workContext;
-        private readonly IContentLocalizationService _contentLocalizationService;
+namespace VibeCommerce.Module.Contacts.FrontStoreWeb.Controllers;
 
-        public ContactController(IRepository<Contact> contactRepository, IRepository<ContactArea> contactAreaRepository, IWorkContext workContext, IContentLocalizationService contentLocalizationService)
+[Area("Contacts")]
+[ApiExplorerSettings(IgnoreApi = true)]
+public class ContactController(IRepository<Contact> contactRepository, IRepository<ContactArea> contactAreaRepository, IWorkContext workContext, IContentLocalizationService contentLocalizationService) : Controller
+{
+    private readonly IRepository<Contact> _contactRepository = contactRepository;
+    private readonly IRepository<ContactArea> _contactAreaRepository = contactAreaRepository;
+    private readonly IWorkContext _workContext = workContext;
+    private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
+
+    [HttpGet("contact")]
+    public async Task<IActionResult> Index()
+    {
+        var model = new ContactVm()
         {
-            _contactRepository = contactRepository;
-            _contactAreaRepository = contactAreaRepository;
-            _workContext = workContext;
-            _contentLocalizationService = contentLocalizationService;
+            ContactAreas = GetContactArea()
+        };
+
+        if(User.Identity.IsAuthenticated)
+        {
+            var currentUser = await _workContext.GetCurrentUser();
+        
+            model.FullName = currentUser.FullName;
+            model.EmailAddress = currentUser.Email;
+            model.PhoneNumber = currentUser.PhoneNumber;
         }
 
-        [HttpGet("contact")]
-        public async Task<IActionResult> Index()
+        return View(model);
+    }
+
+    [HttpPost("contact")]
+    public IActionResult SubmitContact(ContactVm model)
+    {
+        if (ModelState.IsValid)
         {
-            var model = new ContactVm()
+            var contact = new Models.Contact()
             {
-                ContactAreas = GetContactArea()
+                FullName = model.FullName,
+                PhoneNumber = model.PhoneNumber,
+                EmailAddress = model.EmailAddress,
+                Address = model.Address,
+                ContactAreaId = model.ContactAreaId,
+                Content = model.Content
             };
 
-            if(User.Identity.IsAuthenticated)
+            _contactRepository.Add(contact);
+            _contactRepository.SaveChanges();
+
+            return View("SubmitContactResult", model);
+        }
+
+        model.ContactAreas = GetContactArea();
+
+        return View("Index", model);
+    }
+
+    private IList<ContactAreaVm> GetContactArea()
+    {
+        var getContactAreaName = _contentLocalizationService.GetLocalizationFunction<ContactArea>();
+        // Load first: the localization delegate cannot be translated to SQL.
+        var areas = _contactAreaRepository.Query()
+            .Where(x => !x.IsDeleted)
+            .Select(x => new { x.Id, x.Name })
+            .ToList();
+
+        return [.. areas
+            .Select(x => new ContactAreaVm
             {
-                var currentUser = await _workContext.GetCurrentUser();
-            
-                model.FullName = currentUser.FullName;
-                model.EmailAddress = currentUser.Email;
-                model.PhoneNumber = currentUser.PhoneNumber;
-            }
-
-            return View(model);
-        }
-
-        [HttpPost("contact")]
-        public IActionResult SubmitContact(ContactVm model)
-        {
-            if (ModelState.IsValid)
-            {
-                var contact = new Models.Contact()
-                {
-                    FullName = model.FullName,
-                    PhoneNumber = model.PhoneNumber,
-                    EmailAddress = model.EmailAddress,
-                    Address = model.Address,
-                    ContactAreaId = model.ContactAreaId,
-                    Content = model.Content
-                };
-
-                _contactRepository.Add(contact);
-                _contactRepository.SaveChanges();
-
-                return View("SubmitContactResult", model);
-            }
-
-            model.ContactAreas = GetContactArea();
-
-            return View("Index", model);
-        }
-
-        private IList<ContactAreaVm> GetContactArea()
-        {
-            var getContactAreaName = _contentLocalizationService.GetLocalizationFunction<ContactArea>();
-            // Load first: the localization delegate cannot be translated to SQL.
-            var areas = _contactAreaRepository.Query()
-                .Where(x => !x.IsDeleted)
-                .Select(x => new { x.Id, x.Name })
-                .ToList();
-
-            return areas
-                .Select(x => new ContactAreaVm
-                {
-                    Id = x.Id,
-                    Name = getContactAreaName(x.Id, nameof(ContactArea.Name), x.Name)
-                })
-                .ToList();
-        }
+                Id = x.Id,
+                Name = getContactAreaName(x.Id, nameof(ContactArea.Name), x.Name)
+            })];
     }
 }

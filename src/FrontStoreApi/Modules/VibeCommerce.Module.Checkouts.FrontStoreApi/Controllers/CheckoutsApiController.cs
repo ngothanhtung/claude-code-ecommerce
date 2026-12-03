@@ -101,7 +101,7 @@ public class CheckoutsApiController(
         /// <summary>Why the coupon does not apply (null when it does or there is none).</summary>
         public string CouponError { get; set; }
 
-        public IList<CheckoutItemDto> Items { get; set; } = new List<CheckoutItemDto>();
+        public IList<CheckoutItemDto> Items { get; set; } = [];
 
         public decimal SubTotal { get; set; }
 
@@ -150,7 +150,7 @@ public class CheckoutsApiController(
 
         public bool IsAvailable { get; set; }
 
-        public IList<KeyValuePair<string, string>> Options { get; set; } = new List<KeyValuePair<string, string>>();
+        public IList<KeyValuePair<string, string>> Options { get; set; } = [];
     }
 
     /// <summary>Starts a checkout with everything in the cart (and an optional coupon).</summary>
@@ -243,7 +243,7 @@ public class CheckoutsApiController(
 
     public class ShippingQuoteDto
     {
-        public IList<ShippingOptionDto> ShippingOptions { get; set; } = new List<ShippingOptionDto>();
+        public IList<ShippingOptionDto> ShippingOptions { get; set; } = [];
 
         public string SelectedShippingMethod { get; set; }
 
@@ -307,7 +307,7 @@ public class CheckoutsApiController(
 
         return (new ShippingQuoteDto
         {
-            ShippingOptions = quote.ShippingPrices.Select(x => new ShippingOptionDto { Name = x.Name, Description = x.Description, Price = x.Price, PriceText = _currencyService.FormatCurrency(x.Price) }).ToList(),
+            ShippingOptions = [.. quote.ShippingPrices.Select(x => new ShippingOptionDto { Name = x.Name, Description = x.Description, Price = x.Price, PriceText = _currencyService.FormatCurrency(x.Price) })],
             SelectedShippingMethod = quote.SelectedShippingMethodName,
             Checkout = await Load(id, customerId)
         }, null);
@@ -358,7 +358,7 @@ public class CheckoutsApiController(
             Id = vm.Id,
             CouponCode = vm.CouponCode,
             CouponError = string.IsNullOrEmpty(vm.CouponValidationErrorMessage) ? null : vm.CouponValidationErrorMessage,
-            Items = vm.Items.Select(i => new CheckoutItemDto
+            Items = [.. vm.Items.Select(i => new CheckoutItemDto
             {
                 ProductId = i.ProductId,
                 ProductName = i.ProductName,
@@ -367,8 +367,8 @@ public class CheckoutsApiController(
                 Price = i.CalculatedProductPrice?.Price ?? i.ProductPrice,
                 PriceText = _currencyService.FormatCurrency(i.CalculatedProductPrice?.Price ?? i.ProductPrice),
                 IsAvailable = i.IsProductAvailabeToOrder,
-                Options = i.VariationOptions.Select(o => new KeyValuePair<string, string>(o.OptionName, o.Value)).ToList()
-            }).ToList(),
+                Options = [.. i.VariationOptions.Select(o => new KeyValuePair<string, string>(o.OptionName, o.Value))]
+            })],
             SubTotal = vm.SubTotal,
             Discount = vm.Discount,
             TaxAmount = vm.TaxAmount,

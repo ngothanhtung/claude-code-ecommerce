@@ -1,13 +1,10 @@
 {
-  "id": "VibeCommerce.Module.Comments.BackOffice",
-  "name": "Comments BackOffice",
+  "id": "VibeCommerce.Module.Comments.BackOfficeApi",
+  "name": "Comments BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
-    "VibeCommerce.Module.Comments",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Comments.BackOffice"
   ]
 }

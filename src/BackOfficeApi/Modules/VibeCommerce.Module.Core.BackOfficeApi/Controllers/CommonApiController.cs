@@ -1,50 +1,24 @@
-using System;
-using System.IO;
-using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Net.Http.Headers;
-using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Authorize(Roles = "admin")]
 [Route("api/common")]
-public class CommonApiController(IMediaService mediaService) : Controller
+public class CommonApiController(IMediaUploadService mediaUpload) : Controller
 {
-    private const long MaxImageBytes = 10 * 1024 * 1024;
-    private static readonly string[] AllowedImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".webp"];
+    private readonly IMediaUploadService _mediaUpload = mediaUpload;
 
-    private readonly IMediaService _mediaService = mediaService;
-
+    /// <summary>An image inserted from a rich-text editor (PNG, JPG, GIF, WebP up to 10 MB); returns its URL.</summary>
     [HttpPost("upload")]
-    public async Task<IActionResult> UploadFile(IFormFile file)
-    {
-        if (file == null || file.Length == 0)
-        {
-            return BadRequest(new { error = "No file was uploaded." });
-        }
-
-        if (file.Length > MaxImageBytes)
-        {
-            return BadRequest(new { error = "The image is larger than 10 MB." });
-        }
-
-        // Editor uploads are served from the store's own origin, so only plain raster images are
-        // accepted: an uploaded .html or .svg could otherwise run script as the store.
-        var originalFileName = ContentDispositionHeaderValue.Parse(file.ContentDisposition).FileName.Value.Trim('"');
-        var extension = Path.GetExtension(originalFileName).ToLowerInvariant();
-        if (!AllowedImageExtensions.Contains(extension) || !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-        {
-            return BadRequest(new { error = "Only PNG, JPG, GIF and WebP images can be uploaded." });
-        }
-
-        var fileName = $"{Guid.NewGuid()}{extension}";
-        await _mediaService.SaveMediaAsync(file.OpenReadStream(), fileName, file.ContentType);
-
-        return Ok(_mediaService.GetMediaUrl(fileName));
-    }
+    public async Task<IActionResult> UploadFile(IFormFile file) =>
+        this.ToActionResult(await _mediaUpload.SaveEditorImage(file), url => Ok(url));
 }

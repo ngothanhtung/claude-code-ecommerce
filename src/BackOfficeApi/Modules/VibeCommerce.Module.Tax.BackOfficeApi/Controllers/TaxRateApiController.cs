@@ -1,154 +1,53 @@
-﻿using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Helpers;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Module.Tax.BackOffice.Services;
 using VibeCommerce.Module.Tax.BackOffice.ViewModels;
-using VibeCommerce.Module.Tax.Models;
 
-namespace VibeCommerce.Module.Tax.BackOffice.Controllers;
+namespace VibeCommerce.Module.Tax.BackOfficeApi.Controllers;
 
 [Area("Tax")]
 [Authorize(Roles = "admin")]
 [Route("api/tax-rates")]
-public class TaxRateApiController(IRepository<TaxRate> taxRateRepository, IRepository<StateOrProvince> stateOrProvinceRepository) : Controller
+public class TaxRateApiController(ITaxAdminService taxService) : Controller
 {
-    private readonly IRepository<TaxRate> _taxRateRepository = taxRateRepository;
-    private readonly IRepository<StateOrProvince> _stateOrProvinceRepository = stateOrProvinceRepository;
+    private readonly ITaxAdminService _taxService = taxService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var taxRates = await _taxRateRepository
-            .Query()
-            .Select(x => new
-            {
-                x.Id,
-                TagClassName = x.TaxClass.Name,
-                CountryName = x.Country.Name,
-                StateOrProvinceName = x.StateOrProvince.Name,
-                x.ZipCode,
-                x.Rate
-            })
-            .ToListAsync();
-        return Json(taxRates);
-    }
+    public async Task<IActionResult> Get() => Json(await _taxService.GetTaxRates());
 
     [HttpGet("export")]
-    public async Task<IActionResult> Export()
-    {
-        var taxRates = await _taxRateRepository
-            .Query()
-            .Select(x => new TaxRateImport
-            {
-                TaxClassId = x.TaxClassId,
-                CountryId = x.CountryId,
-                StateOrProvinceName = x.StateOrProvince.Name,
-                ZipCode = x.ZipCode,
-                Rate = x.Rate
-            })
-            .ToListAsync();
-
-        var csvString = CsvConverter.ExportCsv(taxRates);
-        var csvBytes = Encoding.UTF8.GetBytes(csvString);
-        // MS Excel need the BOM to display UTF8 Correctly
-        var csvBytesWithUTF8BOM = Encoding.UTF8.GetPreamble().Concat(csvBytes).ToArray();
-        return File(csvBytesWithUTF8BOM, "text/csv", "tax-rates.csv");
-    }
+    public async Task<IActionResult> Export() => File(await _taxService.ExportTaxRates(), "text/csv", "tax-rates.csv");
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var taxRate = await _taxRateRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if(taxRate == null)
-        {
-            return NotFound();
-        }
-
-        var model = new TaxRateForm
-        {
-            Id = taxRate.Id,
-            TaxClassId = taxRate.TaxClassId,
-            CountryId = taxRate.CountryId,
-            StateOrProvinceId = taxRate.StateOrProvinceId,
-            ZipCode = taxRate.ZipCode,
-            Rate = taxRate.Rate
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _taxService.GetTaxRate(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] TaxRateForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var tagRate = new TaxRate
-            {
-                TaxClassId = model.TaxClassId,
-                CountryId = model.CountryId,
-                StateOrProvinceId = model.StateOrProvinceId,
-                ZipCode = model.ZipCode,
-                Rate = model.Rate
-            };
-
-            _taxRateRepository.Add(tagRate);
-            await _taxRateRepository.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(Get), new { id = tagRate.Id }, null);
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        var id = await _taxService.CreateTaxRate(model);
+        return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] TaxRateForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var taxRate = await _taxRateRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-            if (taxRate == null)
-            {
-                return NotFound();
-            }
-
-            taxRate.TaxClassId = model.TaxClassId;
-            taxRate.CountryId = model.CountryId;
-            taxRate.StateOrProvinceId = model.StateOrProvinceId;
-            taxRate.ZipCode = model.ZipCode;
-            taxRate.Rate = model.Rate;
-
-            await _taxRateRepository.SaveChangesAsync();
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _taxService.UpdateTaxRate(id, model), Accepted);
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var taxRate = await _taxRateRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (taxRate == null)
-        {
-            return NotFound();
-        }
-
-        try
-        {
-            _taxRateRepository.Remove(taxRate);
-            await _taxRateRepository.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            return BadRequest(new { Error = $"The tax rate {taxRate.Id} can't not be deleted because it is referenced by other tables" });
-        }
-
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _taxService.DeleteTaxRate(id), NoContent);
 
     [HttpPost("import")]
     public async Task<IActionResult> Import(TaxRateImportForm model)
@@ -158,25 +57,8 @@ public class TaxRateApiController(IRepository<TaxRate> taxRateRepository, IRepos
             return BadRequest(ModelState);
         }
 
-        var inputStream = model.CsvFile.OpenReadStream();
-        var records = CsvConverter.ReadCsvStream<TaxRateImport>(model.CsvFile.OpenReadStream(), model.IncludeHeader, model.CsvDelimiter);
-
-        foreach(var record in records)
-        {
-            var stateName = (record.StateOrProvinceName ?? string.Empty).Trim().ToLower();
-            var stateOrProvince = _stateOrProvinceRepository.Query().FirstOrDefault(x => x.Name.ToLower() == stateName);
-            var taxRate = new TaxRate
-            {
-                TaxClassId = record.TaxClassId,
-                CountryId = record.CountryId,
-                StateOrProvince = stateOrProvince,
-                ZipCode = record.ZipCode,
-                Rate = record.Rate
-            };
-            _taxRateRepository.Add(taxRate);
-        }
-
-        await _taxRateRepository.SaveChangesAsync();
+        using var csv = model.CsvFile.OpenReadStream();
+        await _taxService.ImportTaxRates(csv, model.IncludeHeader, model.CsvDelimiter);
         return NoContent();
     }
 }

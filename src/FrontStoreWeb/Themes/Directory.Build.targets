@@ -1,0 +1,18 @@
+<Project>
+  <!-- Rebuilds the theme's CSS and icon bundle (npm run build) when its styles or any storefront view changed.
+       The outputs in wwwroot are committed, so this is skipped when the npm workspace is not installed
+       (run `npm install` in src/FrontStoreWeb/Themes) or with -p:SkipThemeAssets=true. -->
+  <ItemGroup>
+    <ThemeAssetInput Include="Styles/**/*;Themes/**/*.cshtml;package.json" />
+    <ThemeAssetInput Include="$(MSBuildThisFileDirectory)theme-kit/**/*" />
+    <ThemeAssetInput Include="$(MSBuildThisFileDirectory)../Modules/*/Areas/**/*.cshtml;$(MSBuildThisFileDirectory)../Modules/*/Views/**/*.cshtml;$(MSBuildThisFileDirectory)../Modules/*/wwwroot/**/*.js;$(MSBuildThisFileDirectory)../Modules/*/wwwroot/**/*.css" />
+    <ThemeAssetInput Include="$(MSBuildThisFileDirectory)../VibeCommerce.FrontStoreWeb/Views/**/*.cshtml" />
+  </ItemGroup>
+
+  <Target Name="BuildThemeAssets" BeforeTargets="BeforeBuild"
+          Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipThemeAssets)' != 'true' And Exists('$(MSBuildThisFileDirectory)node_modules')"
+          Inputs="@(ThemeAssetInput)" Outputs="wwwroot/site.css">
+    <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <Touch Files="wwwroot/site.css" />
+  </Target>
+</Project>

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Enforces the Core / BackOffice / FrontStore layering (see CLAUDE.md "Architecture"). -->
+  <!-- Enforces the Core / BackOffice / BackOfficeApi / FrontStore / FrontStoreWeb / FrontStoreApi / Theme layering (see CLAUDE.md "Architecture"). -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
@@ -23,9 +23,11 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Core\VibeCommerce.Hosting\VibeCommerce.Hosting.csproj" />
     <ProjectReference Include="..\..\src\Core\Modules\*\*.csproj" />
+    <ProjectReference Include="..\..\src\BackOffice\Modules\*\*.csproj" />
     <ProjectReference Include="..\..\src\BackOfficeApi\Modules\*\*.csproj" />
     <ProjectReference Include="..\..\src\FrontStore\Modules\*\*.csproj" />
     <ProjectReference Include="..\..\src\FrontStoreWeb\Modules\*\*.csproj" />
+    <ProjectReference Include="..\..\src\FrontStoreWeb\Themes\*\*.csproj" />
     <ProjectReference Include="..\..\src\FrontStoreWeb\VibeCommerce.FrontStoreWeb\VibeCommerce.FrontStoreWeb.csproj" />
     <ProjectReference Include="..\..\src\FrontStoreApi\Modules\*\*.csproj" />
   </ItemGroup>

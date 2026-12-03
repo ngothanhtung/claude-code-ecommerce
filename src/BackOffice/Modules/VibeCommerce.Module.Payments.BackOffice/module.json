@@ -1,0 +1,16 @@
+{
+  "id": "VibeCommerce.Module.Payments.BackOffice",
+  "name": "Payments BackOffice",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "BackOffice",
+  "dependsOn": [
+    "VibeCommerce.Module.Payments",
+    "VibeCommerce.Module.Catalog.BackOffice",
+    "VibeCommerce.Module.Core.BackOffice",
+    "VibeCommerce.Module.Orders.BackOffice",
+    "VibeCommerce.Module.Pricing.BackOffice",
+    "VibeCommerce.Module.Shipping.BackOffice",
+    "VibeCommerce.Module.Tax.BackOffice"
+  ]
+}

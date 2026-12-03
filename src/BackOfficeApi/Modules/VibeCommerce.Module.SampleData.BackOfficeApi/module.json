@@ -1,9 +1,9 @@
 {
-  "id": "VibeCommerce.Module.SampleData.BackOffice",
-  "name": "SampleData BackOffice",
+  "id": "VibeCommerce.Module.SampleData.BackOfficeApi",
+  "name": "SampleData BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
     "VibeCommerce.Module.SampleData",
     "VibeCommerce.Module.Core.BackOffice"

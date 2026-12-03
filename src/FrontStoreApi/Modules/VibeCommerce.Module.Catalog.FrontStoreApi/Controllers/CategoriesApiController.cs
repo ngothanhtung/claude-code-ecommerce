@@ -29,7 +29,7 @@ public class CategoriesApiController(IRepository<Category> categoryRepository, I
             .OrderByDescending(x => x.DisplayOrder).ThenBy(x => x.Name)
             .ToListAsync();
         var name = _contentLocalizationService.GetLocalizationFunction<Category>();
-        return categories.Select(c => new CategoryDto
+        return [.. categories.Select(c => new CategoryDto
         {
             Id = c.Id,
             Name = name(c.Id, nameof(c.Name), c.Name),
@@ -38,7 +38,7 @@ public class CategoriesApiController(IRepository<Category> categoryRepository, I
             DisplayOrder = c.DisplayOrder,
             IncludeInMenu = c.IncludeInMenu,
             ThumbnailUrl = c.ThumbnailImage == null ? null : AbsoluteUrl(_mediaService.GetThumbnailUrl(c.ThumbnailImage))
-        }).ToList();
+        })];
     }
 
     [HttpGet("{id:long}")]

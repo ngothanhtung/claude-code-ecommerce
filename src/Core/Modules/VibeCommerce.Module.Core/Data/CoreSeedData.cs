@@ -52,18 +52,14 @@ public static class CoreSeedData
             new Country("US") { Code3 = "USA", Name = "United States", IsBillingEnabled = true, IsShippingEnabled = true, IsCityEnabled = true, IsZipCodeEnabled = true, IsDistrictEnabled = false }
         );
 
+        // Vietnamese provinces/wards use their official code as Id (LocationSeed loads the rest in the migrator).
         builder.Entity<StateOrProvince>().HasData(
-            new StateOrProvince(1) { CountryId = "VN", Name = "Hồ Chí Minh", Type = "Thành Phố" },
+            new StateOrProvince(79) { CountryId = "VN", Code = "79", Name = "Hồ Chí Minh", Type = "Thành phố" },
             new StateOrProvince(2) { CountryId = "US", Name = "Washington", Code = "WA" }
         );
 
-        builder.Entity<District>().HasData(
-            new District(1) { Name = "Quận 1", StateOrProvinceId = 1, Type = "Quận" },
-            new District(2) { Name = "Quận 2", StateOrProvinceId = 1, Type = "Quận" }
-        );
-
         builder.Entity<Address>().HasData(
-            new Address(1) { AddressLine1 = "364 Cong Hoa", ContactName = "Thien Nguyen", CountryId = "VN", StateOrProvinceId = 1 }
+            new Address(1) { AddressLine1 = "364 Cong Hoa", ContactName = "Thien Nguyen", CountryId = "VN", StateOrProvinceId = 79 }
         );
     }
 }

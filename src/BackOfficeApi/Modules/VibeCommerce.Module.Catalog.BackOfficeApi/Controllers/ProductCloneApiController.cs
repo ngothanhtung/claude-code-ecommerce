@@ -1,88 +1,38 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Helpers;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Catalog.BackOffice.Services;
 using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
-using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Catalog.ViewModels;
-using VibeCommerce.Module.Core.Extensions;
-using VibeCommerce.Module.Core.Models;
-using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Core.BackOffice.Services;
 
-namespace VibeCommerce.Module.Catalog.BackOffice.Controllers;
+namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
 [Authorize(Roles = "admin, vendor")]
 [Route("api/product-clone")]
-public class ProductCloneApiController(IRepository<Product> productRepository, IProductService productService, IMediaService mediaService, IWorkContext workContext) : Controller
+public class ProductCloneApiController(IProductAdminService productService) : Controller
 {
-    private readonly IRepository<Product> _productRepository = productRepository;
-    private readonly IProductService _productService = productService;
-    private readonly IMediaService _mediaService = mediaService;
-    private readonly IWorkContext _workContext = workContext;
+    private readonly IProductAdminService _productService = productService;
 
     [HttpGet("{id}")]
-    public IActionResult Get(long id)
-    {
-        var product = _productRepository.Query().FirstOrDefault(x => x.Id == id);
-        var model = new ProductCloneFormVm
-        {
-            Id = product.Id,
-            Name = product.Name
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _productService.GetCloneForm(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] ProductCloneFormVm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var currentUser = await _workContext.GetCurrentUser();
-            var product = _productRepository.Query()
-                .Include(x => x.AttributeValues)
-                .Include(x => x.Categories)
-                .FirstOrDefault(x => x.Id == model.Id);
-
-            if (product == null)
-            {
-                return NotFound();
-            }
-
-            var newProduct = product.Clone();
-            newProduct.Name = model.Name;
-            newProduct.Slug = model.Slug;
-            newProduct.CreatedById = currentUser.Id;
-            newProduct.LatestUpdatedById = currentUser.Id;
-            newProduct.CreatedOn = DateTimeOffset.UtcNow;
-            newProduct.LatestUpdatedOn = DateTimeOffset.UtcNow;
-
-            var productPriceHistory = CreatePriceHistory(currentUser, newProduct);
-            newProduct.PriceHistories.Add(productPriceHistory);
-
-            await _productService.Create(newProduct);
-            return Created($"api/products/{newProduct.Id}", new { Id = newProduct.Id });
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
-    }
-
-    private static ProductPriceHistory CreatePriceHistory(User loginUser, Product product)
-    {
-        return new ProductPriceHistory
-        {
-            CreatedBy = loginUser,
-            Product = product,
-            Price = product.Price,
-            OldPrice = product.OldPrice,
-            SpecialPrice = product.SpecialPrice,
-            SpecialPriceStart = product.SpecialPriceStart,
-            SpecialPriceEnd = product.SpecialPriceEnd
-        };
+        return this.ToActionResult(await _productService.Clone(model), id => Created($"api/products/{id}", new { Id = id }));
     }
 }

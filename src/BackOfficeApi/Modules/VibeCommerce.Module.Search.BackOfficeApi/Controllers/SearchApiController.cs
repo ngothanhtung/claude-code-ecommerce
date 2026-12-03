@@ -1,27 +1,17 @@
-﻿using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Search.Models;
+using VibeCommerce.Module.Search.BackOffice.Services;
 
-namespace VibeCommerce.Module.Search.BackOffice.Controllers;
+namespace VibeCommerce.Module.Search.BackOfficeApi.Controllers;
 
 [Area("Search")]
 [Authorize(Roles = "admin")]
 [Route("api/search")]
-public class SearchApiController(IRepository<Query> queryRepository) : Controller
+public class SearchApiController(ISearchReportService searchReportService) : Controller
 {
-    private readonly IRepository<Query> _queryRepository = queryRepository;
+    private readonly ISearchReportService _searchReportService = searchReportService;
 
     [HttpGet("most-search-keywords")]
-    public IActionResult MostSearchKeywords()
-    {
-        var model = _queryRepository.Query()
-            .GroupBy(x => x.QueryText)
-            .OrderByDescending(g => g.Count())
-            .Select(g => new {Keyword = g.Key, Count = g.Count()})
-            .Take(5);
-
-        return Json(model);
-    }
+    public async Task<IActionResult> MostSearchKeywords() => Json(await _searchReportService.GetMostSearchedKeywords());
 }

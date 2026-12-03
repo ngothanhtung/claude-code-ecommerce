@@ -1,50 +1,23 @@
-﻿using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Shipping.Models;
+using VibeCommerce.Module.Shipping.BackOffice.Services;
 
-namespace VibeCommerce.Module.Shipping.BackOffice.Controllers;
+namespace VibeCommerce.Module.Shipping.BackOfficeApi.Controllers;
 
 [Area("Shipping")]
 [Authorize(Roles = "admin")]
 [Route("api/shipping-providers")]
-public class ShippingProviderApiController(IRepositoryWithTypedId<ShippingProvider, string> shippingProviderRepositor) : Controller
+public class ShippingProviderApiController(IShippingProviderAdminService shippingProviderService) : Controller
 {
-    private readonly IRepositoryWithTypedId<ShippingProvider, string> _shippingProviderRepositor = shippingProviderRepositor;
+    private readonly IShippingProviderAdminService _shippingProviderService = shippingProviderService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var providers = await _shippingProviderRepositor.Query()
-            .Select(x => new
-            {
-                x.Id,
-                x.Name,
-                x.IsEnabled,
-                x.ConfigureUrl
-            }).ToListAsync();
-
-        return Json(providers);
-    }
+    public async Task<IActionResult> Get() => Json(await _shippingProviderService.GetProviders());
 
     [HttpPost("{id}/enable")]
-    public async Task<IActionResult> Enable(string id)
-    {
-        var provider = await _shippingProviderRepositor.Query().FirstOrDefaultAsync(x => x.Id == id);
-        provider.IsEnabled = true;
-        await _shippingProviderRepositor.SaveChangesAsync();
-        return NoContent();
-    }
+    public async Task<IActionResult> Enable(string id) => await _shippingProviderService.SetEnabled(id, true) ? NoContent() : NotFound();
 
     [HttpPost("{id}/disable")]
-    public async Task<IActionResult> Disable(string id)
-    {
-        var provider = await _shippingProviderRepositor.Query().FirstOrDefaultAsync(x => x.Id == id);
-        provider.IsEnabled = false;
-        await _shippingProviderRepositor.SaveChangesAsync();
-        return NoContent();
-    }
+    public async Task<IActionResult> Disable(string id) => await _shippingProviderService.SetEnabled(id, false) ? NoContent() : NotFound();
 }

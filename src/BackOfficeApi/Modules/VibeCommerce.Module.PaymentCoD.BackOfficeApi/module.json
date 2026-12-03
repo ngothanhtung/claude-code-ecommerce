@@ -1,17 +1,11 @@
 {
-  "id": "VibeCommerce.Module.PaymentCoD.BackOffice",
-  "name": "PaymentCoD BackOffice",
+  "id": "VibeCommerce.Module.PaymentCoD.BackOfficeApi",
+  "name": "PaymentCoD BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
     "VibeCommerce.Module.PaymentCoD",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Orders.BackOffice",
-    "VibeCommerce.Module.Payments.BackOffice",
-    "VibeCommerce.Module.Pricing.BackOffice",
-    "VibeCommerce.Module.Shipping.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Payments.BackOffice"
   ]
 }

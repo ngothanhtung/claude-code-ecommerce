@@ -7,5 +7,5 @@ namespace VibeCommerce.Module.Cms.BackOffice.ViewModels;
 
 public class SpaceBarWidgetForm : WidgetFormBase
 {
-    public IList<SpaceBarWidgetSetting> Items = [];
+    public IList<SpaceBarWidgetSetting> Items { get; set; } = [];
 }

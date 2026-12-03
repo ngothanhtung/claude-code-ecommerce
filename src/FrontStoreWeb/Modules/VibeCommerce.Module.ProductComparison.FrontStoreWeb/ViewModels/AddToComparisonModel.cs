@@ -1,7 +1,6 @@
-﻿namespace VibeCommerce.Module.ProductComparison.FrontStoreWeb.ViewModels
+﻿namespace VibeCommerce.Module.ProductComparison.FrontStoreWeb.ViewModels;
+
+public class AddToComparisonModel
 {
-    public class AddToComparisonModel
-    {
-        public long ProductId { get; set; }
-    }
+    public long ProductId { get; set; }
 }

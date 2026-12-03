@@ -1,161 +1,58 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Net.Http.Headers;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Cms.BackOffice.ViewModels;
 using VibeCommerce.Module.Cms.ViewModels;
-using VibeCommerce.Module.Core.Models;
-using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Core.BackOffice.Services;
 
-namespace VibeCommerce.Module.Cms.BackOffice.Controllers;
+namespace VibeCommerce.Module.Cms.BackOfficeApi.Controllers;
 
+/// <summary>Space bar widgets, posted as multipart forms (items[i][title|description|iconHtml|image|uploadImage]).</summary>
 [Area("Cms")]
 [Authorize(Roles = "admin")]
 [Route("api/spacebar-widgets")]
-public class SpaceBarWidgetApiContorller(IRepository<WidgetInstance> widgetInstanceRepository, IMediaService mediaService) : Controller
+public class SpaceBarWidgetApiContorller(IWidgetFormService<SpaceBarWidgetForm> widgetService) : Controller
 {
-    private readonly IRepository<WidgetInstance> _widgetInstanceRepository = widgetInstanceRepository;
-    private readonly IMediaService _mediaService = mediaService;
+    private readonly IWidgetFormService<SpaceBarWidgetForm> _widgetService = widgetService;
 
     [HttpGet("{id}")]
-    public IActionResult Get(long id)
-    {
-        var widgetInstance = _widgetInstanceRepository.Query().FirstOrDefault(x => x.Id == id);
-        var model = new SpaceBarWidgetForm
-        {
-            Id = widgetInstance.Id,
-            Name = widgetInstance.Name,
-            WidgetZoneId = widgetInstance.WidgetZoneId,
-            PublishStart = widgetInstance.PublishStart,
-            PublishEnd = widgetInstance.PublishEnd,
-            DisplayOrder = widgetInstance.DisplayOrder,
-            Items = VibeJson.Deserialize<IList<SpaceBarWidgetSetting>>(widgetInstance.Data)
-        };
-
-        foreach (var item in model.Items)
-        {
-            if(string.IsNullOrEmpty(item.Image))
-            {
-                continue;
-            }
-
-            item.ImageUrl = _mediaService.GetMediaUrl(item.Image);
-        }
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
-    public async Task<IActionResult> Post(IFormCollection formCollection)
-    {
-        var model = ToSpaceBarWidgetFormModel(formCollection);
-        if (ModelState.IsValid)
-        {
-            foreach (var item in model.Items)
-            {
-                if(item.UploadImage != null)
-                {
-                    item.Image = await SaveFile(item.UploadImage);
-                }
-            }
-
-            var widgetInstance = new WidgetInstance
-            {
-                Name = model.Name,
-                WidgetId = "SpaceBarWidget",
-                WidgetZoneId = model.WidgetZoneId,
-                PublishStart = model.PublishStart,
-                PublishEnd = model.PublishEnd,
-                DisplayOrder = model.DisplayOrder,
-                Data = VibeJson.Serialize(model.Items)
-            };
-
-            _widgetInstanceRepository.Add(widgetInstance);
-            _widgetInstanceRepository.SaveChanges();
-            return CreatedAtAction(nameof(Get), new { id = widgetInstance.Id }, null);
-        }
-
-        return BadRequest(ModelState);
-    }
+    public async Task<IActionResult> Post(IFormCollection formCollection) =>
+        this.ToActionResult(await _widgetService.Create(ToForm(formCollection)), id => CreatedAtAction(nameof(Get), new { id }, null));
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Put(long id, IFormCollection formCollection)
+    public async Task<IActionResult> Put(long id, IFormCollection formCollection) =>
+        this.ToActionResult(await _widgetService.Update(id, ToForm(formCollection)), Accepted);
+
+    private static SpaceBarWidgetForm ToForm(IFormCollection form)
     {
-        var model = ToSpaceBarWidgetFormModel(formCollection);
-
-        foreach (var item in model.Items)
+        var model = new SpaceBarWidgetForm
         {
-            if (item.UploadImage != null)
-            {
-                if (!string.IsNullOrWhiteSpace(item.Image))
-                {
-                    await _mediaService.DeleteMediaAsync(item.Image);
-                }
-                item.Image = await SaveFile(item.UploadImage);
-            }
-        }
+            Name = form["name"],
+            WidgetZoneId = long.TryParse(form["widgetZoneId"], out var zoneId) ? zoneId : 0,
+            DisplayOrder = int.TryParse(form["displayOrder"], out var displayOrder) ? displayOrder : 0,
+            PublishStart = DateTimeOffset.TryParse(form["publishStart"], out var publishStart) ? publishStart : null,
+            PublishEnd = DateTimeOffset.TryParse(form["publishEnd"], out var publishEnd) ? publishEnd : null
+        };
 
-        if (ModelState.IsValid)
-        {
-            var widgetInstance = _widgetInstanceRepository.Query().FirstOrDefault(x => x.Id == id);
-            widgetInstance.Name = model.Name;
-            widgetInstance.PublishStart = model.PublishStart;
-            widgetInstance.PublishEnd = model.PublishEnd;
-            widgetInstance.WidgetZoneId = model.WidgetZoneId;
-            widgetInstance.DisplayOrder = model.DisplayOrder;
-            widgetInstance.Data = VibeJson.Serialize(model.Items);
-            _widgetInstanceRepository.SaveChanges();
-            return Accepted();
-        }
-
-        return BadRequest(ModelState);
-    }
-
-    private SpaceBarWidgetForm ToSpaceBarWidgetFormModel(IFormCollection formCollection)
-    {
-        var model = new SpaceBarWidgetForm();
-        model.Name = formCollection["name"];
-        model.WidgetZoneId = int.Parse(formCollection["widgetZoneId"]);
-        int.TryParse(formCollection["displayOrder"], out int displayOrder);
-        model.DisplayOrder = displayOrder;
-        if (DateTimeOffset.TryParse(formCollection["publishStart"], out DateTimeOffset publishStart))
-        {
-            model.PublishStart = publishStart;
-        }
-
-        if (DateTimeOffset.TryParse(formCollection["publishEnd"], out DateTimeOffset publishEnd))
-        {
-            model.PublishEnd = publishEnd;
-        }
-
-        int numberOfItems = int.Parse(formCollection["numberOfItems"]);
+        var numberOfItems = int.TryParse(form["numberOfItems"], out var count) ? count : 0;
         for (var i = 0; i < numberOfItems; i++)
         {
-            var item = new SpaceBarWidgetSetting();
-            item.Title = formCollection[$"items[{i}][title]"];
-            item.Description = formCollection[$"items[{i}][description]"];
-            item.IconHtml = HtmlContent.Sanitize(formCollection[$"items[{i}][iconHtml]"]);
-            item.Image = formCollection[$"items[{i}][image]"];
-            item.UploadImage = formCollection.Files[$"items[{i}][uploadImage]"];
-            model.Items.Add(item);
+            model.Items.Add(new SpaceBarWidgetSetting
+            {
+                Title = form[$"items[{i}][title]"],
+                Description = form[$"items[{i}][description]"],
+                IconHtml = form[$"items[{i}][iconHtml]"],
+                Image = form[$"items[{i}][image]"],
+                UploadImage = form.Files[$"items[{i}][uploadImage]"]
+            });
         }
 
         return model;
-    }
-
-    private async Task<string> SaveFile(IFormFile file)
-    {
-        var originalFileName = ContentDispositionHeaderValue.Parse(file.ContentDisposition).FileName.Value.Trim('"');
-        var fileName = $"{Guid.NewGuid()}{Path.GetExtension(originalFileName)}";
-        await _mediaService.SaveMediaAsync(file.OpenReadStream(), fileName, file.ContentType);
-        return fileName;
     }
 }

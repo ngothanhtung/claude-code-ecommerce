@@ -19,18 +19,11 @@ namespace VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 /// </summary>
 [Authorize]
 [Route(Prefix + "/me/addresses")]
-public class AddressesApiController : StoreApiControllerBase
+public class AddressesApiController(IRepository<UserAddress> userAddressRepository, IWorkContext workContext, ICustomerAccountService customerAccountService) : StoreApiControllerBase
 {
-    private readonly IRepository<UserAddress> _userAddressRepository;
-    private readonly IWorkContext _workContext;
-    private readonly ICustomerAccountService _customerAccountService;
-
-    public AddressesApiController(IRepository<UserAddress> userAddressRepository, IWorkContext workContext, ICustomerAccountService customerAccountService)
-    {
-        _userAddressRepository = userAddressRepository;
-        _workContext = workContext;
-        _customerAccountService = customerAccountService;
-    }
+    private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
+    private readonly IWorkContext _workContext = workContext;
+    private readonly ICustomerAccountService _customerAccountService = customerAccountService;
 
     [HttpGet]
     public async Task<IActionResult> List()

@@ -1,100 +1,32 @@
-﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
-using VibeCommerce.Module.Core.Models;
-using VibeCommerce.Module.Core.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Route("api/states-provinces")]
-public class StateOrProvinceApiController(IRepository<StateOrProvince> stateOrProvinceRepository, IRepositoryWithTypedId<Country, string> countryRepository) : Controller
+public class StateOrProvinceApiController(ILocationAdminService locationService) : Controller
 {
-    private readonly IRepository<StateOrProvince> _stateOrProvinceRepository = stateOrProvinceRepository;
-    private readonly IRepositoryWithTypedId<Country, string> _countryRepository = countryRepository;
+    private readonly ILocationAdminService _locationService = locationService;
 
     [HttpGet("/api/countries/{countryId}/states-provinces")]
-    public async Task<IActionResult> GetStatesOrProvinces(string countryId)
-    {
-        var statesOrProvinces = await _stateOrProvinceRepository.Query()
-            .Where(x => x.CountryId == countryId)
-            .OrderBy(x => x.Name)
-            .Select(x => new
-            {
-                Id = x.Id,
-                Name = x.Name
-            })
-            .ToListAsync();
-
-        return Ok(statesOrProvinces);
-    }
+    public async Task<IActionResult> GetStatesOrProvinces(string countryId) => Ok(await _locationService.GetStatesOrProvinces(countryId));
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var statesOrProvinces = await _stateOrProvinceRepository.Query()
-            .OrderBy(x => x.Name)
-            .Select(x => new
-            {
-                x.Id,
-                x.Name
-            })
-            .ToListAsync();
-
-        return Ok(statesOrProvinces);
-    }
+    public async Task<IActionResult> Get() => Ok(await _locationService.GetStatesOrProvinces());
 
     [HttpPost("grid")]
-    public IActionResult List(string countryId, [FromBody] SmartTableParam param)
-    {
-        var query = _stateOrProvinceRepository.Query().Where(sp => sp.CountryId == countryId);
-
-        {
-            var search = param.ReadFilter<StateOrProvinceGridSearch>();
-            if (!string.IsNullOrWhiteSpace(search.Name))
-            {
-                query = query.WhereContainsText(x => x.Name, search.Name);
-            }
-        }
-
-        var stateProvinces = query.ToSmartTableResult(
-            param,
-             sp => new
-             {
-                 sp.Id,
-                 sp.Name,
-                 sp.Code,
-                 sp.CountryId
-             });
-
-        return Json(stateProvinces);
-    }
+    public IActionResult List(string countryId, [FromBody] SmartTableParam param) => Json(_locationService.GetStateOrProvinceGrid(countryId, param));
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var stateProvince = await _stateOrProvinceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (stateProvince == null)
-        {
-            return NotFound();
-        }
-
-        var model = new StateOrProvinceForm
-        {
-            Id = stateProvince.Id,
-            Name = stateProvince.Name,
-            Code = stateProvince.Code,
-            CountryId = stateProvince.CountryId,
-            Type = stateProvince.Type
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _locationService.GetStateOrProvince(id) is { } model ? Json(model) : NotFound();
 
     [HttpPut("{id}")]
     [Authorize(Roles = "admin")]
@@ -105,74 +37,22 @@ public class StateOrProvinceApiController(IRepository<StateOrProvince> stateOrPr
             return BadRequest(ModelState);
         }
 
-        var stateProvince = await _stateOrProvinceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (stateProvince == null)
-        {
-            return NotFound();
-        }
-
-        stateProvince.Name = model.Name;
-        stateProvince.Code = model.Code;
-        stateProvince.Type = model.Type;
-
-        await _stateOrProvinceRepository.SaveChangesAsync();
-        return Accepted();
+        return this.ToActionResult(await _locationService.UpdateStateOrProvince(id, model), Accepted);
     }
 
     [HttpPost]
     [Authorize(Roles = "admin")]
     public async Task<IActionResult> Post([FromBody] StateOrProvinceForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var country = await _countryRepository.Query().FirstOrDefaultAsync(x => x.Id == model.CountryId);
-            if (country == null)
-            {
-                return NotFound();
-            }
-
-            var stateProvince = new StateOrProvince
-            {
-                Name = model.Name,
-                Code = model.Code,
-                CountryId = country.Id,
-                Country = country,
-                Type = model.Type
-            };
-            _stateOrProvinceRepository.Add(stateProvince);
-            await _stateOrProvinceRepository.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(Get), new { id = stateProvince.Id }, null);
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        return this.ToActionResult(await _locationService.CreateStateOrProvince(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "admin")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var stateProvince = await _stateOrProvinceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (stateProvince == null)
-        {
-            return NotFound();
-        }
-
-        try
-        {
-            _stateOrProvinceRepository.Remove(stateProvince);
-            await _stateOrProvinceRepository.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            return BadRequest(new { Error = $"The state or province {stateProvince.Name} can't not be deleted because it is referenced by other tables" });
-        }
-
-        return NoContent();
-    }
-
-    /// <summary>Filter values of the grid (search.predicateObject).</summary>
-    public sealed class StateOrProvinceGridSearch
-    {
-        public string Name { get; set; }
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _locationService.DeleteStateOrProvince(id), NoContent);
 }

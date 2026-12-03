@@ -1,5 +1,4 @@
-﻿using VibeCommerce.Infrastructure.Json;
-using System;
+﻿using System;
 using System.Net;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
@@ -17,6 +16,7 @@ using Microsoft.Extensions.WebEncoders;
 using VibeCommerce.FrontStoreWeb;
 using VibeCommerce.Hosting;
 using VibeCommerce.Infrastructure;
+using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.ModelBinders;

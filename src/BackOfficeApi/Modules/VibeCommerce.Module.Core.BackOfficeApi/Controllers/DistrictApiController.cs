@@ -1,31 +1,21 @@
-﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Route("api/districts")]
-public class DistrictApiController(IRepository<District> districtRepository) : Controller
+public class DistrictApiController(ILocationAdminService locationService) : Controller
 {
-    private readonly IRepository<District> _districtRepository = districtRepository;
+    private readonly ILocationAdminService _locationService = locationService;
 
     [HttpGet("/api/states-provinces/{stateOrProvinceId}/districts")]
-    public async Task<IActionResult> GetDistricts(long stateOrProvinceId)
-    {
-        var districts = await _districtRepository
-            .Query()
-            .Where(x => x.StateOrProvinceId == stateOrProvinceId)
-            .OrderBy(x => x.Name)
-            .Select(x => new
-            {
-                x.Id,
-                x.Name
-            }).ToListAsync();
-
-        return Json(districts);
-    }
+    public async Task<IActionResult> GetDistricts(long stateOrProvinceId) => Json(await _locationService.GetDistricts(stateOrProvinceId));
 }

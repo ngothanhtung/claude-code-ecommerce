@@ -13,14 +13,9 @@ namespace VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 /// /{slug} the way the storefront does: { entityType: "Product" | "Category" | "Brand" | "Page" | "NewsItem" | …, entityId }.
 /// </summary>
 [Route(Prefix + "/slugs")]
-public class SlugApiController : StoreApiControllerBase
+public class SlugApiController(IRepository<Entity> entityRepository) : StoreApiControllerBase
 {
-    private readonly IRepository<Entity> _entityRepository;
-
-    public SlugApiController(IRepository<Entity> entityRepository)
-    {
-        _entityRepository = entityRepository;
-    }
+    private readonly IRepository<Entity> _entityRepository = entityRepository;
 
     [HttpGet("{slug}")]
     [ProducesResponseType(StatusCodes.Status200OK)]

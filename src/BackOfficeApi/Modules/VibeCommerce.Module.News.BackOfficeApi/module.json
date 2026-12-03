@@ -1,11 +1,10 @@
 {
-  "id": "VibeCommerce.Module.News.BackOffice",
-  "name": "News BackOffice",
+  "id": "VibeCommerce.Module.News.BackOfficeApi",
+  "name": "News BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
-    "VibeCommerce.Module.News",
-    "VibeCommerce.Module.Core.BackOffice"
+    "VibeCommerce.Module.News.BackOffice"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "name": "vibecommerce-themes",
+  "private": true,
+  "description": "Build pipeline of the storefront themes (one npm workspace per VibeCommerce.Theme.* project)",
+  "workspaces": [
+    "VibeCommerce.Theme.*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces"
+  }
+}

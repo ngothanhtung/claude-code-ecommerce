@@ -1,123 +1,47 @@
-﻿using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Module.ShippingTableRate.BackOffice.Services;
 using VibeCommerce.Module.ShippingTableRate.BackOffice.ViewModels;
-using VibeCommerce.Module.ShippingTableRate.Models;
 
-namespace VibeCommerce.Module.ShippingTableRate.BackOffice.Controllers;
+namespace VibeCommerce.Module.ShippingTableRate.BackOfficeApi.Controllers;
 
 [Area("ShippingTableRate")]
 [Authorize(Roles = "admin")]
 [Route("api/shippings/table-rate/price-destinations")]
-public class PriceAndDestinationApiController(IRepository<PriceAndDestination> priceAndDestinationRepository) : Controller
+public class PriceAndDestinationApiController(IPriceAndDestinationAdminService priceAndDestinationService) : Controller
 {
-    private readonly IRepository<PriceAndDestination> _priceAndDestinationRepository = priceAndDestinationRepository;
+    private readonly IPriceAndDestinationAdminService _priceAndDestinationService = priceAndDestinationService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var items = await _priceAndDestinationRepository.Query()
-            .Select(x => new PriceAndDestinationForm
-            {
-                Id = x.Id,
-                CountryId = x.CountryId,
-                CountryName = x.Country.Name,
-                StateOrProvinceId = x.StateOrProvinceId,
-                StateOrProvinceName = x.StateOrProvince.Name,
-                DistrictId = x.DistrictId,
-                DistrictName = x.District.Name,
-                ZipCode = x.ZipCode,
-                MinOrderSubtotal = x.MinOrderSubtotal,
-                ShippingPrice = x.ShippingPrice,
-                Note = x.Note
-            }).ToListAsync();
-
-        return Ok(items);
-    }
+    public async Task<IActionResult> Get() => Ok(await _priceAndDestinationService.GetAll());
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var returnModel = await _priceAndDestinationRepository.Query().Where(x => x.Id == id).Select(x => new PriceAndDestinationForm
-        {
-            Id = x.Id,
-            CountryId = x.CountryId,
-            CountryName = x.Country.Name,
-            StateOrProvinceId = x.StateOrProvinceId,
-            StateOrProvinceName = x.StateOrProvince.Name,
-            DistrictId = x.DistrictId,
-            DistrictName = x.District.Name,
-            ZipCode = x.ZipCode,
-            MinOrderSubtotal = x.MinOrderSubtotal,
-            ShippingPrice = x.ShippingPrice,
-            Note = x.Note
-        }).FirstOrDefaultAsync();
-        return Ok(returnModel);
-    }
+    public async Task<IActionResult> Get(long id) => Ok(await _priceAndDestinationService.Get(id));
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] PriceAndDestinationForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var priceAndDestination = new PriceAndDestination
-            {
-                CountryId = model.CountryId,
-                StateOrProvinceId = model.StateOrProvinceId,
-                DistrictId = model.DistrictId,
-                ZipCode = model.ZipCode,
-                MinOrderSubtotal = model.MinOrderSubtotal,
-                ShippingPrice = model.ShippingPrice,
-                Note = model.Note
-            };
-
-            _priceAndDestinationRepository.Add(priceAndDestination);
-            await _priceAndDestinationRepository.SaveChangesAsync();
-            return await Get(priceAndDestination.Id);
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return Ok(await _priceAndDestinationService.Create(model));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] PriceAndDestinationForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var priceAndDestination = await _priceAndDestinationRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-            if (priceAndDestination == null)
-            {
-                return NotFound();
-            }
-
-            priceAndDestination.CountryId = model.CountryId;
-            priceAndDestination.StateOrProvinceId = model.StateOrProvinceId;
-            priceAndDestination.DistrictId = model.DistrictId;
-            priceAndDestination.ZipCode = model.ZipCode;
-            priceAndDestination.ShippingPrice = model.ShippingPrice;
-            priceAndDestination.MinOrderSubtotal = model.MinOrderSubtotal;
-            priceAndDestination.Note = model.Note;
-            await _priceAndDestinationRepository.SaveChangesAsync();
-            return await Get(priceAndDestination.Id);
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return await _priceAndDestinationService.Update(id, model) is { } saved ? Ok(saved) : NotFound();
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var priceAndDestination = await _priceAndDestinationRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (priceAndDestination == null)
-        {
-            return NotFound();
-        }
-
-        _priceAndDestinationRepository.Remove(priceAndDestination);
-        await _priceAndDestinationRepository.SaveChangesAsync();
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _priceAndDestinationService.Delete(id), NoContent);
 }

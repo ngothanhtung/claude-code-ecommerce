@@ -1,90 +1,48 @@
-using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Module.Contacts.BackOffice.Services;
 using VibeCommerce.Module.Contacts.BackOffice.ViewModels;
-using VibeCommerce.Module.Contacts.Models;
 
-namespace VibeCommerce.Module.Contacts.BackOffice.Controllers;
+namespace VibeCommerce.Module.Contacts.BackOfficeApi.Controllers;
 
 [Area("Contacts")]
 [Authorize(Roles = "admin")]
 [Route("api/contact-area")]
-public class ContactAreaApiController(IRepository<ContactArea> categoryRepository) : Controller
+public class ContactAreaApiController(IContactAdminService contactService) : Controller
 {
-    private readonly IRepository<ContactArea> _contactRepository = categoryRepository;
+    private readonly IContactAdminService _contactService = contactService;
 
     [HttpGet]
-    public IActionResult Get()
-    {
-        var categoryList = _contactRepository.Query().Where(x => !x.IsDeleted).ToList();
-        return Json(categoryList);
-    }
+    public async Task<IActionResult> Get() => Json(await _contactService.GetAreas());
 
     [HttpGet("{id}")]
-    public IActionResult Get(long id)
-    {
-        var category = _contactRepository.Query().FirstOrDefault(x => x.Id == id);
-        if (category == null)
-        {
-            return NotFound();
-        }
-
-        var model = new ContactAreaForm
-        {
-            Id = category.Id,
-            Name = category.Name
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _contactService.GetArea(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
-    public IActionResult Post([FromBody] ContactAreaForm model)
+    public async Task<IActionResult> Post([FromBody] ContactAreaForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var category = new ContactArea
-            {
-                Name = model.Name
-            };
-
-            _contactRepository.Add(category);
-            _contactRepository.SaveChanges();
-
-            return Ok();
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        await _contactService.CreateArea(model);
+        return Ok();
     }
 
     [HttpPut("{id}")]
-    public IActionResult Put(long id, [FromBody] ContactAreaForm model)
+    public async Task<IActionResult> Put(long id, [FromBody] ContactAreaForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var category = _contactRepository.Query().FirstOrDefault(x => x.Id == id);
-            category.Name = model.Name;
-
-            _contactRepository.SaveChanges();
-
-            return Ok();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _contactService.UpdateArea(id, model), Ok);
     }
 
     [HttpDelete("{id}")]
-    public IActionResult Delete(long id)
-    {
-        var category = _contactRepository.Query().FirstOrDefault(x => x.Id == id);
-        if (category == null)
-        {
-            return NotFound();
-        }
-
-        category.IsDeleted = true;
-        _contactRepository.SaveChanges();
-
-        return Json(true);
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _contactService.DeleteArea(id), () => Json(true));
 }

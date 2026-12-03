@@ -9,7 +9,7 @@ using Microsoft.Extensions.Configuration;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 /// <summary>
 /// Sign-in for the back office. The frontend proxy keeps API requests same-origin. The app uses the

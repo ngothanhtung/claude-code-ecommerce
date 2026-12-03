@@ -1,17 +1,11 @@
 {
-  "id": "VibeCommerce.Module.PaymentCashfree.BackOffice",
-  "name": "PaymentCashfree BackOffice",
+  "id": "VibeCommerce.Module.PaymentCashfree.BackOfficeApi",
+  "name": "PaymentCashfree BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
     "VibeCommerce.Module.PaymentCashfree",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Orders.BackOffice",
-    "VibeCommerce.Module.Payments.BackOffice",
-    "VibeCommerce.Module.Pricing.BackOffice",
-    "VibeCommerce.Module.Shipping.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Payments.BackOffice"
   ]
 }

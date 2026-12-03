@@ -1,109 +1,48 @@
-﻿using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Module.News.BackOffice.Services;
 using VibeCommerce.Module.News.BackOffice.ViewModels;
-using VibeCommerce.Module.News.Models;
-using VibeCommerce.Module.News.Services;
 
-namespace VibeCommerce.Module.News.BackOffice.Controllers;
+namespace VibeCommerce.Module.News.BackOfficeApi.Controllers;
 
 [Area("News")]
 [Authorize(Roles = "admin")]
 [Route("api/news-categories")]
-public class NewsCategoryApiController(IRepository<NewsCategory> categoryRepository, INewsCategoryService categoryService) : Controller
+public class NewsCategoryApiController(INewsAdminService newsService) : Controller
 {
-    private readonly IRepository<NewsCategory> _categoryRepository = categoryRepository;
-    private readonly INewsCategoryService _categoryService = categoryService;
+    private readonly INewsAdminService _newsService = newsService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var categoryList = await _categoryRepository.Query().Where(x => !x.IsDeleted).ToListAsync();
-
-        return Json(categoryList);
-    }
+    public async Task<IActionResult> Get() => Json(await _newsService.GetCategories());
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var category = await _categoryRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if(category == null)
-        {
-            return NotFound();
-        }
-
-        var model = new NewsCategoryForm
-        {
-            Id = category.Id,
-            Name = category.Name,
-            Slug = category.Slug,
-            MetaTitle = category.MetaTitle,
-            MetaKeywords = category.MetaKeywords,
-            MetaDescription = category.MetaDescription,
-            IsPublished = category.IsPublished
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _newsService.GetCategory(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Post([FromBody] NewsCategoryForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var category = new NewsCategory
-            {
-                Name = model.Name,
-                Slug = model.Slug,
-                MetaTitle = model.MetaTitle,
-                MetaKeywords = model.MetaKeywords,
-                MetaDescription = model.MetaDescription,
-                IsPublished = model.IsPublished
-            };
-
-            await _categoryService.Create(category);
-            return CreatedAtAction(nameof(Get), new { id = category.Id }, null);
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        var id = await _newsService.CreateCategory(model);
+        return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Put(long id, [FromBody] NewsCategoryForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var category = _categoryRepository.Query().FirstOrDefault(x => x.Id == id);
-            category.Name = model.Name;
-            category.Slug = model.Slug;
-            category.MetaTitle = model.MetaTitle;
-            category.MetaKeywords = model.MetaKeywords;
-            category.MetaDescription = model.MetaDescription;
-            category.IsPublished = model.IsPublished;
-
-            await _categoryService.Update(category);
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _newsService.UpdateCategory(id, model), Accepted);
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = "admin")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var category = await _categoryRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (category == null)
-        {
-            return NotFound();
-        }
-
-        await _categoryService.Delete(category);
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _newsService.DeleteCategory(id), NoContent);
 }

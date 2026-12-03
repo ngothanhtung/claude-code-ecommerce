@@ -1,61 +1,28 @@
-﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Authorize(Roles = "admin")]
 [Route("api/widget-instances")]
-public class WidgetInstanceApiController(IRepository<WidgetInstance> widgetInstanceRepository, IRepositoryWithTypedId<Widget, string> widgetRespository) : Controller
+public class WidgetInstanceApiController(IWidgetAdminService widgetService) : Controller
 {
-    private readonly IRepository<WidgetInstance> _widgetInstanceRepository = widgetInstanceRepository;
-    private readonly IRepositoryWithTypedId<Widget, string> _widgetRespository = widgetRespository;
+    private readonly IWidgetAdminService _widgetService = widgetService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var widgetInstances = await _widgetInstanceRepository.Query()
-            .Select(x => new
-            {
-                Id = x.Id,
-                Name = x.Name,
-                WidgetType = x.Widget.Name,
-                WidgetZone = x.WidgetZone.Name,
-                CreatedOn = x.CreatedOn,
-                EditUrl = x.Widget.EditUrl,
-                PublishStart = x.PublishStart,
-                PublishEnd = x.PublishEnd,
-                DisplayOrder = x.DisplayOrder,
-            }).ToListAsync();
-
-        return Json(widgetInstances);
-    }
+    public async Task<IActionResult> Get() => Json(await _widgetService.GetInstances());
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var widgetInstance = await _widgetInstanceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (widgetInstance == null)
-        {
-            return NotFound();
-        }
-
-        _widgetInstanceRepository.Remove(widgetInstance);
-        _widgetInstanceRepository.SaveChanges();
-
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _widgetService.DeleteInstance(id), NoContent);
 
     [HttpGet("number-of-widgets")]
-    public IActionResult GetNumberOfWidgets()
-    {
-        var total = _widgetInstanceRepository.Query().Count();
-
-        return Json(total);
-    }
+    public async Task<IActionResult> GetNumberOfWidgets() => Json(await _widgetService.CountInstances());
 }

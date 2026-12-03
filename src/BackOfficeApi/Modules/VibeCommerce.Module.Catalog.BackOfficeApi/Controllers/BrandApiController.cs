@@ -1,106 +1,47 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Helpers;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Catalog.BackOffice.Services;
 using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
-using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Catalog.ViewModels;
+using VibeCommerce.Module.Core.BackOffice.Services;
 
-namespace VibeCommerce.Module.Catalog.BackOffice.Controllers;
+namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
 [Authorize(Roles = "admin, vendor")]
 [Route("api/brands")]
 [ApiController]
-public class BrandApiController(IRepository<Brand> brandRepository, IBrandService brandService) : ControllerBase
+public class BrandApiController(IBrandAdminService brandService) : ControllerBase
 {
-    private readonly IRepository<Brand> _brandRepository = brandRepository;
-    private readonly IBrandService _brandService = brandService;
+    private readonly IBrandAdminService _brandService = brandService;
 
     [HttpGet]
-    public async Task<ActionResult<IList<BrandVm>>> Get()
-    {
-        var brands = await _brandRepository.Query()
-        .Where(x => !x.IsDeleted)
-        .Select(x =>  new BrandVm
-        {
-            Id = x.Id,
-            Name = x.Name,
-            Slug = x.Slug,
-            IsPublished = x.IsPublished
-        }).ToListAsync();
-
-        return brands;
-    }
+    public Task<IList<BrandVm>> Get() => _brandService.GetAll();
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<BrandVm>> Get(long id)
-    {
-        var brand = await _brandRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if(brand == null)
-        {
-            return NotFound();
-        }
-
-        var model = new BrandVm
-        {
-            Id = brand.Id,
-            Name = brand.Name,
-            Slug = brand.Slug,
-            IsPublished = brand.IsPublished
-        };
-
-        return model;
-    }
+    public async Task<ActionResult<BrandVm>> Get(long id) => await _brandService.Get(id) is { } model ? model : NotFound();
 
     [HttpPost]
     [Authorize(Roles = "admin")]
     public async Task<IActionResult> Post([FromBody] BrandForm model)
     {
-        var brand = new Brand
-        {
-            Name = model.Name,
-            Slug = model.Slug,
-            IsPublished = model.IsPublished
-        };
-
-        await _brandService.Create(brand);
-        return CreatedAtAction(nameof(Get), new { id = brand.Id }, null);
+        var id = await _brandService.Create(model);
+        return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "admin")]
-    public async Task<IActionResult> Put(long id, [FromBody] BrandForm model)
-    {
-        var brand = _brandRepository.Query().FirstOrDefault(x => x.Id == id);
-        if(brand == null)
-        {
-            return NotFound();
-        }
-
-        brand.Name = model.Name;
-        brand.Slug = model.Slug;
-        brand.IsPublished = model.IsPublished;
-
-        await _brandService.Update(brand);
-        return Accepted();
-    }
+    public async Task<IActionResult> Put(long id, [FromBody] BrandForm model) => this.ToActionResult(await _brandService.Update(id, model), Accepted);
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "admin")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var brand = _brandRepository.Query().FirstOrDefault(x => x.Id == id);
-        if (brand == null)
-        {
-            return NotFound();
-        }
-
-        await _brandService.Delete(brand);
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _brandService.Delete(id), NoContent);
 }

@@ -8,64 +8,63 @@ using VibeCommerce.Module.ShippingFree.Services;
 using VibeCommerce.Module.ShippingPrices.Services;
 using Xunit;
 
-namespace VibeCommerce.Module.ShippingFree.Tests.Services
+namespace VibeCommerce.Module.ShippingFree.Tests.Services;
+
+public class FreeShippingServiceProviderTests
 {
-    public class FreeShippingServiceProviderTests
+    [Fact]
+    public async Task GetShippingPrices_ShouldReturnFreeShipping()
     {
-        [Fact]
-        public async Task GetShippingPrices_ShouldReturnFreeShipping()
+        // Arrange
+        var currencyServiceMock = new Mock<ICurrencyService>();
+        var freeShippingProvider = new ShippingProvider
         {
-            // Arrange
-            var currencyServiceMock = new Mock<ICurrencyService>();
-            var freeShippingProvider = new ShippingProvider
+            AdditionalSettings = VibeJson.Serialize(new FreeShippingSetting
             {
-                AdditionalSettings = VibeJson.Serialize(new FreeShippingSetting
-                {
-                    MinimumOrderAmount = 50 // Adjust the value based on your requirement
-                })
-            };
-            var freeShippingServiceProvider = new FreeShippingServiceProvider(currencyServiceMock.Object);
-            var request = new GetShippingPriceRequest
-            {
-                OrderAmount = 60 // Exceeds the MinimumOrderAmount
-            };
-
-            // Act
-            var response = await freeShippingServiceProvider.GetShippingPrices(request, freeShippingProvider);
-
-            // Assert
-            Assert.True(response.IsSuccess);
-            Assert.Single(response.ApplicablePrices);
-
-            var shippingPrice = response.ApplicablePrices[0];
-            Assert.Equal("Free", shippingPrice.Name);
-            Assert.Equal(0, shippingPrice.Price);
-        }
-
-        [Fact]
-        public async Task GetShippingPrices_ShouldNotReturnFreeShipping()
+                MinimumOrderAmount = 50 // Adjust the value based on your requirement
+            })
+        };
+        var freeShippingServiceProvider = new FreeShippingServiceProvider(currencyServiceMock.Object);
+        var request = new GetShippingPriceRequest
         {
-            // Arrange
-            var currencyServiceMock = new Mock<ICurrencyService>();
-            var freeShippingProvider = new ShippingProvider
-            {
-                AdditionalSettings = VibeJson.Serialize(new FreeShippingSetting
-                {
-                    MinimumOrderAmount = 50 // Adjust the value based on your requirement
-                })
-            };
-            var freeShippingServiceProvider = new FreeShippingServiceProvider(currencyServiceMock.Object);
-            var request = new GetShippingPriceRequest
-            {
-                OrderAmount = 40 // Below the MinimumOrderAmount
-            };
+            OrderAmount = 60 // Exceeds the MinimumOrderAmount
+        };
 
-            // Act
-            var response = await freeShippingServiceProvider.GetShippingPrices(request, freeShippingProvider);
+        // Act
+        var response = await freeShippingServiceProvider.GetShippingPrices(request, freeShippingProvider);
 
-            // Assert
-            Assert.True(response.IsSuccess);
-            Assert.Empty(response.ApplicablePrices);
-        }
+        // Assert
+        Assert.True(response.IsSuccess);
+        Assert.Single(response.ApplicablePrices);
+
+        var shippingPrice = response.ApplicablePrices[0];
+        Assert.Equal("Free", shippingPrice.Name);
+        Assert.Equal(0, shippingPrice.Price);
+    }
+
+    [Fact]
+    public async Task GetShippingPrices_ShouldNotReturnFreeShipping()
+    {
+        // Arrange
+        var currencyServiceMock = new Mock<ICurrencyService>();
+        var freeShippingProvider = new ShippingProvider
+        {
+            AdditionalSettings = VibeJson.Serialize(new FreeShippingSetting
+            {
+                MinimumOrderAmount = 50 // Adjust the value based on your requirement
+            })
+        };
+        var freeShippingServiceProvider = new FreeShippingServiceProvider(currencyServiceMock.Object);
+        var request = new GetShippingPriceRequest
+        {
+            OrderAmount = 40 // Below the MinimumOrderAmount
+        };
+
+        // Act
+        var response = await freeShippingServiceProvider.GetShippingPrices(request, freeShippingProvider);
+
+        // Assert
+        Assert.True(response.IsSuccess);
+        Assert.Empty(response.ApplicablePrices);
     }
 }

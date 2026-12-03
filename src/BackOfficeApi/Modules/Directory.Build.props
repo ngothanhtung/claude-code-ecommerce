@@ -1,5 +1,6 @@
 <Project>
-  <!-- BackOffice modules: JSON API controllers used by the admin app (src/BackOfficeWeb). No Razor views. -->
+  <!-- BackOfficeApi modules: thin JSON API controllers used by the admin app (src/BackOfficeWeb) over the business logic
+       of the BackOffice modules (src/BackOffice/Modules). No Razor views. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>

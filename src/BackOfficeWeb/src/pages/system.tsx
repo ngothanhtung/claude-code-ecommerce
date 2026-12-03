@@ -270,7 +270,7 @@ export function TableRatePage() {
     <>
       <PageHeader
         title={t("Phí vận chuyển theo bảng")}
-        description={t("Phí áp dụng khi địa chỉ giao khớp khu vực và đơn đạt giá trị tối thiểu. Mức cụ thể hơn (quận/huyện) được ưu tiên.")}
+        description={t("Phí áp dụng khi địa chỉ giao khớp khu vực và đơn đạt giá trị tối thiểu. Mức cụ thể hơn (phường/xã) được ưu tiên.")}
         actions={
           <Button variant="outline" render={<Link to="/shipping" />}>
             <ArrowLeftIcon aria-hidden /> {t("Vận chuyển")}
@@ -352,7 +352,7 @@ export function TableRatePage() {
                 options={(states.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
               />
             </Field>
-            <Field label={t("Quận / huyện")} htmlFor="tr-district">
+            <Field label={t("Phường / xã")} htmlFor="tr-district">
               <SelectInput
                 id="tr-district"
                 className="w-full"

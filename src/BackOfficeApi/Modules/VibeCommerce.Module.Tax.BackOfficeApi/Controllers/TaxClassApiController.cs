@@ -1,126 +1,56 @@
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Module.Tax.BackOffice.Services;
 using VibeCommerce.Module.Tax.BackOffice.ViewModels;
-using VibeCommerce.Module.Tax.Models;
 
-namespace VibeCommerce.Module.Tax.BackOffice.Controllers;
+namespace VibeCommerce.Module.Tax.BackOfficeApi.Controllers;
 
 [Area("Tax")]
 // Vendors may read tax classes (product form); changes stay admin-only.
 [Authorize(Roles = "admin, vendor")]
 [Route("api/tax-classes")]
-public class TaxClassApiController(IRepository<TaxClass> taxClassRepository, IConfiguration config) : Controller
+public class TaxClassApiController(ITaxAdminService taxService) : Controller
 {
-    private readonly IRepository<TaxClass> _taxClassRepository = taxClassRepository;
-    private readonly int _defaultTaxClassId = config.GetValue<int>("Tax.DefaultTaxClassId");
+    private readonly ITaxAdminService _taxService = taxService;
 
     [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        var taxClasses = await _taxClassRepository
-            .Query()
-            .Select(x => new { Id = x.Id, Name = x.Name })
-            .ToListAsync();
-        return Json(taxClasses);
-    }
+    public async Task<IActionResult> Get() => Json(await _taxService.GetTaxClasses());
 
     [Authorize(Roles = "admin")]
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get(long id)
-    {
-        var taxClass = await _taxClassRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if(taxClass == null)
-        {
-            return NotFound();
-        }
-
-        var model = new TaxClassForm
-        {
-            Id = taxClass.Id,
-            Name = taxClass.Name,
-        };
-
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _taxService.GetTaxClass(id) is { } model ? Json(model) : NotFound();
 
     [HttpGet("default")]
-    public async Task<IActionResult> Default()
-    {
-        var defaultTaxClass = await _taxClassRepository.Query()
-            .Select(x => new
-            {
-                x.Id,
-                x.Name
-            })
-            .FirstOrDefaultAsync(x => x.Id == _defaultTaxClassId);
-
-        return Ok(defaultTaxClass);
-    }
+    public async Task<IActionResult> Default() => Ok(await _taxService.GetDefaultTaxClass());
 
     [Authorize(Roles = "admin")]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] TaxClassForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var tagClass = new TaxClass
-            {
-                Name = model.Name
-            };
-
-            _taxClassRepository.Add(tagClass);
-            await _taxClassRepository.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(Get), new { id = tagClass.Id }, null);
+            return BadRequest(ModelState);
         }
-        return BadRequest(ModelState);
+
+        var id = await _taxService.CreateTaxClass(model);
+        return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
     [Authorize(Roles = "admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] TaxClassForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var taxClass = await _taxClassRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-            if (taxClass == null)
-            {
-                return NotFound();
-            }
-
-            taxClass.Name = model.Name;
-            await _taxClassRepository.SaveChangesAsync();
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _taxService.UpdateTaxClass(id, model), Accepted);
     }
 
     [Authorize(Roles = "admin")]
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(long id)
-    {
-        var taxClass = await _taxClassRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
-        if (taxClass == null)
-        {
-            return NotFound();
-        }
-
-        try
-        {
-            _taxClassRepository.Remove(taxClass);
-            await _taxClassRepository.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            return BadRequest(new { Error = $"The tax class {taxClass.Name} can't not be deleted because it is referenced by other tables" });
-        }
-
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _taxService.DeleteTaxClass(id), NoContent);
 }

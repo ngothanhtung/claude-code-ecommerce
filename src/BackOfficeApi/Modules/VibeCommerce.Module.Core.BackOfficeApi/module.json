@@ -1,10 +1,10 @@
 {
-  "id": "VibeCommerce.Module.Core.BackOffice",
-  "name": "Core BackOffice",
+  "id": "VibeCommerce.Module.Core.BackOfficeApi",
+  "name": "Core BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
-    "VibeCommerce.Module.Core"
+    "VibeCommerce.Module.Core.BackOffice"
   ]
 }

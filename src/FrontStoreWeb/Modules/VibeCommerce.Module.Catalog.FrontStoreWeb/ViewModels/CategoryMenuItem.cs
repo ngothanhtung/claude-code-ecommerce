@@ -1,29 +1,28 @@
 ﻿using System.Collections.Generic;
 using VibeCommerce.Module.Catalog.ViewModels;
 
-namespace VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels
+namespace VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels;
+
+public class CategoryMenuItem
 {
-    public class CategoryMenuItem
+    public CategoryMenuItem()
     {
-        public CategoryMenuItem()
-        {
-            ChildItems = new List<CategoryMenuItem>();
-        }
+        ChildItems = [];
+    }
 
-        public long Id { get; set; }
+    public long Id { get; set; }
 
-        public string Name { get; set; }
+    public string Name { get; set; }
 
-        public string Slug { get; set; }
+    public string Slug { get; set; }
 
-        public CategoryMenuItem Parent { get; set; }
+    public CategoryMenuItem Parent { get; set; }
 
-        public IList<CategoryMenuItem> ChildItems { get; set; }
+    public IList<CategoryMenuItem> ChildItems { get; set; }
 
-        public void AddChildItem(CategoryMenuItem childItem)
-        {
-            childItem.Parent = this;
-            ChildItems.Add(childItem);
-        }
+    public void AddChildItem(CategoryMenuItem childItem)
+    {
+        childItem.Parent = this;
+        ChildItems.Add(childItem);
     }
 }

@@ -1,89 +1,53 @@
-﻿using System.Linq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Helpers;
-using VibeCommerce.Infrastructure.Json;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Catalog.BackOffice.Services;
 using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
+using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
-using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.BackOffice.Services;
 
-namespace VibeCommerce.Module.Catalog.BackOffice.Controllers;
+namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
 [Authorize(Roles = "admin")]
 [Route("api/product-widgets")]
-public class ProductWidgetApiController(IRepository<WidgetInstance> widgetInstanceRepository) : Controller
+public class ProductWidgetApiController(IWidgetFormService<ProductWidgetForm> widgetService) : Controller
 {
-    private readonly IRepository<WidgetInstance> _widgetInstanceRepository = widgetInstanceRepository;
+    private readonly IWidgetFormService<ProductWidgetForm> _widgetService = widgetService;
 
     [HttpGet("{id}")]
-    public IActionResult Get(long id)
-    {
-        var widgetInstance = _widgetInstanceRepository.Query().FirstOrDefault(x => x.Id == id);
-        var model = new ProductWidgetForm
-        {
-            Id = widgetInstance.Id,
-            Name = widgetInstance.Name,
-            WidgetZoneId = widgetInstance.WidgetZoneId,
-            PublishStart = widgetInstance.PublishStart,
-            PublishEnd = widgetInstance.PublishEnd,
-            DisplayOrder = widgetInstance.DisplayOrder,
-            Setting = VibeJson.Deserialize<ProductWidgetSetting>(widgetInstance.Data)
-        };
-
-        var enumMetaData = MetadataProvider.GetMetadataForType(typeof(ProductWidgetOrderBy));
-        return Json(model);
-    }
+    public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]
-    public IActionResult Post([FromBody] ProductWidgetForm model)
+    public async Task<IActionResult> Post([FromBody] ProductWidgetForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var widgetInstance = new WidgetInstance
-            {
-                Name = model.Name,
-                WidgetId = "ProductWidget",
-                WidgetZoneId = model.WidgetZoneId,
-                PublishStart = model.PublishStart,
-                PublishEnd = model.PublishEnd,
-                DisplayOrder = model.DisplayOrder,
-                Data = VibeJson.Serialize(model.Setting)
-            };
-
-            _widgetInstanceRepository.Add(widgetInstance);
-            _widgetInstanceRepository.SaveChanges();
-            return CreatedAtAction(nameof(Get), new { id = widgetInstance.Id }, null);
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _widgetService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
     [HttpPut("{id}")]
-    public IActionResult Put(long id, [FromBody] ProductWidgetForm model)
+    public async Task<IActionResult> Put(long id, [FromBody] ProductWidgetForm model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            var widgetInstance = _widgetInstanceRepository.Query().FirstOrDefault(x => x.Id == id);
-            widgetInstance.Name = model.Name;
-            widgetInstance.WidgetZoneId = model.WidgetZoneId;
-            widgetInstance.PublishStart = model.PublishStart;
-            widgetInstance.PublishEnd = model.PublishEnd;
-            widgetInstance.DisplayOrder = model.DisplayOrder;
-            widgetInstance.Data = VibeJson.Serialize(model.Setting);
-
-            _widgetInstanceRepository.SaveChanges();
-            return Accepted();
+            return BadRequest(ModelState);
         }
 
-        return BadRequest(ModelState);
+        return this.ToActionResult(await _widgetService.Update(id, model), Accepted);
     }
 
     [HttpGet("available-orderby")]
-    public IActionResult GetAvailableOrderBy()
-    {
-        var model = EnumHelper.ToDictionary(typeof(ProductWidgetOrderBy)).Select(x => new { Id = x.Key.ToString(), Name = x.Value });
-        return Json(model);
-    }
+    public IActionResult GetAvailableOrderBy() =>
+        Json(EnumHelper.ToDictionary(typeof(ProductWidgetOrderBy)).Select(x => new { Id = x.Key.ToString(), Name = x.Value }));
 }

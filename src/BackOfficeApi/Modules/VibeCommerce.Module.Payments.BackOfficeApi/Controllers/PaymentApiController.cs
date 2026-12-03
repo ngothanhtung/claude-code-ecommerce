@@ -1,40 +1,17 @@
-﻿using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Core.Services;
-using VibeCommerce.Module.Payments.Models;
+using VibeCommerce.Module.Payments.BackOffice.Services;
 
-namespace VibeCommerce.Module.Payments.BackOffice.Controllers;
+namespace VibeCommerce.Module.Payments.BackOfficeApi.Controllers;
 
 [Area("Payments")]
 [Authorize(Roles = "admin")]
 [Route("api/payments")]
-public class PaymentApiController(IRepository<Payment> paymentRepository, ICurrencyService currencyService) : Controller
+public class PaymentApiController(IPaymentAdminService paymentService) : Controller
 {
-    private readonly IRepository<Payment> _paymentRepository = paymentRepository;
-    private readonly ICurrencyService _currencyService = currencyService;
+    private readonly IPaymentAdminService _paymentService = paymentService;
 
     [HttpGet("/api/orders/{orderId}/payments")]
-    public async Task<IActionResult> GetByOrder(long orderId)
-    {
-        var payments = await _paymentRepository.Query()
-            .Where(x => x.OrderId == orderId)
-            .Select(x => new
-            {
-                x.Id,
-                x.Amount,
-                AmountString = _currencyService.FormatCurrency(x.Amount),
-                x.PaymentFee,
-                PaymentFeeString = _currencyService.FormatCurrency(x.PaymentFee),
-                x.OrderId,
-                x.GatewayTransactionId,
-                Status = x.Status.ToString(),
-                x.CreatedOn
-            }).ToListAsync();
-
-        return Ok(payments);
-    }
+    public async Task<IActionResult> GetByOrder(long orderId) => Ok(await _paymentService.GetOrderPayments(orderId));
 }

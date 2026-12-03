@@ -1,17 +1,11 @@
 {
-  "id": "VibeCommerce.Module.PaymentBraintree.BackOffice",
-  "name": "PaymentBraintree BackOffice",
+  "id": "VibeCommerce.Module.PaymentBraintree.BackOfficeApi",
+  "name": "PaymentBraintree BackOfficeApi",
   "isBundledWithHost": true,
   "version": "1.0.0",
-  "kind": "BackOffice",
+  "kind": "BackOfficeApi",
   "dependsOn": [
     "VibeCommerce.Module.PaymentBraintree",
-    "VibeCommerce.Module.Catalog.BackOffice",
-    "VibeCommerce.Module.Core.BackOffice",
-    "VibeCommerce.Module.Orders.BackOffice",
-    "VibeCommerce.Module.Payments.BackOffice",
-    "VibeCommerce.Module.Pricing.BackOffice",
-    "VibeCommerce.Module.Shipping.BackOffice",
-    "VibeCommerce.Module.Tax.BackOffice"
+    "VibeCommerce.Module.Payments.BackOffice"
   ]
 }

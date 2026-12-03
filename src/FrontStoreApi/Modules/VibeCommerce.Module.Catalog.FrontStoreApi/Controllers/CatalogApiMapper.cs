@@ -54,26 +54,26 @@ internal static class CatalogApiMapper
             ReviewsCount = product.ReviewsCount,
             RatingAverage = product.RatingAverage,
             Brand = product.Brand == null ? null : new NamedSlugDto { Id = product.Brand.Id, Name = product.Brand.Name, Slug = product.Brand.Slug },
-            Categories = product.Categories.Select(c => new NamedSlugDto { Id = c.Id, Name = c.Name, Slug = c.Slug }).ToList(),
-            Attributes = product.Attributes.Select(a => new AttributeDto { Name = a.Name, Value = a.Value }).ToList(),
-            Images = product.Images.Select(m => Media(m, url)).ToList(),
-            RelatedProducts = product.RelatedProducts.Select(p => Summary(p, url)).ToList(),
-            CrossSellProducts = product.CrossSellProducts.Select(p => Summary(p, url)).ToList()
+            Categories = [.. product.Categories.Select(c => new NamedSlugDto { Id = c.Id, Name = c.Name, Slug = c.Slug })],
+            Attributes = [.. product.Attributes.Select(a => new AttributeDto { Name = a.Name, Value = a.Value })],
+            Images = [.. product.Images.Select(m => Media(m, url))],
+            RelatedProducts = [.. product.RelatedProducts.Select(p => Summary(p, url))],
+            CrossSellProducts = [.. product.CrossSellProducts.Select(p => Summary(p, url))]
         };
 
-        dto.Options = product.AvailableOptions.Select(o => new ProductOptionDto
+        dto.Options = [.. product.AvailableOptions.Select(o => new ProductOptionDto
         {
             Id = o.OptionId,
             Name = o.OptionName,
-            Values = o.Values.Select(v => new ProductOptionValueDto
+            Values = [.. o.Values.Select(v => new ProductOptionValueDto
             {
                 Value = v,
                 Display = product.OptionDisplayValues.TryGetValue(v, out var display) ? display.Value : v,
                 DisplayType = product.OptionDisplayValues.TryGetValue(v, out var shown) ? shown.DisplayType : "text"
-            }).ToList()
-        }).ToList();
+            })]
+        })];
 
-        dto.Variations = product.Variations.Select(v => new ProductVariationDto
+        dto.Variations = [.. product.Variations.Select(v => new ProductVariationDto
         {
             Id = v.Id,
             Name = v.Name,
@@ -83,9 +83,9 @@ internal static class CatalogApiMapper
             IsCallForPricing = v.IsCallForPricing,
             StockTrackingIsEnabled = v.StockTrackingIsEnabled,
             StockQuantity = v.StockQuantity,
-            Options = v.Options.Select(o => new VariationOptionDto { OptionId = o.OptionId, OptionName = o.OptionName, Value = o.Value }).ToList(),
-            Images = v.Images.Select(m => Media(m, url)).ToList()
-        }).ToList();
+            Options = [.. v.Options.Select(o => new VariationOptionDto { OptionId = o.OptionId, OptionName = o.OptionName, Value = o.Value })],
+            Images = [.. v.Images.Select(m => Media(m, url))]
+        })];
 
         return dto;
     }

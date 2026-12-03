@@ -1,9 +1,8 @@
-﻿namespace VibeCommerce.Module.Contacts.FrontStoreWeb.ViewModels
-{
-    public class ContactAreaVm
-    {
-        public long Id { get; set; }
+﻿namespace VibeCommerce.Module.Contacts.FrontStoreWeb.ViewModels;
 
-        public string Name { get; set; }
-    }
+public class ContactAreaVm
+{
+    public long Id { get; set; }
+
+    public string Name { get; set; }
 }
