@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
 using Moq;
-using Newtonsoft.Json;
+using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Module.Core.Services;
 using Xunit;
 
@@ -98,7 +98,7 @@ namespace VibeCommerce.Module.Cms.Tests.Components
                 },
             };
 
-            return JsonConvert.SerializeObject(carouselWidgetViewModels);
+            return VibeJson.Serialize(carouselWidgetViewModels);
         }
     }
     */

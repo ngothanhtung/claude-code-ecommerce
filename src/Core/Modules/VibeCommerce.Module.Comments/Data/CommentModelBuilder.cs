@@ -2,15 +2,14 @@
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Comments.Data
+namespace VibeCommerce.Module.Comments.Data;
+
+public class CommentCustomModelBuilder : ICustomModelBuilder
 {
-    public class CommentCustomModelBuilder : ICustomModelBuilder
+    public void Build(ModelBuilder modelBuilder)
     {
-        public void Build(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<AppSetting>().HasData(
-                new AppSetting("Catalog.IsCommentsRequireApproval") { Module = "Catalog", IsVisibleInCommonSettingPage = true, Value = "true" }
-            );
-        }
+        modelBuilder.Entity<AppSetting>().HasData(
+            new AppSetting("Catalog.IsCommentsRequireApproval") { Module = "Catalog", IsVisibleInCommonSettingPage = true, Value = "true" }
+        );
     }
 }

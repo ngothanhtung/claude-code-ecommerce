@@ -1,13 +1,12 @@
-﻿namespace VibeCommerce.Module.Catalog.Models
+﻿namespace VibeCommerce.Module.Catalog.Models;
+
+public enum ProductLinkType
 {
-    public enum ProductLinkType
-    {
-        Super = 1,
+    Super = 1,
 
-        Related = 2,
+    Related = 2,
 
-        CrossSell = 3,
+    CrossSell = 3,
 
-        UpSell = 4
-    }
+    UpSell = 4
 }

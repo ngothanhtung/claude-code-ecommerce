@@ -4,16 +4,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace VibeCommerce.Module.Checkouts.ViewModels
+namespace VibeCommerce.Module.Checkouts.ViewModels;
+
+public class TaxAndShippingPriceRequestVm
 {
-    public class TaxAndShippingPriceRequestVm
-    {
-        public string SelectedShippingMethodName { get; set; }
+    public string SelectedShippingMethodName { get; set; }
 
-        public ShippingAddressVm NewShippingAddress { get; set; }
+    public ShippingAddressVm NewShippingAddress { get; set; }
 
-        public ShippingAddressVm NewBillingAddress { get; set; }
+    public ShippingAddressVm NewBillingAddress { get; set; }
 
-        public long ExistingShippingAddressId { get; set; }
-    }
+    public long ExistingShippingAddressId { get; set; }
 }

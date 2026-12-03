@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Infrastructure.Web.SmartTable
+﻿namespace VibeCommerce.Infrastructure.Web.SmartTable;
+
+public class SmartTableParam
 {
-    public class SmartTableParam
-    {
-        public Pagination Pagination { get; set; }
+    public Pagination Pagination { get; set; }
 
-        public Search Search { get; set; }
+    public Search Search { get; set; }
 
-        public Sort Sort { get; set; }
-    }
+    public Sort Sort { get; set; }
 }

@@ -1,9 +1,8 @@
-﻿using MediatR;
+﻿using VibeCommerce.Infrastructure.Events;
 
-namespace VibeCommerce.Module.Core.Events
+namespace VibeCommerce.Module.Core.Events;
+
+public class EntityDeleting : IDomainEvent
 {
-    public class EntityDeleting : INotification
-    {
-        public long EntityId { get; set; }
-    }
+    public long EntityId { get; set; }
 }

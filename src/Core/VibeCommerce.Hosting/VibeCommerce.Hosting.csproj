@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Startup code shared by VibeCommerce.BackOfficeHost and VibeCommerce.FrontStoreWeb:
+  <!-- Startup code shared by VibeCommerce.BackOfficeApi and VibeCommerce.FrontStoreWeb:
        module loading, PostgreSQL data store, Identity, configuration from the database,
        cross-host change notifications and shared user-content storage. -->
   <PropertyGroup>

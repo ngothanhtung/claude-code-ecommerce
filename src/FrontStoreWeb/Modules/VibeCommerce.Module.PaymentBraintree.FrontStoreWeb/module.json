@@ -1,0 +1,18 @@
+{
+  "id": "VibeCommerce.Module.PaymentBraintree.FrontStoreWeb",
+  "name": "PaymentBraintree FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreWeb",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog.FrontStoreWeb",
+    "VibeCommerce.Module.Checkouts.FrontStoreWeb",
+    "VibeCommerce.Module.Core.FrontStoreWeb",
+    "VibeCommerce.Module.Orders.FrontStoreWeb",
+    "VibeCommerce.Module.PaymentBraintree",
+    "VibeCommerce.Module.PaymentBraintree.FrontStore",
+    "VibeCommerce.Module.Payments.FrontStore",
+    "VibeCommerce.Module.Payments.FrontStoreWeb",
+    "VibeCommerce.Module.ShoppingCart.FrontStoreWeb"
+  ]
+}

@@ -63,10 +63,10 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <span className="text-base font-bold" aria-hidden>V</span>
+            <span className="text-base font-medium" aria-hidden>V</span>
           </span>
           <div className="leading-tight">
-            <p className="font-semibold">VibeCommerce</p>
+            <p className="font-medium">VibeCommerce</p>
             <p className="text-sm text-muted-foreground">{t("Quản trị cửa hàng")}</p>
           </div>
         </div>

@@ -1,77 +1,77 @@
-﻿using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 using VibeCommerce.Module.PaymentNganLuong.ViewModels;
 
 namespace VibeCommerce.Module.PaymentNganLuong.FrontStore.ViewModels
 {
     public class PaymentStatusResponse
     {
-        [JsonProperty("error_code")]
+        [JsonPropertyName("error_code")]
         public string ErrorCode { get; set; }
 
-        [JsonProperty("data")]
+        [JsonPropertyName("data")]
         public PaymentStatusResponseData Data { get; set; }
     }
 
     public class PaymentStatusResponseData
     {
-        [JsonProperty("token")]
+        [JsonPropertyName("token")]
         public string Token { get; set; }
 
-        [JsonProperty("receiver_email")]
+        [JsonPropertyName("receiver_email")]
         public string ReceiverEmail { get; set; }
 
-        [JsonProperty("order_code")]
+        [JsonPropertyName("order_code")]
         public string OrderCode { get; set; }
 
-        [JsonProperty("total_amount")]
+        [JsonPropertyName("total_amount")]
         public int TotalAmount { get; set; }
 
-        [JsonProperty("payment_method")]
+        [JsonPropertyName("payment_method")]
         public string PaymentMethod { get; set; }
 
-        [JsonProperty("bank_code")]
+        [JsonPropertyName("bank_code")]
         public string BankCode { get; set; }
 
-        [JsonProperty("payment_type")]
+        [JsonPropertyName("payment_type")]
         public string PaymentType { get; set; }
 
-        [JsonProperty("order_description")]
+        [JsonPropertyName("order_description")]
         public string OrderDescription { get; set; }
 
-        [JsonProperty("tax_amount")]
+        [JsonPropertyName("tax_amount")]
         public decimal? TaxAmount { get; set; }
 
-        [JsonProperty("discount_amount")]
+        [JsonPropertyName("discount_amount")]
         public decimal? DiscountAmount { get; set; }
 
-        [JsonProperty("fee_shipping")]
+        [JsonPropertyName("fee_shipping")]
         public decimal? FeeShipping { get; set; }
 
-        [JsonProperty("return_url")]
+        [JsonPropertyName("return_url")]
         public string ReturnUrl { get; set; }
 
-        [JsonProperty("cancel_url")]
+        [JsonPropertyName("cancel_url")]
         public string CancelUrl { get; set; }
 
-        [JsonProperty("buyer_fullname")]
+        [JsonPropertyName("buyer_fullname")]
         public string BuyerFullname { get; set; }
 
-        [JsonProperty("buyer_email")]
+        [JsonPropertyName("buyer_email")]
         public string BuyerEmail { get; set; }
 
-        [JsonProperty("buyer_mobile")]
+        [JsonPropertyName("buyer_mobile")]
         public string BuyerMobile { get; set; }
 
-        [JsonProperty("buyer_address")]
+        [JsonPropertyName("buyer_address")]
         public string BuyerAddress { get; set; }
 
-        [JsonProperty("affiliate_code")]
+        [JsonPropertyName("affiliate_code")]
         public string AffiliateCode { get; set; }
 
-        [JsonProperty("transaction_status")]
+        [JsonPropertyName("transaction_status")]
         public string TransactionStatus { get; set; }
 
-        [JsonProperty("transaction_id")]
+        [JsonPropertyName("transaction_id")]
         public string Transaction_Id { get; set; }
     }
 }

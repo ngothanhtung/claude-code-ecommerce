@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using VibeCommerce.Module.Catalog.ViewModels;
 
 namespace VibeCommerce.Module.Catalog.FrontStore.ViewModels

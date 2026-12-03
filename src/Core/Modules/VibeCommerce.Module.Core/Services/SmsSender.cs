@@ -3,14 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace VibeCommerce.Module.Core.Services
+namespace VibeCommerce.Module.Core.Services;
+
+public class SmsSender : ISmsSender
 {
-    public class SmsSender : ISmsSender
+    public Task SendSmsAsync(string number, string message)
     {
-        public Task SendSmsAsync(string number, string message)
-        {
-            // Plug in your SMS service here to send a text message.
-            return Task.FromResult(0);
-        }
+        // Plug in your SMS service here to send a text message.
+        return Task.FromResult(0);
     }
 }

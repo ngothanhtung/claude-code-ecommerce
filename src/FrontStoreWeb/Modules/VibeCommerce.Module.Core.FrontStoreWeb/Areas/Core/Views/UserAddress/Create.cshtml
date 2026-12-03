@@ -1,0 +1,22 @@
+﻿@model VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.UserAddressFormViewModel
+@{
+    ViewData["Title"] = Localizer["Create address"];
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h2>@Localizer["Create Address"]</h2>
+        <hr />
+        <form asp-area="Core" asp-controller="UserAddress" asp-action="Create" method="POST">
+            <partial name="_AddressForm" model="Model" />
+        </form>
+    </div>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/user-address.js"></script>
+}

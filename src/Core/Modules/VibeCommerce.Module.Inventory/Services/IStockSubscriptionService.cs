@@ -4,12 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace VibeCommerce.Module.Inventory.Services
-{
-    public interface IStockSubscriptionService
-    {
-        Task ProductBackInStockSubscribeAsync(long productId, string customerEmail);
+namespace VibeCommerce.Module.Inventory.Services;
 
-        Task ProductBackInStockSendNotificationsAsync(long productId);
-    }
+public interface IStockSubscriptionService
+{
+    Task ProductBackInStockSubscribeAsync(long productId, string customerEmail);
+
+    Task ProductBackInStockSendNotificationsAsync(long productId);
 }

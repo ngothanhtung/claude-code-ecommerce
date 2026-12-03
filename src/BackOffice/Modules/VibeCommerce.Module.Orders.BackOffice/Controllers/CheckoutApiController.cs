@@ -1,3 +1,4 @@
+using VibeCommerce.Infrastructure.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -5,7 +6,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Checkouts.Models;
@@ -121,7 +121,7 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                 return Forbid();
             }
 
-            checkout.ShippingData = JsonConvert.SerializeObject(deliveryInformationVm);
+            checkout.ShippingData = VibeJson.Serialize(deliveryInformationVm);
             checkout.OrderNote = deliveryInformationVm.OrderNote;
             _checkoutRepository.SaveChanges();
             var orderCreateResult = await _orderService.CreateOrder(checkout.Id, "CashOnDelivery", 0);

@@ -162,5 +162,5 @@ src/*/Modules/**/launchSettings.json
 PublishProfiles/
 logs/
 .vscode
-# Local dev data shared by FrontStoreWeb and BackOfficeHost (uploaded media, data protection keys)
+# Local dev data shared by FrontStoreWeb and BackOfficeApi (uploaded media, data protection keys)
 /.data/

@@ -1,23 +1,22 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 
-namespace VibeCommerce.Module.PaymentBraintree.ViewModels
+namespace VibeCommerce.Module.PaymentBraintree.ViewModels;
+
+public class BraintreeConfigForm
 {
-    public class BraintreeConfigForm
-    {
-        [Required]
-        public string PublicKey { get; set; }
+    [Required]
+    public string PublicKey { get; set; }
 
-        [Required]
-        public string PrivateKey { get; set; }
+    [Required]
+    public string PrivateKey { get; set; }
 
-        [Required]
-        public string MerchantId { get; set; }
+    [Required]
+    public string MerchantId { get; set; }
 
-        [Required]
-        public bool IsProduction { get; set; } = false;
+    [Required]
+    public bool IsProduction { get; set; } = false;
 
-        [JsonIgnore]
-        public string Environment { get { return IsProduction ? "production" : "sandbox"; } }
-    }
+    [JsonIgnore]
+    public string Environment { get { return IsProduction ? "production" : "sandbox"; } }
 }

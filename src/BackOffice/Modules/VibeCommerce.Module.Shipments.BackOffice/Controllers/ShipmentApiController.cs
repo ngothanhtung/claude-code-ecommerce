@@ -103,38 +103,26 @@ namespace VibeCommerce.Module.Shipments.BackOffice.Controllers
                 query = query.Where(x => x.VendorId == currentUser.VendorId);
             }
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.TrackingNumber != null)
+                var search = param.ReadFilter<ShipmentGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.TrackingNumber))
                 {
-                    string trackingNumber = search.TrackingNumber;
-                    query = query.WhereContainsText(x => x.TrackingNumber, trackingNumber);
+                    query = query.WhereContainsText(x => x.TrackingNumber, search.TrackingNumber);
                 }
 
-                if (search.OrderId != null)
+                if (search.OrderId is { } orderId)
                 {
-                    string orderIdString = search.OrderId;
-                    if (long.TryParse(orderIdString, out long orderId))
-                    {
-                        query = query.Where(x => x.OrderId == orderId);
-                    }
+                    query = query.Where(x => x.OrderId == orderId);
                 }
 
-                if (search.CreatedOn != null)
+                if (search.CreatedOn?.Before is { } before)
                 {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
+                    query = query.Where(x => x.CreatedOn <= before);
+                }
 
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
+                if (search.CreatedOn?.After is { } after)
+                {
+                    query = query.Where(x => x.CreatedOn >= after);
                 }
             }
 
@@ -246,6 +234,16 @@ namespace VibeCommerce.Module.Shipments.BackOffice.Controllers
             }
 
             return BadRequest(ModelState);
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class ShipmentGridSearch
+        {
+            public string TrackingNumber { get; set; }
+
+            public long? OrderId { get; set; }
+
+            public GridDateRange CreatedOn { get; set; }
         }
     }
 }

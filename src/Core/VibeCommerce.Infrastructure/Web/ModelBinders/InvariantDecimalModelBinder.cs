@@ -5,42 +5,36 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 using Microsoft.Extensions.Logging;
 
-namespace VibeCommerce.Infrastructure.Web.ModelBinders
+namespace VibeCommerce.Infrastructure.Web.ModelBinders;
+
+public class InvariantDecimalModelBinder(Type modelType, ILoggerFactory loggerFactory) : IModelBinder
 {
-    public class InvariantDecimalModelBinder : IModelBinder
+    private readonly SimpleTypeModelBinder _baseBinder = new(modelType, loggerFactory);
+
+    public Task BindModelAsync(ModelBindingContext bindingContext)
     {
-        private readonly SimpleTypeModelBinder _baseBinder;
-
-        public InvariantDecimalModelBinder(Type modelType, ILoggerFactory loggerFactory)
+        if (bindingContext == null)
         {
-            _baseBinder = new SimpleTypeModelBinder(modelType, loggerFactory);
+            throw new ArgumentNullException(nameof(bindingContext));
         }
 
-        public Task BindModelAsync(ModelBindingContext bindingContext)
+        var valueProviderResult = bindingContext.ValueProvider.GetValue(bindingContext.ModelName);
+
+        if (valueProviderResult != ValueProviderResult.None)
         {
-            if (bindingContext == null)
+            bindingContext.ModelState.SetModelValue(bindingContext.ModelName, valueProviderResult);
+
+            var valueAsString = valueProviderResult.FirstValue;
+            decimal result;
+
+            if (decimal.TryParse(valueAsString, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out result))
             {
-                throw new ArgumentNullException(nameof(bindingContext));
+                bindingContext.Result = ModelBindingResult.Success(result);
+                return Task.CompletedTask;
             }
-
-            var valueProviderResult = bindingContext.ValueProvider.GetValue(bindingContext.ModelName);
-
-            if (valueProviderResult != ValueProviderResult.None)
-            {
-                bindingContext.ModelState.SetModelValue(bindingContext.ModelName, valueProviderResult);
-
-                var valueAsString = valueProviderResult.FirstValue;
-                decimal result;
-
-                if (decimal.TryParse(valueAsString, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out result))
-                {
-                    bindingContext.Result = ModelBindingResult.Success(result);
-                    return Task.CompletedTask;
-                }
-            }
-
-            // If we haven't handled it, then we'll let the base SimpleTypeModelBinder handle it
-            return _baseBinder.BindModelAsync(bindingContext);
         }
+
+        // If we haven't handled it, then we'll let the base SimpleTypeModelBinder handle it
+        return _baseBinder.BindModelAsync(bindingContext);
     }
 }

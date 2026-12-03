@@ -1,22 +1,16 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Module.Orders.Services;
 
-namespace VibeCommerce.Module.Orders.Events
+namespace VibeCommerce.Module.Orders.Events;
+
+public class AfterOrderCreatedSendEmailHanlder(IOrderEmailService orderEmailService) : IDomainEventHandler<AfterOrderCreated>
 {
-    public class AfterOrderCreatedSendEmailHanlder : INotificationHandler<AfterOrderCreated>
+    private readonly IOrderEmailService _orderEmailService = orderEmailService;
+
+    public async Task Handle(AfterOrderCreated notification, CancellationToken cancellationToken)
     {
-        private readonly IOrderEmailService _orderEmailService;
-
-        public AfterOrderCreatedSendEmailHanlder(IOrderEmailService orderEmailService)
-        {
-            _orderEmailService = orderEmailService;
-        }
-
-        public async Task Handle(AfterOrderCreated notification, CancellationToken cancellationToken)
-        {
-            await _orderEmailService.SendEmailToUser(notification.Order.Customer, notification.Order);
-        }
+        await _orderEmailService.SendEmailToUser(notification.Order.Customer, notification.Order);
     }
 }

@@ -1,10 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace VibeCommerce.Module.ShippingPrices.Services
+namespace VibeCommerce.Module.ShippingPrices.Services;
+
+public interface IShippingPriceService
 {
-    public interface IShippingPriceService
-    {
-        Task<IList<ShippingPrice>> GetApplicableShippingPrices(GetShippingPriceRequest request);
-    }
+    Task<IList<ShippingPrice>> GetApplicableShippingPrices(GetShippingPriceRequest request);
 }

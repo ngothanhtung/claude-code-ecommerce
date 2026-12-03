@@ -1,8 +1,8 @@
 <Project>
-  <!-- FrontStore modules: MVC controllers, view components, Razor views and static assets of the shop. -->
+  <!-- FrontStore modules: shopper logic shared by the FrontStoreWeb and FrontStoreApi hosts (services, DTOs).
+       No controllers, view components, views or entities here; see test/VibeCommerce.ArchitectureTests. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
   </PropertyGroup>
 

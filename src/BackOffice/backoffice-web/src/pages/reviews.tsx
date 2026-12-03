@@ -4,11 +4,12 @@ import { useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
 import { formatDate } from "@/lib/format"
+import { StatusDot } from "@/components/status"
 import { REVIEW_STATUS } from "@/lib/labels"
 import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, PageHeader } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { Badge } from "@/components/ui/badge"
+import { FilterBar, SearchInput } from "@/components/data-filter"
+import { useUrlFilters, type FilterDef } from "@/lib/filters"
 import { Button } from "@/components/ui/button"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
@@ -35,22 +36,44 @@ function Stars({ rating }: { rating: number }) {
   )
 }
 
+/** Filters of the review list (server-side, see ModerationGridFilter). */
+const REVIEW_FILTERS: FilterDef[] = [
+  {
+    key: "status",
+    field: "Statuses",
+    label: t("Trạng thái"),
+    type: "multi",
+    numeric: true,
+    options: Object.values(REVIEW_STATUS).map((s) => ({ value: String(s.id), label: s.label })),
+  },
+  {
+    key: "rating",
+    field: "Ratings",
+    label: t("Số sao"),
+    type: "multi",
+    numeric: true,
+    options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t("{0} sao", [n]) })),
+  },
+  { key: "created", field: "Created", label: t("Ngày gửi"), type: "date" },
+]
+
 export default function ReviewsPage() {
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const page = Number(params.get("page") ?? 1)
-  const status = params.get("status") ?? ""
+  const q = params.get("q") ?? ""
+  const filters = useUrlFilters(REVIEW_FILTERS)
 
   const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true })
   const pageSize = usePageSize()
 
   const query = useQuery({
-    queryKey: ["reviews", page, pageSize, sort, status],
+    queryKey: ["reviews", page, pageSize, sort, q, filters.search],
     queryFn: () =>
       fetchGrid<ReviewRow>("/api/reviews/grid", {
         page,
         pageSize,
-        search: { Status: status ? Number(status) : undefined },
+        search: { Search: q || undefined, ...filters.search },
         sort,
       }),
     placeholderData: keepPreviousData,
@@ -77,19 +100,20 @@ export default function ReviewsPage() {
     <>
       <PageHeader title={t("Đánh giá")} description={t("Đánh giá chỉ hiện trên cửa hàng sau khi được duyệt.")} />
       <div className="mb-4">
-        <NativeSelect
-          aria-label={t("Lọc theo trạng thái")}
-          className="w-48"
-          value={status}
-          onChange={(e) => setParams(e.target.value ? new URLSearchParams({ status: e.target.value }) : new URLSearchParams())}
-        >
-          <NativeSelectOption value="">{t("Tất cả trạng thái")}</NativeSelectOption>
-          {Object.values(REVIEW_STATUS).map((s) => (
-            <NativeSelectOption key={s.id} value={s.id}>
-              {s.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+        <FilterBar defs={REVIEW_FILTERS} filters={filters}>
+          <SearchInput
+            label={t("Tìm theo người viết hoặc sản phẩm")}
+            placeholder={t("Người viết hoặc sản phẩm…")}
+            value={q}
+            onChange={(value) => {
+              const merged = new URLSearchParams(params)
+              if (value) merged.set("q", value)
+              else merged.delete("q")
+              merged.delete("page")
+              setParams(merged)
+            }}
+          />
+        </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
@@ -105,7 +129,7 @@ export default function ReviewsPage() {
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
           onPageChange={setPage}
-          empty={<EmptyState title={status ? t("Không có đánh giá ở trạng thái này") : t("Chưa có đánh giá nào")} />}
+          empty={<EmptyState title={q || Object.keys(filters.values).length ? t("Không có đánh giá khớp bộ lọc") : t("Chưa có đánh giá nào")} />}
           columns={[
             {
               key: "review", sortKey: "Rating",
@@ -139,7 +163,7 @@ export default function ReviewsPage() {
                 </div>
               ),
             },
-            { key: "status", sortKey: "Status", header: t("Trạng thái"), cell: (r) => <Badge variant={REVIEW_STATUS[r.status]?.tone ?? "outline"}>{REVIEW_STATUS[r.status]?.label ?? r.status}</Badge> },
+            { key: "status", sortKey: "Status", header: t("Trạng thái"), cell: (r) => <StatusDot tone={REVIEW_STATUS[r.status]?.tone ?? "grey"}>{REVIEW_STATUS[r.status]?.label ?? r.status}</StatusDot> },
             {
               key: "actions",
               header: <span className="sr-only">{t("Thao tác")}</span>,

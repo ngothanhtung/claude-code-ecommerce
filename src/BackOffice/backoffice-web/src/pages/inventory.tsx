@@ -1,15 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { SearchIcon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
 import { DataTable, useUrlSort } from "@/components/data-table"
-import { EmptyState, ErrorState, PageHeader } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { EmptyState, ErrorState, PageHeader, SelectInput } from "@/components/common"
+import { FilterBar, SearchInput } from "@/components/data-filter"
+import { useUrlFilters, type FilterDef } from "@/lib/filters"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { usePageSize } from "@/lib/ui-store"
 import { locale, t } from "@/lib/i18n"
 
@@ -17,13 +16,37 @@ type Warehouse = { id: number; name: string }
 type StockRow = { id: number; productId: number; productName: string; productSku: string | null; quantity: number }
 type Adjustment = { adjustedQuantity: string; note: string }
 
+/** Filters of the stock list (server-side, see StockGridFilter). */
+const STOCK_FILTERS: FilterDef[] = [
+  {
+    key: "stock",
+    field: "Stock",
+    label: t("Tình trạng"),
+    type: "multi",
+    options: [
+      { value: "in", label: t("Còn hàng") },
+      { value: "out", label: t("Hết hàng") },
+    ],
+  },
+  { key: "quantity", field: "Quantity", label: t("Số lượng"), type: "range" },
+  {
+    key: "kind",
+    field: "Kind",
+    label: t("Loại"),
+    type: "multi",
+    options: [
+      { value: "simple", label: t("Sản phẩm đơn") },
+      { value: "variant", label: t("Biến thể") },
+    ],
+  },
+]
+
 export default function InventoryPage() {
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const page = Number(params.get("page") ?? 1)
   const q = params.get("q") ?? ""
-  const [draft, setDraft] = useState(q)
-  useEffect(() => setDraft(q), [q])
+  const filters = useUrlFilters(STOCK_FILTERS)
   const [adjustments, setAdjustments] = useState<Record<number, Adjustment>>({})
 
   const warehouses = useQuery({ queryKey: ["warehouses"], queryFn: () => api<Warehouse[]>("/api/warehouses") })
@@ -33,8 +56,8 @@ export default function InventoryPage() {
   const pageSize = usePageSize()
 
   const stock = useQuery({
-    queryKey: ["stocks", warehouseId, page, pageSize, sort, q],
-    queryFn: () => fetchGrid<StockRow>(`/api/stocks/grid?warehouseId=${warehouseId}`, { page, pageSize, sort, search: { ProductName: q || undefined } }),
+    queryKey: ["stocks", warehouseId, page, pageSize, sort, q, filters.search],
+    queryFn: () => fetchGrid<StockRow>(`/api/stocks/grid?warehouseId=${warehouseId}`, { page, pageSize, sort, search: { Search: q || undefined, ...filters.search } }),
     enabled: warehouseId > 0,
     placeholderData: keepPreviousData,
   })
@@ -76,31 +99,19 @@ export default function InventoryPage() {
           </Button>
         }
       />
-      <form
-        className="mb-4 flex flex-wrap items-center gap-2"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault()
-          update({ q: draft.trim(), page: 1 })
-        }}
-      >
-        <NativeSelect aria-label={t("Chọn kho")} className="w-52" value={warehouseId || ""} onChange={(e) => update({ warehouse: e.target.value, page: 1 })}>
-          {warehouses.data?.map((w) => (
-            <NativeSelectOption key={w.id} value={w.id}>
-              {w.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        <InputGroup className="w-full max-w-sm">
-          <InputGroupInput aria-label={t("Tìm theo tên sản phẩm")} placeholder={t("Tên sản phẩm…")} value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-        </InputGroup>
-        <Button type="submit" variant="secondary">
-          {t("Tìm")}
-        </Button>
-      </form>
+      <div className="mb-4">
+        <FilterBar defs={STOCK_FILTERS} filters={filters}>
+          {/* The warehouse is the page's scope, not a removable filter. */}
+          <SelectInput
+            aria-label={t("Chọn kho")}
+            className="w-52"
+            value={warehouseId || ""}
+            onValueChange={(value) => update({ warehouse: value, page: 1 })}
+            options={(warehouses.data ?? []).map((w) => ({ value: w.id, label: w.name }))}
+          />
+          <SearchInput label={t("Tìm theo tên hoặc SKU")} placeholder={t("Tên sản phẩm hoặc SKU…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+        </FilterBar>
+      </div>
       {stock.error ? (
         <ErrorState error={stock.error} />
       ) : (

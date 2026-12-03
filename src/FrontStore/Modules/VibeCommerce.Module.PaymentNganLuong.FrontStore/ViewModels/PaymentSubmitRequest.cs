@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Net.Http;
 using VibeCommerce.Module.PaymentNganLuong.ViewModels;
+using VibeCommerce.Module.PaymentNganLuong.FrontStore;
 
 namespace VibeCommerce.Module.PaymentNganLuong.FrontStore.ViewModels
 {

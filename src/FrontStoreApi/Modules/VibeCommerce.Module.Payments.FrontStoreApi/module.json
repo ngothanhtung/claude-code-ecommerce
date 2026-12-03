@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.Payments.FrontStoreApi",
+  "name": "Payments FrontStoreApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreApi",
+  "dependsOn": [
+    "VibeCommerce.Module.Core.FrontStoreApi",
+    "VibeCommerce.Module.Payments",
+    "VibeCommerce.Module.Payments.FrontStore"
+  ]
+}

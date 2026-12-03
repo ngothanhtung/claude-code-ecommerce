@@ -1,12 +1,11 @@
-﻿using VibeCommerce.Module.Inventory.Models;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
+using VibeCommerce.Module.Inventory.Models;
 
-namespace VibeCommerce.Module.Inventory.Services
+namespace VibeCommerce.Module.Inventory.Services;
+
+public interface IStockService
 {
-    public interface IStockService
-    {
-        Task AddAllProduct(Warehouse warehouse);
+    Task AddAllProduct(Warehouse warehouse);
 
-        Task UpdateStock(StockUpdateRequest stockUpdateRequest);
-    }
+    Task UpdateStock(StockUpdateRequest stockUpdateRequest);
 }

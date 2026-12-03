@@ -1,19 +1,18 @@
-﻿using VibeCommerce.Infrastructure.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Models;
 
-namespace VibeCommerce.Module.Core.Models
+namespace VibeCommerce.Module.Core.Models;
+
+public class WidgetZone : EntityBase
 {
-    public class WidgetZone : EntityBase
+    public WidgetZone(long id)
     {
-        public WidgetZone(long id)
-        {
-            Id = id;
-        }
-
-        [Required(ErrorMessage = "The {0} field is required.")]
-        [StringLength(450)]
-        public string Name { get; set; }
-
-        public string Description { get; set; }
+        Id = id;
     }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(450)]
+    public string Name { get; set; }
+
+    public string Description { get; set; }
 }

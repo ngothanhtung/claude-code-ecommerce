@@ -1,13 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.PaymentCashfree\VibeCommerce.Module.PaymentCashfree.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Catalog.FrontStore\VibeCommerce.Module.Catalog.FrontStore.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Checkouts.FrontStore\VibeCommerce.Module.Checkouts.FrontStore.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Core.FrontStore\VibeCommerce.Module.Core.FrontStore.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Orders.FrontStore\VibeCommerce.Module.Orders.FrontStore.csproj" />
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Payments\VibeCommerce.Module.Payments.csproj" />
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
     <ProjectReference Include="..\VibeCommerce.Module.Payments.FrontStore\VibeCommerce.Module.Payments.FrontStore.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.ShoppingCart.FrontStore\VibeCommerce.Module.ShoppingCart.FrontStore.csproj" />
   </ItemGroup>
 
 </Project>

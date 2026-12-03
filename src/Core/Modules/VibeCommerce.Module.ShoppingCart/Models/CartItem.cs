@@ -3,31 +3,30 @@ using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.ShoppingCart.Models
+namespace VibeCommerce.Module.ShoppingCart.Models;
+
+public class CartItem : EntityBase
 {
-    public class CartItem : EntityBase
+    public CartItem() 
     {
-        public CartItem() 
-        {
-            CreatedOn = DateTimeOffset.UtcNow;
-            LatestUpdatedOn = DateTimeOffset.UtcNow;
-        }
-
-        public DateTimeOffset CreatedOn { get; set; }
-
-        public DateTimeOffset LatestUpdatedOn { get; set; }
-
-        public long ProductId { get; set; }
-
-        public Product Product { get; set; }
-
-        public int Quantity { get; set; }
-
-        public long CustomerId { get; set; }
-
-        public User Customer { get; set; }
-
-        public long? VendorId { get; set; }
-
+        CreatedOn = DateTimeOffset.UtcNow;
+        LatestUpdatedOn = DateTimeOffset.UtcNow;
     }
+
+    public DateTimeOffset CreatedOn { get; set; }
+
+    public DateTimeOffset LatestUpdatedOn { get; set; }
+
+    public long ProductId { get; set; }
+
+    public Product Product { get; set; }
+
+    public int Quantity { get; set; }
+
+    public long CustomerId { get; set; }
+
+    public User Customer { get; set; }
+
+    public long? VendorId { get; set; }
+
 }

@@ -1,7 +1,6 @@
-﻿namespace VibeCommerce.Module.PaymentPaypalExpress.Models
+﻿namespace VibeCommerce.Module.PaymentPaypalExpress.Models;
+
+public static class PaymentProviderHelper
 {
-    public static class PaymentProviderHelper
-    {
-        public static readonly string PaypalExpressProviderId = "PaypalExpress";
-    }
+    public static readonly string PaypalExpressProviderId = "PaypalExpress";
 }

@@ -7,8 +7,7 @@ import { api, fetchGrid } from "@/lib/api"
 import { slugify, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, useUrlSort } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FieldGroup } from "@/components/ui/field"
@@ -255,6 +254,7 @@ export function ProductTemplateListPage() {
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(tpl) => tpl.id}
+          rowHref={(tpl) => `/product-templates/${tpl.id}`}
           empty={<EmptyState title={t("Chưa có mẫu nào")} action={<Button render={<Link to="/product-templates/new" />}>{t("Thêm mẫu")}</Button>} />}
           columns={[
             { key: "name", sortValue: (tpl) => tpl.name, header: t("Tên mẫu"), cell: (tpl) => <span className="font-medium">{tpl.name}</span> },
@@ -354,14 +354,14 @@ export function ProductTemplateFormPage() {
             {selected.length === 0 ? <li className="text-sm text-muted-foreground">{t("Chưa có thuộc tính.")}</li> : null}
           </ItemGroup>
           <div className="mt-2 flex gap-2">
-            <NativeSelect aria-label={t("Chọn thuộc tính")} className="w-64" value={adding} onChange={(e) => setAdding(e.target.value)}>
-              <NativeSelectOption value="">{attrs.data?.length === 0 ? t("Chưa tạo thuộc tính nào") : t("— Chọn thuộc tính —")}</NativeSelectOption>
-              {available.map((a) => (
-                <NativeSelectOption key={a.id} value={a.id}>
-                  {a.name} ({a.groupName})
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+            <SelectInput
+              aria-label={t("Chọn thuộc tính")}
+              className="w-64"
+              value={adding}
+              onValueChange={setAdding}
+              placeholder={attrs.data?.length === 0 ? t("Chưa tạo thuộc tính nào") : t("— Chọn thuộc tính —")}
+              options={available.map((a) => ({ value: a.id, label: `${a.name} (${a.groupName})` }))}
+            />
             <Button
               type="button"
               variant="outline"

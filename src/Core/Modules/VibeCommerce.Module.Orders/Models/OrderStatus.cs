@@ -1,29 +1,28 @@
-﻿namespace VibeCommerce.Module.Orders.Models
+﻿namespace VibeCommerce.Module.Orders.Models;
+
+public enum OrderStatus
 {
-    public enum OrderStatus
-    {
-        New = 1,
+    New = 1,
 
-        OnHold = 10,
+    OnHold = 10,
 
-        PendingPayment = 20,
+    PendingPayment = 20,
 
-        PaymentReceived = 30,
+    PaymentReceived = 30,
 
-        PaymentFailed = 35,
+    PaymentFailed = 35,
 
-        Invoiced = 40,
+    Invoiced = 40,
 
-        Shipping = 50,
+    Shipping = 50,
 
-        Shipped = 60,
+    Shipped = 60,
 
-        Complete = 70,
+    Complete = 70,
 
-        Canceled = 80,
+    Canceled = 80,
 
-        Refunded = 90,
+    Refunded = 90,
 
-        Closed = 100
-    }
+    Closed = 100
 }

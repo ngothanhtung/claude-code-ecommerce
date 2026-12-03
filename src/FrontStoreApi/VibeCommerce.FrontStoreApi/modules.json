@@ -1,0 +1,282 @@
+[
+  {
+    "id": "VibeCommerce.Module.ActivityLog",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Catalog",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Catalog.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Checkouts",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Checkouts.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Cms",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Cms.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Comments",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Contacts",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Core",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Core.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.EmailSenderSmtp",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Inventory",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Localization",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.News",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.News.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Orders",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Orders.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentBraintree",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentCashfree",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentCoD",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentMomo",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentNganLuong",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentPaypalExpress",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentStripe",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Payments",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Payments.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Pricing",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ProductComparison",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ProductRecentlyViewed",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Reviews",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Search",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Shipments",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Shipping",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ShippingFree",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ShippingPrices",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ShippingTableRate",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ShoppingCart",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ShoppingCart.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.StorageLocal",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Tax",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Vendors",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.WishList",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.WishList.FrontStoreApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Catalog.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Core.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentBraintree.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentCashfree.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentCoD.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentMomo.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentNganLuong.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentPaypalExpress.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.PaymentStripe.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Payments.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ProductComparison.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.WishList.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  }
+]

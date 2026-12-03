@@ -1,13 +1,12 @@
 ﻿using System.Collections.Generic;
 
-namespace VibeCommerce.Module.SampleData.Data
+namespace VibeCommerce.Module.SampleData.Data;
+
+public interface ISqlRepository
 {
-    public interface ISqlRepository
-    {
-        void RunCommand(string command);
+    void RunCommand(string command);
 
-        void RunCommands(IEnumerable<string> command);
+    void RunCommands(IEnumerable<string> command);
 
-        IEnumerable<string> PostgresCommands(IEnumerable<string> lines);
-    }
+    IEnumerable<string> PostgresCommands(IEnumerable<string> lines);
 }

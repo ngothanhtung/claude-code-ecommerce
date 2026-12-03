@@ -1,8 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Payments.Models;
 using VibeCommerce.Module.PaymentNganLuong.ViewModels;
@@ -26,7 +26,7 @@ namespace VibeCommerce.Module.PaymentNganLuong.BackOffice.Controllers
         public async Task<IActionResult> Config()
         {
             var nganLuongProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.NganLuongPaymentProviderId);
-            var model = JsonConvert.DeserializeObject<NganLuongConfigForm>(nganLuongProvider.AdditionalSettings);
+            var model = VibeJson.Deserialize<NganLuongConfigForm>(nganLuongProvider.AdditionalSettings);
             return Ok(model);
         }
 
@@ -36,7 +36,7 @@ namespace VibeCommerce.Module.PaymentNganLuong.BackOffice.Controllers
             if (ModelState.IsValid)
             {
                 var nganLuongProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.NganLuongPaymentProviderId);
-                nganLuongProvider.AdditionalSettings = JsonConvert.SerializeObject(model);
+                nganLuongProvider.AdditionalSettings = VibeJson.Serialize(model);
                 await _paymentProviderRepository.SaveChangesAsync();
                 return Accepted();
             }

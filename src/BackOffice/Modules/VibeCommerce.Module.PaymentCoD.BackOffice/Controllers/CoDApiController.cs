@@ -1,8 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.PaymentCoD.Models;
 using VibeCommerce.Module.Payments.Models;
@@ -30,7 +30,7 @@ namespace VibeCommerce.Module.PaymentCoD.BackOffice.Controllers
                 return Ok(new CoDSetting());
             }
 
-            var model = JsonConvert.DeserializeObject<CoDSetting>(codProvider.AdditionalSettings);
+            var model = VibeJson.Deserialize<CoDSetting>(codProvider.AdditionalSettings);
             return Ok(model);
         }
 
@@ -40,7 +40,7 @@ namespace VibeCommerce.Module.PaymentCoD.BackOffice.Controllers
             if (ModelState.IsValid)
             {
                 var codProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.CODProviderId);
-                codProvider.AdditionalSettings = JsonConvert.SerializeObject(model);
+                codProvider.AdditionalSettings = VibeJson.Serialize(model);
                 await _paymentProviderRepository.SaveChangesAsync();
                 return Accepted();
             }

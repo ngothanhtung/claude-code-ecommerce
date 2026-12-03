@@ -5,10 +5,12 @@
   "version": "1.0.0",
   "kind": "BackOffice",
   "dependsOn": [
-    "VibeCommerce.Module.Orders",
     "VibeCommerce.Module.Catalog.BackOffice",
     "VibeCommerce.Module.Core.BackOffice",
+    "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.Payments",
     "VibeCommerce.Module.Pricing.BackOffice",
+    "VibeCommerce.Module.Shipments",
     "VibeCommerce.Module.Shipping.BackOffice",
     "VibeCommerce.Module.Tax.BackOffice"
   ]

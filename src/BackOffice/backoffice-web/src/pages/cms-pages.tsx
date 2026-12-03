@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { FlagDot } from "@/components/status"
 import { ExternalLinkIcon, LanguagesIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
 import { Link, useParams } from "react-router"
@@ -8,7 +9,6 @@ import { formatDate, slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -49,6 +49,7 @@ export function PageListPage() {
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(p) => p.id}
+          rowHref={(p) => `/pages/${p.id}`}
           empty={<EmptyState title={t("Chưa có trang nào")} action={<Button render={<Link to="/pages/new" />}>{t("Thêm trang")}</Button>} />}
           columns={[
             { key: "name", sortValue: (p) => p.name, header: t("Tiêu đề"), cell: (p) => <Link to={`/pages/${p.id}`} className="font-medium hover:text-primary hover:underline">{p.name}</Link> },
@@ -61,7 +62,7 @@ export function PageListPage() {
                 </a>
               ),
             },
-            { key: "status", sortValue: (p) => p.isPublished, header: t("Trạng thái"), cell: (p) => (p.isPublished ? <Badge>{t("Đã đăng")}</Badge> : <Badge variant="outline">{t("Bản nháp")}</Badge>) },
+            { key: "status", sortValue: (p) => p.isPublished, header: t("Trạng thái"), cell: (p) => <FlagDot on={p.isPublished} onLabel={t("Đã đăng")} offLabel={t("Bản nháp")} /> },
             { key: "created", sortValue: (p) => p.createdOn, header: t("Ngày tạo"), className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
             {
               key: "actions",

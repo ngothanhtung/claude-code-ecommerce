@@ -4,6 +4,12 @@ shop.example.vn {
 	reverse_proxy 127.0.0.1:5100
 }
 
+# Headless storefront API (Next.js storefront, mobile apps…); docs at /docs.
+api.example.vn {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:5300
+}
+
 admin.example.vn {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:5200

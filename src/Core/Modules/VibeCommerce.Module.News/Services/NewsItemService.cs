@@ -1,66 +1,57 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
-using VibeCommerce.Module.News.Models;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.News.Models;
 
-namespace VibeCommerce.Module.News.Services
+namespace VibeCommerce.Module.News.Services;
+
+public class NewsItemService(IRepository<NewsItem> newsItemRepository, IEntityService entityService) : INewsItemService
 {
-    public class NewsItemService : INewsItemService
+    private const string NewsItemEntityTypeId = "NewsItem";
+
+    private readonly IRepository<NewsItem> _newsItemRepository = newsItemRepository;
+    private readonly IEntityService _entityService = entityService;
+
+    public async Task Create(NewsItem newsItem)
     {
-        private const string NewsItemEntityTypeId = "NewsItem";
-
-        private readonly IRepository<NewsItem> _newsItemRepository;
-        private readonly IEntityService _entityService;
-
-        public NewsItemService(IRepository<NewsItem> newsItemRepository, IEntityService entityService)
+        if( newsItem != null)
         {
-            _newsItemRepository = newsItemRepository;
-            _entityService = entityService;
+            using var transaction = _newsItemRepository.BeginTransaction();
+            newsItem.Slug = _entityService.ToSafeSlug(newsItem.Slug, newsItem.Id, NewsItemEntityTypeId);
+            _newsItemRepository.Add(newsItem);
+            await _newsItemRepository.SaveChangesAsync();
+
+            _entityService.Add(newsItem.Name, newsItem.Slug, newsItem.Id, NewsItemEntityTypeId);
+            await _newsItemRepository.SaveChangesAsync();
+
+            transaction.Commit();
         }
+    }
 
-        public void Create(NewsItem newsItem)
+    public async Task Update(NewsItem newsItem)
+    {
+        if (newsItem != null)
         {
-            if( newsItem != null)
-            {
-                using (var transaction = _newsItemRepository.BeginTransaction())
-                {
-                    newsItem.Slug = _entityService.ToSafeSlug(newsItem.Slug, newsItem.Id, NewsItemEntityTypeId);
-                    _newsItemRepository.Add(newsItem);
-                    _newsItemRepository.SaveChanges();
-
-                    _entityService.Add(newsItem.Name, newsItem.Slug, newsItem.Id, NewsItemEntityTypeId);
-                    _newsItemRepository.SaveChanges();
-
-                    transaction.Commit();
-                }
-            }
+            newsItem.Slug = _entityService.ToSafeSlug(newsItem.Slug, newsItem.Id, NewsItemEntityTypeId);
+            _entityService.Update(newsItem.Name, newsItem.Slug, newsItem.Id, NewsItemEntityTypeId);
+            await _newsItemRepository.SaveChangesAsync();
         }
+    }
 
-        public void Update(NewsItem newsItem)
-        {
-            if (newsItem != null)
-            {
-                newsItem.Slug = _entityService.ToSafeSlug(newsItem.Slug, newsItem.Id, NewsItemEntityTypeId);
-                _entityService.Update(newsItem.Name, newsItem.Slug, newsItem.Id, NewsItemEntityTypeId);
-                _newsItemRepository.SaveChanges();
-            }
-        }
+    public async Task Delete(long id)
+    {
+        var newsItem = _newsItemRepository.Query().First(x => x.Id == id);
+        await Delete(newsItem);
+    }
 
-        public async Task Delete(long id)
+    public async Task Delete(NewsItem newsItem)
+    {
+        if (newsItem != null)
         {
-            var newsItem = _newsItemRepository.Query().First(x => x.Id == id);
-            await Delete(newsItem);
-        }
-
-        public async Task Delete(NewsItem newsItem)
-        {
-            if (newsItem != null)
-            {
-                newsItem.IsDeleted = true;
-                await _entityService.Remove(newsItem.Id, NewsItemEntityTypeId);
-                _newsItemRepository.SaveChanges();
-            }
+            newsItem.IsDeleted = true;
+            await _entityService.Remove(newsItem.Id, NewsItemEntityTypeId);
+            await _newsItemRepository.SaveChangesAsync();
         }
     }
 }

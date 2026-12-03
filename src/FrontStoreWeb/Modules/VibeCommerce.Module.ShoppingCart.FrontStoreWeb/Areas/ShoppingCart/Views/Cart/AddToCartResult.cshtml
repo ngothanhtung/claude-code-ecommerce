@@ -1,0 +1,32 @@
+﻿@model VibeCommerce.Module.ShoppingCart.FrontStoreWeb.ViewModels.AddToCartResultVm
+
+<div class="ui-modal-header">
+    <h5 class="ui-modal-title" id="myModalLabel">@Localizer["The product has been added to your cart"]</h5>
+    <button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+</div>
+<div class="ui-modal-body">
+    <div class="tw:flex tw:flex-wrap tw:-mx-3">
+        <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+            <img alt="@Model.ProductName" class="tw:max-w-full tw:h-auto" src="@Model.ProductImage">
+        </div>
+        <div class="tw:w-full tw:px-3 tw:md:w-6/12">
+            <h4>@Model.ProductName</h4>
+            <h6>@Model.VariationName</h6>
+        </div>
+        <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+            @Model.Quantity x @Model.CalculatedProductPrice.PriceString
+        </div>
+    </div>
+    <div class="tw:flex tw:flex-wrap tw:-mx-3">
+        <div class="tw:w-full tw:px-3 tw:md:w-7/12">
+            @Localizer["You have"] <span class="cart-item-count">@Model.CartItemCount</span> @Localizer["products in your cart"]
+        </div>
+        <div class="tw:w-full tw:px-3 tw:md:w-5/12">
+            @Localizer["Cart subtotal"]: @Model.CartAmountString
+        </div>
+    </div>
+</div>
+<div class="ui-modal-footer">
+    <button type="button" class="ui-btn" data-ui-dismiss="modal">@Localizer["Continue shopping"]</button>
+    <a href="~/cart" role="button" class="ui-btn">@Localizer["View cart"]</a>
+</div>

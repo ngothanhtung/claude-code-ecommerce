@@ -1,0 +1,13 @@
+{
+  "id": "VibeCommerce.Module.WishList.FrontStoreWeb",
+  "name": "WishList FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreWeb",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog.FrontStoreWeb",
+    "VibeCommerce.Module.Core.FrontStoreWeb",
+    "VibeCommerce.Module.WishList",
+    "VibeCommerce.Module.WishList.FrontStore"
+  ]
+}

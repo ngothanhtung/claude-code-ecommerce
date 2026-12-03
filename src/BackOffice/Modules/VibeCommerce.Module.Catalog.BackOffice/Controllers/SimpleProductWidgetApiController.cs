@@ -1,8 +1,8 @@
-﻿using System.Linq;
+﻿using VibeCommerce.Infrastructure.Json;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.ViewModels;
@@ -35,7 +35,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                 PublishStart = widgetInstance.PublishStart,
                 PublishEnd = widgetInstance.PublishEnd,
                 DisplayOrder = widgetInstance.DisplayOrder,
-                Setting = JsonConvert.DeserializeObject<SimpleProductWidgetSetting>(widgetInstance.Data)
+                Setting = VibeJson.Deserialize<SimpleProductWidgetSetting>(widgetInstance.Data)
             };
 
             if (model.Setting == null)
@@ -59,7 +59,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                     PublishStart = model.PublishStart,
                     PublishEnd = model.PublishEnd,
                     DisplayOrder = model.DisplayOrder,
-                    Data = JsonConvert.SerializeObject(model.Setting)
+                    Data = VibeJson.Serialize(model.Setting)
                 };
 
                 _widgetInstanceRepository.Add(widgetInstance);
@@ -81,7 +81,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                 widgetInstance.PublishStart = model.PublishStart;
                 widgetInstance.PublishEnd = model.PublishEnd;
                 widgetInstance.DisplayOrder = model.DisplayOrder;
-                widgetInstance.Data = JsonConvert.SerializeObject(model.Setting);
+                widgetInstance.Data = VibeJson.Serialize(model.Setting);
 
                 await _widgetInstanceRepository.SaveChangesAsync();
                 return Accepted();

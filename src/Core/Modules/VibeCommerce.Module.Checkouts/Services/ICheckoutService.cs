@@ -1,16 +1,25 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using VibeCommerce.Module.Checkouts.ViewModels;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Module.Checkouts.Models;
+using VibeCommerce.Module.Checkouts.ViewModels;
 
-namespace VibeCommerce.Module.Checkouts.Services
+namespace VibeCommerce.Module.Checkouts.Services;
+
+public interface ICheckoutService
 {
-    public interface ICheckoutService
-    {
-        Task<CheckoutVm> GetCheckoutDetails(Guid checkoutId);
-        Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode);
-        Task<CheckoutTaxAndShippingPriceVm> UpdateTaxAndShippingPrices(Guid checkoutId, TaxAndShippingPriceRequestVm model);
-        Task<Checkout> Create(long customerId, long createdById, IList<CartItemToCheckoutVm> cartItems, string couponCode);
-    }
+    Task<CheckoutVm> GetCheckoutDetails(Guid checkoutId);
+    Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode);
+    Task<CheckoutTaxAndShippingPriceVm> UpdateTaxAndShippingPrices(Guid checkoutId, TaxAndShippingPriceRequestVm model);
+    Task<Checkout> Create(long customerId, long createdById, IList<CartItemToCheckoutVm> cartItems, string couponCode);
+
+    /// <summary>
+    /// Saves the delivery step of the customer's own checkout: saved addresses must belong to the customer,
+    /// new addresses must be complete. The order is created from this data later (see IOrderService.CreateOrder).
+    /// </summary>
+    Task<Result> SaveDeliveryInformation(Guid checkoutId, long customerId, DeliveryInformationVm model);
+
+    /// <summary>True when the saved address belongs to the customer.</summary>
+    Task<bool> OwnsAddress(long customerId, long userAddressId);
 }

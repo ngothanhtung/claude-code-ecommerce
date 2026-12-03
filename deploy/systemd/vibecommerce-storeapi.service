@@ -1,0 +1,23 @@
+[Unit]
+Description=VibeCommerce headless storefront API (/store/v1)
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/vibecommerce/storeapi
+ExecStart=/usr/bin/dotnet /opt/vibecommerce/storeapi/VibeCommerce.FrontStoreApi.dll --urls http://127.0.0.1:5300
+User=vibecommerce
+Group=vibecommerce
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=vibecommerce-storeapi
+Environment=ASPNETCORE_ENVIRONMENT=Production
+# Kestrel only listens on loopback behind Caddy/Nginx: trust X-Forwarded-Proto/For from the proxy
+# (also used for the per-client rate limits).
+Environment=ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+# Shopper bearer tokens are protected with these keys: keep them across restarts and deploys.
+Environment=DataProtection__KeysPath=/var/lib/vibecommerce/keys/storeapi
+EnvironmentFile=/etc/vibecommerce/vibecommerce.env
+
+[Install]
+WantedBy=multi-user.target

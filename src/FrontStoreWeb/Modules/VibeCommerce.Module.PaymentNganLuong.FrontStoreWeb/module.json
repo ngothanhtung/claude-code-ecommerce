@@ -1,0 +1,17 @@
+{
+  "id": "VibeCommerce.Module.PaymentNganLuong.FrontStoreWeb",
+  "name": "PaymentNganLuong FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreWeb",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog.FrontStoreWeb",
+    "VibeCommerce.Module.Checkouts.FrontStoreWeb",
+    "VibeCommerce.Module.Core.FrontStoreWeb",
+    "VibeCommerce.Module.Orders.FrontStoreWeb",
+    "VibeCommerce.Module.PaymentNganLuong",
+    "VibeCommerce.Module.Payments.FrontStore",
+    "VibeCommerce.Module.Payments.FrontStoreWeb",
+    "VibeCommerce.Module.ShoppingCart.FrontStoreWeb"
+  ]
+}

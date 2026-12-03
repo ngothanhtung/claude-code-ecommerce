@@ -1,29 +1,31 @@
-﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
 
-namespace VibeCommerce.Infrastructure.Modules
+namespace VibeCommerce.Infrastructure.Modules;
+
+/// <summary>Reads the host's modules.json (id, version, isBundledWithHost per entry).</summary>
+public class ModuleConfigurationManager : IModuleConfigurationManager
 {
-    public class ModuleConfigurationManager : IModuleConfigurationManager
-    {
-        public static readonly string ModulesFilename = "modules.json";
+    public static readonly string ModulesFilename = "modules.json";
 
-        public IEnumerable<ModuleInfo> GetModules()
+    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
+
+    public IEnumerable<ModuleInfo> GetModules()
+    {
+        var modulesPath = Path.Combine(GlobalConfiguration.ContentRootPath, ModulesFilename);
+        var entries = JsonSerializer.Deserialize<List<ModuleEntry>>(File.ReadAllText(modulesPath), Options) ?? [];
+        foreach (var entry in entries)
         {
-            var modulesPath = Path.Combine(GlobalConfiguration.ContentRootPath, ModulesFilename);
-            using var reader = new StreamReader(modulesPath);
-            string content = reader.ReadToEnd();
-            dynamic modulesData = JsonConvert.DeserializeObject(content);
-            foreach (dynamic module in modulesData)
+            yield return new ModuleInfo
             {
-                yield return new ModuleInfo
-                {
-                    Id = module.id,
-                    Version = Version.Parse(module.version.ToString()),
-                    IsBundledWithHost = module.isBundledWithHost
-                };
-            }
+                Id = entry.Id,
+                Version = Version.Parse(entry.Version ?? "1.0.0"),
+                IsBundledWithHost = entry.IsBundledWithHost
+            };
         }
     }
+
+    private sealed record ModuleEntry(string Id, string Version, bool IsBundledWithHost);
 }

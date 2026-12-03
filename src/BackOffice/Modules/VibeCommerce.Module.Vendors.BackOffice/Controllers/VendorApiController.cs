@@ -32,29 +32,21 @@ namespace VibeCommerce.Module.Vendors.BackOffice.Controllers
             var query = _vendorRepository.Query()
                 .Where(x => !x.IsDeleted);
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.Email != null)
+                var search = param.ReadFilter<VendorGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.Email))
                 {
-                    string email = search.Email;
-                    query = query.WhereContainsText(x => x.Email, email);
+                    query = query.WhereContainsText(x => x.Email, search.Email);
                 }
 
-                if (search.CreatedOn != null)
+                if (search.CreatedOn?.Before is { } before)
                 {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
+                    query = query.Where(x => x.CreatedOn <= before);
+                }
 
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
+                if (search.CreatedOn?.After is { } after)
+                {
+                    query = query.Where(x => x.CreatedOn >= after);
                 }
             }
 
@@ -160,6 +152,14 @@ namespace VibeCommerce.Module.Vendors.BackOffice.Controllers
 
             await _vendorService.Delete(vendor);
             return NoContent();
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class VendorGridSearch
+        {
+            public string Email { get; set; }
+
+            public GridDateRange CreatedOn { get; set; }
         }
     }
 }

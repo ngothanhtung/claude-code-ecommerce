@@ -1,9 +1,8 @@
-﻿namespace VibeCommerce.Module.Payments.Models
-{
-    public enum PaymentStatus
-    {
-        Succeeded = 1,
+﻿namespace VibeCommerce.Module.Payments.Models;
 
-        Failed = 5
-    }
+public enum PaymentStatus
+{
+    Succeeded = 1,
+
+    Failed = 5
 }

@@ -1,16 +1,15 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using VibeCommerce.Module.News.Models;
 
-namespace VibeCommerce.Module.News.Services
+namespace VibeCommerce.Module.News.Services;
+
+public interface INewsItemService
 {
-    public interface INewsItemService
-    {
-        void Create(NewsItem newsItem);
+    Task Create(NewsItem newsItem);
 
-        void Update(NewsItem newsItem);
+    Task Update(NewsItem newsItem);
 
-        Task Delete(long id);
+    Task Delete(long id);
 
-        Task Delete(NewsItem newsItem);
-    }
+    Task Delete(NewsItem newsItem);
 }

@@ -2,20 +2,19 @@
 using System.Threading.Tasks;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Core.Services
+namespace VibeCommerce.Module.Core.Services;
+
+public interface IMediaService
 {
-    public interface IMediaService
-    {
-        string GetMediaUrl(Media media);
+    string GetMediaUrl(Media media);
 
-        string GetMediaUrl(string fileName);
+    string GetMediaUrl(string fileName);
 
-        string GetThumbnailUrl(Media media);
+    string GetThumbnailUrl(Media media);
 
-        Task SaveMediaAsync(Stream mediaBinaryStream, string fileName, string mimeType = null);
+    Task SaveMediaAsync(Stream mediaBinaryStream, string fileName, string mimeType = null);
 
-        Task DeleteMediaAsync(Media media);
+    Task DeleteMediaAsync(Media media);
 
-        Task DeleteMediaAsync(string fileName);
-    }
+    Task DeleteMediaAsync(string fileName);
 }

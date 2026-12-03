@@ -1,9 +1,8 @@
 ﻿using System.Collections.Generic;
 
-namespace VibeCommerce.Infrastructure.Modules
+namespace VibeCommerce.Infrastructure.Modules;
+
+public interface IModuleConfigurationManager
 {
-    public interface IModuleConfigurationManager
-    {
-        IEnumerable<ModuleInfo> GetModules();
-    }
+    IEnumerable<ModuleInfo> GetModules();
 }

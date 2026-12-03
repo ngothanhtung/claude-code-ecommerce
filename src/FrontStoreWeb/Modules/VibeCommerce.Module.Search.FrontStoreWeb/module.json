@@ -1,0 +1,14 @@
+{
+  "id": "VibeCommerce.Module.Search.FrontStoreWeb",
+  "name": "Search FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreWeb",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog.FrontStore",
+    "VibeCommerce.Module.Catalog.FrontStoreWeb",
+    "VibeCommerce.Module.Core.FrontStoreWeb",
+    "VibeCommerce.Module.Localization.FrontStoreWeb",
+    "VibeCommerce.Module.Search"
+  ]
+}

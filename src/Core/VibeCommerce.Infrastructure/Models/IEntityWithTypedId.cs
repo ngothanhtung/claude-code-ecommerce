@@ -1,7 +1,6 @@
-﻿namespace VibeCommerce.Infrastructure.Models
+﻿namespace VibeCommerce.Infrastructure.Models;
+
+public interface IEntityWithTypedId<TId>
 {
-    public interface IEntityWithTypedId<TId>
-    {
-        TId Id { get; }
-    }
+    TId Id { get; }
 }

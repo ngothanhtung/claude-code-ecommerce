@@ -1,10 +1,9 @@
 ﻿using System.Linq;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Core.Services
+namespace VibeCommerce.Module.Core.Services;
+
+public interface IWidgetInstanceService
 {
-    public interface IWidgetInstanceService
-    {
-        IQueryable<WidgetInstance> GetPublished();
-    }
+    IQueryable<WidgetInstance> GetPublished();
 }

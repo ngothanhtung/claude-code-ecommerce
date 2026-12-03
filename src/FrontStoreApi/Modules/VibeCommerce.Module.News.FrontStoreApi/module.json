@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.News.FrontStoreApi",
+  "name": "News FrontStoreApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreApi",
+  "dependsOn": [
+    "VibeCommerce.Module.News",
+    "VibeCommerce.Module.Core.FrontStoreApi"
+  ]
+}

@@ -1,13 +1,12 @@
-﻿namespace VibeCommerce.Infrastructure.Web.SmartTable
+﻿namespace VibeCommerce.Infrastructure.Web.SmartTable;
+
+public class Pagination
 {
-    public class Pagination
-    {
-        public int Start { get; set; }
+    public int Start { get; set; }
 
-        public int TotalItemCount { get; set; }
+    public int TotalItemCount { get; set; }
 
-        public int Number { get; set; }
+    public int Number { get; set; }
 
-        public int NumberOfPages { get; set; }
-    }
+    public int NumberOfPages { get; set; }
 }

@@ -1,27 +1,26 @@
-﻿using VibeCommerce.Infrastructure.Models;
+﻿using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Core.Models;
-using System.ComponentModel.DataAnnotations;
 
-namespace VibeCommerce.Module.Tax.Models
+namespace VibeCommerce.Module.Tax.Models;
+
+public class TaxRate : EntityBase
 {
-    public class TaxRate : EntityBase
-    {
-        public long TaxClassId { get; set; }
+    public long TaxClassId { get; set; }
 
-        public TaxClass TaxClass { get; set; }
+    public TaxClass TaxClass { get; set; }
 
-        [StringLength(450)]
-        public string CountryId { get; set; }
+    [StringLength(450)]
+    public string CountryId { get; set; }
 
-        public Country Country { get; set; }
+    public Country Country { get; set; }
 
-        public long? StateOrProvinceId { get; set; }
+    public long? StateOrProvinceId { get; set; }
 
-        public StateOrProvince StateOrProvince { get; set; }
+    public StateOrProvince StateOrProvince { get; set; }
 
-        public decimal Rate { get; set; }
+    public decimal Rate { get; set; }
 
-        [StringLength(450)]
-        public string ZipCode { get; set; }
-    }
+    [StringLength(450)]
+    public string ZipCode { get; set; }
 }

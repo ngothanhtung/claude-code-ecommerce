@@ -45,14 +45,11 @@ namespace VibeCommerce.Module.Core.BackOffice.Controllers
         {
             var query = _countryRepository.Query();
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.Name != null)
+                var search = param.ReadFilter<CountryGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.Name))
                 {
-                    string name = search.Name;
-                    query = query.WhereContainsText(x => x.Name, name);
+                    query = query.WhereContainsText(x => x.Name, search.Name);
                 }
             }
 
@@ -171,6 +168,12 @@ namespace VibeCommerce.Module.Core.BackOffice.Controllers
             }
 
             return NoContent();
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class CountryGridSearch
+        {
+            public string Name { get; set; }
         }
     }
 }

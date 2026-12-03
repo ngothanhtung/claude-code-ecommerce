@@ -43,31 +43,25 @@ namespace VibeCommerce.Module.News.BackOffice.Controllers
         {
             var query = _newsItemRepository.Query().Where(x => !x.IsDeleted);
 
-            if (param.Search.PredicateObject != null)
+            var filter = param.ReadFilter<NewsItemGridFilter>();
+            if (!string.IsNullOrWhiteSpace(filter.Name))
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.Name != null)
-                {
-                    string name = search.Name;
-                    query = query.WhereContainsText(x => x.Name, name);
-                }
-
-                if (search.CreatedOn != null)
-                {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
-
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
-                }
+                query = query.WhereContainsText(x => x.Name, filter.Name);
             }
+
+            if (filter.Status.Count > 0)
+            {
+                var published = filter.Status.Contains("published");
+                var draft = filter.Status.Contains("draft");
+                query = query.Where(x => (published && x.IsPublished) || (draft && !x.IsPublished));
+            }
+
+            if (filter.CategoryIds.Count > 0)
+            {
+                query = query.Where(x => x.Categories.Any(c => filter.CategoryIds.Contains(c.CategoryId)));
+            }
+
+            query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
 
             var newsItems = query.ToSmartTableResult(
                 param,
@@ -146,7 +140,7 @@ namespace VibeCommerce.Module.News.BackOffice.Controllers
             }
 
             await SaveServiceMedia(model.ThumbnailImage, newsItem);
-            _newsItemService.Create(newsItem);
+            await _newsItemService.Create(newsItem);
             return CreatedAtAction(nameof(Get), new { id = newsItem.Id }, null);
         }
 
@@ -188,7 +182,7 @@ namespace VibeCommerce.Module.News.BackOffice.Controllers
             }
 
             await SaveServiceMedia(model.ThumbnailImage, newsItem);
-            _newsItemService.Update(newsItem);
+            await _newsItemService.Update(newsItem);
             return Accepted();
         }
 

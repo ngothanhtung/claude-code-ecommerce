@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <PackageReference Include="Braintree" Version="5.20.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />

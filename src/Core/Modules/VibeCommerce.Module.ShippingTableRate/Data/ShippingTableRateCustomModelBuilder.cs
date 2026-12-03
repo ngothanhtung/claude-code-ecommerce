@@ -2,13 +2,12 @@
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Shipping.Models;
 
-namespace VibeCommerce.Module.ShippingTableRate.Data
+namespace VibeCommerce.Module.ShippingTableRate.Data;
+
+public class ShippingTableRateCustomModelBuilder : ICustomModelBuilder
 {
-    public class ShippingTableRateCustomModelBuilder : ICustomModelBuilder
+    public void Build(ModelBuilder modelBuilder)
     {
-        public void Build(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<ShippingProvider>().HasData(new ShippingProvider("TableRate") { Name = "Table Rate", IsEnabled = true, ConfigureUrl = "shipping-table-rate-config", ShippingPriceServiceTypeName = "VibeCommerce.Module.ShippingTableRate.Services.TableRateShippingServiceProvider,VibeCommerce.Module.ShippingTableRate", AdditionalSettings = null, ToAllShippingEnabledCountries = true, ToAllShippingEnabledStatesOrProvinces = true });
-        }
+        modelBuilder.Entity<ShippingProvider>().HasData(new ShippingProvider("TableRate") { Name = "Table Rate", IsEnabled = true, ConfigureUrl = "shipping-table-rate-config", ShippingPriceServiceTypeName = "VibeCommerce.Module.ShippingTableRate.Services.TableRateShippingServiceProvider,VibeCommerce.Module.ShippingTableRate", AdditionalSettings = null, ToAllShippingEnabledCountries = true, ToAllShippingEnabledStatesOrProvinces = true });
     }
 }

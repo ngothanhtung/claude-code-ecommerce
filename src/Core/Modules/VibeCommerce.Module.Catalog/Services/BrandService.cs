@@ -4,54 +4,45 @@ using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.Catalog.Services
+namespace VibeCommerce.Module.Catalog.Services;
+
+public class BrandService(IRepository<Brand> brandRepository, IEntityService entityService) : IBrandService
 {
-    public class BrandService : IBrandService
+    private const string BrandEntityTypeId = "Brand";
+
+    private readonly IRepository<Brand> _brandRepository = brandRepository;
+    private readonly IEntityService _entityService = entityService;
+
+    public async Task Create(Brand brand)
     {
-        private const string BrandEntityTypeId = "Brand";
+        using var transaction = _brandRepository.BeginTransaction();
+        brand.Slug = _entityService.ToSafeSlug(brand.Slug, brand.Id, BrandEntityTypeId);
+        _brandRepository.Add(brand);
+        await _brandRepository.SaveChangesAsync();
 
-        private readonly IRepository<Brand> _brandRepository;
-        private readonly IEntityService _entityService;
+        _entityService.Add(brand.Name, brand.Slug, brand.Id, BrandEntityTypeId);
+        await _brandRepository.SaveChangesAsync();
 
-        public BrandService(IRepository<Brand> brandRepository, IEntityService entityService)
-        {
-            _brandRepository = brandRepository;
-            _entityService = entityService;
-        }
+        transaction.Commit();
+    }
 
-        public async Task Create(Brand brand)
-        {
-            using (var transaction = _brandRepository.BeginTransaction())
-            {
-                brand.Slug = _entityService.ToSafeSlug(brand.Slug, brand.Id, BrandEntityTypeId);
-                _brandRepository.Add(brand);
-                await _brandRepository.SaveChangesAsync();
+    public async Task Update(Brand brand)
+    {
+        brand.Slug = _entityService.ToSafeSlug(brand.Slug, brand.Id, BrandEntityTypeId);
+        _entityService.Update(brand.Name, brand.Slug, brand.Id, BrandEntityTypeId);
+        await _brandRepository.SaveChangesAsync();
+    }
 
-                _entityService.Add(brand.Name, brand.Slug, brand.Id, BrandEntityTypeId);
-                await _brandRepository.SaveChangesAsync();
+    public async Task Delete(long id)
+    {
+        var brand = _brandRepository.Query().First(x => x.Id == id);
+        await Delete(brand);
+    }
 
-                transaction.Commit();
-            }
-        }
-
-        public async Task Update(Brand brand)
-        {
-            brand.Slug = _entityService.ToSafeSlug(brand.Slug, brand.Id, BrandEntityTypeId);
-            _entityService.Update(brand.Name, brand.Slug, brand.Id, BrandEntityTypeId);
-            await _brandRepository.SaveChangesAsync();
-        }
-
-        public async Task Delete(long id)
-        {
-            var brand = _brandRepository.Query().First(x => x.Id == id);
-            await Delete(brand);
-        }
-
-        public async Task Delete(Brand brand)
-        {
-            brand.IsDeleted = true;
-            await _entityService.Remove(brand.Id, BrandEntityTypeId);
-            _brandRepository.SaveChanges();
-        }
+    public async Task Delete(Brand brand)
+    {
+        brand.IsDeleted = true;
+        await _entityService.Remove(brand.Id, BrandEntityTypeId);
+        await _brandRepository.SaveChangesAsync();
     }
 }

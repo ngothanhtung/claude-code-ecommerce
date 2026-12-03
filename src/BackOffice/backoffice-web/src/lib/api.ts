@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n"
 // Thin client for the VibeCommerce JSON APIs.
-// - Cookie auth: the app and the APIs share an origin (VibeCommerce.BackOfficeHost), so the
+// - Cookie auth: the app and the APIs share an origin (VibeCommerce.BackOfficeApi), so the
 //   .Vibe.BackOffice cookie travels automatically.
 // - Antiforgery: the host issues the XSRF-TOKEN cookie (GET /api/account/antiforgery and on sign-in);
 //   API calls must echo it in X-XSRF-Token.

@@ -4,17 +4,16 @@ using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Modules;
 
-namespace VibeCommerce.Module.Search
+namespace VibeCommerce.Module.Search;
+
+public class ModuleInitializer : IModuleInitializer
 {
-    public class ModuleInitializer : IModuleInitializer
+    public void ConfigureServices(IServiceCollection serviceCollection)
     {
-        public void ConfigureServices(IServiceCollection serviceCollection)
-        {
-        }
+    }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
 
-        }
     }
 }

@@ -1,12 +1,12 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.ProductComparison.Models;
-using VibeCommerce.Module.ProductComparison.Services;
 using Xunit;
+using VibeCommerce.Module.ProductComparison.FrontStore.Services;
 
 namespace VibeCommerce.Module.ProductComparison.Tests.Services
 {

@@ -2,14 +2,25 @@
 
 VibeCommerce là hệ thống thương mại điện tử dạng *modular monolith* viết bằng ASP.NET Core 11 và Entity Framework Core 11 (`net11.0`), dùng **PostgreSQL**, chạy trên **Linux** (macOS/Windows dùng để phát triển).
 
-Ứng dụng gồm hai web host dùng chung một database:
+Ứng dụng gồm ba web host dùng chung một database:
 
 | Host | Thư mục | Vai trò | Cổng khi dev |
 |---|---|---|---|
-| **FrontStoreWeb** | `src/FrontStore/VibeCommerce.FrontStoreWeb` | Cửa hàng (MVC + Razor, theme Green Store / Fashion Store) | https://localhost:7100 |
-| **BackOfficeHost** | `src/BackOffice/VibeCommerce.BackOfficeHost` | Trang quản trị (React) + API JSON cho trang quản trị | https://localhost:7200 |
+| **FrontStoreWeb** | `src/FrontStoreWeb/VibeCommerce.FrontStoreWeb` | Cửa hàng (MVC + Razor, theme Green Store / Fashion Store) | https://localhost:7100 |
+| **BackOfficeApi** | `src/BackOffice/VibeCommerce.BackOfficeApi` | Trang quản trị (React) + API JSON cho trang quản trị | https://localhost:7200 |
+| **FrontStoreApi** | `src/FrontStoreApi/VibeCommerce.FrontStoreApi` | API cửa hàng dạng headless (`/store/v1`) cho Next.js, app di động… | https://localhost:7300 |
 
-Ngoài ra có **VibeCommerce.Migrations** (`src/Core/VibeCommerce.Migrations`): chương trình console áp migration vào database, chạy trước khi khởi động hai host.
+Ngoài ra có **VibeCommerce.Migrations** (`src/Core/VibeCommerce.Migrations`): chương trình console áp migration vào database, chạy trước khi khởi động các host.
+
+Mã nguồn chia theo lớp module (mỗi host nạp module qua `modules.json`):
+
+| Thư mục | Lớp | Nạp bởi |
+|---|---|---|
+| `src/Core/Modules` | Core: entity, dữ liệu, nghiệp vụ chung | cả ba host |
+| `src/BackOffice/Modules` | BackOffice: API cho trang quản trị | BackOfficeApi |
+| `src/FrontStore/Modules` | FrontStore: nghiệp vụ phía khách mua hàng dùng chung (catalog, tài khoản khách, cổng thanh toán, wishlist, so sánh) | FrontStoreWeb và FrontStoreApi |
+| `src/FrontStoreWeb/Modules` | FrontStoreWeb: controller MVC, view, view component, theme | FrontStoreWeb |
+| `src/FrontStoreApi/Modules` | FrontStoreApi: controller API headless | FrontStoreApi |
 
 ---
 
@@ -48,7 +59,7 @@ Host=localhost;Port=5432;Database=vibecommerce;Username=postgres;Password=postgr
 
 ## 3. Cấu hình connection string
 
-Cả hai host và chương trình migration đọc `ConnectionStrings:DefaultConnection` và dùng **chung một User Secrets** (`vibecommerce-dev`), nên chỉ cần đặt một lần:
+Các host và chương trình migration đọc `ConnectionStrings:DefaultConnection` và dùng **chung một User Secrets** (`vibecommerce-dev`), nên chỉ cần đặt một lần:
 
 ```bash
 cd src/Core/VibeCommerce.Migrations
@@ -57,14 +68,14 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Po
 
 Hoặc dùng biến môi trường `ConnectionStrings__DefaultConnection` trong terminal đang chạy. Không ghi mật khẩu vào `appsettings.json`.
 
-Các cấu hình khác (đã đặt sẵn trong `appsettings.Development.json` của hai host):
+Các cấu hình khác (đã đặt sẵn trong `appsettings.Development.json` của các host):
 
 | Khoá | Ý nghĩa | Giá trị khi dev |
 |---|---|---|
-| `Storage:LocalPath` | Thư mục ảnh upload, **dùng chung** cho hai host (mỗi host phục vụ ở `/user-content`) | `<repo>/.data/user-content` |
+| `Storage:LocalPath` | Thư mục ảnh upload, **dùng chung** cho các host (mỗi host phục vụ ở `/user-content`) | `<repo>/.data/user-content` |
 | `DataProtection:KeysPath` | Nơi lưu khoá mã hoá cookie, để đăng nhập không mất khi khởi động lại | `<repo>/.data/keys/<host>` |
 | `FrontStore:BaseUrl` | Địa chỉ công khai của cửa hàng, dùng trong email và cho nút "Xem cửa hàng"/"Xem thử" ở trang quản trị | `https://localhost:7100` |
-| `FrontStore:ContentRootPath` (BackOffice) | Thư mục của FrontStoreWeb, để trang quản trị đọc/đổi theme | `../../FrontStore/VibeCommerce.FrontStoreWeb` |
+| `FrontStore:ContentRootPath` (BackOffice) | Thư mục của FrontStoreWeb, để trang quản trị đọc/đổi theme | `../../FrontStoreWeb/VibeCommerce.FrontStoreWeb` |
 
 Thư mục `.data/` đã nằm trong `.gitignore`.
 
@@ -93,22 +104,24 @@ Xem `src/Database/README.md`. Script chạy lại nhiều lần vẫn an toàn.
 
 ## 5. Chạy ứng dụng
 
-Mở hai terminal:
+Mở một terminal cho mỗi host cần chạy:
 
 ```bash
-dotnet run --project src/FrontStore/VibeCommerce.FrontStoreWeb   # https://localhost:7100
-dotnet run --project src/BackOffice/VibeCommerce.BackOfficeHost  # https://localhost:7200
+dotnet run --project src/FrontStoreWeb/VibeCommerce.FrontStoreWeb    # https://localhost:7100
+dotnet run --project src/BackOffice/VibeCommerce.BackOfficeApi    # https://localhost:7200
+dotnet run --project src/FrontStoreApi/VibeCommerce.FrontStoreApi # https://localhost:7300 (chỉ cần khi làm client headless)
 ```
 
-Trong Visual Studio / Rider: chọn *Multiple startup projects* với hai project trên. Muốn chỉ mở phần đang làm, dùng solution filter `FrontStore.slnf` hoặc `BackOffice.slnf`.
+Trong Visual Studio / Rider: chọn *Multiple startup projects* với các project trên. Muốn chỉ mở phần đang làm, dùng solution filter `FrontStoreWeb.slnf`, `BackOffice.slnf` hoặc `FrontStoreApi.slnf`.
 
 | Trang | URL |
 |---|---|
 | Cửa hàng | https://localhost:7100 |
 | Trang quản trị | https://localhost:7200 (tự chuyển tới `/login`) |
 | OpenAPI của BackOffice (chỉ khi dev) | https://localhost:7200/openapi/v1.json |
+| Tài liệu API cửa hàng (Scalar) | https://localhost:7300/docs (OpenAPI: `/openapi/v1.json`) |
 
-Tài khoản admin: **`admin@vibecommerce.com`** / **`1qazZAQ!`**. Chỉ tài khoản có vai trò `admin` hoặc `vendor` đăng nhập được trang quản trị. Đăng nhập cửa hàng và trang quản trị là **hai phiên riêng** (cookie `.Vibe.Store` và `.Vibe.BackOffice`).
+Tài khoản admin: **`admin@vibecommerce.com`** / **`1qazZAQ!`**. Chỉ tài khoản có vai trò `admin` hoặc `vendor` đăng nhập được trang quản trị. Đăng nhập cửa hàng và trang quản trị là **hai phiên riêng** (cookie `.Vibe.Store` và `.Vibe.BackOffice`). Client của FrontStoreApi không dùng cookie: đăng nhập bằng `POST /store/v1/auth/login` rồi gửi `Authorization: Bearer {accessToken}`; khách chưa đăng nhập gửi header `X-Guest-Token` mà API trả về khi tạo khách. Đăng ký (`POST /store/v1/auth/register`), quên/đặt lại mật khẩu (`auth/forgot-password`, `auth/reset-password`) cần cấu hình gửi email; link trong email trỏ tới `FrontStoreApi:PasswordResetUrl` nếu có, không thì tới trang đặt lại mật khẩu của cửa hàng. Thanh toán qua API: xem `flow` của từng phương thức trong `GET /store/v1/payment-methods` và tài liệu ở `/docs`.
 
 > Nếu trình duyệt cảnh báo chứng chỉ, chạy `dotnet dev-certs https --trust` một lần.
 
@@ -129,9 +142,9 @@ Database mới chưa có sản phẩm. Dữ liệu mẫu chỉ nạp được tr
 
 ```bash
 cd src/BackOffice/backoffice-web && npm install && npm run dev     # http://localhost:5173, proxy API sang https://localhost:7200
-npm run build                                                      # ghi vào BackOfficeHost/wwwroot (commit kết quả)
+npm run build                                                      # ghi vào BackOfficeApi/wwwroot (commit kết quả)
 
-cd src/FrontStore/theme-src/GreenStore && npm install && npm run build   # tương tự cho FashionStore
+cd src/FrontStoreWeb/theme-src/GreenStore && npm install && npm run build   # tương tự cho FashionStore
 ```
 
 ---
@@ -140,7 +153,7 @@ cd src/FrontStore/theme-src/GreenStore && npm install && npm run build   # tươ
 
 ```bash
 dotnet test VibeCommerce.sln
-dotnet test test/VibeCommerce.ArchitectureTests          # luật tách Core / BackOffice / FrontStore
+dotnet test test/VibeCommerce.ArchitectureTests          # luật tách Core / BackOffice / FrontStore / FrontStoreWeb / FrontStoreApi
 dotnet test test/VibeCommerce.Module.Core.Tests --filter "FullyQualifiedName~TenClass.TenMethod"
 ```
 
@@ -148,9 +161,9 @@ dotnet test test/VibeCommerce.Module.Core.Tests --filter "FullyQualifiedName~Ten
 
 ## 7. Triển khai lên VPS Linux
 
-Mô hình: một VPS Linux x64 chạy PostgreSQL, hai service systemd (Kestrel chỉ nghe `127.0.0.1`) và Caddy làm reverse proxy + HTTPS cho hai tên miền, ví dụ `shop.example.vn` (cửa hàng) và `admin.example.vn` (quản trị). Các file mẫu nằm trong `deploy/`.
+Mô hình: một VPS Linux x64 chạy PostgreSQL, các service systemd (Kestrel chỉ nghe `127.0.0.1`) và Caddy làm reverse proxy + HTTPS cho hai tên miền, ví dụ `shop.example.vn` (cửa hàng) và `admin.example.vn` (quản trị). Các file mẫu nằm trong `deploy/`.
 
-1. **Cài đặt trên VPS:** .NET 11 ASP.NET Core Runtime, PostgreSQL, Caddy. Nếu dùng hoá đơn PDF, cài thêm thư viện cho wkhtmltox: `sudo apt install -y libfontconfig1 libxrender1 libxext6 libjpeg-turbo8 fontconfig`.
+1. **Cài đặt trên VPS:** .NET 11 ASP.NET Core Runtime, PostgreSQL, Caddy. Hoá đơn PDF được in bằng Chromium chạy ngầm (PuppeteerSharp): cài `sudo apt install -y chromium fonts-noto-core` (font Noto để hiển thị tiếng Việt) và đặt `Pdf__ChromiumPath=/usr/bin/chromium` trong file env (bản Ubuntu dùng snap thì đường dẫn là `/snap/bin/chromium`). Nếu không cài, lần in đầu tiên sẽ tự tải một bản Chrome (~170 MB) về `Pdf__DownloadPath`. Trên máy dev macOS/Windows, Google Chrome có sẵn sẽ được dùng tự động.
 2. **Tạo user và thư mục:**
    ```bash
    sudo useradd --system --home /opt/vibecommerce vibecommerce
@@ -158,20 +171,20 @@ Mô hình: một VPS Linux x64 chạy PostgreSQL, hai service systemd (Kestrel c
    sudo chown -R vibecommerce: /var/lib/vibecommerce
    ```
 3. **Cấu hình:** chép `deploy/vibecommerce.env.example` thành `/etc/vibecommerce/vibecommerce.env`, điền chuỗi kết nối và tên miền (`chmod 640`, owner `root:vibecommerce`).
-4. **Build** (trên máy dev hoặc CI): `./deploy/publish.sh` tạo `artifacts/backoffice`, `artifacts/frontstore`, `artifacts/migrations` cho `linux-x64`. Chép ba thư mục này vào `/opt/vibecommerce/`.
+4. **Build** (trên máy dev hoặc CI): `./deploy/publish.sh` tạo `artifacts/backoffice`, `artifacts/frontstore`, `artifacts/storeapi`, `artifacts/migrations` cho `linux-x64`. Chép các thư mục này vào `/opt/vibecommerce/`.
 5. **Áp migration** (mỗi lần cập nhật phiên bản, trước khi khởi động lại):
    ```bash
    cd /opt/vibecommerce/migrations
    sudo -u vibecommerce bash -c 'set -a; . /etc/vibecommerce/vibecommerce.env; set +a; dotnet VibeCommerce.Migrations.dll'
    ```
    Bước này cũng nạp chuỗi giao diện đi kèm mã nguồn (chỉ thêm dòng còn thiếu, không ghi đè bản dịch đã sửa trong quản trị). PostgreSQL cần có ICU (collation `vi-VN-x-icu`, có sẵn trong gói PostgreSQL thông thường) để sắp xếp tiếng Việt.
-6. **Service:** chép `deploy/systemd/*.service` vào `/etc/systemd/system/`, rồi `sudo systemctl enable --now vibecommerce-frontstore vibecommerce-backoffice`.
-7. **Reverse proxy:** chép `deploy/Caddyfile` vào `/etc/caddy/Caddyfile` (sửa tên miền), `sudo systemctl reload caddy`. Caddy tự lấy chứng chỉ HTTPS.
+6. **Service:** chép `deploy/systemd/*.service` vào `/etc/systemd/system/`, rồi `sudo systemctl enable --now vibecommerce-frontstore vibecommerce-backoffice` (thêm `vibecommerce-storeapi` nếu dùng API headless; cửa hàng có thể giới hạn origin bằng `FrontStoreApi__AllowedOrigins__0=…` trong file env).
+7. **Reverse proxy:** chép `deploy/Caddyfile` vào `/etc/caddy/Caddyfile` (sửa tên miền), `sudo systemctl reload caddy`. Caddy tự lấy chứng chỉ HTTPS (API headless ở tên miền riêng, ví dụ `api.example.vn`).
 8. **Backup:** `pg_dump` hằng ngày và thư mục `/var/lib/vibecommerce/user-content`, đẩy ra ngoài VPS. Firewall chỉ mở 80/443 (và SSH).
 
-Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (tiếng Việt) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/en/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở cả hai host, không cần khởi động lại.
+Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (tiếng Việt) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/en/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở mọi host, không cần khởi động lại.
 
-Hai host dùng chung schema, nên luôn deploy **cùng một phiên bản** cho cả hai (migration nên tương thích ngược: thêm cột trước, xoá cột ở bản sau). Tác vụ nền (tự huỷ đơn quá hạn thanh toán) chỉ chạy ở BackOfficeHost.
+Các host dùng chung schema, nên luôn deploy **cùng một phiên bản** cho tất cả (migration nên tương thích ngược: thêm cột trước, xoá cột ở bản sau). Tác vụ nền (tự huỷ đơn quá hạn thanh toán) chỉ chạy ở BackOfficeApi.
 
 ---
 
@@ -184,6 +197,6 @@ Hai host dùng chung schema, nên luôn deploy **cùng một phiên bản** cho 
 | `function unaccent(...) does not exist` | Tài khoản DB không tạo được extension. Chạy một lần bằng superuser: `CREATE EXTENSION unaccent;`. |
 | `Invalid modules.json: ... depends on ...` | Thêm module còn thiếu vào `modules.json` của host (và `ProjectReference` trong csproj). |
 | Trang quản trị báo hết phiên đăng nhập liên tục | Phải chạy qua HTTPS; kiểm tra `DataProtection:KeysPath` ghi được. |
-| Ảnh upload ở trang quản trị không hiện ở cửa hàng | Hai host phải trỏ `Storage:LocalPath` về cùng một thư mục. |
+| Ảnh upload ở trang quản trị không hiện ở cửa hàng | Các host phải trỏ `Storage:LocalPath` về cùng một thư mục. |
 | Đổi cài đặt/theme/bản dịch ở trang quản trị nhưng cửa hàng chưa đổi | Cửa hàng nhận thay đổi qua PostgreSQL `LISTEN/NOTIFY`; xem log `Change notification received`. Kết nối DB của cửa hàng phải mở được. |
-| Hoá đơn PDF lỗi `Unable to load shared library 'libwkhtmltox'` | Repo chỉ kèm thư viện wkhtmltox cho Linux x64, nên trên máy dev Windows/macOS không xuất được PDF. Trên VPS Linux x64 cài các gói ở mục 7.1. |
+| Hoá đơn PDF lỗi `Failed to launch browser` / `Pdf:ChromiumPath does not exist` | Chưa có Chromium hoặc đường dẫn sai: cài `chromium` (mục 7.1) và kiểm tra `Pdf__ChromiumPath`. Nếu lỗi sandbox thì giữ mặc định `Pdf__Sandbox=false`. Chữ tiếng Việt bị ô vuông: cài `fonts-noto-core`. |

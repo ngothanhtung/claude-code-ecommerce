@@ -1,9 +1,8 @@
 ﻿using System.Threading.Tasks;
 
-namespace VibeCommerce.Module.Tax.Services
+namespace VibeCommerce.Module.Tax.Services;
+
+public interface ITaxService
 {
-    public interface ITaxService
-    {
-        Task<decimal> GetTaxPercent(long? taxClassId, string countryId, long stateOrProvinceId, string ZipCode);
-    }
+    Task<decimal> GetTaxPercent(long? taxClassId, string countryId, long stateOrProvinceId, string ZipCode);
 }

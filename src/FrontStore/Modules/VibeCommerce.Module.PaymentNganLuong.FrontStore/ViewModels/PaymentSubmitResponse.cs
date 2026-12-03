@@ -1,4 +1,4 @@
-﻿using VibeCommerce.Module.PaymentNganLuong.ViewModels;
+using VibeCommerce.Module.PaymentNganLuong.ViewModels;
 namespace VibeCommerce.Module.PaymentNganLuong.FrontStore.ViewModels
 {
     public class PaymentSubmitResponse

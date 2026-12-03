@@ -3,81 +3,72 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.Catalog.Services
+namespace VibeCommerce.Module.Catalog.Services;
+
+public class CategoryService(IRepository<Category> categoryRepository, IEntityService entityService) : ICategoryService
 {
-    public class CategoryService : ICategoryService
+    private const string CategoryEntityTypeId = "Category";
+
+    private readonly IRepository<Category> _categoryRepository = categoryRepository;
+    private readonly IEntityService _entityService = entityService;
+
+    public async Task<IList<CategoryListItem>> GetAll()
     {
-        private const string CategoryEntityTypeId = "Category";
-
-        private readonly IRepository<Category> _categoryRepository;
-        private readonly IEntityService _entityService;
-
-        public CategoryService(IRepository<Category> categoryRepository, IEntityService entityService)
+        var categories = await _categoryRepository.Query().Where(x => !x.IsDeleted).ToListAsync();
+        var categoriesList = new List<CategoryListItem>();
+        foreach (var category in categories)
         {
-            _categoryRepository = categoryRepository;
-            _entityService = entityService;
-        }
-
-        public async Task<IList<CategoryListItem>> GetAll()
-        {
-            var categories = await _categoryRepository.Query().Where(x => !x.IsDeleted).ToListAsync();
-            var categoriesList = new List<CategoryListItem>();
-            foreach (var category in categories)
+            var categoryListItem = new CategoryListItem
             {
-                var categoryListItem = new CategoryListItem
-                {
-                    Id = category.Id,
-                    IsPublished = category.IsPublished,
-                    IncludeInMenu = category.IncludeInMenu,
-                    Name = category.Name,
-                    DisplayOrder = category.DisplayOrder,
-                    ParentId = category.ParentId
-                };
+                Id = category.Id,
+                IsPublished = category.IsPublished,
+                IncludeInMenu = category.IncludeInMenu,
+                Name = category.Name,
+                DisplayOrder = category.DisplayOrder,
+                ParentId = category.ParentId
+            };
 
-                var parentCategory = category.Parent;
-                while (parentCategory != null)
-                {
-                    categoryListItem.Name = $"{parentCategory.Name} >> {categoryListItem.Name}";
-                    parentCategory = parentCategory.Parent;
-                }
-
-                categoriesList.Add(categoryListItem);
+            var parentCategory = category.Parent;
+            while (parentCategory != null)
+            {
+                categoryListItem.Name = $"{parentCategory.Name} >> {categoryListItem.Name}";
+                parentCategory = parentCategory.Parent;
             }
 
-            return categoriesList.OrderBy(x => x.Name).ToList();
+            categoriesList.Add(categoryListItem);
         }
 
-        public async Task Create(Category category)
-        {
-            using (var transaction = _categoryRepository.BeginTransaction())
-            {
-                category.Slug = _entityService.ToSafeSlug(category.Slug, category.Id, CategoryEntityTypeId);
-                _categoryRepository.Add(category);
-                await _categoryRepository.SaveChangesAsync();
+        return [.. categoriesList.OrderBy(x => x.Name)];
+    }
 
-                _entityService.Add(category.Name, category.Slug, category.Id, CategoryEntityTypeId);
-                await _categoryRepository.SaveChangesAsync();
+    public async Task Create(Category category)
+    {
+        using var transaction = _categoryRepository.BeginTransaction();
+        category.Slug = _entityService.ToSafeSlug(category.Slug, category.Id, CategoryEntityTypeId);
+        _categoryRepository.Add(category);
+        await _categoryRepository.SaveChangesAsync();
 
-                transaction.Commit();
-            }
-        }
+        _entityService.Add(category.Name, category.Slug, category.Id, CategoryEntityTypeId);
+        await _categoryRepository.SaveChangesAsync();
 
-        public async Task Update(Category category)
-        {
-            category.Slug = _entityService.ToSafeSlug(category.Slug, category.Id, CategoryEntityTypeId);
-            _entityService.Update(category.Name, category.Slug, category.Id, CategoryEntityTypeId);
-            await _categoryRepository.SaveChangesAsync();
-        }
+        transaction.Commit();
+    }
 
-        public async Task Delete(Category category)
-        {
-            await _entityService.Remove(category.Id, CategoryEntityTypeId);
-            category.IsDeleted = true;
-            _categoryRepository.SaveChanges();
-        }
+    public async Task Update(Category category)
+    {
+        category.Slug = _entityService.ToSafeSlug(category.Slug, category.Id, CategoryEntityTypeId);
+        _entityService.Update(category.Name, category.Slug, category.Id, CategoryEntityTypeId);
+        await _categoryRepository.SaveChangesAsync();
+    }
+
+    public async Task Delete(Category category)
+    {
+        await _entityService.Remove(category.Id, CategoryEntityTypeId);
+        category.IsDeleted = true;
+        await _categoryRepository.SaveChangesAsync();
     }
 }

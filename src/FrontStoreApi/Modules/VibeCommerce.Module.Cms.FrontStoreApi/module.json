@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Cms.FrontStoreApi",
+  "name": "Cms FrontStoreApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreApi",
+  "dependsOn": [
+    "VibeCommerce.Module.Cms",
+    "VibeCommerce.Module.Core.FrontStoreApi"
+  ]
+}

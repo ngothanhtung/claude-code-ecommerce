@@ -1,6 +1,6 @@
 # Green Store back office (React + shadcn/ui)
 
-The admin app served by `VibeCommerce.BackOfficeHost` at its root (`https://localhost:7200` in dev,
+The admin app served by `VibeCommerce.BackOfficeApi` at its root (`https://localhost:7200` in dev,
 `https://admin.<domain>` in production), on the same origin as the back office APIs. It replaced the
 AngularJS admin, which was removed. The only upstream feature not ported is "online themes" (the
 upstream theme marketplace is offline).
@@ -21,7 +21,7 @@ Stack and conventions:
 
 ```bash
 npm install
-npm run build      # type-checks, then writes ../VibeCommerce.BackOfficeHost/wwwroot
+npm run build      # type-checks, then writes ../VibeCommerce.BackOfficeApi/wwwroot
 ```
 
 The build output is committed, so the host works without Node. Rebuild after changing anything under
@@ -29,7 +29,7 @@ The build output is committed, so the host works without Node. Rebuild after cha
 
 ## Develop
 
-Run the host (`dotnet run --project src/BackOffice/VibeCommerce.BackOfficeHost`, https://localhost:7200), then:
+Run the host (`dotnet run --project src/BackOffice/VibeCommerce.BackOfficeApi`, https://localhost:7200), then:
 
 ```bash
 npm run dev        # http://localhost:5173, proxies /api and /user-content to VIBE_BACKEND (default https://localhost:7200)

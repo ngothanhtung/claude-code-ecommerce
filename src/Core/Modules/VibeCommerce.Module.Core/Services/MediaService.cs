@@ -5,72 +5,66 @@ using System.Threading.Tasks;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Core.Services
+namespace VibeCommerce.Module.Core.Services;
+
+public class MediaService(IRepository<Media> mediaRepository, IStorageService storageService) : IMediaService
 {
-    public class MediaService : IMediaService
+    private readonly IRepository<Media> _mediaRepository = mediaRepository;
+    private readonly IStorageService _storageService = storageService;
+
+    public string GetMediaUrl(Media media)
     {
-        private readonly IRepository<Media> _mediaRepository;
-        private readonly IStorageService _storageService;
-
-        public MediaService(IRepository<Media> mediaRepository, IStorageService storageService)
+        if(media == null)
         {
-            _mediaRepository = mediaRepository;
-            _storageService = storageService;
+            return GetMediaUrl("no-image.png");
         }
 
-        public string GetMediaUrl(Media media)
-        {
-            if(media == null)
-            {
-                return GetMediaUrl("no-image.png");
-            }
+        return GetMediaUrl(media.FileName);
+    }
 
-            return GetMediaUrl(media.FileName);
+    public string GetMediaUrl(string fileName)
+    {
+        return _storageService.GetMediaUrl(fileName);
+    }
+
+    public string GetThumbnailUrl(Media media)
+    {
+        return GetMediaUrl(media);
+    }
+
+    // Media is served from the store's own origin, so formats a browser would execute
+    // (html, svg, xml, js…) are refused. Images, video and common documents are allowed.
+    private static readonly HashSet<string> AllowedExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico",
+        ".mp4", ".webm", ".mov",
+        ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv", ".zip"
+    ];
+
+    public static bool IsAllowedFileName(string fileName)
+    {
+        return !string.IsNullOrWhiteSpace(fileName) && AllowedExtensions.Contains(Path.GetExtension(fileName));
+    }
+
+    public Task SaveMediaAsync(Stream mediaBinaryStream, string fileName, string mimeType = null)
+    {
+        if (!IsAllowedFileName(fileName))
+        {
+            throw new InvalidOperationException($"File type {Path.GetExtension(fileName)} is not allowed.");
         }
 
-        public string GetMediaUrl(string fileName)
-        {
-            return _storageService.GetMediaUrl(fileName);
-        }
+        return _storageService.SaveMediaAsync(mediaBinaryStream, fileName, mimeType);
+    }
 
-        public string GetThumbnailUrl(Media media)
-        {
-            return GetMediaUrl(media);
-        }
+    public Task DeleteMediaAsync(Media media)
+    {
+        _mediaRepository.Remove(media);
+        return DeleteMediaAsync(media.FileName);
+    }
 
-        // Media is served from the store's own origin, so formats a browser would execute
-        // (html, svg, xml, js…) are refused. Images, video and common documents are allowed.
-        private static readonly HashSet<string> AllowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico",
-            ".mp4", ".webm", ".mov",
-            ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv", ".zip"
-        };
-
-        public static bool IsAllowedFileName(string fileName)
-        {
-            return !string.IsNullOrWhiteSpace(fileName) && AllowedExtensions.Contains(Path.GetExtension(fileName));
-        }
-
-        public Task SaveMediaAsync(Stream mediaBinaryStream, string fileName, string mimeType = null)
-        {
-            if (!IsAllowedFileName(fileName))
-            {
-                throw new InvalidOperationException($"File type {Path.GetExtension(fileName)} is not allowed.");
-            }
-
-            return _storageService.SaveMediaAsync(mediaBinaryStream, fileName, mimeType);
-        }
-
-        public Task DeleteMediaAsync(Media media)
-        {
-            _mediaRepository.Remove(media);
-            return DeleteMediaAsync(media.FileName);
-        }
-
-        public Task DeleteMediaAsync(string fileName)
-        {
-            return _storageService.DeleteMediaAsync(fileName);
-        }
+    public Task DeleteMediaAsync(string fileName)
+    {
+        return _storageService.DeleteMediaAsync(fileName);
     }
 }

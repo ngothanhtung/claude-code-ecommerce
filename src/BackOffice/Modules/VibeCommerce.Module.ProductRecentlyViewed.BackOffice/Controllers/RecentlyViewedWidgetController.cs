@@ -1,8 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
@@ -36,7 +36,7 @@ namespace VibeCommerce.Module.ProductRecentlyViewed.BackOffice.Controllers
                 PublishStart = widgetInstance.PublishStart,
                 PublishEnd = widgetInstance.PublishEnd,
                 DisplayOrder = widgetInstance.DisplayOrder,
-                ItemCount = JsonConvert.DeserializeObject<int>(widgetInstance.Data)
+                ItemCount = VibeJson.Deserialize<int>(widgetInstance.Data)
             };
 
             return Json(model);

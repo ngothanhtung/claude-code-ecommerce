@@ -2,50 +2,43 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.ProductRecentlyViewed.Models;
 
-namespace VibeCommerce.Module.ProductRecentlyViewed.Events
+namespace VibeCommerce.Module.ProductRecentlyViewed.Events;
+
+public class EntityViewedHandler(IRepository<RecentlyViewedProduct> recentlyViewedProductRepository, IWorkContext workcontext) : IDomainEventHandler<EntityViewed>
 {
-    public class EntityViewedHandler : INotificationHandler<EntityViewed>
+    private const string ProductEntityTypeId = "Product";
+    private readonly IRepository<RecentlyViewedProduct> _recentlyViewedProductRepository = recentlyViewedProductRepository;
+    private readonly IWorkContext _workContext = workcontext;
+
+    public async Task Handle(EntityViewed notification, CancellationToken cancellationToken)
     {
-        private const string ProductEntityTypeId = "Product";
-        private readonly IRepository<RecentlyViewedProduct> _recentlyViewedProductRepository;
-        private readonly IWorkContext _workContext;
-
-        public EntityViewedHandler(IRepository<RecentlyViewedProduct> recentlyViewedProductRepository, IWorkContext workcontext)
+        if (notification.EntityTypeId == ProductEntityTypeId)
         {
-            _recentlyViewedProductRepository = recentlyViewedProductRepository;
-            _workContext = workcontext;
-        }
+            var user = await _workContext.GetCurrentUser();
+            var recentlyViewedProduct = _recentlyViewedProductRepository.Query().FirstOrDefault(x =>
+                x.ProductId == notification.EntityId
+                && x.UserId == user.Id);
 
-        public async Task Handle(EntityViewed notification, CancellationToken cancellationToken)
-        {
-            if (notification.EntityTypeId == ProductEntityTypeId)
+            if(recentlyViewedProduct == null)
             {
-                var user = await _workContext.GetCurrentUser();
-                var recentlyViewedProduct = _recentlyViewedProductRepository.Query().FirstOrDefault(x =>
-                    x.ProductId == notification.EntityId
-                    && x.UserId == user.Id);
-
-                if(recentlyViewedProduct == null)
+                recentlyViewedProduct = new RecentlyViewedProduct
                 {
-                    recentlyViewedProduct = new RecentlyViewedProduct
-                    {
-                        UserId = user.Id,
-                        ProductId = notification.EntityId,
-                        LatestViewedOn = DateTimeOffset.UtcNow
-                    };
+                    UserId = user.Id,
+                    ProductId = notification.EntityId,
+                    LatestViewedOn = DateTimeOffset.UtcNow
+                };
 
-                    _recentlyViewedProductRepository.Add(recentlyViewedProduct);
-                }
-
-                recentlyViewedProduct.LatestViewedOn = DateTimeOffset.UtcNow;
-                _recentlyViewedProductRepository.SaveChanges();
+                _recentlyViewedProductRepository.Add(recentlyViewedProduct);
             }
+
+            recentlyViewedProduct.LatestViewedOn = DateTimeOffset.UtcNow;
+            _recentlyViewedProductRepository.SaveChanges();
         }
     }
 }

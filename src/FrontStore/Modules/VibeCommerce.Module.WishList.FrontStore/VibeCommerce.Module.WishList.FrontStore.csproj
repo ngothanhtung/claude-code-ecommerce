@@ -1,9 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.WishList\VibeCommerce.Module.WishList.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Catalog.FrontStore\VibeCommerce.Module.Catalog.FrontStore.csproj" />
-    <ProjectReference Include="..\VibeCommerce.Module.Core.FrontStore\VibeCommerce.Module.Core.FrontStore.csproj" />
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Catalog\VibeCommerce.Module.Catalog.csproj" />
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
   </ItemGroup>
 
 </Project>

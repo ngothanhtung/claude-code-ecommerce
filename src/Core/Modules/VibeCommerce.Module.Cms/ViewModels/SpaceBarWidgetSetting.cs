@@ -1,21 +1,20 @@
-﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Http;
 
-namespace VibeCommerce.Module.Cms.ViewModels
+namespace VibeCommerce.Module.Cms.ViewModels;
+
+public class SpaceBarWidgetSetting
 {
-    public class SpaceBarWidgetSetting
-    {
-        public string IconHtml { get; set; }
+    public string IconHtml { get; set; }
 
-        public string Title { get; set; }
+    public string Title { get; set; }
 
-        public string Description { get; set; }
+    public string Description { get; set; }
 
-        public string Image { get; set; }
+    public string Image { get; set; }
 
-        public string ImageUrl { get; set; }
+    public string ImageUrl { get; set; }
 
-        [JsonIgnore]
-        public IFormFile UploadImage { get; set; }
-    }
+    [JsonIgnore]
+    public IFormFile UploadImage { get; set; }
 }

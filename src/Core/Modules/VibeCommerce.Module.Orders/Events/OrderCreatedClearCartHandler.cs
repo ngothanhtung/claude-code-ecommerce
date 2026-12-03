@@ -1,33 +1,27 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.ShoppingCart.Models;
 
-namespace VibeCommerce.Module.Orders.Events
+namespace VibeCommerce.Module.Orders.Events;
+
+public class OrderCreatedClearCartHandler(IRepository<CartItem> cartItemRepository) : IDomainEventHandler<OrderCreated>
 {
-    public class OrderCreatedClearCartHandler : INotificationHandler<OrderCreated>
+    private readonly IRepository<CartItem> _cartItemRepository = cartItemRepository;
+
+    public async Task Handle(OrderCreated notification, CancellationToken cancellationToken)
     {
-        private readonly IRepository<CartItem> _cartItemRepository;
-
-        public OrderCreatedClearCartHandler(IRepository<CartItem> cartItemRepository)
+        foreach (var orderItem in notification.Order.OrderItems)
         {
-            _cartItemRepository = cartItemRepository;
-        }
-
-        public async Task Handle(OrderCreated notification, CancellationToken cancellationToken)
-        {
-            foreach (var orderItem in notification.Order.OrderItems)
+            var cartItem = await _cartItemRepository.Query().FirstOrDefaultAsync(x => x.ProductId == orderItem.ProductId && x.CustomerId == notification.Order.CustomerId);
+            if (cartItem != null)
             {
-                var cartItem = await _cartItemRepository.Query().FirstOrDefaultAsync(x => x.ProductId == orderItem.ProductId && x.CustomerId == notification.Order.CustomerId);
-                if (cartItem != null)
-                {
-                    _cartItemRepository.Remove(cartItem);
-                }
+                _cartItemRepository.Remove(cartItem);
             }
-
-            await _cartItemRepository.SaveChangesAsync();
         }
+
+        await _cartItemRepository.SaveChangesAsync();
     }
 }

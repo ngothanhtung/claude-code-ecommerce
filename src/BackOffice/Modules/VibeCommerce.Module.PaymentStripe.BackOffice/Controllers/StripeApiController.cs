@@ -1,8 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Payments.Models;
 using VibeCommerce.Module.PaymentStripe.ViewModels;
@@ -26,7 +26,7 @@ namespace VibeCommerce.Module.PaymentStripe.BackOffice.Controllers
         public async Task<IActionResult> Config()
         {
             var stripeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.StripeProviderId);
-            var model = JsonConvert.DeserializeObject<StripeConfigForm>(stripeProvider.AdditionalSettings);
+            var model = VibeJson.Deserialize<StripeConfigForm>(stripeProvider.AdditionalSettings);
             return Ok(model);
         }
 
@@ -36,7 +36,7 @@ namespace VibeCommerce.Module.PaymentStripe.BackOffice.Controllers
             if (ModelState.IsValid)
             {
                 var stripeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.StripeProviderId);
-                stripeProvider.AdditionalSettings = JsonConvert.SerializeObject(model);
+                stripeProvider.AdditionalSettings = VibeJson.Serialize(model);
                 await _paymentProviderRepository.SaveChangesAsync();
                 return Accepted();
             }

@@ -1,3 +1,4 @@
+using VibeCommerce.Infrastructure.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +8,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Cms.BackOffice.ViewModels;
 using VibeCommerce.Module.Cms.ViewModels;
@@ -43,7 +43,7 @@ namespace VibeCommerce.Module.Cms.BackOffice.Controllers
                 PublishStart = widgetInstance.PublishStart,
                 PublishEnd = widgetInstance.PublishEnd,
                 DisplayOrder = widgetInstance.DisplayOrder,
-                Items = JsonConvert.DeserializeObject<IList<SpaceBarWidgetSetting>>(widgetInstance.Data)
+                Items = VibeJson.Deserialize<IList<SpaceBarWidgetSetting>>(widgetInstance.Data)
             };
 
             foreach (var item in model.Items)
@@ -81,7 +81,7 @@ namespace VibeCommerce.Module.Cms.BackOffice.Controllers
                     PublishStart = model.PublishStart,
                     PublishEnd = model.PublishEnd,
                     DisplayOrder = model.DisplayOrder,
-                    Data = JsonConvert.SerializeObject(model.Items)
+                    Data = VibeJson.Serialize(model.Items)
                 };
 
                 _widgetInstanceRepository.Add(widgetInstance);
@@ -117,7 +117,7 @@ namespace VibeCommerce.Module.Cms.BackOffice.Controllers
                 widgetInstance.PublishEnd = model.PublishEnd;
                 widgetInstance.WidgetZoneId = model.WidgetZoneId;
                 widgetInstance.DisplayOrder = model.DisplayOrder;
-                widgetInstance.Data = JsonConvert.SerializeObject(model.Items);
+                widgetInstance.Data = VibeJson.Serialize(model.Items);
                 _widgetInstanceRepository.SaveChanges();
                 return Accepted();
             }

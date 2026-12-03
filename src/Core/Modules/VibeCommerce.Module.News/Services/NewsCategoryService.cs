@@ -4,54 +4,45 @@ using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.News.Models;
 
-namespace VibeCommerce.Module.News.Services
+namespace VibeCommerce.Module.News.Services;
+
+public class NewsCategoryService(IRepository<NewsCategory> categoryRepository, IEntityService entityService) : INewsCategoryService
 {
-    public class NewsCategoryService : INewsCategoryService
+    private const string NewsCategoryEntityTypeId = "NewsCategory";
+
+    private readonly IRepository<NewsCategory> _categoryRepository = categoryRepository;
+    private readonly IEntityService _entityService = entityService;
+
+    public async Task Create(NewsCategory category)
     {
-        private const string NewsCategoryEntityTypeId = "NewsCategory";
+        using var transaction = _categoryRepository.BeginTransaction();
+        category.Slug = _entityService.ToSafeSlug(category.Slug, category.Id, NewsCategoryEntityTypeId);
+        _categoryRepository.Add(category);
+        await _categoryRepository.SaveChangesAsync();
 
-        private readonly IRepository<NewsCategory> _categoryRepository;
-        private readonly IEntityService _entityService;
+        _entityService.Add(category.Name, category.Slug, category.Id, NewsCategoryEntityTypeId);
+        await _categoryRepository.SaveChangesAsync();
 
-        public NewsCategoryService(IRepository<NewsCategory> categoryRepository, IEntityService entityService)
-        {
-            _categoryRepository = categoryRepository;
-            _entityService = entityService;
-        }
+        transaction.Commit();
+    }
 
-        public async Task Create(NewsCategory category)
-        {
-            using (var transaction = _categoryRepository.BeginTransaction())
-            {
-                category.Slug = _entityService.ToSafeSlug(category.Slug, category.Id, NewsCategoryEntityTypeId);
-                _categoryRepository.Add(category);
-                await _categoryRepository.SaveChangesAsync();
+    public async Task Update(NewsCategory category)
+    {
+        category.Slug = _entityService.ToSafeSlug(category.Slug, category.Id, NewsCategoryEntityTypeId);
+        _entityService.Update(category.Name, category.Slug, category.Id, NewsCategoryEntityTypeId);
+        await _categoryRepository.SaveChangesAsync();
+    }
 
-                _entityService.Add(category.Name, category.Slug, category.Id, NewsCategoryEntityTypeId);
-                await _categoryRepository.SaveChangesAsync();
+    public async Task Delete(long id)
+    {
+        var category = _categoryRepository.Query().First(x => x.Id == id);
+        await Delete(category);
+    }
 
-                transaction.Commit();
-            }
-        }
-
-        public async Task Update(NewsCategory category)
-        {
-            category.Slug = _entityService.ToSafeSlug(category.Slug, category.Id, NewsCategoryEntityTypeId);
-            _entityService.Update(category.Name, category.Slug, category.Id, NewsCategoryEntityTypeId);
-            await _categoryRepository.SaveChangesAsync();
-        }
-
-        public async Task Delete(long id)
-        {
-            var category = _categoryRepository.Query().First(x => x.Id == id);
-            await Delete(category);
-        }
-
-        public async Task Delete(NewsCategory category)
-        {
-            category.IsDeleted = true;
-            await _entityService.Remove(category.Id, NewsCategoryEntityTypeId);
-            _categoryRepository.SaveChanges();
-        }
+    public async Task Delete(NewsCategory category)
+    {
+        category.IsDeleted = true;
+        await _entityService.Remove(category.Id, NewsCategoryEntityTypeId);
+        await _categoryRepository.SaveChangesAsync();
     }
 }

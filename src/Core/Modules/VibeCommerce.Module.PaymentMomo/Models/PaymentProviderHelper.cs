@@ -2,10 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace VibeCommerce.Module.PaymentMomo.Models
+namespace VibeCommerce.Module.PaymentMomo.Models;
+
+public static class PaymentProviderHelper
 {
-    public static class PaymentProviderHelper
-    {
-        public static readonly string MomoPaymentProviderId = "MomoPayment";
-    }
+    public static readonly string MomoPaymentProviderId = "MomoPayment";
 }

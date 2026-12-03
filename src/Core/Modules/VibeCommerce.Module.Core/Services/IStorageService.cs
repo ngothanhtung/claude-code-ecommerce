@@ -1,14 +1,13 @@
 ﻿using System.IO;
 using System.Threading.Tasks;
 
-namespace VibeCommerce.Module.Core.Services
+namespace VibeCommerce.Module.Core.Services;
+
+public interface IStorageService
 {
-    public interface IStorageService
-    {
-        string GetMediaUrl(string fileName);
+    string GetMediaUrl(string fileName);
 
-        Task SaveMediaAsync(Stream mediaBinaryStream, string fileName, string mimeType = null);
+    Task SaveMediaAsync(Stream mediaBinaryStream, string fileName, string mimeType = null);
 
-        Task DeleteMediaAsync(string fileName);
-    }
+    Task DeleteMediaAsync(string fileName);
 }

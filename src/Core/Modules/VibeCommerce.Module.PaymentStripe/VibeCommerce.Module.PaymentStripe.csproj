@@ -5,7 +5,6 @@
     <ProjectReference Include="..\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
     <ProjectReference Include="..\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
     <ProjectReference Include="..\VibeCommerce.Module.Payments\VibeCommerce.Module.Payments.csproj" />
-    <PackageReference Include="Stripe.net" Version="22.8.0" />
   </ItemGroup>
 
 </Project>

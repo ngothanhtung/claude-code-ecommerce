@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using VibeCommerce.Infrastructure.Events;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,19 +8,18 @@ using VibeCommerce.Module.Cms.Events;
 using VibeCommerce.Module.Cms.Services;
 using VibeCommerce.Module.Core.Events;
 
-namespace VibeCommerce.Module.Cms
+namespace VibeCommerce.Module.Cms;
+
+public class ModuleInitializer : IModuleInitializer
 {
-    public class ModuleInitializer : IModuleInitializer
+    public void ConfigureServices(IServiceCollection services)
     {
-        public void ConfigureServices(IServiceCollection services)
-        {
-            services.AddTransient<INotificationHandler<EntityDeleting>, EntityDeletingHandler>();
-            services.AddTransient<IPageService, PageService>();
-        }
+        services.AddTransient<IDomainEventHandler<EntityDeleting>, EntityDeletingHandler>();
+        services.AddTransient<IPageService, PageService>();
+    }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
 
-        }
     }
 }

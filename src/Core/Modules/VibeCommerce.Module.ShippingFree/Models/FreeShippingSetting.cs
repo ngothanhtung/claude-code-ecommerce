@@ -1,7 +1,6 @@
-﻿namespace VibeCommerce.Module.ShippingFree.Models
+﻿namespace VibeCommerce.Module.ShippingFree.Models;
+
+public class FreeShippingSetting
 {
-    public class FreeShippingSetting
-    {
-        public decimal MinimumOrderAmount { get; set; }
-    }
+    public decimal MinimumOrderAmount { get; set; }
 }

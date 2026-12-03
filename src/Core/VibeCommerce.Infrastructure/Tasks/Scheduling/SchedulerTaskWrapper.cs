@@ -3,27 +3,26 @@
 using System;
 using NCrontab;
 
-namespace VibeCommerce.Infrastructure.Tasks.Scheduling
+namespace VibeCommerce.Infrastructure.Tasks.Scheduling;
+
+public class SchedulerTaskWrapper
 {
-    public class SchedulerTaskWrapper
+    public CrontabSchedule Schedule { get; set; }
+
+    public IScheduledTask Task { get; set; }
+
+    public DateTime LastRunTime { get; set; }
+
+    public DateTime NextRunTime { get; set; }
+
+    public void Increment()
     {
-        public CrontabSchedule Schedule { get; set; }
+        LastRunTime = NextRunTime;
+        NextRunTime = Schedule.GetNextOccurrence(NextRunTime);
+    }
 
-        public IScheduledTask Task { get; set; }
-
-        public DateTime LastRunTime { get; set; }
-
-        public DateTime NextRunTime { get; set; }
-
-        public void Increment()
-        {
-            LastRunTime = NextRunTime;
-            NextRunTime = Schedule.GetNextOccurrence(NextRunTime);
-        }
-
-        public bool ShouldRun(DateTime currentTime)
-        {
-            return NextRunTime < currentTime && LastRunTime != NextRunTime;
-        }
+    public bool ShouldRun(DateTime currentTime)
+    {
+        return NextRunTime < currentTime && LastRunTime != NextRunTime;
     }
 }

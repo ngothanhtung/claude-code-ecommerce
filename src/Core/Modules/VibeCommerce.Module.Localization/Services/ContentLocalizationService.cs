@@ -11,148 +11,140 @@ using VibeCommerce.Infrastructure.Localization;
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.Localization.Services
+namespace VibeCommerce.Module.Localization.Services;
+
+public class ContentLocalizationService(IRepository<LocalizedContentProperty> entityRepository, IMemoryCache memoryCache, IConfiguration config) : IContentLocalizationService
 {
-    public class ContentLocalizationService : IContentLocalizationService
+    private readonly IRepository<LocalizedContentProperty> _entityRepository = entityRepository;
+    private readonly bool _isLocalizedConentEnable = config.GetValue<bool>("Localization.LocalizedConentEnable");
+    private IMemoryCache _memoryCache = memoryCache;
+
+    public string GetLocalizedProperty<TEntity>(TEntity entity, string propertyName, string propertyValue) where TEntity : EntityBase
     {
-        private readonly IRepository<LocalizedContentProperty> _entityRepository;
-        private readonly bool _isLocalizedConentEnable;
-        private IMemoryCache _memoryCache;
+        var culture = CultureInfo.CurrentCulture.Name;
+        return GetLocalizedProperty(entity, propertyName, propertyValue, culture);
+    }
 
-        public ContentLocalizationService(IRepository<LocalizedContentProperty> entityRepository, IMemoryCache memoryCache, IConfiguration config)
+    public string GetLocalizedProperty<TEntity>(TEntity entity, string propertyName, string propertyValue, string cultureId) where TEntity : EntityBase
+    {
+        if (entity == null)
         {
-            _entityRepository = entityRepository;
-            _memoryCache = memoryCache;
-            _isLocalizedConentEnable = config.GetValue<bool>("Localization.LocalizedConentEnable");
+            throw new ArgumentNullException(nameof(entity));
         }
 
-        public string GetLocalizedProperty<TEntity>(TEntity entity, string propertyName, string propertyValue) where TEntity : EntityBase
+        return GetLocalizedProperty(entity.GetType().Name, entity.Id, propertyName, propertyValue, cultureId);
+    }
+
+    public string GetLocalizedProperty(string entityType, long entityId, string propertyName, string propertyValue)
+    {
+        var culture = CultureInfo.CurrentCulture.Name;
+        return GetLocalizedProperty(entityType, entityId, propertyName, propertyValue, culture);
+    }
+
+    public string GetLocalizedProperty(string entityType, long entityId, string propertyName, string propertyValue, string cultureId)
+    {
+        // Entity content is written in the store's default language: nothing to look up for it.
+        if (!_isLocalizedConentEnable || IsDefaultCulture(cultureId))
         {
-            var culture = CultureInfo.CurrentCulture.Name;
-            return GetLocalizedProperty(entity, propertyName, propertyValue, culture);
+            return propertyValue;
         }
 
-        public string GetLocalizedProperty<TEntity>(TEntity entity, string propertyName, string propertyValue, string cultureId) where TEntity : EntityBase
-        {
-            if (entity == null)
-            {
-                throw new ArgumentNullException(nameof(entity));
-            }
+        var localizedProperties = new List<LocalizedContentProperty>();
+        var cacheKey = $"{entityType}-{entityId}-{cultureId}";
 
-            return GetLocalizedProperty(entity.GetType().Name, entity.Id, propertyName, propertyValue, cultureId);
+        if (!_memoryCache.TryGetValue(cacheKey, out localizedProperties))
+        {
+            localizedProperties = GetLocalizedPropertiesFromDb(entityType, entityId, cultureId);
+
+            var cacheEntryOptions = new MemoryCacheEntryOptions()
+                .SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
+
+            _memoryCache.Set(cacheKey, localizedProperties, cacheEntryOptions);
         }
 
-        public string GetLocalizedProperty(string entityType, long entityId, string propertyName, string propertyValue)
+        var localizedProperty = localizedProperties.FirstOrDefault(x => x.ProperyName == propertyName);
+        if (localizedProperty != null)
         {
-            var culture = CultureInfo.CurrentCulture.Name;
-            return GetLocalizedProperty(entityType, entityId, propertyName, propertyValue, culture);
+            return localizedProperty.Value;
         }
 
-        public string GetLocalizedProperty(string entityType, long entityId, string propertyName, string propertyValue, string cultureId)
+        return propertyValue;
+    }
+
+    public Func<long, string, string, string> GetLocalizationFunction<TEntity>()
+    {
+        return GetLocalizationFunction(typeof(TEntity).Name);
+    }
+
+    public Func<long, string, string, string> GetLocalizationFunction(string entityType)
+    {
+        var localizedContentProperties = GetLocalizationFromDb(entityType);
+
+        Func<long, string, string, string> resultFunction = (long entityId, string propertyName, string propertyValue) =>
         {
-            // Entity content is written in the store's default language: nothing to look up for it.
-            if (!_isLocalizedConentEnable || IsDefaultCulture(cultureId))
+            if (!localizedContentProperties.Any())
             {
                 return propertyValue;
             }
 
-            var localizedProperties = new List<LocalizedContentProperty>();
-            var cacheKey = $"{entityType}-{entityId}-{cultureId}";
+            var result = localizedContentProperties.Where(lcp => lcp.EntityId == entityId && lcp.ProperyName == propertyName);
 
-            if (!_memoryCache.TryGetValue(cacheKey, out localizedProperties))
-            {
-                localizedProperties = GetLocalizedPropertiesFromDb(entityType, entityId, cultureId);
+            return result.FirstOrDefault()?.Value ?? propertyValue;
+        };
 
-                var cacheEntryOptions = new MemoryCacheEntryOptions()
-                    .SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
-
-                _memoryCache.Set(cacheKey, localizedProperties, cacheEntryOptions);
-            }
-
-            var localizedProperty = localizedProperties.FirstOrDefault(x => x.ProperyName == propertyName);
-            if (localizedProperty != null)
-            {
-                return localizedProperty.Value;
-            }
-
-            return propertyValue;
-        }
-
-        public Func<long, string, string, string> GetLocalizationFunction<TEntity>()
-        {
-            return GetLocalizationFunction(typeof(TEntity).Name);
-        }
-
-        public Func<long, string, string, string> GetLocalizationFunction(string entityType)
-        {
-            var localizedContentProperties = GetLocalizationFromDb(entityType);
-
-            Func<long, string, string, string> resultFunction = (long entityId, string propertyName, string propertyValue) =>
-            {
-                if (!localizedContentProperties.Any())
-                {
-                    return propertyValue;
-                }
-
-                var result = localizedContentProperties.Where(lcp => lcp.EntityId == entityId && lcp.ProperyName == propertyName);
-
-                return result.FirstOrDefault()?.Value ?? propertyValue;
-            };
-
-            return resultFunction;
-        }
-
-        private List<LocalizedContentProperty> GetLocalizationFromDb(string entityType)
-        {
-            return GetLocalizationFromDb(entityType, CultureInfo.CurrentCulture.Name);
-        }
-
-        private List<LocalizedContentProperty> GetLocalizationFromDb(string entityType, string cultureId)
-        {
-            if (!_isLocalizedConentEnable || IsDefaultCulture(cultureId))
-            {
-                return new List<LocalizedContentProperty>();
-            }
-
-            var localizedProperties = GetLocalizedPropertiesFromDb(entityType, null, cultureId);
-
-            return localizedProperties;
-        }
-
-        private static bool IsDefaultCulture(string cultureId) =>
-            string.Equals(cultureId, GlobalConfiguration.DefaultCulture, StringComparison.OrdinalIgnoreCase);
-
-        private List<LocalizedContentProperty> GetLocalizedPropertiesFromDb(string entityType, long? entityId, string cultureId)
-        {
-            Expression<Func<LocalizedContentProperty, bool>> expression = localizedContentProperty => entityId == null
-                ? localizedContentProperty.EntityType == entityType
-                    && localizedContentProperty.CultureId == cultureId
-                : localizedContentProperty.EntityId == entityId
-                    && localizedContentProperty.EntityType == entityType
-                    && localizedContentProperty.CultureId == cultureId;
-
-            var localizedProperties = _entityRepository.Query().Where(expression).ToList();
-            return localizedProperties;
-        }
+        return resultFunction;
     }
 
-    //internal static class SqlExtensions // EF 3.1
-    //{
-    //    public static string ToSql<TEntity>(this IQueryable<TEntity> query) where TEntity : class
-    //    {
-    //        var enumerator = query.Provider.Execute<IEnumerable<TEntity>>(query.Expression).GetEnumerator();
-    //        var relationalCommandCache = enumerator.Private("_relationalCommandCache");
-    //        var selectExpression = relationalCommandCache.Private<SelectExpression>("_selectExpression");
-    //        var factory = relationalCommandCache.Private<IQuerySqlGeneratorFactory>("_querySqlGeneratorFactory");
+    private List<LocalizedContentProperty> GetLocalizationFromDb(string entityType)
+    {
+        return GetLocalizationFromDb(entityType, CultureInfo.CurrentCulture.Name);
+    }
 
-    //        var sqlGenerator = factory.Create();
-    //        var command = sqlGenerator.GetCommand(selectExpression);
+    private List<LocalizedContentProperty> GetLocalizationFromDb(string entityType, string cultureId)
+    {
+        if (!_isLocalizedConentEnable || IsDefaultCulture(cultureId))
+        {
+            return [];
+        }
 
-    //        string sql = command.CommandText;
-    //        return sql;
-    //    }
+        var localizedProperties = GetLocalizedPropertiesFromDb(entityType, null, cultureId);
 
-    //    private static object Private(this object obj, string privateField) => obj?.GetType().GetField(privateField, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(obj);
-    //    private static T Private<T>(this object obj, string privateField) => (T)obj?.GetType().GetField(privateField, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(obj);
-    //}
+        return localizedProperties;
+    }
+
+    private static bool IsDefaultCulture(string cultureId) =>
+        string.Equals(cultureId, GlobalConfiguration.DefaultCulture, StringComparison.OrdinalIgnoreCase);
+
+    private List<LocalizedContentProperty> GetLocalizedPropertiesFromDb(string entityType, long? entityId, string cultureId)
+    {
+        Expression<Func<LocalizedContentProperty, bool>> expression = localizedContentProperty => entityId == null
+            ? localizedContentProperty.EntityType == entityType
+                && localizedContentProperty.CultureId == cultureId
+            : localizedContentProperty.EntityId == entityId
+                && localizedContentProperty.EntityType == entityType
+                && localizedContentProperty.CultureId == cultureId;
+
+        var localizedProperties = _entityRepository.Query().Where(expression).ToList();
+        return localizedProperties;
+    }
 }
+
+//internal static class SqlExtensions // EF 3.1
+//{
+//    public static string ToSql<TEntity>(this IQueryable<TEntity> query) where TEntity : class
+//    {
+//        var enumerator = query.Provider.Execute<IEnumerable<TEntity>>(query.Expression).GetEnumerator();
+//        var relationalCommandCache = enumerator.Private("_relationalCommandCache");
+//        var selectExpression = relationalCommandCache.Private<SelectExpression>("_selectExpression");
+//        var factory = relationalCommandCache.Private<IQuerySqlGeneratorFactory>("_querySqlGeneratorFactory");
+
+//        var sqlGenerator = factory.Create();
+//        var command = sqlGenerator.GetCommand(selectExpression);
+
+//        string sql = command.CommandText;
+//        return sql;
+//    }
+
+//    private static object Private(this object obj, string privateField) => obj?.GetType().GetField(privateField, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(obj);
+//    private static T Private<T>(this object obj, string privateField) => (T)obj?.GetType().GetField(privateField, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(obj);
+//}

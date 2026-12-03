@@ -1,14 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Infrastructure.Models;
 
-namespace VibeCommerce.Module.Contacts.Models
-{
-    public class ContactArea : EntityBase
-    {
-        [Required(ErrorMessage = "The {0} field is required.")]
-        [StringLength(450)]
-        public string Name { get; set; }
+namespace VibeCommerce.Module.Contacts.Models;
 
-        public bool IsDeleted { get; set; }
-    }
+public class ContactArea : EntityBase
+{
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(450)]
+    public string Name { get; set; }
+
+    public bool IsDeleted { get; set; }
 }

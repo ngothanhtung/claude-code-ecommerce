@@ -2,29 +2,28 @@
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Pricing.Models
+namespace VibeCommerce.Module.Pricing.Models;
+
+public class CartRuleUsage : EntityBase
 {
-    public class CartRuleUsage : EntityBase
+    public CartRuleUsage()
     {
-        public CartRuleUsage()
-        {
-            CreatedOn = DateTimeOffset.UtcNow;
-        }
-
-        public long CartRuleId { get; set; }
-
-        public CartRule CartRule { get; set; }
-
-        public long? CouponId { get; set; }
-
-        public Coupon Coupon { get; set; }
-
-        public long UserId { get; set; }
-
-        public User User { get; set; }
-
-        public long OrderId { get; set; }
-
-        public DateTimeOffset CreatedOn { get; set; }
+        CreatedOn = DateTimeOffset.UtcNow;
     }
+
+    public long CartRuleId { get; set; }
+
+    public CartRule CartRule { get; set; }
+
+    public long? CouponId { get; set; }
+
+    public Coupon Coupon { get; set; }
+
+    public long UserId { get; set; }
+
+    public User User { get; set; }
+
+    public long OrderId { get; set; }
+
+    public DateTimeOffset CreatedOn { get; set; }
 }

@@ -51,7 +51,7 @@ export function SectionCards({ cards, periodDays }: { cards: SectionCard[]; peri
           <Card key={card.label} className="@container/card">
             <CardHeader>
               <CardDescription>{card.label}</CardDescription>
-              <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+              <CardTitle className="text-2xl font-medium tabular-nums @[250px]/card:text-3xl">
                 {card.kpi ? card.format(card.kpi.current) : <Skeleton className="h-8 w-28" />}
               </CardTitle>
               {delta !== undefined ? (

@@ -22,7 +22,6 @@
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Comments\VibeCommerce.Module.Comments.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Contacts\VibeCommerce.Module.Contacts.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
-    <ProjectReference Include="..\Modules\VibeCommerce.Module.DinkToPdf\VibeCommerce.Module.DinkToPdf.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.EmailSenderSendgrid\VibeCommerce.Module.EmailSenderSendgrid.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.EmailSenderSmtp\VibeCommerce.Module.EmailSenderSmtp.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Inventory\VibeCommerce.Module.Inventory.csproj" />

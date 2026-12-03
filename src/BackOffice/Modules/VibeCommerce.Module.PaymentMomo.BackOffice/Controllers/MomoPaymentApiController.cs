@@ -1,8 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Payments.Models;
 using VibeCommerce.Module.PaymentMomo.ViewModels;
@@ -26,7 +26,7 @@ namespace VibeCommerce.Module.PaymentMomo.BackOffice.Controllers
         public async Task<IActionResult> Config()
         {
             var momoProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.MomoPaymentProviderId);
-            var model = JsonConvert.DeserializeObject<MomoPaymentConfigForm>(momoProvider.AdditionalSettings);
+            var model = VibeJson.Deserialize<MomoPaymentConfigForm>(momoProvider.AdditionalSettings);
             return Ok(model);
         }
 
@@ -36,7 +36,7 @@ namespace VibeCommerce.Module.PaymentMomo.BackOffice.Controllers
             if (ModelState.IsValid)
             {
                 var momoProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.MomoPaymentProviderId);
-                momoProvider.AdditionalSettings = JsonConvert.SerializeObject(model);
+                momoProvider.AdditionalSettings = VibeJson.Serialize(model);
                 await _paymentProviderRepository.SaveChangesAsync();
                 return Accepted();
             }

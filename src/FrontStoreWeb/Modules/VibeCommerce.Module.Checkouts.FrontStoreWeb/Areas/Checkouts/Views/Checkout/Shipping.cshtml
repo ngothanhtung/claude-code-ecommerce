@@ -1,0 +1,197 @@
+﻿@model VibeCommerce.Module.Checkouts.ViewModels.DeliveryInformationVm
+
+@{
+    ViewBag.Title = "Shipping Information";
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+        <form asp-area="Checkouts" asp-controller="Checkout" asp-action="Shipping" method="POST" id="checkout-delivery-address">
+            <input type="hidden" value="@Model.CheckoutId" name="CheckoutId" id="checkoutId" />
+            <h3>@Localizer["Shipping address"]</h3>
+            @foreach (var address in Model.ExistingShippingAddresses)
+            {
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="ShippingAddressId" value="@address.UserAddressId" checked="@(Model.ShippingAddressId == address.UserAddressId ? "checked" : null)">
+                        <strong>@address.ContactName </strong><br />
+                        @address.AddressLine1 <br />
+                        @address.AddressLine2 <br />
+                        Phone: @address.Phone
+                    </label>
+                </div>
+            }
+            <div class="radio">
+                <label>
+                    <input type="radio" name="ShippingAddressId" checked="@(Model.ShippingAddressId == 0 ? "checked" : null)" value="0" />
+                    @Localizer["Add another address"]
+                </label>
+            </div>
+            <div class="create-shipping-address ui-collapse">
+                <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                    <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Contact name"]</label>
+                    <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                        <input asp-for="NewAddressForm.ContactName" type="text" class="ui-input">
+                    </div>
+                </div>
+                <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                    <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Country"]</label>
+                    <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                        <select asp-for="NewAddressForm.CountryId" asp-items="Model.NewAddressForm.ShipableContries" class="ui-input">
+                            <option value="">@Localizer["Choose one"]</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                    <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["State or Province"]</label>
+                    <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                        <select asp-for="NewAddressForm.StateOrProvinceId" asp-items="Model.NewAddressForm.StateOrProvinces" class="ui-input">
+                            <option value="">@Localizer["Choose one"]</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="form-group-district" class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                    <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["District"]</label>
+                    <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                        <select asp-for="NewAddressForm.DistrictId" asp-items="Model.NewAddressForm.Districts" class="ui-input">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="form-group-city" class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                    <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["City"]</label>
+                    <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                        <input asp-for="NewAddressForm.City" type="text" class="ui-input">
+                    </div>
+                </div>
+
+                <div id="form-group-postalcode" class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                    <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Postal Code"]</label>
+                    <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                        <input asp-for="NewAddressForm.ZipCode" type="text" class="ui-input">
+                    </div>
+                </div>
+
+                <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                    <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Address"]</label>
+                    <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                        <input asp-for="NewAddressForm.AddressLine1" type="text" class="ui-input">
+                    </div>
+                </div>
+                <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                    <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Phone"]</label>
+                    <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                        <input asp-for="NewAddressForm.Phone" type="text" class="ui-input">
+                    </div>
+                </div>
+            </div>
+            <h3>@Localizer["Shipping methods"]</h3>
+            <div id="shippingMethods">
+                <p>Please choose your shipping address</p>
+            </div>
+
+            <div>
+                <h3>@Localizer["Billing Address"]</h3>
+                <label>
+                    <input type="checkbox" name="UseShippingAddressAsBillingAddress" checked="@(Model.UseShippingAddressAsBillingAddress ? "checked" : null)" value="true" />
+                    @Localizer["Use Selected Shipping Address As Billing Address"]
+                </label>
+            </div>
+            <div class="change-billing-address ui-collapse">
+                @foreach (var address in Model.ExistingShippingAddresses)
+                {
+                    <div class="radio">
+                        <label>
+                            <input type="radio" name="BillingAddressId" value="@address.UserAddressId" checked="@(Model.BillingAddressId == address.UserAddressId ? "checked" : null)">
+                            <strong>@address.ContactName </strong><br />
+                            @address.AddressLine1 <br />
+                            @address.AddressLine2 <br />
+                            Phone: @address.Phone
+                        </label>
+                    </div>
+                }
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="BillingAddressId" checked="@(Model.BillingAddressId == 0 ? "checked" : null)" value="0" />
+                        @Localizer["Add another address"]
+                    </label>
+                </div>
+                <div class="create-billing-address ui-collapse">
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Contact name"]</label>
+                        <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                            <input asp-for="NewBillingAddressForm.ContactName" type="text" class="ui-input">
+                        </div>
+                    </div>
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Country"]</label>
+                        <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                            <select asp-for="NewBillingAddressForm.CountryId" asp-items="Model.NewAddressForm.ShipableContries" class="ui-input">
+                                <option value="">@Localizer["Choose one"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["State or Province"]</label>
+                        <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                            <select asp-for="NewBillingAddressForm.StateOrProvinceId" asp-items="Model.NewAddressForm.StateOrProvinces" class="ui-input">
+                                <option value="">@Localizer["Choose one"]</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="form-group-district" class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["District"]</label>
+                        <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                            <select asp-for="NewBillingAddressForm.DistrictId" asp-items="Model.NewAddressForm.Districts" class="ui-input">
+                                <option value=""></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="form-group-city" class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["City"]</label>
+                        <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                            <input asp-for="NewBillingAddressForm.City" type="text" class="ui-input">
+                        </div>
+                    </div>
+
+                    <div id="form-group-postalcode" class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Postal Code"]</label>
+                        <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                            <input asp-for="NewBillingAddressForm.ZipCode" type="text" class="ui-input">
+                        </div>
+                    </div>
+
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Address"]</label>
+                        <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                            <input asp-for="NewBillingAddressForm.AddressLine1" type="text" class="ui-input">
+                        </div>
+                    </div>
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Phone"]</label>
+                        <div class="tw:w-full tw:px-3 tw:sm:w-8/12">
+                            <input asp-for="NewBillingAddressForm.Phone" type="text" class="ui-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tw:mb-4">
+                <div class="tw:text-right">
+                    <button type="submit" class="ui-btn ui-btn-primary btn-order" disabled>@Localizer["Payment"]</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-4/12">
+        @await Component.InvokeAsync("OrderSummary", Model.CheckoutId)
+    </div>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Orders.FrontStoreWeb/checkout.js"></script>
+}

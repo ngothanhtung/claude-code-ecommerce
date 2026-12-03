@@ -1,13 +1,12 @@
 ﻿using System.Collections.Generic;
 
-namespace VibeCommerce.Infrastructure.Web.SmartTable
+namespace VibeCommerce.Infrastructure.Web.SmartTable;
+
+public class SmartTableResult<T>
 {
-    public class SmartTableResult<T>
-    {
-        public IEnumerable<T> Items { get; set; }
+    public IEnumerable<T> Items { get; set; }
 
-        public int TotalRecord { get; set; }
+    public int TotalRecord { get; set; }
 
-        public int NumberOfPages { get; set; }
-    }
+    public int NumberOfPages { get; set; }
 }

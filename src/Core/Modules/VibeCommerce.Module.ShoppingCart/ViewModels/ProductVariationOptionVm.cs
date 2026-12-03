@@ -1,9 +1,8 @@
-﻿namespace VibeCommerce.Module.ShoppingCart.ViewModels
-{
-    public class ProductVariationOptionVm
-    {
-        public string OptionName { get; set; }
+﻿namespace VibeCommerce.Module.ShoppingCart.ViewModels;
 
-        public string Value { get; set; }
-    }
+public class ProductVariationOptionVm
+{
+    public string OptionName { get; set; }
+
+    public string Value { get; set; }
 }

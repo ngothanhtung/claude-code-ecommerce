@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.Catalog.ViewModels
+﻿namespace VibeCommerce.Module.Catalog.ViewModels;
+
+public class ProductLinkVm
 {
-    public class ProductLinkVm
-    {
-        public long Id { get; set; }
+    public long Id { get; set; }
 
-        public string Name { get; set; }
+    public string Name { get; set; }
 
-        public bool IsPublished { get; set; }
-    }
+    public bool IsPublished { get; set; }
 }

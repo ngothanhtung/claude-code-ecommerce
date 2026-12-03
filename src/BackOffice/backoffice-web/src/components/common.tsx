@@ -1,5 +1,5 @@
 import { AlertTriangleIcon, InboxIcon } from "lucide-react"
-import { useId, type CSSProperties, type ReactNode } from "react"
+import { Fragment, useId, type CSSProperties, type ReactNode } from "react"
 import { cn } from "cn"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -12,6 +12,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { t } from "@/lib/i18n"
 
@@ -24,7 +25,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-lg font-medium">{title}</h1>
         {description ? <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -169,11 +170,81 @@ export function Section({
     // rounded-lg = the theme radius (--radius), same as inputs and buttons; stock Card's rounded-xl is 1.4×.
     <Card className={cn("gap-0 rounded-lg pb-0", className)}>
       <CardHeader className="rounded-t-lg border-b">
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="leading-6">{title}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
         {actions ? <CardAction className="flex items-center gap-2">{actions}</CardAction> : null}
       </CardHeader>
       <CardContent className="grid gap-4 py-4">{children}</CardContent>
     </Card>
+  )
+}
+
+/** `selectedLabel`: what the trigger shows when it differs from the list item (e.g. without tree indentation). */
+export type SelectOption = { value: string | number; label: ReactNode; selectedLabel?: ReactNode; disabled?: boolean }
+export type SelectOptionGroup = { label: string; options: SelectOption[] }
+
+/**
+ * shadcn Select (Base UI) for one string value, composed like the shadcn docs example. `""` means nothing
+ * picked: the trigger shows `placeholder`, or `clearLabel` when that is given, which is also a first item
+ * that resets the value ("Không có", "Tất cả"…). Numeric ids are passed in as options and come back as strings.
+ */
+export function SelectInput({
+  id,
+  value,
+  onValueChange,
+  options = [],
+  groups = [],
+  placeholder,
+  clearLabel,
+  size,
+  className,
+  disabled,
+  invalid,
+  "aria-label": ariaLabel,
+}: {
+  id?: string
+  value: string | number | null | undefined
+  onValueChange: (value: string) => void
+  options?: SelectOption[]
+  groups?: SelectOptionGroup[]
+  placeholder?: string
+  clearLabel?: string
+  size?: "sm" | "default"
+  className?: string
+  disabled?: boolean
+  invalid?: boolean
+  "aria-label"?: string
+}) {
+  const flat = [...options, ...groups.flatMap((g) => g.options)]
+  const items = [...(clearLabel ? [{ value: null, label: clearLabel }] : []), ...flat.map((o) => ({ value: String(o.value), label: o.selectedLabel ?? o.label }))]
+  const current = value === null || value === undefined || value === "" ? null : String(value)
+  const item = (o: SelectOption) => (
+    <SelectItem key={String(o.value)} value={String(o.value)} disabled={o.disabled}>
+      {o.label}
+    </SelectItem>
+  )
+  return (
+    <Select id={id} items={items} value={current} disabled={disabled} onValueChange={(next) => onValueChange(next === null ? "" : String(next))}>
+      <SelectTrigger size={size} aria-label={ariaLabel} aria-invalid={invalid || undefined} className={className}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {clearLabel || options.length ? (
+          <SelectGroup>
+            {clearLabel ? <SelectItem value={null}>{clearLabel}</SelectItem> : null}
+            {options.map(item)}
+          </SelectGroup>
+        ) : null}
+        {groups.map((g, index) => (
+          <Fragment key={g.label}>
+            {index > 0 || clearLabel || options.length ? <SelectSeparator /> : null}
+            <SelectGroup>
+              <SelectLabel>{g.label}</SelectLabel>
+              {g.options.map(item)}
+            </SelectGroup>
+          </Fragment>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }

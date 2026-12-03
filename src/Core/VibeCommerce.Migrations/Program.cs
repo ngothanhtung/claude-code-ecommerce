@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Migrations;
 
 // Applies pending migrations to the database in ConnectionStrings:DefaultConnection.
-// Run this before starting a new version of BackOfficeHost/FrontStoreWeb.
+// Run this before starting a new version of BackOfficeApi/FrontStoreWeb.
 // Then loads the UI strings shipped with the code (key catalogue + bundled translations), adding only missing rows.
 using var db = new MigrationVibeDbContextFactory().CreateDbContext(args);
 var pending = db.Database.GetPendingMigrations().ToList();

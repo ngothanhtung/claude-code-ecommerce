@@ -1,11 +1,10 @@
-﻿using MediatR;
+﻿using VibeCommerce.Infrastructure.Events;
 
-namespace VibeCommerce.Module.Core.Events
+namespace VibeCommerce.Module.Core.Events;
+
+public class EntityViewed : IDomainEvent
 {
-    public class EntityViewed : INotification
-    {
-        public long EntityId { get; set; }
+    public long EntityId { get; set; }
 
-        public string EntityTypeId { get; set; }
-    }
+    public string EntityTypeId { get; set; }
 }

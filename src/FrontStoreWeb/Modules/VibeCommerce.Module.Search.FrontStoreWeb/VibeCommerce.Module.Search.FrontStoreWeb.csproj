@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\FrontStore\Modules\VibeCommerce.Module.Catalog.FrontStore\VibeCommerce.Module.Catalog.FrontStore.csproj" />
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Search\VibeCommerce.Module.Search.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Catalog.FrontStoreWeb\VibeCommerce.Module.Catalog.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Core.FrontStoreWeb\VibeCommerce.Module.Core.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Localization.FrontStoreWeb\VibeCommerce.Module.Localization.FrontStoreWeb.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -53,22 +53,39 @@ namespace VibeCommerce.Module.Inventory.BackOffice.Controllers
             }
 
             var query = _stockRepository.Query().Where(x => x.WarehouseId == warehouseId && !x.Product.HasOptions && !x.Product.IsDeleted);
-            if (param.Search.PredicateObject != null)
+            var filter = param.ReadFilter<StockGridFilter>();
+            if (!string.IsNullOrWhiteSpace(filter.ProductName))
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.ProductName != null)
-                {
-                    string productName = search.ProductName;
-                    query = query.WhereContainsText(x => x.Product.Name, productName);
-                }
-
-                if (search.ProductSku != null)
-                {
-                    string productSku = search.productSku;
-                    query = query.WhereContainsText(x => x.Product.Sku, productSku);
-                }
+                query = query.WhereContainsText(x => x.Product.Name, filter.ProductName);
             }
+
+            if (!string.IsNullOrWhiteSpace(filter.ProductSku))
+            {
+                query = query.WhereContainsText(x => x.Product.Sku, filter.ProductSku);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var byName = query.WhereContainsText(x => x.Product.Name, filter.Search).Select(x => x.Id);
+                var bySku = query.WhereContainsText(x => x.Product.Sku, filter.Search).Select(x => x.Id);
+                query = query.Where(x => byName.Contains(x.Id) || bySku.Contains(x.Id));
+            }
+
+            if (filter.Stock.Count > 0)
+            {
+                var inStock = filter.Stock.Contains("in");
+                var outOfStock = filter.Stock.Contains("out");
+                query = query.Where(x => (inStock && x.Quantity > 0) || (outOfStock && x.Quantity <= 0));
+            }
+
+            if (filter.Kind.Count > 0)
+            {
+                var variant = filter.Kind.Contains("variant");
+                var simple = filter.Kind.Contains("simple");
+                query = query.Where(x => (variant && !x.Product.IsVisibleIndividually) || (simple && x.Product.IsVisibleIndividually));
+            }
+
+            query = query.WhereInNumberRange(x => (decimal)x.Quantity, filter.Quantity);
 
             var products = query.ToSmartTableResult(
                 param,

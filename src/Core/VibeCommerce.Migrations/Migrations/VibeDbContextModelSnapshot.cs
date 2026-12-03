@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202121039_RemoveVariantIdentifiers";
+    public override string LastMigrationId => "20261203102911_MomoApiV2Sandbox";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -850,6 +850,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("OrderNote")
                     .HasMaxLength(1000)
                     .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("OrderedOn")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<decimal?>("ShippingAmount")
                     .HasColumnType("numeric");
@@ -2807,7 +2810,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         Id = "MomoPayment",
-                        AdditionalSettings = "{\"IsSandbox\":true,\"PartnerCode\":\"MOMOIQA420180417\",\"AccessKey\":\"SvDmj2cOTYZmQQ3H\",\"SecretKey\":\"PPuDXq1KowPT1ftR8DvlQTHhC03aul17\",\"PaymentFee\":0.0}",
+                        AdditionalSettings = "{\"IsSandbox\":true,\"PartnerCode\":\"MOMO\",\"AccessKey\":\"F8BBA842ECF85\",\"SecretKey\":\"K951B6PE1waDMi640xX08PD3vg6EkVlz\",\"PaymentFee\":0.0}",
                         ConfigureUrl = "payments-momo-config",
                         IsEnabled = true,
                         LandingViewComponentName = "MomoLanding",

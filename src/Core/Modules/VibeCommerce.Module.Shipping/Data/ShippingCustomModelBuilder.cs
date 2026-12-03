@@ -2,13 +2,12 @@
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Shipping.Models;
 
-namespace VibeCommerce.Module.Shipping.Data
+namespace VibeCommerce.Module.Shipping.Data;
+
+public class ShippingCustomModelBuilder : ICustomModelBuilder
 {
-    public class ShippingCustomModelBuilder : ICustomModelBuilder
+    public void Build(ModelBuilder modelBuilder)
     {
-        public void Build(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<ShippingProvider>().ToTable("shipping_shipping_providers");
-        }
+        modelBuilder.Entity<ShippingProvider>().ToTable("shipping_shipping_providers");
     }
 }

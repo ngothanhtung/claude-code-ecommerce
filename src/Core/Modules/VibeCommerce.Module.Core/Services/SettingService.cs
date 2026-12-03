@@ -6,108 +6,100 @@ using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Core.Services
+namespace VibeCommerce.Module.Core.Services;
+
+public class SettingService(
+    UserManager<User> userManager,
+    SettingDefinitionProvider settingDefinitionProvider,
+    IWorkContext workContext) : ISettingService
 {
-    public class SettingService : ISettingService
+    private readonly UserManager<User> _userManager = userManager;
+    private readonly SettingDefinitionProvider _settingDefinitionProvider = settingDefinitionProvider;
+    private readonly IWorkContext _workContext = workContext;
+
+    /// <inheritdoc />
+    public async Task<string> GetSettingValueAsync(string name)
     {
-        private readonly UserManager<User> _userManager;
-        private readonly SettingDefinitionProvider _settingDefinitionProvider;
-        private readonly IWorkContext _workContext;
+        var user = await _workContext.GetCurrentUser();
+        return await GetSettingValueForUserAsync(user.Id, name);
+    }
 
-        public SettingService(
-            UserManager<User> userManager,
-            SettingDefinitionProvider settingDefinitionProvider,
-            IWorkContext workContext)
+    /// <inheritdoc />
+    public async Task<string> GetSettingValueForUserAsync(long userId, string name)
+    {
+        var value = await GetCustomSettingValue(userId, name) ?? _settingDefinitionProvider.GetOrNull(name)?.DefaultValue;
+        return value;
+    }
+
+    /// <inheritdoc />
+    public async Task<Dictionary<string, string>> GetAllSettingsAsync()
+    {
+        var user = await _workContext.GetCurrentUser();
+        return await GetAllSettingsForUserAsync(user.Id);
+    }
+
+    /// <inheritdoc />
+    public async Task<Dictionary<string, string>> GetAllSettingsForUserAsync(long userId)
+    {
+        var result = new Dictionary<string, string>();
+
+        var defaultSettings = _settingDefinitionProvider.SettingDefinitions;
+        var customSettings = await GetAllCustomSettings(userId) ?? new Dictionary<string, string>();
+        foreach (var item in defaultSettings.Values)
         {
-            _userManager = userManager;
-            _settingDefinitionProvider = settingDefinitionProvider;
-            _workContext = workContext;
-        }
+            result[item.Name] = item.DefaultValue;
 
-        /// <inheritdoc />
-        public async Task<string> GetSettingValueAsync(string name)
-        {
-            var user = await _workContext.GetCurrentUser();
-            return await GetSettingValueForUserAsync(user.Id, name);
-        }
-
-        /// <inheritdoc />
-        public async Task<string> GetSettingValueForUserAsync(long userId, string name)
-        {
-            var value = await GetCustomSettingValue(userId, name) ?? _settingDefinitionProvider.GetOrNull(name)?.DefaultValue;
-            return value;
-        }
-
-        /// <inheritdoc />
-        public async Task<Dictionary<string, string>> GetAllSettingsAsync()
-        {
-            var user = await _workContext.GetCurrentUser();
-            return await GetAllSettingsForUserAsync(user.Id);
-        }
-
-        /// <inheritdoc />
-        public async Task<Dictionary<string, string>> GetAllSettingsForUserAsync(long userId)
-        {
-            var result = new Dictionary<string, string>();
-
-            var defaultSettings = _settingDefinitionProvider.SettingDefinitions;
-            var customSettings = await GetAllCustomSettings(userId) ?? new Dictionary<string, string>();
-            foreach (var item in defaultSettings.Values)
+            if (customSettings.ContainsKey(item.Name) && customSettings[item.Name] != item.DefaultValue)
             {
-                result[item.Name] = item.DefaultValue;
-
-                if (customSettings.ContainsKey(item.Name) && customSettings[item.Name] != item.DefaultValue)
-                {
-                    result[item.Name] = customSettings.GetOrDefault(item.Name);
-                }
+                result[item.Name] = customSettings.GetOrDefault(item.Name);
             }
-
-            return result;
         }
 
-        /// <inheritdoc />
-        public async Task UpdateSettingForUserAsync(User user, string name, string value)
-        {
-            SetCustomSettingValueForUser(user, name, value);
-            await _userManager.UpdateAsync(user);
-        }
+        return result;
+    }
 
-        /// <inheritdoc />
-        public async Task UpdateSettingAsync(string name, string value)
-        {
-            var user = await _workContext.GetCurrentUser();
-            await UpdateSettingForUserAsync(user, name, value);
-        }
+    /// <inheritdoc />
+    public async Task UpdateSettingForUserAsync(User user, string name, string value)
+    {
+        SetCustomSettingValueForUser(user, name, value);
+        await _userManager.UpdateAsync(user);
+    }
 
-        /// <inheritdoc />
-        public void SetCustomSettingValueForUser(User user, string name, string value)
+    /// <inheritdoc />
+    public async Task UpdateSettingAsync(string name, string value)
+    {
+        var user = await _workContext.GetCurrentUser();
+        await UpdateSettingForUserAsync(user, name, value);
+    }
+
+    /// <inheritdoc />
+    public void SetCustomSettingValueForUser(User user, string name, string value)
+    {
+        var settings = user.GetData<IDictionary<string, string>>(User.SettingsDataKey) ?? new Dictionary<string, string>();
+        var defaultSettings = _settingDefinitionProvider.SettingDefinitions;
+        if (!string.IsNullOrWhiteSpace(value))
         {
-            var settings = user.GetData<IDictionary<string, string>>(User.SettingsDataKey) ?? new Dictionary<string, string>();
-            var defaultSettings = _settingDefinitionProvider.SettingDefinitions;
-            if (!string.IsNullOrWhiteSpace(value))
+            if (defaultSettings.GetOrDefault(name)?.DefaultValue != value)
             {
-                if (defaultSettings.GetOrDefault(name)?.DefaultValue != value)
-                {
-                    settings[name] = value;
-                }
+                settings[name] = value;
             }
-            else
-            {
-                settings.Remove(name);
-            }
-            user.SetData(User.SettingsDataKey, settings);
         }
-
-        private async Task<string> GetCustomSettingValue(long userId, string name)
+        else
         {
-            var settings = await GetAllCustomSettings(userId);
-            return settings.GetOrDefault(name);
+            settings.Remove(name);
         }
+        user.SetData(User.SettingsDataKey, settings);
+    }
 
-        private async Task<IDictionary<string, string>> GetAllCustomSettings(long userId)
-        {
-            var user = await _userManager.FindByIdAsync(userId.ToString());
-            return user.GetData<IDictionary<string, string>>(User.SettingsDataKey) ?? new Dictionary<string, string>();
-        }
+    private async Task<string> GetCustomSettingValue(long userId, string name)
+    {
+        var settings = await GetAllCustomSettings(userId);
+        return settings.GetOrDefault(name);
+    }
+
+    private async Task<IDictionary<string, string>> GetAllCustomSettings(long userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        return user.GetData<IDictionary<string, string>>(User.SettingsDataKey) ?? new Dictionary<string, string>();
     }
 }

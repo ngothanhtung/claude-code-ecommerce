@@ -1,8 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.PaymentBraintree.ViewModels;
 using VibeCommerce.Module.PaymentBraintree.Models;
@@ -27,7 +27,7 @@ namespace VibeCommerce.Module.PaymentBraintree.BackOffice.Controllers
         public async Task<IActionResult> Config()
         {
             var stripeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.BraintreeProviderId);
-            var model = JsonConvert.DeserializeObject<BraintreeConfigForm>(stripeProvider.AdditionalSettings);
+            var model = VibeJson.Deserialize<BraintreeConfigForm>(stripeProvider.AdditionalSettings);
             return Ok(model);
         }
 
@@ -37,7 +37,7 @@ namespace VibeCommerce.Module.PaymentBraintree.BackOffice.Controllers
             if (ModelState.IsValid)
             {
                 var stripeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.BraintreeProviderId);
-                stripeProvider.AdditionalSettings = JsonConvert.SerializeObject(model);
+                stripeProvider.AdditionalSettings = VibeJson.Serialize(model);
                 await _paymentProviderRepository.SaveChangesAsync();
                 return Accepted();
             }

@@ -16,7 +16,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { SelectInput } from "@/components/common"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   ToggleGroup,
@@ -104,19 +104,14 @@ export function ChartAreaInteractive({ days, today, formatMoney }: { days: Sales
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <NativeSelect
+          <SelectInput
             size="sm"
-            className="w-40 @[767px]/card:hidden"
+            className="flex w-40 @[767px]/card:hidden"
             aria-label={t("Khoảng thời gian")}
             value={timeRange}
-            onChange={(event) => setTimeRange(event.target.value)}
-          >
-            {RANGES.map((r) => (
-              <NativeSelectOption key={r.value} value={r.value}>
-                {r.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            onValueChange={setTimeRange}
+            options={RANGES.map((r) => ({ value: r.value, label: r.label }))}
+          />
         </CardAction>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">

@@ -3,42 +3,41 @@ using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Catalog.Models
+namespace VibeCommerce.Module.Catalog.Models;
+
+public class Category : EntityBase
 {
-    public class Category : EntityBase
-    {
-        [Required(ErrorMessage = "The {0} field is required.")]
-        [StringLength(450)]
-        public string Name { get; set; }
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(450)]
+    public string Name { get; set; }
 
-        [Required(ErrorMessage = "The {0} field is required.")]
-        [StringLength(450)]
-        public string Slug { get; set; }
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(450)]
+    public string Slug { get; set; }
 
-        [StringLength(450)]
-        public string MetaTitle { get; set; }
+    [StringLength(450)]
+    public string MetaTitle { get; set; }
 
-        [StringLength(450)]
-        public string MetaKeywords { get; set; }
+    [StringLength(450)]
+    public string MetaKeywords { get; set; }
 
-        public string MetaDescription { get; set; }
+    public string MetaDescription { get; set; }
 
-        public string Description { get; set; }
+    public string Description { get; set; }
 
-        public int DisplayOrder { get; set; }
+    public int DisplayOrder { get; set; }
 
-        public bool IsPublished { get; set; }
+    public bool IsPublished { get; set; }
 
-        public bool IncludeInMenu { get; set; }
+    public bool IncludeInMenu { get; set; }
 
-        public bool IsDeleted { get; set; }
+    public bool IsDeleted { get; set; }
 
-        public long? ParentId { get; set; }
+    public long? ParentId { get; set; }
 
-        public Category Parent { get; set; }
+    public Category Parent { get; set; }
 
-        public IList<Category> Children { get; protected set; } = new List<Category>();
+    public IList<Category> Children { get; protected set; } = [];
 
-        public Media ThumbnailImage { get; set; }
-    }
+    public Media ThumbnailImage { get; set; }
 }

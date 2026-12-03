@@ -21,6 +21,10 @@ namespace VibeCommerce.Module.Catalog.BackOffice.ViewModels
 
         public decimal? OldPrice { get; set; }
 
+        /// <summary>Units on hand (read-only here: stock is adjusted per warehouse on the inventory page).</summary>
+        [BindNever]
+        public int StockQuantity { get; set; }
+
         // File input doesn't get bound on nested models
         // https://github.com/aspnet/Mvc/issues/4485
         // Workaround by moving file input to the top

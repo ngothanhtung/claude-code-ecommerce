@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Moq;
-using Newtonsoft.Json;
+using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Shipping.Models;
 using VibeCommerce.Module.ShippingFree.Models;
@@ -19,7 +19,7 @@ namespace VibeCommerce.Module.ShippingFree.Tests.Services
             var currencyServiceMock = new Mock<ICurrencyService>();
             var freeShippingProvider = new ShippingProvider
             {
-                AdditionalSettings = JsonConvert.SerializeObject(new FreeShippingSetting
+                AdditionalSettings = VibeJson.Serialize(new FreeShippingSetting
                 {
                     MinimumOrderAmount = 50 // Adjust the value based on your requirement
                 })
@@ -49,7 +49,7 @@ namespace VibeCommerce.Module.ShippingFree.Tests.Services
             var currencyServiceMock = new Mock<ICurrencyService>();
             var freeShippingProvider = new ShippingProvider
             {
-                AdditionalSettings = JsonConvert.SerializeObject(new FreeShippingSetting
+                AdditionalSettings = VibeJson.Serialize(new FreeShippingSetting
                 {
                     MinimumOrderAmount = 50 // Adjust the value based on your requirement
                 })

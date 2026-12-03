@@ -1,19 +1,18 @@
-﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Modules;
 
-namespace VibeCommerce.Module.PaymentMomo
-{
-    public class ModuleInitializer : IModuleInitializer
-    {
-        public void ConfigureServices(IServiceCollection serviceCollection)
-        {
-        }
+namespace VibeCommerce.Module.PaymentMomo;
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-        }
+public class ModuleInitializer : IModuleInitializer
+{
+    public void ConfigureServices(IServiceCollection serviceCollection)
+    {
+    }
+
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
     }
 }

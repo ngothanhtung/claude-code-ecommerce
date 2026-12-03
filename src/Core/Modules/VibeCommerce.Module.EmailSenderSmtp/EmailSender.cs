@@ -1,53 +1,50 @@
 ﻿using System.Threading.Tasks; 
+using MailKit.Net.Smtp;
 using Microsoft.Extensions.Configuration;
 using MimeKit;
 using MimeKit.Text;
-using MailKit.Net.Smtp;
 using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.EmailSenderSmtp
+namespace VibeCommerce.Module.EmailSenderSmtp;
+
+public class EmailSender : IEmailSender
 {
-    public class EmailSender : IEmailSender
+    private readonly EmailConfig _emailConfig = new();
+
+    public EmailSender(IConfiguration config)
     {
-        private readonly EmailConfig _emailConfig = new EmailConfig();
+        _emailConfig.SmtpServer = config.GetValue<string>("SmtpServer");
+        _emailConfig.SmtpUsername = config.GetValue<string>("SmtpUsername");
+        _emailConfig.SmtpPassword = config.GetValue<string>("SmtpPassword");
+        _emailConfig.SmtpPort = config.GetValue<int>("SmtpPort");
+    }
 
-        public EmailSender(IConfiguration config)
+    public async Task SendEmailAsync(string email, string subject, string body, bool isHtml = false)
+    {
+        var message = new MimeMessage();
+        message.From.Add(new MailboxAddress(_emailConfig.SmtpUsername, _emailConfig.SmtpUsername));
+        message.To.Add(new MailboxAddress(email, email));
+        message.Subject = subject;
+
+        var textFormat = isHtml ? TextFormat.Html : TextFormat.Plain;
+        message.Body = new TextPart(textFormat)
         {
-            _emailConfig.SmtpServer = config.GetValue<string>("SmtpServer");
-            _emailConfig.SmtpUsername = config.GetValue<string>("SmtpUsername");
-            _emailConfig.SmtpPassword = config.GetValue<string>("SmtpPassword");
-            _emailConfig.SmtpPort = config.GetValue<int>("SmtpPort");
-        }
+            Text = body
+        };
 
-        public async Task SendEmailAsync(string email, string subject, string body, bool isHtml = false)
-        {
-            var message = new MimeMessage();
-            message.From.Add(new MailboxAddress(_emailConfig.SmtpUsername, _emailConfig.SmtpUsername));
-            message.To.Add(new MailboxAddress(email, email));
-            message.Subject = subject;
+        using var client = new SmtpClient();
+        // Accept all SSL certificates (in case the server supports STARTTLS)
+        client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+        await client.ConnectAsync(_emailConfig.SmtpServer, _emailConfig.SmtpPort, false);
 
-            var textFormat = isHtml ? TextFormat.Html : TextFormat.Plain;
-            message.Body = new TextPart(textFormat)
-            {
-                Text = body
-            };
+        // Note: since we don't have an OAuth2 token, disable
+        // the XOAUTH2 authentication mechanism.
+        client.AuthenticationMechanisms.Remove("XOAUTH2");
 
-            using (var client = new SmtpClient())
-            {
-                // Accept all SSL certificates (in case the server supports STARTTLS)
-                client.ServerCertificateValidationCallback = (s, c, h, e) => true;
-                await client.ConnectAsync(_emailConfig.SmtpServer, _emailConfig.SmtpPort, false);
+        // Note: only needed if the SMTP server requires authentication
+        await client.AuthenticateAsync(_emailConfig.SmtpUsername, _emailConfig.SmtpPassword);
 
-                // Note: since we don't have an OAuth2 token, disable
-                // the XOAUTH2 authentication mechanism.
-                client.AuthenticationMechanisms.Remove("XOAUTH2");
-
-                // Note: only needed if the SMTP server requires authentication
-                await client.AuthenticateAsync(_emailConfig.SmtpUsername, _emailConfig.SmtpPassword);
-
-                await client.SendAsync(message);
-                await client.DisconnectAsync(true);
-            }
-        }
+        await client.SendAsync(message);
+        await client.DisconnectAsync(true);
     }
 }

@@ -1,11 +1,10 @@
-﻿using VibeCommerce.Infrastructure.Data;
+﻿using System.Linq;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Reviews.Models;
-using System.Linq;
 
-namespace VibeCommerce.Module.Reviews.Data
+namespace VibeCommerce.Module.Reviews.Data;
+
+public interface IReplyRepository : IRepository<Reply>
 {
-    public interface IReplyRepository : IRepository<Reply>
-    {
-        IQueryable<ReplyListItemDto> List();
-    }
+    IQueryable<ReplyListItemDto> List();
 }

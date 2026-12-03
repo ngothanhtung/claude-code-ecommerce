@@ -1,8 +1,7 @@
-﻿namespace VibeCommerce.Infrastructure.Localization
+﻿namespace VibeCommerce.Infrastructure.Localization;
+
+public enum LanguageDirection
 {
-    public enum LanguageDirection
-    {
-        LTR,
-        RTL
-    }
+    LTR,
+    RTL
 }

@@ -2,10 +2,9 @@
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Orders.Models;
 
-namespace VibeCommerce.Module.Orders.Services
+namespace VibeCommerce.Module.Orders.Services;
+
+public interface IOrderEmailService
 {
-    public interface IOrderEmailService
-    {
-        Task SendEmailToUser(User user, Order order);
-    }
+    Task SendEmailToUser(User user, Order order);
 }

@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.Orders.ViewModels
+﻿namespace VibeCommerce.Module.Orders.ViewModels;
+
+public class CartItemVm
 {
-    public class CartItemVm
-    {
-        public int Quantity;
+    public int Quantity;
 
-        public decimal Price;
+    public decimal Price;
 
-        public long? TaxClassId;
-    }
+    public long? TaxClassId;
 }

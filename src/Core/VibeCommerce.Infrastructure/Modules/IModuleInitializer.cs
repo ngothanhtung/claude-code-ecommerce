@@ -1,13 +1,12 @@
 ﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace VibeCommerce.Infrastructure.Modules
+namespace VibeCommerce.Infrastructure.Modules;
+
+public interface IModuleInitializer
 {
-    public interface IModuleInitializer
-    {
-        void ConfigureServices(IServiceCollection serviceCollection);
+    void ConfigureServices(IServiceCollection serviceCollection);
 
-        void Configure(IApplicationBuilder app, IWebHostEnvironment env);
-    }
+    void Configure(IApplicationBuilder app, IWebHostEnvironment env);
 }

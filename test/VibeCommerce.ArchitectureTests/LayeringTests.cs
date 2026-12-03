@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Razor.Hosting;
 using Newtonsoft.Json.Linq;
 using VibeCommerce.Hosting;
+using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 using Xunit;
@@ -20,6 +21,8 @@ namespace VibeCommerce.ArchitectureTests
         public static IEnumerable<object[]> CoreModules => Modules("Core").Select(a => new object[] { a.GetName().Name });
         public static IEnumerable<object[]> BackOfficeModules => Modules("BackOffice").Select(a => new object[] { a.GetName().Name });
         public static IEnumerable<object[]> FrontStoreModules => Modules("FrontStore").Select(a => new object[] { a.GetName().Name });
+        public static IEnumerable<object[]> FrontStoreWebModules => Modules("FrontStoreWeb").Select(a => new object[] { a.GetName().Name });
+        public static IEnumerable<object[]> FrontStoreApiModules => Modules("FrontStoreApi").Select(a => new object[] { a.GetName().Name });
 
         [Theory]
         [MemberData(nameof(CoreModules))]
@@ -44,24 +47,56 @@ namespace VibeCommerce.ArchitectureTests
                 .Where(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                     .Any(m => typeof(ViewResult).IsAssignableFrom(m.ReturnType) || typeof(PartialViewResult).IsAssignableFrom(m.ReturnType))));
             Assert.Empty(assembly.GetCustomAttributes<RazorCompiledItemAttribute>());
-            Assert.DoesNotContain(assembly.GetReferencedAssemblies(), r => r.Name.EndsWith(".FrontStore"));
+            Assert.DoesNotContain(assembly.GetReferencedAssemblies(), r => IsStorefrontLayer(r.Name));
             Assert.Equal("BackOffice", Manifest(assembly)["kind"]?.ToString());
         }
 
         [Theory]
         [MemberData(nameof(FrontStoreModules))]
-        public void FrontStore_modules_declare_no_entities_and_never_reference_BackOffice(string assemblyName)
+        public void FrontStore_modules_hold_shared_shopper_logic_only(string assemblyName)
         {
+            // Shared by FrontStoreWeb and FrontStoreApi: services and DTOs over Core, nothing host-specific.
             var assembly = Assembly.Load(assemblyName);
             Assert.Empty(TypesOf<EntityBase>(assembly));
             Assert.Empty(TypesOf<ICustomModelBuilder>(assembly));
-            Assert.DoesNotContain(assembly.GetReferencedAssemblies(), r => r.Name.EndsWith(".BackOffice"));
+            Assert.Empty(TypesOf<ControllerBase>(assembly));
+            Assert.Empty(TypesOf<ViewComponent>(assembly));
+            Assert.Empty(assembly.GetCustomAttributes<RazorCompiledItemAttribute>());
+            Assert.DoesNotContain(assembly.GetReferencedAssemblies(), r => r.Name.EndsWith(".BackOffice") || r.Name.EndsWith(".FrontStoreWeb") || r.Name.EndsWith(".FrontStoreApi"));
             Assert.Equal("FrontStore", Manifest(assembly)["kind"]?.ToString());
         }
 
         [Theory]
-        [InlineData("src/BackOffice/VibeCommerce.BackOfficeHost/modules.json", "BackOffice")]
-        [InlineData("src/FrontStore/VibeCommerce.FrontStoreWeb/modules.json", "FrontStore")]
+        [MemberData(nameof(FrontStoreWebModules))]
+        public void FrontStoreWeb_modules_declare_no_entities_and_never_reference_BackOffice_or_the_api(string assemblyName)
+        {
+            var assembly = Assembly.Load(assemblyName);
+            Assert.Empty(TypesOf<EntityBase>(assembly));
+            Assert.Empty(TypesOf<ICustomModelBuilder>(assembly));
+            Assert.DoesNotContain(assembly.GetReferencedAssemblies(), r => r.Name.EndsWith(".BackOffice") || r.Name.EndsWith(".FrontStoreApi"));
+            Assert.Equal("FrontStoreWeb", Manifest(assembly)["kind"]?.ToString());
+        }
+
+        [Theory]
+        [MemberData(nameof(FrontStoreApiModules))]
+        public void FrontStoreApi_modules_only_hold_json_api_controllers(string assemblyName)
+        {
+            // Headless API: no entities (the domain stays in Core), no views, no dependency on the theme storefront or the back office
+            // (shared shopper logic comes from FrontStore modules).
+            var assembly = Assembly.Load(assemblyName);
+            Assert.Empty(TypesOf<EntityBase>(assembly));
+            Assert.Empty(TypesOf<ICustomModelBuilder>(assembly));
+            Assert.Empty(TypesOf<ViewComponent>(assembly));
+            Assert.Empty(TypesOf<Controller>(assembly));
+            Assert.Empty(assembly.GetCustomAttributes<RazorCompiledItemAttribute>());
+            Assert.DoesNotContain(assembly.GetReferencedAssemblies(), r => r.Name.EndsWith(".FrontStoreWeb") || r.Name.EndsWith(".BackOffice"));
+            Assert.Equal("FrontStoreApi", Manifest(assembly)["kind"]?.ToString());
+        }
+
+        [Theory]
+        [InlineData("src/BackOffice/VibeCommerce.BackOfficeApi/modules.json", "BackOffice")]
+        [InlineData("src/FrontStoreWeb/VibeCommerce.FrontStoreWeb/modules.json", "FrontStoreWeb")]
+        [InlineData("src/FrontStoreApi/VibeCommerce.FrontStoreApi/modules.json", "FrontStoreApi")]
         public void Hosts_load_every_core_module_that_shapes_the_database(string modulesJson, string hostKind)
         {
             var listed = JArray.Parse(File.ReadAllText(Path.Combine(RepoRoot, modulesJson)))
@@ -73,17 +108,32 @@ namespace VibeCommerce.ArchitectureTests
                 .Select(a => a.GetName().Name);
             Assert.Empty(shaping.Where(id => !listed.Contains(id)));
 
-            // Only Core modules and modules of the host's own kind, with all their dependencies.
+            // Only modules the host kind may load (Core, its own kind, shared FrontStore for the two storefront hosts),
+            // with all their dependencies.
+            var host = Enum.Parse<ModuleKind>(hostKind);
             foreach (var id in listed)
             {
                 var manifest = Manifest(Assembly.Load(id));
-                Assert.Contains(manifest["kind"]?.ToString(), new[] { "Core", hostKind });
+                Assert.True(Enum.Parse<ModuleKind>(manifest["kind"]?.ToString() ?? "").CanBeLoadedBy(host), $"{id} ({manifest["kind"]}) cannot be loaded by a {hostKind} host");
                 foreach (var dependency in manifest["dependsOn"]?.Values<string>() ?? Enumerable.Empty<string>())
                 {
                     Assert.True(listed.Contains(dependency), $"{id} depends on {dependency}, missing from {modulesJson}");
                 }
             }
         }
+
+        [Fact]
+        public void Storefront_hosts_load_every_shared_FrontStore_module()
+        {
+            foreach (var modulesJson in new[] { "src/FrontStoreWeb/VibeCommerce.FrontStoreWeb/modules.json", "src/FrontStoreApi/VibeCommerce.FrontStoreApi/modules.json" })
+            {
+                var listed = JArray.Parse(File.ReadAllText(Path.Combine(RepoRoot, modulesJson))).Select(m => (string)m["id"]).ToHashSet();
+                Assert.Empty(Modules("FrontStore").Select(a => a.GetName().Name).Where(id => !listed.Contains(id)));
+            }
+        }
+
+        private static bool IsStorefrontLayer(string assemblyName) =>
+            assemblyName.EndsWith(".FrontStore") || assemblyName.EndsWith(".FrontStoreWeb") || assemblyName.EndsWith(".FrontStoreApi");
 
         private static IEnumerable<Assembly> Modules(string layer)
         {

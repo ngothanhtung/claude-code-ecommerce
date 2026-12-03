@@ -1,7 +1,6 @@
-﻿namespace VibeCommerce.Module.PaymentStripe.Models
+﻿namespace VibeCommerce.Module.PaymentStripe.Models;
+
+public static class PaymentProviderHelper
 {
-    public static class PaymentProviderHelper
-    {
-        public static readonly string StripeProviderId = "Stripe";
-    }
+    public static readonly string StripeProviderId = "Stripe";
 }

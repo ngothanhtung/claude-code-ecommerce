@@ -51,14 +51,11 @@ namespace VibeCommerce.Module.Inventory.BackOffice.Controllers
         public async Task<IActionResult> List([FromBody] SmartTableParam param)
         {
             var query = _warehouseRepository.Query();
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.Name != null)
+                var search = param.ReadFilter<WarehouseGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.Name))
                 {
-                    string name = $"%{search.Name}%";
-                    query = query.Where(x => EF.Functions.Like(x.Name, name));
+                    query = query.WhereContainsText(x => x.Name, search.Name);
                 }
             }
 
@@ -219,6 +216,12 @@ namespace VibeCommerce.Module.Inventory.BackOffice.Controllers
             }
 
             return NoContent();
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class WarehouseGridSearch
+        {
+            public string Name { get; set; }
         }
     }
 }

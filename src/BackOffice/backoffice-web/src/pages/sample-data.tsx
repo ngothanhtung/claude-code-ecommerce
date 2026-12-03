@@ -1,11 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { DatabaseIcon } from "lucide-react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import { ErrorState, Field, PageHeader, Section } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
 import { ConfirmAction } from "@/components/confirm"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -47,13 +46,19 @@ export default function SampleDataPage() {
         ) : (
           <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => e.preventDefault()} noValidate>
             <Field label={t("Bộ dữ liệu")} htmlFor="industry" error={form.formState.errors.industry?.message} className="w-full max-w-xs">
-              <NativeSelect className="w-full" id="industry" {...form.register("industry")}>
-                {sets.data?.industries.map((name) => (
-                  <NativeSelectOption key={name} value={name}>
-                    {LABELS[name] ?? name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={form.control}
+                name="industry"
+                render={({ field }) => (
+                  <SelectInput
+                    id="industry"
+                    className="w-full"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    options={(sets.data?.industries ?? []).map((name) => ({ value: name, label: LABELS[name] ?? name }))}
+                  />
+                )}
+              />
             </Field>
             <ConfirmAction
               trigger={

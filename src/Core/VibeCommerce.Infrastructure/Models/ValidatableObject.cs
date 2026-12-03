@@ -1,20 +1,19 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace VibeCommerce.Infrastructure.Models
-{
-    public abstract class ValidatableObject
-    {
-        public virtual bool IsValid()
-        {
-            return Validate().Count == 0;
-        }
+namespace VibeCommerce.Infrastructure.Models;
 
-        public virtual IList<ValidationResult> Validate()
-        {
-            IList<ValidationResult> validationResults = new List<ValidationResult>();
-            Validator.TryValidateObject(this, new ValidationContext(this, null, null), validationResults, true);
-            return validationResults;
-        }
+public abstract class ValidatableObject
+{
+    public virtual bool IsValid()
+    {
+        return Validate().Count == 0;
+    }
+
+    public virtual IList<ValidationResult> Validate()
+    {
+        IList<ValidationResult> validationResults = [];
+        Validator.TryValidateObject(this, new ValidationContext(this, null, null), validationResults, true);
+        return validationResults;
     }
 }

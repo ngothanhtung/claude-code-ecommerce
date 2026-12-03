@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Core.FrontStoreApi\VibeCommerce.Module.Core.FrontStoreApi.csproj" />
+  </ItemGroup>
+
+</Project>

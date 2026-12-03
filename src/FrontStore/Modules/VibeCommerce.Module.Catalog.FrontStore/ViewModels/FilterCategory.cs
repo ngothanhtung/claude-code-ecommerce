@@ -1,4 +1,4 @@
-﻿using VibeCommerce.Module.Catalog.ViewModels;
+using VibeCommerce.Module.Catalog.ViewModels;
 namespace VibeCommerce.Module.Catalog.FrontStore.ViewModels
 {
     public class FilterCategory

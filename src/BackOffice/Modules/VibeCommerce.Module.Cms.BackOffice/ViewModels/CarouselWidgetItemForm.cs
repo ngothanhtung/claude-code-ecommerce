@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Http;
 using VibeCommerce.Module.Cms.ViewModels;
 
 namespace VibeCommerce.Module.Cms.BackOffice.ViewModels

@@ -1,0 +1,23 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.PaymentMomo.FrontStore;
+using VibeCommerce.Module.PaymentMomo.FrontStore.Services;
+using VibeCommerce.Module.PaymentMomo.FrontStore.ViewModels;
+using VibeCommerce.Module.Payments.FrontStore.Services;
+
+namespace VibeCommerce.Module.PaymentMomo.FrontStore
+{
+    public class ModuleInitializer : IModuleInitializer
+    {
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.AddTransient<IPaymentGateway, MomoPaymentGateway>();
+        }
+
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+        }
+    }
+}

@@ -3,22 +3,21 @@ using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.ProductRecentlyViewed.Data
+namespace VibeCommerce.Module.ProductRecentlyViewed.Data;
+
+public class ProductRecentlyViewedCustomModelBuilder : ICustomModelBuilder
 {
-    public class ProductRecentlyViewedCustomModelBuilder : ICustomModelBuilder
+    public void Build(ModelBuilder modelBuilder)
     {
-        public void Build(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<Widget>().HasData(
-                new Widget("RecentlyViewedWidget")
-                {
-                    Name = "Recently Viewed Widget",
-                    ViewComponentName = "RecentlyViewedWidget",
-                    CreateUrl = "widget-recently-viewed-create",
-                    EditUrl = "widget-recently-viewed-edit",
-                    CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 164, DateTimeKind.Unspecified), TimeSpan.Zero)
-                }
-            );
-        }
+        modelBuilder.Entity<Widget>().HasData(
+            new Widget("RecentlyViewedWidget")
+            {
+                Name = "Recently Viewed Widget",
+                ViewComponentName = "RecentlyViewedWidget",
+                CreateUrl = "widget-recently-viewed-create",
+                EditUrl = "widget-recently-viewed-edit",
+                CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 164, DateTimeKind.Unspecified), TimeSpan.Zero)
+            }
+        );
     }
 }

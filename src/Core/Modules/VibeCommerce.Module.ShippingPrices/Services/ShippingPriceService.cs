@@ -7,55 +7,48 @@ using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Shipping.Models;
 
-namespace VibeCommerce.Module.ShippingPrices.Services
+namespace VibeCommerce.Module.ShippingPrices.Services;
+
+public class ShippingPriceService(IServiceProvider serviceProvider, IRepositoryWithTypedId<ShippingProvider, string> shippingProviderRepository) : IShippingPriceService
 {
-    public class ShippingPriceService : IShippingPriceService
+    private readonly IServiceProvider _serviceProvider = serviceProvider;
+    private readonly IRepositoryWithTypedId<ShippingProvider, string> _shippingProviderRepository = shippingProviderRepository;
+
+    public async Task<IList<ShippingPrice>> GetApplicableShippingPrices(GetShippingPriceRequest request)
     {
-        private readonly IServiceProvider _serviceProvider;
-        private readonly IRepositoryWithTypedId<ShippingProvider, string> _shippingProviderRepository;
+        var applicableShippingPrices = new List<ShippingPrice>();
+        var providers = await _shippingProviderRepository.Query().ToListAsync();
+        var shippingRateServices = _serviceProvider.GetServices<IShippingPriceServiceProvider>();
 
-        public ShippingPriceService(IServiceProvider serviceProvider, IRepositoryWithTypedId<ShippingProvider, string> shippingProviderRepository)
+        foreach(var provider in providers)
         {
-            _serviceProvider = serviceProvider;
-            _shippingProviderRepository = shippingProviderRepository;
-        }
-
-        public async Task<IList<ShippingPrice>> GetApplicableShippingPrices(GetShippingPriceRequest request)
-        {
-            var applicableShippingPrices = new List<ShippingPrice>();
-            var providers = await _shippingProviderRepository.Query().ToListAsync();
-            var shippingRateServices = _serviceProvider.GetServices<IShippingPriceServiceProvider>();
-
-            foreach(var provider in providers)
+            if(!provider.IsEnabled)
             {
-                if(!provider.IsEnabled)
+                continue;
+            }
+
+            if (!provider.ToAllShippingEnabledCountries)
+            {
+                if (!provider.OnlyCountryIds.Contains(request.ShippingAddress.CountryId))
                 {
                     continue;
                 }
-
-                if (!provider.ToAllShippingEnabledCountries)
-                {
-                    if (!provider.OnlyCountryIds.Contains(request.ShippingAddress.CountryId))
-                    {
-                        continue;
-                    }
-                }
-
-                if (!provider.ToAllShippingEnabledStatesOrProvinces)
-                {
-                    if (!provider.OnlyStateOrProvinceIds.Contains(request.ShippingAddress.StateOrProvinceId))
-                    {
-                        continue;
-                    }
-                }
-
-                var priceServiceType = Type.GetType(provider.ShippingPriceServiceTypeName);
-                var priceService = shippingRateServices.Where(x => x.GetType() == priceServiceType).FirstOrDefault();
-                var response = await priceService.GetShippingPrices(request, provider);
-                applicableShippingPrices.AddRange(response.ApplicablePrices);
             }
 
-            return applicableShippingPrices;
+            if (!provider.ToAllShippingEnabledStatesOrProvinces)
+            {
+                if (!provider.OnlyStateOrProvinceIds.Contains(request.ShippingAddress.StateOrProvinceId))
+                {
+                    continue;
+                }
+            }
+
+            var priceServiceType = Type.GetType(provider.ShippingPriceServiceTypeName);
+            var priceService = shippingRateServices.Where(x => x.GetType() == priceServiceType).FirstOrDefault();
+            var response = await priceService.GetShippingPrices(request, provider);
+            applicableShippingPrices.AddRange(response.ApplicablePrices);
         }
+
+        return applicableShippingPrices;
     }
 }

@@ -1,7 +1,6 @@
-﻿namespace VibeCommerce.Module.PaymentNganLuong.Models
+﻿namespace VibeCommerce.Module.PaymentNganLuong.Models;
+
+public static class PaymentProviderHelper
 {
-    public static class PaymentProviderHelper
-    {
-        public static readonly string NganLuongPaymentProviderId = "NganLuong";
-    }
+    public static readonly string NganLuongPaymentProviderId = "NganLuong";
 }

@@ -1,13 +1,12 @@
 ﻿using System;
 
-namespace VibeCommerce.Module.Reviews.ViewModels
+namespace VibeCommerce.Module.Reviews.ViewModels;
+
+public class Reply
 {
-    public class Reply
-    {
-        public string Comment { get; set; }
+    public string Comment { get; set; }
 
-        public string ReplierName { get; set; }
+    public string ReplierName { get; set; }
 
-        public DateTimeOffset CreatedOn { get; set; }
-    }
+    public DateTimeOffset CreatedOn { get; set; }
 }

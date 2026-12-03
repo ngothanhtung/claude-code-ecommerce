@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.Reviews.Models
+﻿namespace VibeCommerce.Module.Reviews.Models;
+
+public enum ReviewStatus
 {
-    public enum ReviewStatus
-    {
-        Pending = 1,
+    Pending = 1,
 
-        Approved = 5,
+    Approved = 5,
 
-        NotApproved = 8
-    }
+    NotApproved = 8
 }

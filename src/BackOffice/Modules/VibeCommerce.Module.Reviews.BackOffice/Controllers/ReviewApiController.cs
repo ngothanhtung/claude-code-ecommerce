@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Reviews.Data;
@@ -17,12 +18,12 @@ namespace VibeCommerce.Module.Reviews.BackOffice.Controllers
     public class ReviewApiController : Controller
     {
         private readonly IReviewRepository _reviewRepository;
-        private readonly IMediator _mediator;
+        private readonly IDomainEventPublisher _events;
 
-        public ReviewApiController(IReviewRepository reviewRepository, IMediator mediator)
+        public ReviewApiController(IReviewRepository reviewRepository, IDomainEventPublisher events)
         {
             _reviewRepository = reviewRepository;
-            _mediator = mediator;
+            _events = events;
         }
 
         [HttpGet]
@@ -60,42 +61,42 @@ namespace VibeCommerce.Module.Reviews.BackOffice.Controllers
         {
             var query = _reviewRepository.List();
 
-            if (param.Search.PredicateObject != null)
+            var filter = param.ReadFilter<ModerationGridFilter>();
+            if (filter.Id.HasValue)
             {
-                dynamic search = param.Search.PredicateObject;
-                if (search.Id != null)
-                {
-                    long id = search.Id;
-                    query = query.Where(x => x.Id == id);
-                }
-
-                if (search.EntityName != null)
-                {
-                    string entityName = search.EntityName;
-                    query = query.Where(x => x.EntityName == entityName);
-                }
-
-                if (search.Status != null)
-                {
-                    var status = (ReviewStatus) search.Status;
-                    query = query.Where(x => x.Status == status);
-                }
-
-                if (search.CreatedOn != null)
-                {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
-
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
-                }
+                query = query.Where(x => x.Id == filter.Id.Value);
             }
+
+            if (!string.IsNullOrWhiteSpace(filter.EntityName))
+            {
+                query = query.Where(x => x.EntityName == filter.EntityName);
+            }
+
+            if (filter.Status.HasValue)
+            {
+                var status = (ReviewStatus)filter.Status.Value;
+                query = query.Where(x => x.Status == status);
+            }
+
+            if (filter.Statuses.Count > 0)
+            {
+                var statuses = filter.Statuses.Select(x => (ReviewStatus)x).ToList();
+                query = query.Where(x => statuses.Contains(x.Status));
+            }
+
+            if (filter.Ratings.Count > 0)
+            {
+                query = query.Where(x => filter.Ratings.Contains(x.Rating));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var byAuthor = query.WhereContainsText(x => x.ReviewerName, filter.Search).Select(x => x.Id);
+                var byProduct = query.WhereContainsText(x => x.EntityName, filter.Search).Select(x => x.Id);
+                query = query.Where(x => byAuthor.Contains(x.Id) || byProduct.Contains(x.Id));
+            }
+
+            query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
 
             var reviews = query.ToSmartTableResult(
                 param,
@@ -148,7 +149,7 @@ namespace VibeCommerce.Module.Reviews.BackOffice.Controllers
                     reviewSummary.RatingAverage = grouped.Select(x => x.Rating * x.Count).Sum() / (double)reviewSummary.ReviewsCount;
                 }
 
-                await _mediator.Publish(reviewSummary);
+                await _events.Publish(reviewSummary);
                 await _reviewRepository.SaveChangesAsync();
                 return Accepted();
             }

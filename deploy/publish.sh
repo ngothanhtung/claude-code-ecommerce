@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the release artifacts for a Linux x64 server into ./artifacts (or the folder given as $1):
-#   artifacts/backoffice  VibeCommerce.BackOfficeHost (API + admin app)
+#   artifacts/backoffice  VibeCommerce.BackOfficeApi (API + admin app)
 #   artifacts/frontstore  VibeCommerce.FrontStoreWeb (storefront)
+#   artifacts/storeapi    VibeCommerce.FrontStoreApi (headless storefront API, /store/v1)
 #   artifacts/migrations  VibeCommerce.Migrations (applies EF migrations, run before starting the hosts)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,8 +11,9 @@ RID="${RID:-linux-x64}"
 
 (cd src/BackOffice/backoffice-web && npm ci && npm run build)
 
-for project in src/BackOffice/VibeCommerce.BackOfficeHost:backoffice \
-               src/FrontStore/VibeCommerce.FrontStoreWeb:frontstore \
+for project in src/BackOffice/VibeCommerce.BackOfficeApi:backoffice \
+               src/FrontStoreWeb/VibeCommerce.FrontStoreWeb:frontstore \
+               src/FrontStoreApi/VibeCommerce.FrontStoreApi:storeapi \
                src/Core/VibeCommerce.Migrations:migrations; do
   path="${project%%:*}"; name="${project##*:}"
   dotnet publish "$path" -c Release -r "$RID" --self-contained false -o "$OUT/$name"

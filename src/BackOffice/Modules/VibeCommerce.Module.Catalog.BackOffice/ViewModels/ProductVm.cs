@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using VibeCommerce.Module.Catalog.ViewModels;
 
 namespace VibeCommerce.Module.Catalog.BackOffice.ViewModels
@@ -59,6 +60,10 @@ namespace VibeCommerce.Module.Catalog.BackOffice.ViewModels
 
         public bool StockTrackingIsEnabled { get; set; }
 
+        /// <summary>Units on hand (read-only here: stock is adjusted per warehouse on the inventory page).</summary>
+        [BindNever]
+        public int StockQuantity { get; set; }
+
         public IList<long> CategoryIds { get; set; } = new List<long>();
 
         public IList<ProductAttributeVm> Attributes { get; set; } = new List<ProductAttributeVm>();
@@ -79,8 +84,8 @@ namespace VibeCommerce.Module.Catalog.BackOffice.ViewModels
 
         public long? TaxClassId { get; set; }
 
-        public List<ProductLinkVm> RelatedProducts { get; set; } = new List<ProductLinkVm>();
+        public List<ProductLinkItemVm> RelatedProducts { get; set; } = new List<ProductLinkItemVm>();
 
-        public List<ProductLinkVm> CrossSellProducts { get; set; } = new List<ProductLinkVm>();
+        public List<ProductLinkItemVm> CrossSellProducts { get; set; } = new List<ProductLinkItemVm>();
     }
 }

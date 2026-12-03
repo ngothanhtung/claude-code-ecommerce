@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +16,8 @@ using VibeCommerce.Module.Orders.BackOffice.ViewModels;
 using VibeCommerce.Module.Orders.ViewModels;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Payments.Models;
+using VibeCommerce.Module.Shipments.Models;
 
 namespace VibeCommerce.Module.Orders.BackOffice.Controllers
 {
@@ -26,14 +28,22 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
     {
         private readonly IRepository<Order> _orderRepository;
         private readonly IWorkContext _workContext;
-        private readonly IMediator _mediator;
+        private readonly IDomainEventPublisher _events;
         private readonly ICurrencyService _currencyService;
 
-        public OrderApiController(IRepository<Order> orderRepository, IWorkContext workContext, IMediator mediator, ICurrencyService currencyService)
+        private readonly IMediaService _mediaService;
+        private readonly IRepository<Payment> _paymentRepository;
+        private readonly IRepository<ShipmentItem> _shipmentItemRepository;
+
+        public OrderApiController(IRepository<Order> orderRepository, IWorkContext workContext, IDomainEventPublisher events, ICurrencyService currencyService, IMediaService mediaService,
+            IRepository<Payment> paymentRepository, IRepository<ShipmentItem> shipmentItemRepository)
         {
+            _paymentRepository = paymentRepository;
+            _shipmentItemRepository = shipmentItemRepository;
+            _mediaService = mediaService;
             _orderRepository = orderRepository;
             _workContext = workContext;
-            _mediator = mediator;
+            _events = events;
             _currencyService = currencyService;
         }
 
@@ -85,56 +95,78 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                 query = query.Where(x => x.VendorId == currentUser.VendorId);
             }
 
-            if (param.Search.PredicateObject != null)
-            {
-                dynamic search = param.Search.PredicateObject;
-                if (search.Id != null)
-                {
-                    long id = search.Id;
-                    query = query.Where(x => x.Id == id);
-                }
+            query = ApplyFilter(query, param.ReadFilter<OrderGridFilter>());
 
-                if (search.Status != null)
-                {
-                    var status = (OrderStatus)search.Status;
-                    query = query.Where(x => x.OrderStatus == status);
-                }
-
-                if (search.CustomerName != null)
-                {
-                    string customerName = search.CustomerName;
-                    query = query.WhereContainsText(x => x.Customer.FullName, customerName);
-                }
-
-                if (search.CreatedOn != null)
-                {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
-
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
-                }
-            }
-
+            // Paid amount and shipped quantity are subqueries of the same SQL statement (Medusa-style
+            // payment / fulfillment columns without one query per row).
+            var payments = _paymentRepository.Query();
+            var shipmentItems = _shipmentItemRepository.Query();
             var orders = query.ToSmartTableResult(
                 param,
                 order => new
                 {
                     order.Id,
                     CustomerName = order.Customer.FullName,
+                    CustomerEmail = order.Customer.Email,
                     order.OrderTotal,
                     OrderTotalString = _currencyService.FormatCurrency(order.OrderTotal),
                     OrderStatus = order.OrderStatus.ToString(),
+                    order.PaymentMethod,
+                    PaidAmount = payments.Where(p => p.OrderId == order.Id && p.Status == PaymentStatus.Succeeded).Sum(p => (decimal?)p.Amount) ?? 0,
+                    OrderedQuantity = order.OrderItems.Sum(i => i.Quantity),
+                    ShippedQuantity = shipmentItems.Where(s => s.Shipment.OrderId == order.Id).Sum(s => (int?)s.Quantity) ?? 0,
+                    ShipTo = order.ShippingAddress.StateOrProvince.Name,
                     order.CreatedOn
                 });
 
             return Json(orders);
+        }
+
+        /// <summary>Payment methods that appear on orders (options of the "Thanh toán" filter).</summary>
+        [HttpGet("payment-methods")]
+        public async Task<IActionResult> PaymentMethods()
+        {
+            var methods = await _orderRepository.Query()
+                .Where(x => x.PaymentMethod != null && x.PaymentMethod != "")
+                .Select(x => x.PaymentMethod)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToListAsync();
+            return Ok(methods);
+        }
+
+        private static IQueryable<Order> ApplyFilter(IQueryable<Order> query, OrderGridFilter filter)
+        {
+            if (filter.Id.HasValue)
+            {
+                query = query.Where(x => x.Id == filter.Id.Value);
+            }
+
+            if (filter.Status.HasValue)
+            {
+                var status = (OrderStatus)filter.Status.Value;
+                query = query.Where(x => x.OrderStatus == status);
+            }
+
+            if (filter.Statuses.Count > 0)
+            {
+                var statuses = filter.Statuses.Select(x => (OrderStatus)x).ToList();
+                query = query.Where(x => statuses.Contains(x.OrderStatus));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.CustomerName))
+            {
+                query = query.WhereContainsText(x => x.Customer.FullName, filter.CustomerName);
+            }
+
+            if (filter.PaymentMethods.Count > 0)
+            {
+                query = query.Where(x => filter.PaymentMethods.Contains(x.PaymentMethod));
+            }
+
+            query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
+            query = query.WhereInNumberRange(x => x.OrderTotal, filter.Total);
+            return query;
         }
 
         [HttpGet("{id}")]
@@ -145,6 +177,9 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                 .Include(x => x.ShippingAddress).ThenInclude(x => x.District)
                 .Include(x => x.ShippingAddress).ThenInclude(x => x.StateOrProvince)
                 .Include(x => x.ShippingAddress).ThenInclude(x => x.Country)
+                .Include(x => x.BillingAddress).ThenInclude(x => x.District)
+                .Include(x => x.BillingAddress).ThenInclude(x => x.StateOrProvince)
+                .Include(x => x.BillingAddress).ThenInclude(x => x.Country)
                 .Include(x => x.OrderItems).ThenInclude(x => x.Product).ThenInclude(x => x.ThumbnailImage)
                 .Include(x => x.OrderItems).ThenInclude(x => x.Product).ThenInclude(x => x.OptionCombinations).ThenInclude(x => x.Option)
                 .Include(x => x.Customer)
@@ -171,6 +206,8 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                 CustomerId = order.CustomerId,
                 CustomerName = order.Customer.FullName,
                 CustomerEmail = order.Customer.Email,
+                CustomerPhone = order.Customer.PhoneNumber,
+                CouponCode = order.CouponCode,
                 ShippingMethod = order.ShippingMethod,
                 PaymentMethod = order.PaymentMethod,
                 PaymentFeeAmount = order.PaymentFeeAmount,
@@ -181,21 +218,14 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                 ShippingAmount = order.ShippingFeeAmount,
                 OrderTotal = order.OrderTotal,
                 OrderNote = order.OrderNote,
-                ShippingAddress = new ShippingAddressVm
-                {
-                    AddressLine1 = order.ShippingAddress.AddressLine1,
-                    CityName = order.ShippingAddress.City,
-                    ZipCode = order.ShippingAddress.ZipCode,
-                    ContactName = order.ShippingAddress.ContactName,
-                    DistrictName = order.ShippingAddress.District?.Name,
-                    StateOrProvinceName = order.ShippingAddress.StateOrProvince.Name,
-                    Phone = order.ShippingAddress.Phone
-                },
+                ShippingAddress = ToAddressVm(order.ShippingAddress),
+                BillingAddress = ToAddressVm(order.BillingAddress),
                 OrderItems = order.OrderItems.Select(x => new OrderItemVm(_currencyService)
                 {
                     Id = x.Id,
                     ProductId = x.Product.Id,
                     ProductName = x.Product.Name,
+                    ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
                     ProductPrice = x.ProductPrice,
                     Quantity = x.Quantity,
                     DiscountAmount = x.DiscountAmount,
@@ -210,10 +240,23 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                 model.SubOrderIds = _orderRepository.Query().Where(x => x.ParentId == order.Id).Select(x => x.Id).ToList();
             }
 
-            await _mediator.Publish(new OrderDetailGot { OrderDetailVm = model });
+            await _events.Publish(new OrderDetailGot { OrderDetailVm = model });
 
             return Json(model);
         }
+
+        private static ShippingAddressVm ToAddressVm(OrderAddress address) => address == null ? null : new ShippingAddressVm
+        {
+            ContactName = address.ContactName,
+            Phone = address.Phone,
+            // ShippingAddressVm.AddressLine2 is computed (district, city…): the street's second line joins the first.
+            AddressLine1 = string.Join(", ", new[] { address.AddressLine1, address.AddressLine2 }.Where(x => !string.IsNullOrWhiteSpace(x))),
+            CityName = address.City,
+            ZipCode = address.ZipCode,
+            DistrictName = address.District?.Name,
+            StateOrProvinceName = address.StateOrProvince?.Name,
+            CountryName = address.Country?.Name
+        };
 
         [HttpPost("change-order-status/{id}")]
         public async Task<IActionResult> ChangeStatus(long id, [FromBody] OrderStatusForm model)
@@ -246,7 +289,7 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                     Note = model.Note
                 };
 
-                await _mediator.Publish(orderStatusChanged);
+                await _events.Publish(orderStatusChanged);
                 return Accepted();
             }
 
@@ -271,42 +314,7 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                 query = query.Where(x => x.VendorId == currentUser.VendorId);
             }
 
-            if (param.Search.PredicateObject != null)
-            {
-                dynamic search = param.Search.PredicateObject;
-                if (search.Id != null)
-                {
-                    long id = search.Id;
-                    query = query.Where(x => x.Id == id);
-                }
-
-                if (search.Status != null)
-                {
-                    var status = (OrderStatus)search.Status;
-                    query = query.Where(x => x.OrderStatus == status);
-                }
-
-                if (search.CustomerName != null)
-                {
-                    string customerName = search.CustomerName;
-                    query = query.WhereContainsText(x => x.Customer.FullName, customerName);
-                }
-
-                if (search.CreatedOn != null)
-                {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
-
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
-                }
-            }
+            query = ApplyFilter(query, param.ReadFilter<OrderGridFilter>());
 
             var orders = await query
                 .Select(x => new OrderExportVm
@@ -381,42 +389,8 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
                 query = query.Where(x => x.Order.VendorId == currentUser.VendorId);
             }
 
-            if (param.Search.PredicateObject != null)
-            {
-                dynamic search = param.Search.PredicateObject;
-                if (search.Id != null)
-                {
-                    long id = search.Id;
-                    query = query.Where(x => x.Id == id);
-                }
-
-                if (search.Status != null)
-                {
-                    var status = (OrderStatus)search.Status;
-                    query = query.Where(x => x.Order.OrderStatus == status);
-                }
-
-                if (search.CustomerName != null)
-                {
-                    string customerName = search.CustomerName;
-                    query = query.WhereContainsText(x => x.Order.Customer.FullName, customerName);
-                }
-
-                if (search.CreatedOn != null)
-                {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.Order.CreatedOn <= before);
-                    }
-
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.Order.CreatedOn >= after);
-                    }
-                }
-            }
+            var orderIds = ApplyFilter(_orderRepository.Query(), param.ReadFilter<OrderGridFilter>()).Select(o => o.Id);
+            query = query.Where(x => orderIds.Contains(x.Order.Id));
 
             var orderItems = await query
                             .Select(x => new OrderLineExportVm()

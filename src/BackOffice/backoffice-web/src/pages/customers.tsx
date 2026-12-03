@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon, AlertTriangleIcon } from "lucide-react"
+import { PencilIcon, PlusIcon, Trash2Icon, AlertTriangleIcon } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -8,13 +8,13 @@ import { formatDate } from "@/lib/format"
 import { ROLE_LABEL } from "@/lib/labels"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, useUrlSort } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section, CheckboxField } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { EmptyState, ErrorState, Field, PageHeader, Section, CheckboxField, SelectInput } from "@/components/common"
+import { FilterBar, SearchInput } from "@/components/data-filter"
+import { useUrlFilters, type FilterDef } from "@/lib/filters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Field as UiField, FieldContent, FieldLabel, FieldTitle, FieldError, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
@@ -30,6 +30,19 @@ function useRoles() {
   return useQuery({ queryKey: ["roles"], queryFn: () => api<Role[]>("/api/roles"), staleTime: Infinity })
 }
 
+/** Filters of the customer list (server-side, see UserGridFilter). */
+const CUSTOMER_FILTERS: FilterDef[] = [
+  {
+    key: "group",
+    field: "CustomerGroupIds",
+    label: t("Nhóm khách hàng"),
+    type: "multi",
+    numeric: true,
+    load: async () => (await api<{ id: number; name: string }[]>("/api/customergroups")).map((g) => ({ value: String(g.id), label: g.name })),
+  },
+  { key: "created", field: "Created", label: t("Ngày đăng ký"), type: "date" },
+]
+
 export function CustomerListPage() {
   const queryClient = useQueryClient()
   const roles = useRoles()
@@ -38,19 +51,18 @@ export function CustomerListPage() {
   const q = params.get("q") ?? ""
   // Default to real customers: guest accounts are created for every anonymous cart.
   const role = params.get("role") ?? "2"
-  const [draft, setDraft] = useState(q)
-  useEffect(() => setDraft(q), [q])
+  const filters = useUrlFilters(CUSTOMER_FILTERS)
 
   const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true })
   const pageSize = usePageSize()
 
   const query = useQuery({
-    queryKey: ["users", page, pageSize, sort, q, role],
+    queryKey: ["users", page, pageSize, sort, q, role, filters.search],
     queryFn: () =>
       fetchGrid<UserRow>("/api/users/grid", {
         page,
         pageSize,
-        search: { FullName: q || undefined, RoleId: role === "all" ? undefined : Number(role) },
+        search: { Search: q || undefined, RoleId: role === "all" ? undefined : Number(role), ...filters.search },
         sort,
       }),
     placeholderData: keepPreviousData,
@@ -84,32 +96,19 @@ export function CustomerListPage() {
           </Button>
         }
       />
-      <form
-        className="mb-4 flex flex-wrap items-center gap-2"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault()
-          update({ q: draft.trim(), page: 1 })
-        }}
-      >
-        <InputGroup className="w-full max-w-sm">
-          <InputGroupInput aria-label={t("Tìm theo họ tên")} placeholder={t("Họ tên…")} value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-        </InputGroup>
-        <NativeSelect aria-label={t("Lọc theo vai trò")} className="w-48" value={role} onChange={(e) => update({ role: e.target.value, page: 1 })}>
-          <NativeSelectOption value="all">{t("Tất cả vai trò")}</NativeSelectOption>
-          {roles.data?.map((r) => (
-            <NativeSelectOption key={r.id} value={r.id}>
-              {ROLE_LABEL[r.name] ?? r.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        <Button type="submit" variant="secondary">
-          {t("Tìm")}
-        </Button>
-      </form>
+      <div className="mb-4">
+        <FilterBar defs={CUSTOMER_FILTERS} filters={filters}>
+          {/* Role is a scope (defaults to registered customers), not a removable filter. */}
+          <SelectInput
+            aria-label={t("Lọc theo vai trò")}
+            className="w-48"
+            value={role}
+            onValueChange={(value) => update({ role: value, page: 1 })}
+            options={[{ value: "all", label: t("Tất cả vai trò") }, ...(roles.data ?? []).map((r) => ({ value: r.id, label: ROLE_LABEL[r.name] ?? r.name }))]}
+          />
+          <SearchInput label={t("Tìm theo họ tên hoặc email")} placeholder={t("Họ tên hoặc email…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
+        </FilterBar>
+      </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
@@ -120,6 +119,7 @@ export function CustomerListPage() {
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(u) => u.id}
+          rowHref={(u) => `/customers/${u.id}`}
           page={page}
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
@@ -288,14 +288,14 @@ export function CustomerFormPage() {
         </Section>
         <Section title={t("Nhà cung cấp")} description={t("Tài khoản có vai trò Nhà cung cấp chỉ quản lý sản phẩm và đơn của nhà cung cấp được gán.")}>
           <Field label={t("Thuộc nhà cung cấp")} htmlFor="vendor">
-            <NativeSelect className="w-full" id="vendor" value={form.vendorId ?? ""} onChange={(e) => set("vendorId", e.target.value ? Number(e.target.value) : null)}>
-              <NativeSelectOption value="">{t("Không thuộc nhà cung cấp nào")}</NativeSelectOption>
-              {vendors.data?.map((v) => (
-                <NativeSelectOption key={v.id} value={v.id}>
-                  {v.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+            <SelectInput
+              id="vendor"
+              className="w-full"
+              value={form.vendorId}
+              onValueChange={(value) => set("vendorId", value ? Number(value) : null)}
+              clearLabel={t("Không thuộc nhà cung cấp nào")}
+              options={(vendors.data ?? []).map((v) => ({ value: v.id, label: v.name }))}
+            />
           </Field>
         </Section>
       </div>

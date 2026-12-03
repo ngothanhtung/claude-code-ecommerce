@@ -1,22 +1,15 @@
-﻿using System;
+using System;
 using System.Security.Cryptography;
+using System.Text;
 
-namespace VibeCommerce.Module.PaymentCashfree.Models
+namespace VibeCommerce.Module.PaymentCashfree.Models;
+
+public static class PaymentProviderHelper
 {
-    public static class PaymentProviderHelper
-    {
-        public static readonly string CashfreeProviderId = "Cashfree";
+    public static readonly string CashfreeProviderId = "Cashfree";
 
-        public static string GetToken(string message, string secretKey)
-        {
-            var encoding = new System.Text.ASCIIEncoding();
-            byte[] keyByte = encoding.GetBytes(secretKey);
-            byte[] messageBytes = encoding.GetBytes(message);
-            using (var hmacsha256 = new HMACSHA256(keyByte))
-            {
-                byte[] hashmessage = hmacsha256.ComputeHash(messageBytes);
-                return Convert.ToBase64String(hashmessage);
-            }
-        }
+    public static string GetToken(string message, string secretKey)
+    {
+        return Convert.ToBase64String(HMACSHA256.HashData(Encoding.ASCII.GetBytes(secretKey), Encoding.ASCII.GetBytes(message)));
     }
 }

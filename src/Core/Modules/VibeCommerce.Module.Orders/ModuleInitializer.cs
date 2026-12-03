@@ -1,31 +1,30 @@
-﻿using MediatR;
+﻿using VibeCommerce.Infrastructure.Events;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
-using VibeCommerce.Module.Orders.Events;
-using VibeCommerce.Infrastructure.Modules;
-using VibeCommerce.Module.Orders.Services;
 using VibeCommerce.Infrastructure;
+using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.Orders.Events;
+using VibeCommerce.Module.Orders.Services;
 
-namespace VibeCommerce.Module.Orders
+namespace VibeCommerce.Module.Orders;
+
+public class ModuleInitializer : IModuleInitializer
 {
-    public class ModuleInitializer : IModuleInitializer
+    public void ConfigureServices(IServiceCollection services)
     {
-        public void ConfigureServices(IServiceCollection services)
+        services.AddTransient<IOrderService, OrderService>();
+        services.AddTransient<IOrderEmailService, OrderEmailService>();
+        if (GlobalConfiguration.RunsBackgroundJobs)
         {
-            services.AddTransient<IOrderService, OrderService>();
-            services.AddTransient<IOrderEmailService, OrderEmailService>();
-            if (GlobalConfiguration.RunsBackgroundJobs)
-            {
-                services.AddHostedService<OrderCancellationBackgroundService>();
-            }
-            services.AddTransient<INotificationHandler<OrderChanged>, OrderChangedCreateOrderHistoryHandler>();
-            services.AddTransient<INotificationHandler<OrderCreated>, OrderCreatedCreateOrderHistoryHandler>();
-            services.AddTransient<INotificationHandler<OrderCreated>, OrderCreatedClearCartHandler>();
-            //services.AddTransient<INotificationHandler<AfterOrderCreated>, AfterOrderCreatedSendEmailHanlder>();
+            services.AddHostedService<OrderCancellationBackgroundService>();
         }
+        services.AddTransient<IDomainEventHandler<OrderChanged>, OrderChangedCreateOrderHistoryHandler>();
+        services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedCreateOrderHistoryHandler>();
+        services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedClearCartHandler>();
+        //services.AddTransient<IDomainEventHandler<AfterOrderCreated>, AfterOrderCreatedSendEmailHanlder>();
+    }
 
-        public void Configure(IApplicationBuilder app, Microsoft.AspNetCore.Hosting.IWebHostEnvironment env)
-        {
-        }
+    public void Configure(IApplicationBuilder app, Microsoft.AspNetCore.Hosting.IWebHostEnvironment env)
+    {
     }
 }

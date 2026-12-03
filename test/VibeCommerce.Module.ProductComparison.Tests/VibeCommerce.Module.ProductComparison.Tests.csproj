@@ -17,8 +17,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\src\Core\Modules\VibeCommerce.Module.ProductComparison\VibeCommerce.Module.ProductComparison.csproj" />
     <ProjectReference Include="..\..\src\FrontStore\Modules\VibeCommerce.Module.ProductComparison.FrontStore\VibeCommerce.Module.ProductComparison.FrontStore.csproj" />
+        <ProjectReference Include="..\..\src\Core\Modules\VibeCommerce.Module.ProductComparison\VibeCommerce.Module.ProductComparison.csproj" />
+    <ProjectReference Include="..\..\src\FrontStoreWeb\Modules\VibeCommerce.Module.ProductComparison.FrontStoreWeb\VibeCommerce.Module.ProductComparison.FrontStoreWeb.csproj" />
     </ItemGroup>
 
 </Project>

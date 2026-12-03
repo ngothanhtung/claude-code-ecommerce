@@ -1,157 +1,65 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using VibeCommerce.Infrastructure.Helpers;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
-namespace VibeCommerce.Infrastructure.Models
+namespace VibeCommerce.Infrastructure.Models;
+
+/// <summary>
+/// Named values stored as one JSON object in <see cref="IExtendableObject.ExtensionData"/> (System.Text.Json; property
+/// names are matched case-insensitively, so older data written with different casing still reads).
+/// </summary>
+public static class ExtendableObjectExtensions
 {
-    public static class ExtendableObjectExtensions
+    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { PropertyNamingPolicy = null };
+
+    public static T GetData<T>(this IExtendableObject extendableObject, string name)
     {
-        public static T GetData<T>(this IExtendableObject extendableObject, string name, bool handleType = false)
+        CheckNotNull(extendableObject, name);
+        var node = Load(extendableObject)?[name];
+        return node is null ? default : node.Deserialize<T>(Options);
+    }
+
+    public static void SetData<T>(this IExtendableObject extendableObject, string name, T value)
+    {
+        CheckNotNull(extendableObject, name);
+        var json = Load(extendableObject) ?? [];
+        if (value is null || EqualityComparer<T>.Default.Equals(value, default))
         {
-            CheckNotNull(extendableObject, name);
-
-            if (extendableObject == null)
-            {
-                throw new ArgumentNullException(nameof(extendableObject));
-            }
-            if (name == null)
-            {
-                throw new ArgumentNullException(nameof(name));
-            }
-
-            return extendableObject.GetData<T>(
-                name,
-                handleType
-                    ? new JsonSerializer { TypeNameHandling = TypeNameHandling.All }
-                    : JsonSerializer.CreateDefault()
-            );
-        }
-
-        public static T GetData<T>(this IExtendableObject extendableObject, string name, JsonSerializer jsonSerializer)
-        {
-            CheckNotNull(extendableObject, name);
-
-            if (extendableObject.ExtensionData == null)
-            {
-                return default(T);
-            }
-
-            var json = JObject.Parse(extendableObject.ExtensionData);
-
-            var prop = json[name];
-            if (prop == null)
-            {
-                return default(T);
-            }
-
-            if (TypeHelper.IsPrimitiveExtendedIncludingNullable(typeof(T)))
-            {
-                return prop.Value<T>();
-            }
-            else
-            {
-                return (T)prop.ToObject(typeof(T), jsonSerializer ?? JsonSerializer.CreateDefault());
-            }
-        }
-
-        public static void SetData<T>(this IExtendableObject extendableObject, string name, T value, bool handleType = false)
-        {
-            extendableObject.SetData(
-                name,
-                value,
-                handleType
-                    ? new JsonSerializer { TypeNameHandling = TypeNameHandling.All }
-                    : JsonSerializer.CreateDefault()
-            );
-        }
-
-        public static void SetData<T>(this IExtendableObject extendableObject, string name, T value, JsonSerializer jsonSerializer)
-        {
-            CheckNotNull(extendableObject, name);
-
-            if (jsonSerializer == null)
-            {
-                jsonSerializer = JsonSerializer.CreateDefault();
-            }
-
-            if (extendableObject.ExtensionData == null)
-            {
-                if (EqualityComparer<T>.Default.Equals(value, default(T)))
-                {
-                    return;
-                }
-
-                extendableObject.ExtensionData = "{}";
-            }
-
-            var json = JObject.Parse(extendableObject.ExtensionData);
-
-            if (value == null || EqualityComparer<T>.Default.Equals(value, default(T)))
-            {
-                if (json[name] != null)
-                {
-                    json.Remove(name);
-                }
-            }
-            else if (TypeHelper.IsPrimitiveExtendedIncludingNullable(value.GetType()))
-            {
-                json[name] = new JValue(value);
-            }
-            else
-            {
-                json[name] = JToken.FromObject(value, jsonSerializer);
-            }
-
-            var data = json.ToString(Formatting.None);
-            if (data == "{}")
-            {
-                data = null;
-            }
-
-            extendableObject.ExtensionData = data;
-        }
-
-        public static bool RemoveData(this IExtendableObject extendableObject, string name)
-        {
-            CheckNotNull(extendableObject, name);
-
-            if (extendableObject.ExtensionData == null)
-            {
-                return false;
-            }
-
-            var json = JObject.Parse(extendableObject.ExtensionData);
-
-            var token = json[name];
-            if (token == null)
-            {
-                return false;
-            }
-
             json.Remove(name);
-
-            var data = json.ToString(Formatting.None);
-            if (data == "{}")
-            {
-                data = null;
-            }
-
-            extendableObject.ExtensionData = data;
-
-            return true;
         }
-
-        private static void CheckNotNull(params object[] values)
+        else
         {
-            foreach (var value in values)
-            {
-                if (value == null)
-                {
-                    throw new ArgumentNullException();
-                }
-            }
+            json[name] = JsonSerializer.SerializeToNode(value, Options);
         }
+
+        Save(extendableObject, json);
+    }
+
+    public static bool RemoveData(this IExtendableObject extendableObject, string name)
+    {
+        CheckNotNull(extendableObject, name);
+        var json = Load(extendableObject);
+        if (json is null || !json.Remove(name))
+        {
+            return false;
+        }
+
+        Save(extendableObject, json);
+        return true;
+    }
+
+    private static JsonObject Load(IExtendableObject extendableObject) =>
+        string.IsNullOrEmpty(extendableObject.ExtensionData)
+            ? null
+            : JsonNode.Parse(extendableObject.ExtensionData, new JsonNodeOptions { PropertyNameCaseInsensitive = true }) as JsonObject;
+
+    private static void Save(IExtendableObject extendableObject, JsonObject json) =>
+        extendableObject.ExtensionData = json.Count == 0 ? null : json.ToJsonString();
+
+    private static void CheckNotNull(IExtendableObject extendableObject, string name)
+    {
+        ArgumentNullException.ThrowIfNull(extendableObject);
+        ArgumentNullException.ThrowIfNull(name);
     }
 }

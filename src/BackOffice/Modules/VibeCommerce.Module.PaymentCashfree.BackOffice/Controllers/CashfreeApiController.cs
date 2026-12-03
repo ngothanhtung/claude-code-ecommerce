@@ -1,8 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using VibeCommerce.Infrastructure.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Payments.Models;
 using VibeCommerce.Module.PaymentCashfree.ViewModels;
@@ -26,7 +26,7 @@ namespace VibeCommerce.Module.PaymentCashfree.BackOffice.Controllers
         public async Task<IActionResult> Config()
         {
             var cashfreeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.CashfreeProviderId);
-            var model = JsonConvert.DeserializeObject<CashfreeConfigForm>(cashfreeProvider.AdditionalSettings);
+            var model = VibeJson.Deserialize<CashfreeConfigForm>(cashfreeProvider.AdditionalSettings);
             return Ok(model);
         }
 
@@ -36,7 +36,7 @@ namespace VibeCommerce.Module.PaymentCashfree.BackOffice.Controllers
             if (ModelState.IsValid)
             {
                 var cashfreeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.CashfreeProviderId);
-                cashfreeProvider.AdditionalSettings = JsonConvert.SerializeObject(model);
+                cashfreeProvider.AdditionalSettings = VibeJson.Serialize(model);
                 await _paymentProviderRepository.SaveChangesAsync();
                 return Accepted();
             }

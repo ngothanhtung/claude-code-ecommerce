@@ -6,13 +6,14 @@ import { toast } from "sonner"
 import { api, fetchGrid, toFormData } from "@/lib/api"
 import { formatDateTime, slugify } from "@/lib/format"
 import { REVIEW_STATUS } from "@/lib/labels"
+import { FlagDot, StatusDot } from "@/components/status"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, useUrlSort, type SortValue } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField, CheckboxField } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField, CheckboxField } from "@/components/common"
+import { FilterBar, SearchInput } from "@/components/data-filter"
+import { useUrlFilters, type FilterDef } from "@/lib/filters"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -100,18 +101,32 @@ const MODERATION = {
   },
 }
 
+/** Filters of the moderation lists (server-side, see ModerationGridFilter). */
+const MODERATION_FILTERS: FilterDef[] = [
+  {
+    key: "status",
+    field: "Statuses",
+    label: t("Trạng thái"),
+    type: "multi",
+    numeric: true,
+    options: Object.values(REVIEW_STATUS).map((s) => ({ value: String(s.id), label: s.label })),
+  },
+  { key: "created", field: "Created", label: t("Ngày gửi"), type: "date" },
+]
+
 export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
   const spec = MODERATION[kind]
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const page = Number(params.get("page") ?? 1)
-  const status = params.get("status") ?? ""
+  const q = params.get("q") ?? ""
+  const filters = useUrlFilters(MODERATION_FILTERS)
   const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true })
   const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: [kind, page, pageSize, sort, status],
+    queryKey: [kind, page, pageSize, sort, q, filters.search],
     queryFn: async () => {
-      const result = await fetchGrid<Record<string, unknown>>(spec.grid, { page, pageSize, search: { Status: status ? Number(status) : undefined }, sort })
+      const result = await fetchGrid<Record<string, unknown>>(spec.grid, { page, pageSize, search: { Search: q || undefined, ...filters.search }, sort })
       return { ...result, items: result.items.map(spec.map) }
     },
     placeholderData: keepPreviousData,
@@ -125,7 +140,10 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
   })
   const setFilter = (next: Record<string, string>) => {
     const merged = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(next)) (v ? merged.set(k, v) : merged.delete(k))
+    for (const [k, v] of Object.entries(next)) {
+      if (v) merged.set(k, v)
+      else merged.delete(k)
+    }
     setParams(merged)
   }
 
@@ -133,14 +151,9 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
     <>
       <PageHeader title={spec.title} description={spec.description} />
       <div className="mb-4">
-        <NativeSelect aria-label={t("Lọc theo trạng thái")} className="w-48" value={status} onChange={(e) => setFilter({ status: e.target.value, page: "" })}>
-          <NativeSelectOption value="">{t("Tất cả trạng thái")}</NativeSelectOption>
-          {Object.values(REVIEW_STATUS).map((s) => (
-            <NativeSelectOption key={s.id} value={s.id}>
-              {s.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+        <FilterBar defs={MODERATION_FILTERS} filters={filters}>
+          <SearchInput label={t("Tìm theo người viết hoặc sản phẩm")} placeholder={t("Người viết hoặc sản phẩm…")} value={q} onChange={(value) => setFilter({ q: value, page: "" })} />
+        </FilterBar>
       </div>
       {query.error ? (
         <ErrorState error={query.error} />
@@ -152,7 +165,7 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
-          empty={<EmptyState title={status ? t("Không có nội dung ở trạng thái này") : t("Chưa có nội dung nào")} />}
+          empty={<EmptyState title={q || Object.keys(filters.values).length ? t("Không có nội dung khớp bộ lọc") : t("Chưa có nội dung nào")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
@@ -186,7 +199,7 @@ export function ModerationPage({ kind }: { kind: keyof typeof MODERATION }) {
               header: t("Trạng thái"),
               cell: (r) => {
                 const meta = REVIEW_STATUS[r.status]
-                return <Badge variant={meta?.tone ?? "outline"}>{meta?.label ?? r.status}</Badge>
+                return <StatusDot tone={meta?.tone ?? "grey"}>{meta?.label ?? r.status}</StatusDot>
               },
             },
             { key: "created", sortKey: "CreatedOn", header: t("Gửi lúc"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
@@ -411,6 +424,10 @@ export function WidgetListPage() {
           rows={rows}
           isLoading={query.isLoading}
           getRowKey={(w) => w.id}
+          rowHref={(w) => {
+            const type = typeFromEditUrl(w.editUrl)
+            return type ? `/widgets/${type}/${w.id}` : undefined
+          }}
           empty={<EmptyState title={t("Trang chủ chưa có khối nào")} action={<Button onClick={() => setPicking(true)}>{t("Thêm khối")}</Button>} />}
           columns={[
             {
@@ -436,7 +453,7 @@ export function WidgetListPage() {
               cell: (w) => {
                 const now = Date.now()
                 const live = w.publishStart && new Date(w.publishStart).getTime() <= now && (!w.publishEnd || new Date(w.publishEnd).getTime() > now)
-                return live ? <Badge>{t("Đang hiện")}</Badge> : <Badge variant="outline">{w.publishStart ? t("Hết hạn hoặc chưa tới giờ") : t("Bản nháp")}</Badge>
+                return live ? <StatusDot tone="green">{t("Đang hiện")}</StatusDot> : w.publishStart ? <StatusDot tone="amber">{t("Hết hạn hoặc chưa tới giờ")}</StatusDot> : <StatusDot tone="grey">{t("Bản nháp")}</StatusDot>
               },
             },
             {
@@ -694,23 +711,26 @@ export function WidgetFormPage() {
           <Input id="w-num" type="number" min={1} max={48} value={s.numberOfProducts ?? 8} onChange={(e) => set("setting", { ...s, numberOfProducts: Number(e.target.value) })} />
         </Field>
         <Field label={t("Sắp xếp theo")} htmlFor="w-order">
-          <NativeSelect className="w-full" id="w-order" value={s.orderBy ?? "Newest"} onChange={(e) => set("setting", { ...s, orderBy: e.target.value })}>
-            {(orderBys.data ?? [{ id: "Newest", name: "Newest" }]).map((o) => (
-              <NativeSelectOption key={o.id} value={o.id}>
-                {{ Newest: t("Mới nhất"), BestSelling: t("Bán chạy"), Discount: t("Đang giảm giá") }[o.id] ?? o.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <SelectInput
+            id="w-order"
+            className="w-full"
+            value={s.orderBy ?? "Newest"}
+            onValueChange={(value) => set("setting", { ...s, orderBy: value })}
+            options={(orderBys.data ?? [{ id: "Newest", name: "Newest" }]).map((o) => ({
+              value: o.id,
+              label: { Newest: t("Mới nhất"), BestSelling: t("Bán chạy"), Discount: t("Đang giảm giá") }[o.id] ?? o.name,
+            }))}
+          />
         </Field>
         <Field label={t("Chỉ trong danh mục")} htmlFor="w-cat">
-          <NativeSelect className="w-full" id="w-cat" value={s.categoryId ?? ""} onChange={(e) => set("setting", { ...s, categoryId: e.target.value ? Number(e.target.value) : null })}>
-            <NativeSelectOption value="">{t("Tất cả danh mục")}</NativeSelectOption>
-            {categories.data?.map((c) => (
-              <NativeSelectOption key={c.id} value={c.id}>
-                {c.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <SelectInput
+            id="w-cat"
+            className="w-full"
+            value={s.categoryId}
+            onValueChange={(value) => set("setting", { ...s, categoryId: value ? Number(value) : null })}
+            clearLabel={t("Tất cả danh mục")}
+            options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+          />
         </Field>
         <SwitchField id="w-featured" label={t("Chỉ sản phẩm nổi bật")} checked={!!s.featuredOnly} onCheckedChange={(v) => set("setting", { ...s, featuredOnly: v })} />
       </Section>
@@ -726,14 +746,14 @@ export function WidgetFormPage() {
     body = (
       <Section title={t("Danh mục")}>
         <Field label={t("Danh mục hiển thị")} htmlFor="w-category" required error={errors.category}>
-          <NativeSelect className="w-full" id="w-category" value={form.settings?.categoryId ?? ""} onChange={(e) => set("settings", { categoryId: e.target.value ? Number(e.target.value) : null })}>
-            <NativeSelectOption value="">{t("— Chọn danh mục —")}</NativeSelectOption>
-            {categories.data?.map((c) => (
-              <NativeSelectOption key={c.id} value={c.id}>
-                {c.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <SelectInput
+            id="w-category"
+            className="w-full"
+            value={form.settings?.categoryId}
+            onValueChange={(value) => set("settings", { categoryId: value ? Number(value) : null })}
+            placeholder={t("— Chọn danh mục —")}
+            options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+          />
         </Field>
       </Section>
     )
@@ -761,14 +781,14 @@ export function WidgetFormPage() {
             <Input id="w-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
           <Field label={t("Vị trí")} htmlFor="w-zone" required error={errors.widgetZoneId}>
-            <NativeSelect className="w-full" id="w-zone" value={form.widgetZoneId ?? ""} onChange={(e) => set("widgetZoneId", e.target.value ? Number(e.target.value) : null)}>
-              <NativeSelectOption value="">{t("— Chọn vị trí —")}</NativeSelectOption>
-              {zones.data?.map((z) => (
-                <NativeSelectOption key={z.id} value={z.id}>
-                  {ZONE_LABEL[z.name] ?? z.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+            <SelectInput
+              id="w-zone"
+              className="w-full"
+              value={form.widgetZoneId}
+              onValueChange={(value) => set("widgetZoneId", value ? Number(value) : null)}
+              placeholder={t("— Chọn vị trí —")}
+              options={(zones.data ?? []).map((z) => ({ value: z.id, label: ZONE_LABEL[z.name] ?? z.name }))}
+            />
           </Field>
           <Field label={t("Thứ tự")} htmlFor="w-order-n" hint={t("Số nhỏ hiện trước trong cùng vị trí.")}>
             <Input id="w-order-n" type="number" value={form.displayOrder} onChange={(e) => set("displayOrder", Number(e.target.value))} />
@@ -838,10 +858,11 @@ export function MenuListPage() {
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(m) => m.id}
+          rowHref={(m) => `/menus/${m.id}`}
           empty={<EmptyState title={t("Chưa có menu nào")} />}
           columns={[
             { key: "name", sortValue: (m) => m.name, header: t("Tên"), cell: (m) => <Link className="font-medium hover:underline" to={`/menus/${m.id}`}>{m.name}</Link> },
-            { key: "pub", sortValue: (m) => m.isPublished, header: t("Trạng thái"), cell: (m) => (m.isPublished ? <Badge>{t("Đang hiện")}</Badge> : <Badge variant="outline">{t("Đang ẩn")}</Badge>) },
+            { key: "pub", sortValue: (m) => m.isPublished, header: t("Trạng thái"), cell: (m) => <FlagDot on={m.isPublished} onLabel={t("Đang hiện")} offLabel={t("Đang ẩn")} /> },
             { key: "sys", sortValue: (m) => m.isSystem, header: t("Loại"), cell: (m) => (m.isSystem ? t("Hệ thống") : t("Tự tạo")) },
             {
               key: "actions",
@@ -941,16 +962,14 @@ export function MenuFormPage() {
           <Input aria-label={t("Đường dẫn")} placeholder={t("https://… hoặc /duong-dan")} value={item.customLink ?? ""} onChange={(e) => updateItem(item.id, { customLink: e.target.value })} />
         )}
       </div>
-      <NativeSelect className="w-full" aria-label={t("Mục cha")} value={item.parentId ?? ""} onChange={(e) => updateItem(item.id, { parentId: e.target.value ? Number(e.target.value) : null })}>
-        <NativeSelectOption value="">{t("Cấp đầu")}</NativeSelectOption>
-        {roots
-          .filter((r) => r.id !== item.id)
-          .map((r) => (
-            <NativeSelectOption key={r.id} value={r.id}>
-              {t("Nằm trong:")}{" "}{r.name}
-            </NativeSelectOption>
-          ))}
-      </NativeSelect>
+      <SelectInput
+        className="w-full"
+        aria-label={t("Mục cha")}
+        value={item.parentId}
+        onValueChange={(value) => updateItem(item.id, { parentId: value ? Number(value) : null })}
+        clearLabel={t("Cấp đầu")}
+        options={roots.filter((r) => r.id !== item.id).map((r) => ({ value: r.id, label: `${t("Nằm trong:")} ${r.name}` }))}
+      />
       <Input aria-label={t("Thứ tự")} type="number" value={item.displayOrder} onChange={(e) => updateItem(item.id, { displayOrder: Number(e.target.value) })} />
       {item.entityId === null && item.id > 0 ? (
         // Custom links are translated per menu item; linked items use their page/category translation.
@@ -1000,14 +1019,16 @@ export function MenuFormPage() {
         </div>
         <Section title={t("Thêm mục")} className="content-start">
           <Field label={t("Loại")} htmlFor="m-type">
-            <NativeSelect className="w-full" id="m-type" value={addType} onChange={(e) => (setAddType(e.target.value), setPicked([]))}>
-              {entityTypes.data?.map((et) => (
-                <NativeSelectOption key={et.id} value={et.id}>
-                  {ENTITY_LABEL[et.id] ?? et.name}
-                </NativeSelectOption>
-              ))}
-              <NativeSelectOption value="custom">{t("Liên kết tuỳ chỉnh")}</NativeSelectOption>
-            </NativeSelect>
+            <SelectInput
+              id="m-type"
+              className="w-full"
+              value={addType}
+              onValueChange={(value) => {
+                setAddType(value)
+                setPicked([])
+              }}
+              options={[...(entityTypes.data ?? []).map((et) => ({ value: et.id, label: ENTITY_LABEL[et.id] ?? et.name })), { value: "custom", label: t("Liên kết tuỳ chỉnh") }]}
+            />
           </Field>
           {addType === "custom" ? (
             <>
@@ -1077,16 +1098,48 @@ type NewsForm = {
   newsCategoryIds: number[]
 }
 
+/** Filters of the news list (server-side, see NewsItemGridFilter). */
+const NEWS_FILTERS: FilterDef[] = [
+  {
+    key: "status",
+    field: "Status",
+    label: t("Trạng thái"),
+    type: "multi",
+    options: [
+      { value: "published", label: t("Đã đăng") },
+      { value: "draft", label: t("Bản nháp") },
+    ],
+  },
+  {
+    key: "category",
+    field: "CategoryIds",
+    label: t("Chuyên mục"),
+    type: "multi",
+    numeric: true,
+    load: async () => (await api<Named[]>("/api/news-categories")).map((c) => ({ value: String(c.id), label: c.name })),
+  },
+  { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
+]
+
 export function NewsListPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState("")
-  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true }, () => setPage(1))
+  const [params, setParams] = useSearchParams()
+  const page = Number(params.get("page") ?? 1)
+  const q = params.get("q") ?? ""
+  const filters = useUrlFilters(NEWS_FILTERS)
+  const setParam = (key: string, value: string) => {
+    const merged = new URLSearchParams(params)
+    if (value && !(key === "page" && value === "1")) merged.set(key, value)
+    else merged.delete(key)
+    if (key !== "page") merged.delete("page")
+    setParams(merged)
+  }
+  const [sort, setSort] = useUrlSort({ predicate: "CreatedOn", reverse: true })
   const pageSize = usePageSize()
   const query = useQuery({
-    queryKey: ["news-items", page, pageSize, sort, search],
-    queryFn: () => fetchGrid<NewsRow>("/api/news-items/grid", { page, pageSize, search: { Name: search }, sort }),
+    queryKey: ["news-items", page, pageSize, sort, q, filters.search],
+    queryFn: () => fetchGrid<NewsRow>("/api/news-items/grid", { page, pageSize, search: { Name: q || undefined, ...filters.search }, sort }),
     placeholderData: keepPreviousData,
   })
   const remove = useMutation({
@@ -1112,13 +1165,11 @@ export function NewsListPage() {
           </>
         }
       />
-      <SearchBox
-        placeholder={t("Tìm theo tiêu đề…")}
-        onSearch={(term) => {
-          setPage(1)
-          setSearch(term)
-        }}
-      />
+      <div className="mb-4">
+        <FilterBar defs={NEWS_FILTERS} filters={filters}>
+          <SearchInput label={t("Tìm theo tiêu đề")} placeholder={t("Tìm theo tiêu đề…")} value={q} onChange={(value) => setParam("q", value)} />
+        </FilterBar>
+      </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
@@ -1129,14 +1180,21 @@ export function NewsListPage() {
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(n) => n.id}
-          empty={<EmptyState title={t("Chưa có bài viết nào")} action={<Button render={<Link to="/news/new" />}>{t("Viết bài")}</Button>} />}
+          rowHref={(n) => `/news/${n.id}`}
+          empty={
+            q || Object.keys(filters.values).length ? (
+              <EmptyState title={t("Không có bài viết khớp bộ lọc")} />
+            ) : (
+              <EmptyState title={t("Chưa có bài viết nào")} action={<Button render={<Link to="/news/new" />}>{t("Viết bài")}</Button>} />
+            )
+          }
           page={page}
           pageCount={query.data?.numberOfPages}
           total={query.data?.totalRecord}
-          onPageChange={setPage}
+          onPageChange={(next) => setParam("page", String(next))}
           columns={[
             { key: "name", sortKey: "Name", header: t("Tiêu đề"), cell: (n) => <Link className="font-medium hover:underline" to={`/news/${n.id}`}>{n.name}</Link> },
-            { key: "pub", sortKey: "IsPublished", header: t("Trạng thái"), cell: (n) => (n.isPublished ? <Badge>{t("Đã đăng")}</Badge> : <Badge variant="outline">{t("Bản nháp")}</Badge>) },
+            { key: "pub", sortKey: "IsPublished", header: t("Trạng thái"), cell: (n) => <FlagDot on={n.isPublished} onLabel={t("Đã đăng")} offLabel={t("Bản nháp")} /> },
             { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (n) => formatDateTime(n.createdOn) },
             {
               key: "actions",
@@ -1374,13 +1432,7 @@ export function LocalizationPage() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <NativeSelect aria-label={t("Ngôn ngữ")} className="w-56" value={culture} onChange={(e) => setCulture(e.target.value)}>
-              {cultures.data.map((c) => (
-                <NativeSelectOption key={c.id} value={c.id}>
-                  {c.name} ({c.id})
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+            <SelectInput aria-label={t("Ngôn ngữ")} className="w-56" value={culture} onValueChange={setCulture} options={cultures.data.map((c) => ({ value: c.id, label: `${c.name} (${c.id})` }))} />
             <Input aria-label={t("Lọc chuỗi")} placeholder={t("Lọc theo nội dung…")} className="max-w-xs" value={filter} onChange={(e) => setFilter(e.target.value)} />
             <CheckboxField className="w-auto" label={t("Chỉ chuỗi chưa dịch")} checked={onlyMissing} onCheckedChange={(v) => setOnlyMissing(Boolean(v))} />
           </div>

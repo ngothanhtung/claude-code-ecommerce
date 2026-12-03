@@ -1,12 +1,11 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 
-namespace VibeCommerce.Infrastructure.Tasks.Scheduling
-{
-    public interface IScheduledTask
-    {
-        string Schedule { get; }
+namespace VibeCommerce.Infrastructure.Tasks.Scheduling;
 
-        Task ExecuteAsync(CancellationToken cancellationToken);
-    }
+public interface IScheduledTask
+{
+    string Schedule { get; }
+
+    Task ExecuteAsync(CancellationToken cancellationToken);
 }

@@ -2,20 +2,19 @@
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Catalog.Models;
 
-namespace VibeCommerce.Module.Checkouts.Models
+namespace VibeCommerce.Module.Checkouts.Models;
+
+public class CheckoutItem : EntityBase
 {
-    public class CheckoutItem : EntityBase
-    {
-        public DateTimeOffset CreatedOn { get; set; }
+    public DateTimeOffset CreatedOn { get; set; }
 
-        public long ProductId { get; set; }
+    public long ProductId { get; set; }
 
-        public Product Product { get; set; }
+    public Product Product { get; set; }
 
-        public int Quantity { get; set; }
+    public int Quantity { get; set; }
 
-        public Guid CheckoutId { get; set; }
+    public Guid CheckoutId { get; set; }
 
-        public Checkout Checkout { get; set; }
-    }
+    public Checkout Checkout { get; set; }
 }

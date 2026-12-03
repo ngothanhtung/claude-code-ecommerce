@@ -1,11 +1,10 @@
 ﻿using System.Threading.Tasks;
 
-namespace VibeCommerce.Module.Pricing.Services
-{
-    public interface ICouponService
-    {
-        Task<CouponValidationResult> Validate(long customerId, string couponCode, CartInfoForCoupon cart);
+namespace VibeCommerce.Module.Pricing.Services;
 
-        void AddCouponUsage(long customerId, long orderId, CouponValidationResult couponValidationResult);
-    }
+public interface ICouponService
+{
+    Task<CouponValidationResult> Validate(long customerId, string couponCode, CartInfoForCoupon cart);
+
+    void AddCouponUsage(long customerId, long orderId, CouponValidationResult couponValidationResult);
 }

@@ -1,7 +1,6 @@
-﻿namespace VibeCommerce.Module.PaymentBraintree.Models
+﻿namespace VibeCommerce.Module.PaymentBraintree.Models;
+
+public static class PaymentProviderHelper
 {
-    public static class PaymentProviderHelper
-    {
-        public static readonly string BraintreeProviderId = "Braintree";
-    }
+    public static readonly string BraintreeProviderId = "Braintree";
 }

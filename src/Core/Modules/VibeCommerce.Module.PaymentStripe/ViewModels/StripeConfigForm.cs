@@ -1,13 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace VibeCommerce.Module.PaymentStripe.ViewModels
-{
-    public class StripeConfigForm
-    {
-        [Required(ErrorMessage = "The {0} field is required.")]
-        public string PublicKey { get; set; }
+namespace VibeCommerce.Module.PaymentStripe.ViewModels;
 
-        [Required(ErrorMessage = "The {0} field is required.")]
-        public string PrivateKey { get; set; }
-    }
+public class StripeConfigForm
+{
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public string PublicKey { get; set; }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public string PrivateKey { get; set; }
 }

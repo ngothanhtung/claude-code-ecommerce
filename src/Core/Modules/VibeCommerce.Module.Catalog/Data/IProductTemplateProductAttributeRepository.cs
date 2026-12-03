@@ -1,9 +1,8 @@
 ﻿using VibeCommerce.Module.Catalog.Models;
 
-namespace VibeCommerce.Module.Catalog.Data
+namespace VibeCommerce.Module.Catalog.Data;
+
+public interface IProductTemplateProductAttributeRepository
 {
-    public interface IProductTemplateProductAttributeRepository
-    {
-        void Remove(ProductTemplateProductAttribute item);
-    }
+    void Remove(ProductTemplateProductAttribute item);
 }

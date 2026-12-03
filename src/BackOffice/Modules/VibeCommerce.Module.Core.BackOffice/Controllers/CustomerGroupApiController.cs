@@ -30,29 +30,21 @@ namespace VibeCommerce.Module.Core.BackOffice.Controllers
             var query = _customerGroupRepository.Query()
                 .Where(x => !x.IsDeleted);
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.Name != null)
+                var search = param.ReadFilter<CustomerGroupGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.Name))
                 {
-                    string name = search.Name;
-                    query = query.WhereContainsText(x => x.Name, name);
+                    query = query.WhereContainsText(x => x.Name, search.Name);
                 }
 
-                if (search.CreatedOn != null)
+                if (search.CreatedOn?.Before is { } before)
                 {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
+                    query = query.Where(x => x.CreatedOn <= before);
+                }
 
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
+                if (search.CreatedOn?.After is { } after)
+                {
+                    query = query.Where(x => x.CreatedOn >= after);
                 }
             }
 
@@ -157,6 +149,14 @@ namespace VibeCommerce.Module.Core.BackOffice.Controllers
             customerGroup.IsDeleted = true;
             await  _customerGroupRepository.SaveChangesAsync();
             return NoContent();
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class CustomerGroupGridSearch
+        {
+            public string Name { get; set; }
+
+            public GridDateRange CreatedOn { get; set; }
         }
     }
 }

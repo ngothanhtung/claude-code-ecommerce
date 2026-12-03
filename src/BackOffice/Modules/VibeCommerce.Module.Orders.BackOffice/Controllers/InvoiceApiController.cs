@@ -102,7 +102,7 @@ namespace VibeCommerce.Module.Orders.BackOffice.Controllers
             };
 
             var invoiceHtml = await _templateRenderer.RenderAsync<InvoicePdf>(new System.Collections.Generic.Dictionary<string, object> { [nameof(InvoicePdf.Model)] = model });
-            byte[] pdf = _pdfConverter.Convert(invoiceHtml);
+            var pdf = await _pdfConverter.ConvertAsync(invoiceHtml, HttpContext.RequestAborted);
             return File(pdf, "application/pdf", $"Invoice-{id}.pdf");
         }
     }

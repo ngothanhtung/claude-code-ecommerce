@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.ProductRecentlyViewed.FrontStoreWeb",
+  "name": "ProductRecentlyViewed FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreWeb",
+  "dependsOn": [
+    "VibeCommerce.Module.ProductRecentlyViewed",
+    "VibeCommerce.Module.Catalog.FrontStoreWeb",
+    "VibeCommerce.Module.Core.FrontStoreWeb"
+  ]
+}

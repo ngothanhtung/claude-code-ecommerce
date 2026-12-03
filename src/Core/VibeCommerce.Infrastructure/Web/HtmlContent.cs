@@ -1,41 +1,40 @@
 using Ganss.Xss;
 
-namespace VibeCommerce.Infrastructure.Web
+namespace VibeCommerce.Infrastructure.Web;
+
+/// <summary>
+/// Cleans rich-text HTML coming from the admin editors before it is stored and later rendered
+/// with Html.Raw on the storefront. Removes scripts, iframes, event handlers, javascript: URLs and
+/// other markup outside a safe allow-list (headings, lists, tables, links, images, basic styling).
+/// </summary>
+public static class HtmlContent
 {
-    /// <summary>
-    /// Cleans rich-text HTML coming from the admin editors before it is stored and later rendered
-    /// with Html.Raw on the storefront. Removes scripts, iframes, event handlers, javascript: URLs and
-    /// other markup outside a safe allow-list (headings, lists, tables, links, images, basic styling).
-    /// </summary>
-    public static class HtmlContent
+    private static readonly HtmlSanitizer Sanitizer = CreateSanitizer();
+
+    private static HtmlSanitizer CreateSanitizer()
     {
-        private static readonly HtmlSanitizer Sanitizer = CreateSanitizer();
-
-        private static HtmlSanitizer CreateSanitizer()
+        var sanitizer = new HtmlSanitizer();
+        sanitizer.AllowedSchemes.Clear();
+        foreach (var scheme in new[] { "http", "https", "mailto", "tel" })
         {
-            var sanitizer = new HtmlSanitizer();
-            sanitizer.AllowedSchemes.Clear();
-            foreach (var scheme in new[] { "http", "https", "mailto", "tel" })
+            sanitizer.AllowedSchemes.Add(scheme);
+        }
+        sanitizer.AllowedAttributes.Add("class");
+        sanitizer.AllowedAttributes.Add("rel");
+        sanitizer.AllowedAttributes.Add("target");
+        sanitizer.PostProcessNode += (_, e) =>
+        {
+            // Links that open a new tab must not hand the opener to the target page.
+            if (e.Node is AngleSharp.Dom.IElement element && element.LocalName == "a" && element.HasAttribute("target"))
             {
-                sanitizer.AllowedSchemes.Add(scheme);
+                element.SetAttribute("rel", "noopener noreferrer");
             }
-            sanitizer.AllowedAttributes.Add("class");
-            sanitizer.AllowedAttributes.Add("rel");
-            sanitizer.AllowedAttributes.Add("target");
-            sanitizer.PostProcessNode += (_, e) =>
-            {
-                // Links that open a new tab must not hand the opener to the target page.
-                if (e.Node is AngleSharp.Dom.IElement element && element.LocalName == "a" && element.HasAttribute("target"))
-                {
-                    element.SetAttribute("rel", "noopener noreferrer");
-                }
-            };
-            return sanitizer;
-        }
+        };
+        return sanitizer;
+    }
 
-        public static string Sanitize(string html)
-        {
-            return string.IsNullOrEmpty(html) ? html : Sanitizer.Sanitize(html);
-        }
+    public static string Sanitize(string html)
+    {
+        return string.IsNullOrEmpty(html) ? html : Sanitizer.Sanitize(html);
     }
 }

@@ -1,0 +1,69 @@
+@model VibeCommerce.Module.PaymentStripe.FrontStoreWeb.ViewModels.StripeCheckoutForm
+
+<label>Stripe</label>
+<div>
+    <button type="button" id="stripe-start" class="ui-btn ui-btn-primary btn-order">@Localizer["Pay by card"]</button>
+    <form id="stripe-form" hidden>
+        <div id="stripe-element"></div>
+        <button type="submit" id="stripe-submit" class="ui-btn ui-btn-primary btn-order tw:mt-3">@Localizer["Pay now"]</button>
+    </form>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    (function () {
+        var checkoutId = '@Model.CheckoutId';
+        var createUrl = '@Url.Action("CreateIntent", "Stripe", new { area = "PaymentStripe" })';
+        var chargeUrl = '@Url.Action("Charge", "Stripe", new { area = "PaymentStripe" })';
+        var returnUrl = '@Url.Action("Complete", "Stripe", new { area = "PaymentStripe", checkoutId = Model.CheckoutId }, Context.Request.Scheme)';
+        var successUrl = '@Url.Content("~/checkout/success")';
+        var startButton = document.getElementById('stripe-start');
+        var form = document.getElementById('stripe-form');
+        var submitButton = document.getElementById('stripe-submit');
+        var stripe, elements, paymentIntentId;
+
+        function showError(message) {
+            var errorDiv = document.getElementById('paymentError');
+            if (!errorDiv) { return; }
+            errorDiv.innerText = message;
+            errorDiv.classList.remove('tw:hidden');
+        }
+
+        function post(url, data) {
+            return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data) })
+                .then(function (response) {
+                    return response.ok ? response.json() : response.text().then(function (text) { throw new Error(text || response.statusText); });
+                });
+        }
+
+        startButton.addEventListener('click', function () {
+            startButton.disabled = true;
+            post(createUrl, { checkoutId: checkoutId }).then(function (res) {
+                stripe = Stripe(res.publishableKey);
+                elements = stripe.elements({ clientSecret: res.clientSecret });
+                elements.create('payment').mount('#stripe-element');
+                paymentIntentId = res.paymentIntentId;
+                startButton.hidden = true;
+                form.hidden = false;
+            }).catch(function (error) {
+                startButton.disabled = false;
+                showError(error.message);
+            });
+        });
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            submitButton.disabled = true;
+            stripe.confirmPayment({ elements: elements, confirmParams: { return_url: returnUrl }, redirect: 'if_required' })
+                .then(function (result) {
+                    if (result.error) { throw new Error(result.error.message); }
+                    return post(chargeUrl, { checkoutId: checkoutId, paymentIntentId: paymentIntentId });
+                })
+                .then(function (res) { window.location = successUrl + '?orderId=' + res.orderId; })
+                .catch(function (error) {
+                    submitButton.disabled = false;
+                    showError(error.message);
+                });
+        });
+    })();
+</script>

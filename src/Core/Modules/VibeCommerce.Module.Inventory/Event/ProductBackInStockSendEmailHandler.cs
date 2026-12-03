@@ -4,19 +4,15 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Module.Inventory.Services;
 
-namespace VibeCommerce.Module.Inventory.Event
+namespace VibeCommerce.Module.Inventory.Event;
+
+public class ProductBackInStockSendEmailHandler(IStockSubscriptionService stockSubscriptionService) : IDomainEventHandler<ProductBackInStock>
 {
-    public class ProductBackInStockSendEmailHandler : INotificationHandler<ProductBackInStock>
-    {
-        public readonly IStockSubscriptionService _stockSubscriptionService;
+    public readonly IStockSubscriptionService _stockSubscriptionService = stockSubscriptionService;
 
-        public ProductBackInStockSendEmailHandler(IStockSubscriptionService stockSubscriptionService)
-            => _stockSubscriptionService = stockSubscriptionService;
-
-        public async Task Handle(ProductBackInStock notification, CancellationToken cancellationToken)
-            => await _stockSubscriptionService.ProductBackInStockSendNotificationsAsync(notification.ProductId);
-    }
+    public async Task Handle(ProductBackInStock notification, CancellationToken cancellationToken)
+        => await _stockSubscriptionService.ProductBackInStockSendNotificationsAsync(notification.ProductId);
 }

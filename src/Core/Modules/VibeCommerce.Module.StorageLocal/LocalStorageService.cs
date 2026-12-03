@@ -4,47 +4,44 @@ using System.Threading.Tasks;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Module.Core.Services;
 
-namespace VibeCommerce.Module.StorageLocal
+namespace VibeCommerce.Module.StorageLocal;
+
+public class LocalStorageService : IStorageService
 {
-    public class LocalStorageService : IStorageService
+    private const string MediaRootFoler = "user-content";
+
+    /// <summary>Shared folder from Storage:LocalPath (both hosts read and write it), else wwwroot/user-content.</summary>
+    private static string RootPath => GlobalConfiguration.UserContentPath ?? Path.Combine(GlobalConfiguration.WebRootPath, MediaRootFoler);
+
+    public string GetMediaUrl(string fileName)
     {
-        private const string MediaRootFoler = "user-content";
+        return $"/{MediaRootFoler}/{fileName}";
+    }
 
-        /// <summary>Shared folder from Storage:LocalPath (both hosts read and write it), else wwwroot/user-content.</summary>
-        private static string RootPath => GlobalConfiguration.UserContentPath ?? Path.Combine(GlobalConfiguration.WebRootPath, MediaRootFoler);
-
-        public string GetMediaUrl(string fileName)
+    public async Task SaveMediaAsync(Stream mediaBinaryStream, string fileName, string mimeType = null)
+    {
+        var dirPath = RootPath;            
+        if (!Directory.Exists(dirPath))
         {
-            return $"/{MediaRootFoler}/{fileName}";
+            Directory.CreateDirectory(dirPath);
         }
 
-        public async Task SaveMediaAsync(Stream mediaBinaryStream, string fileName, string mimeType = null)
-        {
-            var dirPath = RootPath;            
-            if (!Directory.Exists(dirPath))
-            {
-                Directory.CreateDirectory(dirPath);
-            }
+        var filePath = Path.Combine(dirPath, Path.GetFileName(fileName));
+        using var output = new FileStream(filePath, FileMode.Create);
+        await mediaBinaryStream.CopyToAsync(output);
+    }
 
-            var filePath = Path.Combine(dirPath, Path.GetFileName(fileName));
-            using (var output = new FileStream(filePath, FileMode.Create))
-            {
-                await mediaBinaryStream.CopyToAsync(output);
-            }
+    public async Task DeleteMediaAsync(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            throw new ArgumentException("Filename cannot be null, empty, or whitespace.", nameof(fileName));
         }
 
-        public async Task DeleteMediaAsync(string fileName)
+        var filePath = Path.Combine(RootPath, Path.GetFileName(fileName));
+        if (File.Exists(filePath))
         {
-            if (string.IsNullOrWhiteSpace(fileName))
-            {
-                throw new ArgumentException("Filename cannot be null, empty, or whitespace.", nameof(fileName));
-            }
-
-            var filePath = Path.Combine(RootPath, Path.GetFileName(fileName));
-            if (File.Exists(filePath))
-            {
-                await Task.Run(() => File.Delete(filePath));
-            }
+            await Task.Run(() => File.Delete(filePath));
         }
     }
 }

@@ -1,0 +1,16 @@
+{
+  "id": "VibeCommerce.Module.Payments.FrontStoreWeb",
+  "name": "Payments FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreWeb",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog.FrontStoreWeb",
+    "VibeCommerce.Module.Checkouts.FrontStoreWeb",
+    "VibeCommerce.Module.Core.FrontStoreWeb",
+    "VibeCommerce.Module.Orders.FrontStoreWeb",
+    "VibeCommerce.Module.Payments",
+    "VibeCommerce.Module.Payments.FrontStore",
+    "VibeCommerce.Module.ShoppingCart.FrontStoreWeb"
+  ]
+}

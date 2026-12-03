@@ -1,0 +1,34 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.CarouselWidgetViewComponentVm
+
+@* Promotions as a swipeable strip (scroll-snap, no slider library). *@
+@if (Model.Items.Any())
+{
+    <section class="tw:border-b tw:border-line tw:py-8" aria-label="@Localizer["Offers"]">
+        <div class="gs-container">
+        <ul class="tw:m-0 tw:flex tw:list-none tw:snap-x tw:snap-mandatory tw:gap-5 tw:overflow-x-auto tw:p-0 tw:pb-2">
+            @foreach (var item in Model.Items)
+            {
+                <li class="tw:relative tw:w-[85%] tw:shrink-0 tw:snap-start tw:overflow-hidden tw:rounded-2xl tw:bg-ink tw:md:w-[calc(50%-0.625rem)]">
+                    <img src="@item.Image" alt="" loading="lazy" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover tw:opacity-60" />
+                    <div class="tw:relative tw:flex tw:min-h-64 tw:flex-col tw:justify-end tw:gap-2 tw:p-6 tw:text-white">
+                        @if (!string.IsNullOrWhiteSpace(item.SubCaption))
+                        {
+                            <p class="tw:m-0 tw:text-cabbage">@item.SubCaption</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Caption))
+                        {
+                            <h2 class="tw:m-0 tw:max-w-[18ch] tw:text-2xl tw:font-bold tw:text-white">@item.Caption</h2>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.TargetUrl))
+                        {
+                            <a href="@item.TargetUrl" class="gs-btn tw:mt-2 tw:self-start tw:border-white tw:bg-white tw:text-ink tw:hover:border-cabbage tw:hover:bg-cabbage tw:hover:text-ink">
+                                @(string.IsNullOrWhiteSpace(item.LinkText) ? Localizer["See the offer"].Value : item.LinkText)
+                            </a>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+        </div>
+    </section>
+}

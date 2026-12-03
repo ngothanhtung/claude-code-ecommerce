@@ -1,9 +1,8 @@
-﻿using MediatR;
+﻿using VibeCommerce.Infrastructure.Events;
 
-namespace VibeCommerce.Module.Core.Events
+namespace VibeCommerce.Module.Core.Events;
+
+public class UserSignedIn : IDomainEvent
 {
-    public class UserSignedIn : INotification
-    {
-        public long UserId { get; set; }
-    }
+    public long UserId { get; set; }
 }

@@ -1,31 +1,30 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Localization.Events
+namespace VibeCommerce.Module.Localization.Events;
+
+public class UserSignedInHandler(IWorkContext workContext, IRepositoryWithTypedId<User, long> userRepository) : IDomainEventHandler<UserSignedIn>
 {
-    public class UserSignedInHandler : INotificationHandler<UserSignedIn>
+    private readonly IWorkContext _workContext = workContext;
+    private readonly IRepositoryWithTypedId<User, long> _userRepository = userRepository;
+
+    public async Task Handle(UserSignedIn user, CancellationToken cancellationToken)
     {
-        private readonly IWorkContext _workContext;
-        private readonly IRepositoryWithTypedId<User, long> _userRepository;
-
-        public UserSignedInHandler(IWorkContext workContext, IRepositoryWithTypedId<User, long> userRepository)
+        // Keep the language the guest was browsing in; nothing to copy without a guest (back office, API clients).
+        var guestUser = await _workContext.FindGuestUser();
+        if (guestUser == null || guestUser.Id == user.UserId || string.IsNullOrEmpty(guestUser.Culture))
         {
-            _workContext = workContext;
-            _userRepository = userRepository;
+            return;
         }
 
-        public async Task Handle(UserSignedIn user, CancellationToken cancellationToken)
-        {
-            var guestUser = await _workContext.GetCurrentUser();
-            var signedInUser = await _userRepository.Query().SingleAsync(u => u.Id == user.UserId);
-            signedInUser.Culture = guestUser.Culture;
-            await _userRepository.SaveChangesAsync();
-        }
+        var signedInUser = await _userRepository.Query().SingleAsync(u => u.Id == user.UserId);
+        signedInUser.Culture = guestUser.Culture;
+        await _userRepository.SaveChangesAsync();
     }
 }

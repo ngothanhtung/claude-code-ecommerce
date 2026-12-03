@@ -1,30 +1,29 @@
-﻿using VibeCommerce.Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
-using VibeCommerce.Module.News.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.News.Models;
 
-namespace VibeCommerce.Module.News.Data
+namespace VibeCommerce.Module.News.Data;
+
+public class NewsCustomModelBuilder : ICustomModelBuilder
 {
-    public class NewsCustomModelBuilder : ICustomModelBuilder
+    public void Build(ModelBuilder modelBuilder)
     {
-        public void Build(ModelBuilder modelBuilder)
+        modelBuilder.Entity<NewsItemCategory>(b =>
         {
-            modelBuilder.Entity<NewsItemCategory>(b =>
-            {
-                b.HasKey(ur => new { ur.CategoryId, ur.NewsItemId });
-                b.HasOne(ur => ur.Category).WithMany(r => r.NewsItems).HasForeignKey(r => r.CategoryId).OnDelete(DeleteBehavior.Cascade);
-                b.HasOne(ur => ur.NewsItem).WithMany(u => u.Categories).HasForeignKey(u => u.NewsItemId).OnDelete(DeleteBehavior.Cascade);
-                b.ToTable("news_news_item_categories");
-            });
+            b.HasKey(ur => new { ur.CategoryId, ur.NewsItemId });
+            b.HasOne(ur => ur.Category).WithMany(r => r.NewsItems).HasForeignKey(r => r.CategoryId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(ur => ur.NewsItem).WithMany(u => u.Categories).HasForeignKey(u => u.NewsItemId).OnDelete(DeleteBehavior.Cascade);
+            b.ToTable("news_news_item_categories");
+        });
 
-            modelBuilder.Entity<AppSetting>().HasData(
-                new AppSetting("News.PageSize") { Module = "News", IsVisibleInCommonSettingPage = true, Value = "10" }
-            );
+        modelBuilder.Entity<AppSetting>().HasData(
+            new AppSetting("News.PageSize") { Module = "News", IsVisibleInCommonSettingPage = true, Value = "10" }
+        );
 
-            modelBuilder.Entity<EntityType>().HasData(
-                new EntityType("NewsCategory") { AreaName = "News", RoutingController = "NewsCategory", RoutingAction = "NewsCategoryDetail", IsMenuable = true },
-                new EntityType("NewsItem") { AreaName = "News", RoutingController = "NewsItem", RoutingAction = "NewsItemDetail", IsMenuable = false }
-            );
-        }
+        modelBuilder.Entity<EntityType>().HasData(
+            new EntityType("NewsCategory") { AreaName = "News", RoutingController = "NewsCategory", RoutingAction = "NewsCategoryDetail", IsMenuable = true },
+            new EntityType("NewsItem") { AreaName = "News", RoutingController = "NewsItem", RoutingAction = "NewsItemDetail", IsMenuable = false }
+        );
     }
 }

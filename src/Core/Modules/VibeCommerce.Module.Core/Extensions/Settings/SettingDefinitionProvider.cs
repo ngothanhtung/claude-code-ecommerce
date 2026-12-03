@@ -2,37 +2,36 @@
 using System.Collections.Immutable;
 using VibeCommerce.Infrastructure.Extensions;
 
-namespace VibeCommerce.Module.Core
+namespace VibeCommerce.Module.Core;
+
+public class SettingDefinitionProvider
 {
-    public class SettingDefinitionProvider
+    public SettingDefinitionProvider()
     {
-        public SettingDefinitionProvider()
-        {
-            this.SettingDefinitions = new Dictionary<string, SettingDefinition>();
-        }
+        this.SettingDefinitions = [];
+    }
 
-        public Dictionary<string, SettingDefinition> SettingDefinitions { get; }
+    public Dictionary<string, SettingDefinition> SettingDefinitions { get; }
 
-        public virtual SettingDefinition GetOrNull(string name)
-        {
-            return SettingDefinitions.GetOrDefault(name);
-        }
+    public virtual SettingDefinition GetOrNull(string name)
+    {
+        return SettingDefinitions.GetOrDefault(name);
+    }
 
-        public virtual IReadOnlyList<SettingDefinition> GetAll()
-        {
-            return SettingDefinitions.Values.ToImmutableList();
-        }
+    public virtual IReadOnlyList<SettingDefinition> GetAll()
+    {
+        return [.. SettingDefinitions.Values];
+    }
 
-        public virtual SettingDefinitionProvider AddOrUpdate(params SettingDefinition[] definitions)
+    public virtual SettingDefinitionProvider AddOrUpdate(params SettingDefinition[] definitions)
+    {
+        if (definitions != null && definitions.Length > 0)
         {
-            if (definitions != null && definitions.Length > 0)
+            foreach (var definition in definitions)
             {
-                foreach (var definition in definitions)
-                {
-                    SettingDefinitions[definition.Name] = definition;
-                }
+                SettingDefinitions[definition.Name] = definition;
             }
-            return this;
         }
+        return this;
     }
 }

@@ -2,28 +2,27 @@
 using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Infrastructure.Models;
 
-namespace VibeCommerce.Module.Cms.Models
+namespace VibeCommerce.Module.Cms.Models;
+
+public class Menu : EntityBase
 {
-    public class Menu : EntityBase
+    public Menu()
     {
-        public Menu()
-        {
 
-        }
-
-        public Menu(long id)
-        {
-            Id = id;
-        }
-
-        [Required(ErrorMessage = "The {0} field is required.")]
-        [StringLength(450)]
-        public string Name { get; set; }
-
-        public bool IsPublished { get; set; }
-
-        public bool IsSystem { get; set; }
-
-        public IList<MenuItem> MenuItems { get; protected set; } = new List<MenuItem>();
     }
+
+    public Menu(long id)
+    {
+        Id = id;
+    }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(450)]
+    public string Name { get; set; }
+
+    public bool IsPublished { get; set; }
+
+    public bool IsSystem { get; set; }
+
+    public IList<MenuItem> MenuItems { get; protected set; } = [];
 }

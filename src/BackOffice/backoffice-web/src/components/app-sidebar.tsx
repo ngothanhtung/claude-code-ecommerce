@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import * as React from "react"
 import { useLocation } from "react-router"
 
@@ -32,7 +33,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const role = session.isAdmin ? t("Quản trị viên") : t("Nhà cung cấp")
 
   return (
-    <Sidebar collapsible="icon" {...props}>
+    // Navigation text in weight 500, as in the Medusa admin.
+    <Sidebar collapsible="icon" {...props} className={cn("font-medium", props.className)}>
       {/* border-b lines up with the page header (64px, 48px collapsed to icons); 1px less bottom padding pays for the border. */}
       <SidebarHeader className="border-b pb-[calc(--spacing(2)-1px)]">
         <TeamSwitcher store={{ name: "VibeCommerce", plan: role, storefrontUrl: session.storefrontUrl, isAdmin: session.isAdmin }} />

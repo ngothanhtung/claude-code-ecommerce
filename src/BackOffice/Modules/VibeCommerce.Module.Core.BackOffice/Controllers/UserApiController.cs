@@ -62,49 +62,40 @@ namespace VibeCommerce.Module.Core.BackOffice.Controllers
                     .ThenInclude(x => x.CustomerGroup)
                 .Where(x => !x.IsDeleted);
 
-            if (param.Search.PredicateObject != null)
+            var filter = param.ReadFilter<UserGridFilter>();
+            if (!string.IsNullOrWhiteSpace(filter.Email))
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.Email != null)
-                {
-                    string email = search.Email;
-                    query = query.WhereContainsText(x => x.Email, email);
-                }
-
-                if (search.FullName != null)
-                {
-                    string fullName = search.FullName;
-                    query = query.WhereContainsText(x => x.FullName, fullName);
-                }
-
-                if (search.RoleId != null)
-                {
-                    long roleId = search.RoleId;
-                    query = query.Where(x => x.Roles.Any(r => r.RoleId == roleId));
-                }
-
-                if (search.CustomerGroupId != null)
-                {
-                    long customerGroupId = search.CustomerGroupId;
-                    query = query.Where(x => x.CustomerGroups.Any(g => g.CustomerGroupId == customerGroupId));
-                }
-
-                if (search.CreatedOn != null)
-                {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
-
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
-                }
+                query = query.WhereContainsText(x => x.Email, filter.Email);
             }
+
+            if (!string.IsNullOrWhiteSpace(filter.FullName))
+            {
+                query = query.WhereContainsText(x => x.FullName, filter.FullName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var byName = query.WhereContainsText(x => x.FullName, filter.Search).Select(x => x.Id);
+                var byEmail = query.WhereContainsText(x => x.Email, filter.Search).Select(x => x.Id);
+                query = query.Where(x => byName.Contains(x.Id) || byEmail.Contains(x.Id));
+            }
+
+            if (filter.RoleId.HasValue)
+            {
+                query = query.Where(x => x.Roles.Any(r => r.RoleId == filter.RoleId.Value));
+            }
+
+            if (filter.CustomerGroupId.HasValue)
+            {
+                query = query.Where(x => x.CustomerGroups.Any(g => g.CustomerGroupId == filter.CustomerGroupId.Value));
+            }
+
+            if (filter.CustomerGroupIds.Count > 0)
+            {
+                query = query.Where(x => x.CustomerGroups.Any(g => filter.CustomerGroupIds.Contains(g.CustomerGroupId)));
+            }
+
+            query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
 
             var users = query.ToSmartTableResultNoProjection(
                 param,

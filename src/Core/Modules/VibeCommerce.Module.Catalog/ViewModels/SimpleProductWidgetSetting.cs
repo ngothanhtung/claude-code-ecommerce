@@ -1,9 +1,8 @@
 ﻿using System.Collections.Generic;
 
-namespace VibeCommerce.Module.Catalog.ViewModels
+namespace VibeCommerce.Module.Catalog.ViewModels;
+
+public class SimpleProductWidgetSetting
 {
-    public class SimpleProductWidgetSetting
-    {
-        public IList<ProductLinkVm> Products { get; set; } = new List<ProductLinkVm>();
-    }
+    public IList<ProductLinkVm> Products { get; set; } = [];
 }

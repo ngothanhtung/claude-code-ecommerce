@@ -1,0 +1,75 @@
+﻿@using cloudscribe.Web.Pagination
+@model VibeCommerce.Module.WishList.FrontStoreWeb.ViewModels.WishListVm
+@{
+    ViewData["Title"] = Localizer["Wish List"];
+}
+
+@section head
+{
+    <link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Module.WishList.FrontStoreWeb/private-list.css" />
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="wishlist tw:w-full tw:px-3 tw:md:w-9/12">
+        <h2>@Localizer["Wish List"]</h2>
+        <hr />
+        @if (Model.Items.TotalItems > 0)
+        {
+            foreach (var item in Model.Items.Data)
+            {
+                <div class="tw:flex tw:flex-wrap tw:-mx-3 item">
+                    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+                        <img alt="@item.ProductName" class="tw:max-w-full tw:h-auto" src="@item.ProductImage">
+                    </div>
+                    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+                        <h4>@item.ProductName</h4>
+                        <form>
+                            <input type="hidden" name="itemId" value="@item.Id" />
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                                <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Quantity"]</label>
+                                <div class="tw:w-full tw:px-3 tw:md:w-8/12"><input type="number" name="qty" class="quantity-field" value="@item.Quantity" min="1"/></div>
+                            </div>
+                            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                                <label class="tw:w-full tw:px-3 tw:sm:w-4/12 ui-label tw:pt-2.5">@Localizer["Description"]</label>
+                                <div class="tw:w-full tw:px-3 tw:sm:w-8/12"><textarea name="description">@item.Description</textarea></div>
+                            </div>
+                            <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                                <div class="tw:md:ml-[33.3333%] tw:w-full tw:px-3 tw:md:w-8/12">
+                                    <button type="button" class="ui-btn ui-btn-sm btn-add-cart">@Localizer["Add to cart"]</button>
+                                    <button type="button" class="ui-btn ui-btn-sm remove-from-wishlist">@Localizer["Remove"]</button>
+                                    <button type="button" class="ui-btn ui-btn-sm update-wishlist">@Localizer["Update"]</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+            <div class="tw:text-right">
+                <a class="ui-btn ui-btn-primary" asp-area="WishList" asp-controller="WishList" asp-action="Share">@Localizer["Share Wish List"]</a>
+            </div>
+            <div>
+                <cs-pager cs-paging-pagesize="@Model.Items.PageSize"
+                          cs-paging-pagenumber="@Model.Items.PageNumber"
+                          cs-paging-totalitems="@Model.Items.TotalItems"
+                          cs-pagenumber-param="pageNumber"
+                          asp-controller="WishList"
+                          asp-action="PrivateList"
+                          asp-route-id="@Model.Id"
+                          asp-route-pageSize="@Model.Items.PageSize"
+                          cs-pager-li-current-class="page-item active"
+                          cs-pager-li-other-class="page-item"
+                          cs-pager-li-non-active-class="page-item disabled"
+                          cs-pager-link-current-class="page-link"
+                          cs-pager-link-other-class="page-link"></cs-pager>
+            </div>
+        }
+        else
+        {
+            <p>@Localizer["There are currently no items in your wish list."]</p>
+        }
+    </div>
+</div>

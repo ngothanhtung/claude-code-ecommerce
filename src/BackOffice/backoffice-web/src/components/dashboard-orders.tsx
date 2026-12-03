@@ -6,9 +6,10 @@ import { fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { ORDER_STATUS } from "@/lib/labels"
+import { StatusDot } from "@/components/status"
 import { usePageSize } from "@/lib/ui-store"
 import { DataTable, type Column, type SortValue } from "@/components/data-table"
-import { EmptyState } from "@/components/common"
+import { EmptyState, SelectInput } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,7 +19,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Label } from "@/components/ui/label"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 type OrderRow = { id: number; customerName: string; orderTotal: number; orderStatus: string; createdOn: string }
@@ -52,7 +52,7 @@ function OrdersTab({ status, hidden }: { status: number | undefined; hidden: Set
       key: "status",
       sortKey: "OrderStatus",
       header: t("Trạng thái"),
-      cell: (o) => <Badge variant={ORDER_STATUS[o.orderStatus]?.tone ?? "outline"}>{ORDER_STATUS[o.orderStatus]?.label ?? o.orderStatus}</Badge>,
+      cell: (o) => <StatusDot tone={ORDER_STATUS[o.orderStatus]?.tone ?? "grey"}>{ORDER_STATUS[o.orderStatus]?.label ?? o.orderStatus}</StatusDot>,
     },
     { key: "total", sortKey: "OrderTotal", header: t("Tổng tiền"), className: "text-right tabular-nums", cell: (o) => money(o.orderTotal) },
     { key: "created", sortKey: "CreatedOn", header: t("Đặt lúc"), className: "text-right text-muted-foreground", cell: (o) => formatDateTime(o.createdOn) },
@@ -63,6 +63,7 @@ function OrdersTab({ status, hidden }: { status: number | undefined; hidden: Set
       rows={query.data?.items}
       isLoading={query.isLoading}
       getRowKey={(o) => o.id}
+      rowHref={(o) => `/orders/${o.id}`}
       empty={<EmptyState title={t("Chưa có đơn hàng nào")} description={t("Đơn đặt từ cửa hàng sẽ hiện ở đây.")} />}
       page={page}
       pageCount={query.data?.numberOfPages}
@@ -97,13 +98,14 @@ export function DashboardOrders({ statusCounts }: { statusCounts: Record<string,
         <Label htmlFor="orders-view" className="sr-only">
           {t("Lọc theo trạng thái")}
         </Label>
-        <NativeSelect id="orders-view" size="sm" className="@4xl/main:hidden" value={tab} onChange={(event) => setTab(event.target.value as TabValue)}>
-          {TABS.map((item) => (
-            <NativeSelectOption key={item.value} value={item.value}>
-              {item.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+        <SelectInput
+          id="orders-view"
+          size="sm"
+          className="flex w-fit @4xl/main:hidden"
+          value={tab}
+          onValueChange={(value) => setTab(value as TabValue)}
+          options={TABS.map((item) => ({ value: item.value, label: item.label }))}
+        />
         <TabsList className="hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:px-1 @4xl/main:flex">
           {TABS.map((item) => {
             const n = count(item.key)

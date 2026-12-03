@@ -27,40 +27,31 @@ namespace VibeCommerce.Module.Pricing.BackOffice.Controllers
             IQueryable<CartRuleUsage> query = _cartRuleUsageRepository
                 .Query();
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-                if (search.RuleName != null)
+                var search = param.ReadFilter<CartRuleUsageGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.RuleName))
                 {
-                    string ruleName = search.RuleName;
-                    query = query.WhereContainsText(x => x.CartRule.Name, ruleName);
+                    query = query.WhereContainsText(x => x.CartRule.Name, search.RuleName);
                 }
 
-                if (search.CouponCode != null)
+                if (!string.IsNullOrWhiteSpace(search.CouponCode))
                 {
-                    string couponCode = search.CouponCode;
-                    query = query.WhereContainsText(x => x.Coupon.Code, couponCode);
+                    query = query.WhereContainsText(x => x.Coupon.Code, search.CouponCode);
                 }
 
-                if (search.FullName != null)
+                if (!string.IsNullOrWhiteSpace(search.FullName))
                 {
-                    string fullName = search.FullName;
-                    query = query.WhereContainsText(x => x.User.FullName, fullName);
+                    query = query.WhereContainsText(x => x.User.FullName, search.FullName);
                 }
 
-                if (search.CreatedOn != null)
+                if (search.CreatedOn?.Before is { } before)
                 {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
+                    query = query.Where(x => x.CreatedOn <= before);
+                }
 
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
+                if (search.CreatedOn?.After is { } after)
+                {
+                    query = query.Where(x => x.CreatedOn >= after);
                 }
             }
 
@@ -79,6 +70,18 @@ namespace VibeCommerce.Module.Pricing.BackOffice.Controllers
                 });
 
             return Json(cartRuleUsages);
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class CartRuleUsageGridSearch
+        {
+            public string RuleName { get; set; }
+
+            public string CouponCode { get; set; }
+
+            public string FullName { get; set; }
+
+            public GridDateRange CreatedOn { get; set; }
         }
     }
 }

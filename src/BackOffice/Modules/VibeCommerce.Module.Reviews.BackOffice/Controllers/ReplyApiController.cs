@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Reviews.Data;
 using VibeCommerce.Module.Reviews.Models;
@@ -16,12 +17,12 @@ namespace VibeCommerce.Module.Reviews.BackOffice.Controllers
     public class ReplyApiController : Controller
     {
         private readonly IReplyRepository _replyRepository;
-        private readonly IMediator _mediator;
+        private readonly IDomainEventPublisher _events;
 
-        public ReplyApiController(IReplyRepository replyRepository, IMediator mediator)
+        public ReplyApiController(IReplyRepository replyRepository, IDomainEventPublisher events)
         {
             _replyRepository = replyRepository;
-            _mediator = mediator;
+            _events = events;
         }
 
         [HttpGet]
@@ -59,37 +60,37 @@ namespace VibeCommerce.Module.Reviews.BackOffice.Controllers
         {
             var query = _replyRepository.List();
 
-            if (param.Search.PredicateObject != null)
+            var filter = param.ReadFilter<ModerationGridFilter>();
+            if (filter.Id.HasValue)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.EntityName != null)
-                {
-                    string entityName = search.EntityName;
-                    query = query.Where(x => x.EntityName == entityName);
-                }
-
-                if (search.Status != null)
-                {
-                    var status = (ReplyStatus)search.Status;
-                    query = query.Where(x => x.Status == status);
-                }
-
-                if (search.CreatedOn != null)
-                {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
-
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
-                }
+                query = query.Where(x => x.Id == filter.Id.Value);
             }
+
+            if (!string.IsNullOrWhiteSpace(filter.EntityName))
+            {
+                query = query.Where(x => x.EntityName == filter.EntityName);
+            }
+
+            if (filter.Status.HasValue)
+            {
+                var status = (ReplyStatus)filter.Status.Value;
+                query = query.Where(x => x.Status == status);
+            }
+
+            if (filter.Statuses.Count > 0)
+            {
+                var statuses = filter.Statuses.Select(x => (ReplyStatus)x).ToList();
+                query = query.Where(x => statuses.Contains(x.Status));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var byAuthor = query.WhereContainsText(x => x.ReplierName, filter.Search).Select(x => x.Id);
+                var byProduct = query.WhereContainsText(x => x.EntityName, filter.Search).Select(x => x.Id);
+                query = query.Where(x => byAuthor.Contains(x.Id) || byProduct.Contains(x.Id));
+            }
+
+            query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
 
             var replies = query.ToSmartTableResult(
                 param,

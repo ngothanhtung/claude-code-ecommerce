@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { FlagDot } from "@/components/status"
 import { LanguagesIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { Link } from "react-router"
 import { useState, type FormEvent } from "react"
@@ -8,7 +9,6 @@ import { slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, SwitchField } from "@/components/common"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -132,7 +132,7 @@ export default function BrandsPage() {
           columns={[
             { key: "name", sortValue: (b) => b.name, header: t("Tên"), cell: (b) => <span className="font-medium">{b.name}</span> },
             { key: "slug", sortValue: (b) => b.slug, header: t("Đường dẫn"), className: "text-muted-foreground", cell: (b) => `/${b.slug}` },
-            { key: "status", sortValue: (b) => b.isPublished, header: t("Trạng thái"), cell: (b) => (b.isPublished ? <Badge>{t("Đang hiển thị")}</Badge> : <Badge variant="outline">{t("Đang ẩn")}</Badge>) },
+            { key: "status", sortValue: (b) => b.isPublished, header: t("Trạng thái"), cell: (b) => <FlagDot on={b.isPublished} onLabel={t("Đang hiển thị")} offLabel={t("Đang ẩn")} /> },
             {
               key: "actions",
               header: <span className="sr-only">{t("Thao tác")}</span>,

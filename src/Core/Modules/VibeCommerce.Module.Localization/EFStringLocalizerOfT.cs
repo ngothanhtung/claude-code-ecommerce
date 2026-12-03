@@ -8,74 +8,67 @@ using Microsoft.Extensions.Localization;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Localization;
 
-namespace VibeCommerce.Module.Localization
+namespace VibeCommerce.Module.Localization;
+
+public class EfStringLocalizer<T>(IServiceProvider serviceProvider, IMemoryCache resourcesCache) : IStringLocalizer<T>
 {
-    public class EfStringLocalizer<T> : IStringLocalizer<T>
+    private readonly IServiceProvider _serviceProvider = serviceProvider;
+    private IMemoryCache _resourcesCache = resourcesCache;
+
+    public LocalizedString this[string name]
     {
-        private readonly IServiceProvider _serviceProvider;
-        private IMemoryCache _resourcesCache;
-
-        public EfStringLocalizer(IServiceProvider serviceProvider, IMemoryCache resourcesCache)
+        get
         {
-            _serviceProvider = serviceProvider;
-            _resourcesCache = resourcesCache;
+            var value = GetString(name);
+            return new LocalizedString(name, value ?? name, value == null);
         }
+    }
 
-        public LocalizedString this[string name]
+    public LocalizedString this[string name, params object[] arguments]
+    {
+        get
         {
-            get
+            var format = GetString(name);
+            var value = string.Format(format ?? name, arguments);
+            return new LocalizedString(name, value, format == null);
+        }
+    }
+
+    public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures)
+    {
+        var culture = CultureInfo.CurrentUICulture.Name;
+        var resources = LoadResources(culture);
+
+        return resources.Select(r => new LocalizedString(r.Key, r.Value, true));
+    }
+
+    public IStringLocalizer WithCulture(CultureInfo culture)
+    {
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        return new EfStringLocalizer(_serviceProvider, _resourcesCache);
+    }
+
+    private string GetString(string name)
+    {
+        var culture = CultureInfo.CurrentUICulture.Name;
+        var resources = LoadResources(culture);
+        var value = resources.SingleOrDefault(r => r.Key == name)?.Value;
+
+        return value;
+    }
+
+    private IList<Resource> LoadResources(string culture)
+    {
+        if (!_resourcesCache.TryGetValue(culture, out IList<Resource> resources))
+        {
+            using (var scope = _serviceProvider.CreateScope())
             {
-                var value = GetString(name);
-                return new LocalizedString(name, value ?? name, value == null);
+                var resourceRepository = scope.ServiceProvider.GetRequiredService<IRepository<Resource>>();
+                resources = [.. resourceRepository.Query().Where(r => r.Culture.Id == culture)];
             }
+            _resourcesCache.Set(culture, resources);
         }
 
-        public LocalizedString this[string name, params object[] arguments]
-        {
-            get
-            {
-                var format = GetString(name);
-                var value = string.Format(format ?? name, arguments);
-                return new LocalizedString(name, value, format == null);
-            }
-        }
-
-        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures)
-        {
-            var culture = CultureInfo.CurrentUICulture.Name;
-            var resources = LoadResources(culture);
-
-            return resources.Select(r => new LocalizedString(r.Key, r.Value, true));
-        }
-
-        public IStringLocalizer WithCulture(CultureInfo culture)
-        {
-            CultureInfo.DefaultThreadCurrentCulture = culture;
-            return new EfStringLocalizer(_serviceProvider, _resourcesCache);
-        }
-
-        private string GetString(string name)
-        {
-            var culture = CultureInfo.CurrentUICulture.Name;
-            var resources = LoadResources(culture);
-            var value = resources.SingleOrDefault(r => r.Key == name)?.Value;
-
-            return value;
-        }
-
-        private IList<Resource> LoadResources(string culture)
-        {
-            if (!_resourcesCache.TryGetValue(culture, out IList<Resource> resources))
-            {
-                using (var scope = _serviceProvider.CreateScope())
-                {
-                    var resourceRepository = scope.ServiceProvider.GetRequiredService<IRepository<Resource>>();
-                    resources = resourceRepository.Query().Where(r => r.Culture.Id == culture).ToList();
-                }
-                _resourcesCache.Set(culture, resources);
-            }
-
-            return resources;
-        }
+        return resources;
     }
 }

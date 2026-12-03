@@ -6,149 +6,147 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json.Linq;
+using System.Text.Json.Nodes;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Modules;
 
-namespace VibeCommerce.Hosting
+namespace VibeCommerce.Hosting;
+
+/// <summary>
+/// Loads the modules listed in the host's modules.json, reads each module's embedded manifest
+/// (module.json: kind and dependsOn) and refuses to start when a module is of the wrong kind for
+/// the host or one of its dependencies is missing.
+/// </summary>
+public static class ModuleLoader
 {
-    /// <summary>
-    /// Loads the modules listed in the host's modules.json, reads each module's embedded manifest
-    /// (module.json: kind and dependsOn) and refuses to start when a module is of the wrong kind for
-    /// the host or one of its dependencies is missing.
-    /// </summary>
-    public static class ModuleLoader
+    public const string ManifestResourceName = "VibeCommerce.ModuleManifest.json";
+
+    public static IList<ModuleInfo> LoadModules(string contentRootPath, ModuleKind hostKind)
     {
-        public const string ManifestResourceName = "VibeCommerce.ModuleManifest.json";
-
-        public static IList<ModuleInfo> LoadModules(string contentRootPath, ModuleKind hostKind)
+        var modules = new List<ModuleInfo>();
+        foreach (var module in new ModuleConfigurationManager().GetModules())
         {
-            var modules = new List<ModuleInfo>();
-            foreach (var module in new ModuleConfigurationManager().GetModules())
+            if (module.IsBundledWithHost)
             {
-                if (module.IsBundledWithHost)
+                module.Assembly = Assembly.Load(new AssemblyName(module.Id));
+            }
+            else
+            {
+                TryLoadModuleAssembly(Path.Combine(contentRootPath, "Modules", module.Id), module);
+                if (module.Assembly == null)
                 {
-                    module.Assembly = Assembly.Load(new AssemblyName(module.Id));
+                    throw new InvalidOperationException($"Cannot find main assembly for module {module.Id}");
                 }
-                else
-                {
-                    TryLoadModuleAssembly(Path.Combine(contentRootPath, "Modules", module.Id), module);
-                    if (module.Assembly == null)
-                    {
-                        throw new InvalidOperationException($"Cannot find main assembly for module {module.Id}");
-                    }
-                }
-
-                ReadManifest(module);
-                modules.Add(module);
             }
 
-            Validate(modules, hostKind);
-            return modules;
+            ReadManifest(module);
+            modules.Add(module);
         }
 
-        public static IServiceCollection AddModules(this IServiceCollection services, string contentRootPath, ModuleKind hostKind)
-        {
-            foreach (var module in LoadModules(contentRootPath, hostKind))
-            {
-                GlobalConfiguration.Modules.Add(module);
-            }
+        Validate(modules, hostKind);
+        return modules;
+    }
 
-            return services;
+    public static IServiceCollection AddModules(this IServiceCollection services, string contentRootPath, ModuleKind hostKind)
+    {
+        foreach (var module in LoadModules(contentRootPath, hostKind))
+        {
+            GlobalConfiguration.Modules.Add(module);
         }
 
-        /// <summary>Runs ConfigureServices of every module's IModuleInitializer and registers the initializers.</summary>
-        public static IServiceCollection ConfigureModules(this IServiceCollection services)
-        {
-            foreach (var module in GlobalConfiguration.Modules)
-            {
-                var initializerType = module.Assembly.GetTypes()
-                    .FirstOrDefault(t => typeof(IModuleInitializer).IsAssignableFrom(t) && !t.IsAbstract && !t.IsInterface);
-                if (initializerType == null)
-                {
-                    continue;
-                }
+        return services;
+    }
 
-                var initializer = (IModuleInitializer)Activator.CreateInstance(initializerType);
-                services.AddSingleton(typeof(IModuleInitializer), initializer);
-                initializer.ConfigureServices(services);
+    /// <summary>Runs ConfigureServices of every module's IModuleInitializer and registers the initializers.</summary>
+    public static IServiceCollection ConfigureModules(this IServiceCollection services)
+    {
+        foreach (var module in GlobalConfiguration.Modules)
+        {
+            var initializerType = module.Assembly.GetTypes()
+                .FirstOrDefault(t => typeof(IModuleInitializer).IsAssignableFrom(t) && !t.IsAbstract && !t.IsInterface);
+            if (initializerType == null)
+            {
+                continue;
             }
 
-            return services;
+            var initializer = (IModuleInitializer)Activator.CreateInstance(initializerType);
+            services.AddSingleton(typeof(IModuleInitializer), initializer);
+            initializer.ConfigureServices(services);
         }
 
-        private static void ReadManifest(ModuleInfo module)
+        return services;
+    }
+
+    private static void ReadManifest(ModuleInfo module)
+    {
+        using var stream = module.Assembly.GetManifestResourceStream(ManifestResourceName);
+        if (stream == null)
         {
-            using var stream = module.Assembly.GetManifestResourceStream(ManifestResourceName);
-            if (stream == null)
-            {
-                return;
-            }
-
-            using var reader = new StreamReader(stream);
-            var manifest = JObject.Parse(reader.ReadToEnd());
-            module.Name = (string)manifest["name"] ?? module.Id;
-            if (Enum.TryParse<ModuleKind>((string)manifest["kind"], true, out var kind))
-            {
-                module.Kind = kind;
-            }
-
-            module.DependsOn = manifest["dependsOn"]?.Values<string>().ToList() ?? new List<string>();
+            return;
         }
 
-        private static void Validate(IList<ModuleInfo> modules, ModuleKind hostKind)
+        var manifest = JsonNode.Parse(stream)!;
+        module.Name = (string)manifest["name"] ?? module.Id;
+        if (Enum.TryParse<ModuleKind>((string)manifest["kind"], true, out var kind))
         {
-            var ids = new HashSet<string>(modules.Select(x => x.Id), StringComparer.OrdinalIgnoreCase);
-            var errors = new List<string>();
-            foreach (var module in modules)
-            {
-                if (module.Kind != ModuleKind.Core && module.Kind != hostKind)
-                {
-                    errors.Add($"{module.Id} is a {module.Kind} module and cannot be loaded by a {hostKind} host.");
-                }
+            module.Kind = kind;
+        }
 
-                foreach (var dependency in module.DependsOn.Where(d => !ids.Contains(d)))
-                {
-                    errors.Add($"{module.Id} depends on {dependency}, which is not listed in modules.json.");
-                }
+        module.DependsOn = manifest["dependsOn"]?.AsArray().Select(x => (string)x).ToList() ?? [];
+    }
+
+    private static void Validate(IList<ModuleInfo> modules, ModuleKind hostKind)
+    {
+        var ids = new HashSet<string>(modules.Select(x => x.Id), StringComparer.OrdinalIgnoreCase);
+        var errors = new List<string>();
+        foreach (var module in modules)
+        {
+            if (!module.Kind.CanBeLoadedBy(hostKind))
+            {
+                errors.Add($"{module.Id} is a {module.Kind} module and cannot be loaded by a {hostKind} host.");
             }
 
-            if (errors.Count > 0)
+            foreach (var dependency in module.DependsOn.Where(d => !ids.Contains(d)))
             {
-                throw new InvalidOperationException("Invalid modules.json:" + Environment.NewLine + string.Join(Environment.NewLine, errors));
+                errors.Add($"{module.Id} depends on {dependency}, which is not listed in modules.json.");
             }
         }
 
-        private static void TryLoadModuleAssembly(string moduleFolderPath, ModuleInfo module)
+        if (errors.Count > 0)
         {
-            var binariesFolderPath = Path.Combine(moduleFolderPath, "bin");
-            if (!Directory.Exists(binariesFolderPath))
+            throw new InvalidOperationException("Invalid modules.json:" + Environment.NewLine + string.Join(Environment.NewLine, errors));
+        }
+    }
+
+    private static void TryLoadModuleAssembly(string moduleFolderPath, ModuleInfo module)
+    {
+        var binariesFolderPath = Path.Combine(moduleFolderPath, "bin");
+        if (!Directory.Exists(binariesFolderPath))
+        {
+            return;
+        }
+
+        foreach (var file in new DirectoryInfo(binariesFolderPath).GetFileSystemInfos("*.dll", SearchOption.AllDirectories))
+        {
+            Assembly assembly;
+            try
             {
-                return;
+                assembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(file.FullName);
+            }
+            catch (FileLoadException)
+            {
+                assembly = Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(file.Name)));
+                var loadedVersion = FileVersionInfo.GetVersionInfo(assembly.Location).FileVersion;
+                var fileVersion = FileVersionInfo.GetVersionInfo(file.FullName).FileVersion;
+                if (fileVersion != loadedVersion)
+                {
+                    throw new InvalidOperationException($"Cannot load {file.FullName} {fileVersion} because {assembly.Location} {loadedVersion} has been loaded");
+                }
             }
 
-            foreach (var file in new DirectoryInfo(binariesFolderPath).GetFileSystemInfos("*.dll", SearchOption.AllDirectories))
+            if (Path.GetFileNameWithoutExtension(assembly.ManifestModule.Name) == module.Id)
             {
-                Assembly assembly;
-                try
-                {
-                    assembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(file.FullName);
-                }
-                catch (FileLoadException)
-                {
-                    assembly = Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(file.Name)));
-                    var loadedVersion = FileVersionInfo.GetVersionInfo(assembly.Location).FileVersion;
-                    var fileVersion = FileVersionInfo.GetVersionInfo(file.FullName).FileVersion;
-                    if (fileVersion != loadedVersion)
-                    {
-                        throw new InvalidOperationException($"Cannot load {file.FullName} {fileVersion} because {assembly.Location} {loadedVersion} has been loaded");
-                    }
-                }
-
-                if (Path.GetFileNameWithoutExtension(assembly.ManifestModule.Name) == module.Id)
-                {
-                    module.Assembly = assembly;
-                }
+                module.Assembly = assembly;
             }
         }
     }

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { FlagDot } from "@/components/status"
 import { ImagePlusIcon, LanguagesIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { Link, useParams } from "react-router"
@@ -7,9 +8,7 @@ import { api, fetchGrid, toFormData } from "@/lib/api"
 import { slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, type SortValue } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { Badge } from "@/components/ui/badge"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -88,6 +87,7 @@ export function CategoryListPage() {
           rows={rows}
           isLoading={query.isLoading}
           getRowKey={(c) => c.id}
+          rowHref={(c) => `/categories/${c.id}`}
           empty={<EmptyState title={t("Chưa có danh mục")} action={<Button render={<Link to="/categories/new" />}>{t("Thêm danh mục")}</Button>} />}
           columns={[
             {
@@ -101,8 +101,8 @@ export function CategoryListPage() {
               ),
             },
             { key: "order", header: t("Thứ tự"), className: "tabular-nums", cell: (c) => c.displayOrder },
-            { key: "menu", header: t("Trên menu"), cell: (c) => (c.includeInMenu ? <Badge variant="secondary">{t("Có")}</Badge> : <Badge variant="outline">{t("Không")}</Badge>) },
-            { key: "status", header: t("Trạng thái"), cell: (c) => (c.isPublished ? <Badge>{t("Đang hiển thị")}</Badge> : <Badge variant="outline">{t("Đang ẩn")}</Badge>) },
+            { key: "menu", header: t("Trên menu"), cell: (c) => <FlagDot on={c.includeInMenu} onLabel={t("Có")} offLabel={t("Không")} /> },
+            { key: "status", header: t("Trạng thái"), cell: (c) => <FlagDot on={c.isPublished} onLabel={t("Đang hiển thị")} offLabel={t("Đang ẩn")} /> },
             {
               key: "actions",
               header: <span className="sr-only">{t("Thao tác")}</span>,
@@ -236,15 +236,18 @@ export function CategoryFormPage() {
               />
             </Field>
             <Field label={t("Danh mục cha")} htmlFor="parent">
-              <NativeSelect className="w-full" id="parent" value={form.parentId ?? ""} onChange={(e) => set("parentId", e.target.value ? Number(e.target.value) : null)}>
-                <NativeSelectOption value="">{t("Không có (danh mục gốc)")}</NativeSelectOption>
-                {parents.map((c) => (
-                  <NativeSelectOption key={c.id} value={c.id}>
-                    {"\u00a0\u00a0".repeat(c.depth * 2)}
-                    {shortName(c.name)}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <SelectInput
+                id="parent"
+                className="w-full"
+                value={form.parentId}
+                onValueChange={(value) => set("parentId", value ? Number(value) : null)}
+                clearLabel={t("Không có (danh mục gốc)")}
+                options={parents.map((c) => ({
+                  value: c.id,
+                  label: <span style={{ paddingLeft: c.depth * 16 }}>{shortName(c.name)}</span>,
+                  selectedLabel: shortName(c.name),
+                }))}
+              />
             </Field>
             <Field label={t("Mô tả")} htmlFor="description" hint={t("Hiện ở đầu trang danh mục.")}>
               <RichTextEditor id="description" minHeight="8rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />

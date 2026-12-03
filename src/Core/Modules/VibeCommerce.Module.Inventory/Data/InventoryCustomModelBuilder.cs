@@ -2,13 +2,12 @@
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Inventory.Models;
 
-namespace VibeCommerce.Module.Inventory.Data
+namespace VibeCommerce.Module.Inventory.Data;
+
+public class InventoryCustomModelBuilder : ICustomModelBuilder
 {
-    public class InventoryCustomModelBuilder : ICustomModelBuilder
+    public void Build(ModelBuilder modelBuilder)
     {
-        public void Build(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<Warehouse>().HasData(new Warehouse(1) { Name = "Default warehouse", AddressId = 1 });
-        }
+        modelBuilder.Entity<Warehouse>().HasData(new Warehouse(1) { Name = "Default warehouse", AddressId = 1 });
     }
 }

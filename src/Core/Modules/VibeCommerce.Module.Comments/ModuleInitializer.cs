@@ -5,18 +5,17 @@ using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Module.Comments.Data;
 
-namespace VibeCommerce.Module.Comments
+namespace VibeCommerce.Module.Comments;
+
+public class ModuleInitializer : IModuleInitializer
 {
-    public class ModuleInitializer : IModuleInitializer
+    public void ConfigureServices(IServiceCollection services)
     {
-        public void ConfigureServices(IServiceCollection services)
-        {
-            services.AddTransient<ICommentRepository, CommentRepository>();
-        }
+        services.AddTransient<ICommentRepository, CommentRepository>();
+    }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
 
-        }
     }
 }

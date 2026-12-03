@@ -70,17 +70,14 @@ namespace VibeCommerce.Module.Localization.BackOffice.Controllers
                     IsTranslated = resource != null
                 };
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.Text != null)
+                var search = param.ReadFilter<ResourceGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.Text))
                 {
-                    string text = search.Text;
-                    query = query.WhereContainsTextInAny(text, x => x.Key, x => x.Value);
+                    query = query.WhereContainsTextInAny(search.Text, x => x.Key, x => x.Value);
                 }
 
-                if (search.OnlyMissing != null && (bool)search.OnlyMissing)
+                if (search.OnlyMissing == true)
                 {
                     query = query.Where(x => !x.IsTranslated);
                 }
@@ -115,6 +112,14 @@ namespace VibeCommerce.Module.Localization.BackOffice.Controllers
 
             _resourceRepository.SaveChanges();
             return Accepted();
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class ResourceGridSearch
+        {
+            public string Text { get; set; }
+
+            public bool? OnlyMissing { get; set; }
         }
     }
 }

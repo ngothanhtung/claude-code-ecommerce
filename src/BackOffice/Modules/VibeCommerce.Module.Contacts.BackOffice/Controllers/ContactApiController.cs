@@ -34,35 +34,26 @@ namespace VibeCommerce.Module.Contacts.BackOffice.Controllers
             var query = _contactRepository.Query()
                 .Where(x => !x.IsDeleted);
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.FullName != null)
+                var search = param.ReadFilter<ContactGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.FullName))
                 {
-                    string name = search.FullName;
-                    query = query.WhereContainsText(x => x.FullName, name);
+                    query = query.WhereContainsText(x => x.FullName, search.FullName);
                 }
 
-                if (search.ContactAreaId != null)
+                if (search.ContactAreaId is { } contactAreaId)
                 {
-                    long id = search.ContactAreaId;
-                    query = query.Where(x => x.ContactArea.Id == id);
+                    query = query.Where(x => x.ContactArea.Id == contactAreaId);
                 }
 
-                if (search.CreatedOn != null)
+                if (search.CreatedOn?.Before is { } before)
                 {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
+                    query = query.Where(x => x.CreatedOn <= before);
+                }
 
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
+                if (search.CreatedOn?.After is { } after)
+                {
+                    query = query.Where(x => x.CreatedOn >= after);
                 }
             }
 
@@ -114,6 +105,16 @@ namespace VibeCommerce.Module.Contacts.BackOffice.Controllers
             _contactRepository.SaveChanges();
 
             return Ok();
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class ContactGridSearch
+        {
+            public string FullName { get; set; }
+
+            public long? ContactAreaId { get; set; }
+
+            public GridDateRange CreatedOn { get; set; }
         }
     }
 }

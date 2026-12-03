@@ -1,9 +1,8 @@
-﻿namespace VibeCommerce.Module.Pricing.Services
-{
-    public class CartItemForCoupon
-    {
-        public long ProductId { get; set; }
+﻿namespace VibeCommerce.Module.Pricing.Services;
 
-        public int Quantity { get; set; }
-    }
+public class CartItemForCoupon
+{
+    public long ProductId { get; set; }
+
+    public int Quantity { get; set; }
 }

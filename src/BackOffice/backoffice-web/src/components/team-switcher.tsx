@@ -45,7 +45,7 @@ export function TeamSwitcher({
             }
           >
             <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-              <span className="text-sm font-bold" aria-hidden>
+              <span className="text-sm font-medium" aria-hidden>
                 V
               </span>
             </div>

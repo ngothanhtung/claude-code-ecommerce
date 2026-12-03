@@ -1,20 +1,22 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
-import { useEffect, useState } from "react"
-import { Link, useSearchParams } from "react-router"
+import { StatusDot, type StatusTone } from "@/components/status"
+import { EyeIcon, EyeOffIcon, ImageIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { useMemo, useState } from "react"
+import { Link, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
-import { formatDate } from "@/lib/format"
+import { useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, formatSort, parseSort } from "@/components/data-table"
 import { EmptyState, ErrorState, PageHeader } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { Badge } from "@/components/ui/badge"
+import { FilterBar, SearchInput } from "@/components/data-filter"
+import { useUrlFilters, type FilterDef } from "@/lib/filters"
+import { flattenTree, type Category, type NamedOption } from "./model"
 import { Button } from "@/components/ui/button"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
-import { Switch } from "@/components/ui/switch"
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { usePageSize } from "@/lib/ui-store"
 import { locale, t } from "@/lib/i18n"
+import { SectionMenu } from "@/components/detail-section"
 
 type ProductRow = {
   id: number
@@ -27,30 +29,90 @@ type ProductRow = {
   isCallForPricing: boolean
   isAllowToOrder: boolean
   stockQuantity: number | null
+  sku?: string | null
+  price?: number
+  thumbnailImageUrl?: string | null
+  categoryNames?: string[]
+  variantCount?: number
 }
 
+
+/** Filters of the product list (server-side, see ProductGridFilter). */
+function productFilters(money: (value: number) => string): FilterDef[] {
+  return [
+    {
+      key: "status",
+      field: "Status",
+      label: t("Trạng thái"),
+      type: "multi",
+      options: [
+        { value: "published", label: t("Đang bán") },
+        { value: "hidden", label: t("Đang ẩn") },
+        { value: "stopped", label: t("Ngừng bán") },
+      ],
+    },
+    {
+      key: "category",
+      field: "CategoryIds",
+      label: t("Danh mục"),
+      type: "multi",
+      numeric: true,
+      load: async () =>
+        flattenTree(await api<Category[]>("/api/categories")).map(({ category, depth }) => ({ value: String(category.id), label: category.name.split(" >> ").at(-1) ?? category.name, depth })),
+    },
+    {
+      key: "brand",
+      field: "BrandIds",
+      label: t("Thương hiệu"),
+      type: "multi",
+      numeric: true,
+      load: async () => (await api<NamedOption[]>("/api/brands")).map((b) => ({ value: String(b.id), label: b.name })),
+    },
+    {
+      key: "stock",
+      field: "Stock",
+      label: t("Tồn kho"),
+      type: "multi",
+      options: [
+        { value: "in", label: t("Còn hàng") },
+        { value: "out", label: t("Hết hàng") },
+        { value: "untracked", label: t("Không theo dõi") },
+      ],
+    },
+    {
+      key: "kind",
+      field: "Kind",
+      label: t("Loại"),
+      type: "multi",
+      options: [
+        { value: "variants", label: t("Có biến thể") },
+        { value: "simple", label: t("Sản phẩm đơn") },
+        { value: "featured", label: t("Nổi bật") },
+        { value: "call-for-pricing", label: t("Liên hệ báo giá") },
+      ],
+    },
+    { key: "price", field: "Price", label: t("Giá bán"), type: "range", format: money },
+    { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
+    { key: "updated", field: "Updated", label: t("Ngày cập nhật"), type: "date" },
+  ]
+}
 
 export default function ProductListPage() {
   const [params, setParams] = useSearchParams()
   const page = Number(params.get("page") ?? 1)
   const name = params.get("q") ?? ""
-  const status = params.get("status") ?? ""
   const sort = parseSort(params.get("sort"), { predicate: "Id", reverse: true })
-  const [draft, setDraft] = useState(name)
   const queryClient = useQueryClient()
+  const money = useMoney()
+  const filterDefs = useMemo(() => productFilters(money), [money])
+  const filters = useUrlFilters(filterDefs)
+  const filtered = name !== "" || Object.keys(filters.values).length > 0
 
-  useEffect(() => setDraft(name), [name])
-
-  const search = {
-    Name: name || undefined,
-    IsPublished: status === "" ? undefined : status === "published",
-    IsVisibleIndividually: true,
-  }
-
+  const search = { Name: name || undefined, IsVisibleIndividually: true, ...filters.search }
   const pageSize = usePageSize()
 
   const query = useQuery({
-    queryKey: ["products", page, pageSize, name, status, sort],
+    queryKey: ["products", page, pageSize, search, sort],
     queryFn: () => fetchGrid<ProductRow>("/api/products/grid", { page, pageSize, search, sort }),
     placeholderData: keepPreviousData,
   })
@@ -63,6 +125,9 @@ export default function ProductListPage() {
     }
     setParams(merged)
   }
+
+  const [deleting, setDeleting] = useState<ProductRow | null>(null)
+  const navigate = useNavigate()
 
   const toggle = useMutation({
     mutationFn: (product: ProductRow) => api(`/api/products/change-status/${product.id}`, { method: "POST" }),
@@ -92,29 +157,11 @@ export default function ProductListPage() {
         }
       />
 
-      <form
-        className="mb-4 flex flex-wrap items-center gap-2"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault()
-          update({ q: draft.trim(), page: 1 })
-        }}
-      >
-        <InputGroup className="w-full max-w-sm">
-          <InputGroupInput aria-label={t("Tìm theo tên sản phẩm")} placeholder={t("Tìm theo tên…")} value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-        </InputGroup>
-        <NativeSelect aria-label={t("Lọc theo trạng thái")} className="w-44" value={status} onChange={(e) => update({ status: e.target.value, page: 1 })}>
-          <NativeSelectOption value="">{t("Tất cả trạng thái")}</NativeSelectOption>
-          <NativeSelectOption value="published">{t("Đang hiển thị")}</NativeSelectOption>
-          <NativeSelectOption value="hidden">{t("Đang ẩn")}</NativeSelectOption>
-        </NativeSelect>
-        <Button type="submit" variant="secondary">
-          {t("Tìm")}
-        </Button>
-      </form>
+      <div className="mb-4">
+        <FilterBar defs={filterDefs} filters={filters}>
+          <SearchInput label={t("Tìm theo tên sản phẩm")} placeholder={t("Tìm theo tên…")} value={name} onChange={(q) => update({ q, page: 1 })} />
+        </FilterBar>
+      </div>
 
       {query.error ? (
         <ErrorState error={query.error} />
@@ -124,6 +171,7 @@ export default function ProductListPage() {
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(p) => p.id}
+          rowHref={(p) => `/products/${p.id}`}
           page={page}
           pageCount={query.data?.numberOfPages ?? 1}
           total={query.data?.totalRecord}
@@ -132,10 +180,10 @@ export default function ProductListPage() {
           onSortChange={(next) => update({ sort: formatSort(next), page: 1 })}
           empty={
             <EmptyState
-              title={name || status ? t("Không có sản phẩm khớp bộ lọc") : t("Chưa có sản phẩm nào")}
-              description={name || status ? t("Thử từ khoá khác hoặc bỏ bộ lọc trạng thái.") : t("Thêm sản phẩm đầu tiên để bắt đầu bán hàng.")}
+              title={filtered ? t("Không có sản phẩm khớp bộ lọc") : t("Chưa có sản phẩm nào")}
+              description={filtered ? t("Thử từ khoá khác hoặc bỏ bớt bộ lọc.") : t("Thêm sản phẩm đầu tiên để bắt đầu bán hàng.")}
               action={
-                name || status ? (
+                filtered ? (
                   <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>
                     {t("Xoá bộ lọc")}
                   </Button>
@@ -151,67 +199,93 @@ export default function ProductListPage() {
               sortKey: "Name",
               header: t("Sản phẩm"),
               cell: (p) => (
-                <div className="flex min-w-0 flex-col">
-                  <Link to={`/products/${p.id}`} className="truncate font-medium hover:text-primary hover:underline">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid h-8 w-6 shrink-0 place-items-center overflow-hidden rounded-sm border bg-muted/40">
+                    {p.thumbnailImageUrl ? <img src={p.thumbnailImageUrl} alt="" className="size-full object-cover" /> : <ImageIcon className="size-3 text-muted-foreground" aria-hidden />}
+                  </span>
+                  <Link to={`/products/${p.id}`} className="truncate hover:underline">
                     {p.name}
                   </Link>
-                  <span className="text-xs text-muted-foreground">#{p.id}</span>
                 </div>
               ),
             },
             {
-              key: "flags",
-              header: t("Nhãn"),
-              cell: (p) => (
-                <div className="flex flex-wrap gap-1">
-                  {p.isFeatured ? <Badge variant="secondary">{t("Nổi bật")}</Badge> : null}
-                  {p.hasOptions ? <Badge variant="outline">{t("Có biến thể")}</Badge> : null}
-                  {p.isCallForPricing ? <Badge variant="outline">{t("Liên hệ giá")}</Badge> : null}
-                  {!p.isAllowToOrder ? <Badge variant="destructive">{t("Ngừng bán")}</Badge> : null}
-                </div>
-              ),
+              key: "featured",
+              sortKey: "IsFeatured",
+              header: t("Nổi bật"),
+              cell: (p) => (p.isFeatured ? <StatusDot tone="blue">{t("Nổi bật")}</StatusDot> : <span className="text-muted-foreground">—</span>),
+            },
+            {
+              key: "categories",
+              header: t("Danh mục"),
+              cell: (p) => {
+                const names = p.categoryNames ?? []
+                if (!names.length) return <span className="text-muted-foreground">—</span>
+                return (
+                  <span className="text-muted-foreground">
+                    {names.slice(0, 2).join(", ")}
+                    {names.length > 2 ? <span className="text-xs"> {t("+ {0} danh mục", [names.length - 2])}</span> : null}
+                  </span>
+                )
+              },
+            },
+            {
+              key: "variants",
+              header: t("Biến thể"),
+              cell: (p) => <span className="text-muted-foreground">{p.variantCount ? t("{0} biến thể", [p.variantCount]) : "—"}</span>,
+            },
+            {
+              key: "price",
+              sortKey: "Price",
+              header: t("Giá bán"),
+              className: "text-right tabular-nums",
+              cell: (p) => (p.price !== undefined ? money(p.price) : <span className="text-muted-foreground">—</span>),
             },
             { key: "stock", sortKey: "StockQuantity", header: t("Tồn kho"), className: "text-right tabular-nums", cell: (p) => (p.stockQuantity ?? 0).toLocaleString(locale) },
-            { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (p) => formatDate(p.createdOn) },
             {
-              key: "published",
+              key: "status",
               sortKey: "IsPublished",
-              header: t("Hiển thị"),
-              cell: (p) => (
-                <Switch
-                  aria-label={p.isPublished ? t("Ẩn {0}", [p.name]) : t("Hiển thị {0}", [p.name])}
-                  checked={p.isPublished}
-                  disabled={toggle.isPending && toggle.variables?.id === p.id}
-                  onCheckedChange={() => toggle.mutate(p)}
-                />
-              ),
+              header: t("Trạng thái"),
+              cell: (p) => {
+                const [tone, label]: [StatusTone, string] = !p.isPublished
+                  ? ["grey", t("Đang ẩn")]
+                  : !p.isAllowToOrder
+                    ? ["amber", t("Ngừng bán")]
+                    : ["green", t("Đang bán")]
+                return <StatusDot tone={tone}>{label}</StatusDot>
+              },
             },
             {
               key: "actions",
               header: <span className="sr-only">{t("Thao tác")}</span>,
-              className: "w-24 text-right",
+              className: "w-12 text-right",
               cell: (p) => (
-                <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [p.name])} render={<Link to={`/products/${p.id}`} />}>
-                    <PencilIcon />
-                  </Button>
-                  <ConfirmAction
-                    trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [p.name])} className="text-destructive hover:text-destructive">
-                        <Trash2Icon />
-                      </Button>
-                    }
-                    title={t("Xoá “{0}”?", [p.name])}
-                    description={t("Sản phẩm sẽ bị gỡ khỏi cửa hàng. Đơn hàng cũ có sản phẩm này vẫn được giữ nguyên.")}
-                    confirmLabel={t("Xoá sản phẩm")}
-                    onConfirm={() => remove.mutateAsync(p)}
-                  />
-                </div>
+                <SectionMenu label={p.name}>
+                  <DropdownMenuItem onClick={() => navigate(`/products/${p.id}`)}>
+                    <PencilIcon aria-hidden /> {t("Sửa")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled={toggle.isPending} onClick={() => toggle.mutate(p)}>
+                    {p.isPublished ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />} {p.isPublished ? t("Ẩn khỏi cửa hàng") : t("Đưa lên cửa hàng")}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onClick={() => setDeleting(p)}>
+                    <Trash2Icon aria-hidden /> {t("Xoá")}
+                  </DropdownMenuItem>
+                </SectionMenu>
               ),
             },
           ]}
         />
       )}
+      {/* Opened from a row menu, so the confirmation lives outside the (closing) menu. */}
+      <ConfirmAction
+        open={deleting !== null}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title={t("Xoá “{0}”?", [deleting?.name ?? ""])}
+        description={t("Sản phẩm sẽ bị gỡ khỏi cửa hàng. Đơn hàng cũ có sản phẩm này vẫn được giữ nguyên.")}
+        confirmLabel={t("Xoá sản phẩm")}
+        onConfirm={() => remove.mutateAsync(deleting!)}
+      />
     </>
   )
 }

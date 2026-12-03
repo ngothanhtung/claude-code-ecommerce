@@ -1,224 +1,266 @@
-﻿using System;
+﻿using VibeCommerce.Infrastructure.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Catalog.Services;
-using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Checkouts.Models;
+using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.ShippingPrices.Services;
 using VibeCommerce.Module.Tax.Services;
 
-namespace VibeCommerce.Module.Checkouts.Services
+namespace VibeCommerce.Module.Checkouts.Services;
+
+public class CheckoutService(
+    IRepositoryWithTypedId<Checkout, Guid> checkoutRepository,
+    IRepository<UserAddress> userAddressRepository,
+    IShippingPriceService shippingPriceService,
+    IRepository<CheckoutItem> checkoutItemRepository,
+    ITaxService taxService,
+    ICurrencyService currencyService,
+    IMediaService mediaService,
+    ICouponService couponService,
+    IConfiguration config,
+    IProductPricingService productPriceService) : ICheckoutService
 {
-    public class CheckoutService : ICheckoutService
+    private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
+    private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
+    private readonly IShippingPriceService _shippingPriceService = shippingPriceService;
+    private readonly IRepository<CheckoutItem> _checkoutItemRepository = checkoutItemRepository;
+    private readonly ITaxService _taxService = taxService;
+    private readonly ICurrencyService _currencyService = currencyService;
+    private readonly IMediaService _mediaService = mediaService;
+    private readonly ICouponService _couponService = couponService;
+    private readonly bool _isProductPriceIncludeTax = config.GetValue<bool>("Catalog.IsProductPriceIncludeTax");
+    private readonly IProductPricingService _productPriceService = productPriceService;
+
+    public async Task<Checkout> Create(long customerId, long createdById, IList<CartItemToCheckoutVm> cartItems, string couponCode)
     {
-        private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository;
-        private readonly IRepository<UserAddress> _userAddressRepository;
-        private readonly IShippingPriceService _shippingPriceService;
-        private readonly IRepository<CheckoutItem> _checkoutItemRepository;
-        private readonly ITaxService _taxService;
-        private readonly ICurrencyService _currencyService;
-        private readonly IMediaService _mediaService;
-        private readonly ICouponService _couponService;
-        private readonly bool _isProductPriceIncludeTax;
-        private readonly IProductPricingService _productPriceService;
-
-        public CheckoutService(
-            IRepositoryWithTypedId<Checkout, Guid> checkoutRepository,
-            IRepository<UserAddress> userAddressRepository,
-            IShippingPriceService shippingPriceService,
-            IRepository<CheckoutItem> checkoutItemRepository,
-            ITaxService taxService,
-            ICurrencyService currencyService,
-            IMediaService mediaService,
-            ICouponService couponService,
-            IConfiguration config,
-            IProductPricingService productPriceService)
+        var checkout = new Checkout
         {
-            _checkoutRepository = checkoutRepository;
-            _userAddressRepository = userAddressRepository;
-            _shippingPriceService = shippingPriceService;
-            _checkoutItemRepository = checkoutItemRepository;
-            _taxService = taxService;
-            _currencyService = currencyService;
-            _mediaService = mediaService;
-            _couponService = couponService;
-            _isProductPriceIncludeTax = config.GetValue<bool>("Catalog.IsProductPriceIncludeTax");
-            _productPriceService = productPriceService;
-        }
-
-        public async Task<Checkout> Create(long customerId, long createdById, IList<CartItemToCheckoutVm> cartItems, string couponCode)
+            CustomerId = customerId,
+            CreatedById = createdById,
+            IsProductPriceIncludeTax = _isProductPriceIncludeTax,
+            CouponCode = couponCode
+        };
+        
+        foreach(var cartItem in cartItems)
         {
-            var checkout = new Checkout
+            var checkOutItem = new CheckoutItem
             {
-                CustomerId = customerId,
-                CreatedById = createdById,
-                IsProductPriceIncludeTax = _isProductPriceIncludeTax,
-                CouponCode = couponCode
+                Checkout = checkout,
+                ProductId = cartItem.ProductId,
+                Quantity = cartItem.Quantity,
+                CreatedOn = DateTimeOffset.UtcNow
             };
-            
-            foreach(var cartItem in cartItems)
-            {
-                var checkOutItem = new CheckoutItem
-                {
-                    Checkout = checkout,
-                    ProductId = cartItem.ProductId,
-                    Quantity = cartItem.Quantity,
-                    CreatedOn = DateTimeOffset.UtcNow
-                };
 
-                checkout.CheckoutItems.Add(checkOutItem);
-            }
-
-            _checkoutRepository.Add(checkout);
-            await _checkoutRepository.SaveChangesAsync();
-            return checkout;
+            checkout.CheckoutItems.Add(checkOutItem);
         }
 
-        public async Task<CheckoutTaxAndShippingPriceVm> UpdateTaxAndShippingPrices(Guid checkoutId, TaxAndShippingPriceRequestVm model)
-        {
-            var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
-            if (checkout == null)
-            {
-                throw new ApplicationException($"Checkout id {checkout} not found");
-            }
+        _checkoutRepository.Add(checkout);
+        await _checkoutRepository.SaveChangesAsync();
+        return checkout;
+    }
 
-            Address address;
-            if (model.ExistingShippingAddressId != 0)
+    public async Task<CheckoutTaxAndShippingPriceVm> UpdateTaxAndShippingPrices(Guid checkoutId, TaxAndShippingPriceRequestVm model)
+    {
+        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
+        if (checkout == null)
+        {
+            throw new InvalidOperationException($"Checkout id {checkout} not found");
+        }
+
+        Address address;
+        if (model.ExistingShippingAddressId != 0)
+        {
+            address = await _userAddressRepository.Query().Where(x => x.Id == model.ExistingShippingAddressId).Select(x => x.Address).FirstOrDefaultAsync();
+            if (address == null)
             {
-                address = await _userAddressRepository.Query().Where(x => x.Id == model.ExistingShippingAddressId).Select(x => x.Address).FirstOrDefaultAsync();
-                if (address == null)
-                {
-                    throw new ApplicationException($"Address id {model.ExistingShippingAddressId} not found");
-                }
+                throw new InvalidOperationException($"Address id {model.ExistingShippingAddressId} not found");
+            }
+        }
+        else
+        {
+            address = new Address
+            {
+                CountryId = model.NewShippingAddress.CountryId,
+                StateOrProvinceId = model.NewShippingAddress.StateOrProvinceId,
+                DistrictId = model.NewShippingAddress.DistrictId,
+                ZipCode = model.NewShippingAddress.ZipCode,
+                AddressLine1 = model.NewShippingAddress.AddressLine1,
+            };
+        }
+
+        var orderTaxAndShippingPrice = new CheckoutTaxAndShippingPriceVm
+        {
+            CheckoutVm = await GetCheckoutDetails(checkoutId)
+        };
+
+        checkout.TaxAmount = orderTaxAndShippingPrice.CheckoutVm.TaxAmount = await GetTax(checkoutId, address.CountryId, address.StateOrProvinceId, address.ZipCode);
+
+        var request = new GetShippingPriceRequest
+        {
+            OrderAmount = orderTaxAndShippingPrice.CheckoutVm.OrderTotal,
+            ShippingAddress = address
+        };
+
+        orderTaxAndShippingPrice.ShippingPrices = await _shippingPriceService.GetApplicableShippingPrices(request);
+        var selectedShippingMethod = string.IsNullOrWhiteSpace(model.SelectedShippingMethodName)
+            ? orderTaxAndShippingPrice.ShippingPrices.FirstOrDefault()
+            : orderTaxAndShippingPrice.ShippingPrices.FirstOrDefault(x => x.Name == model.SelectedShippingMethodName);
+        if (selectedShippingMethod != null)
+        {
+            checkout.ShippingAmount = orderTaxAndShippingPrice.CheckoutVm.ShippingAmount = selectedShippingMethod.Price;
+            checkout.ShippingMethod = orderTaxAndShippingPrice.SelectedShippingMethodName = selectedShippingMethod.Name;
+        }
+
+        await _checkoutRepository.SaveChangesAsync();
+        return orderTaxAndShippingPrice;
+    }
+
+    public async Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode)
+    {
+        decimal taxAmount = 0;
+
+        var checkoutItems = await _checkoutItemRepository.Query()
+            .Where(x => x.CheckoutId == checkoutId)
+            .Select(x => new CheckoutItemWithTaxVm
+            {
+                Quantity = x.Quantity,
+                Price = x.Product.Price,
+                TaxClassId = x.Product.TaxClass.Id
+            }).ToListAsync();
+
+        foreach (var item in checkoutItems)
+        {
+            if (item.TaxClassId.HasValue)
+            {
+                var taxRate = await _taxService.GetTaxPercent(item.TaxClassId, countryId, stateOrProvinceId, zipCode);
+                taxAmount = taxAmount + item.Quantity * item.Price * taxRate / 100;
+            }
+        }
+
+        return taxAmount;
+    }
+
+    public async Task<CheckoutVm> GetCheckoutDetails(Guid checkoutId)
+    {
+        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
+
+        var checkoutVm = new CheckoutVm(_currencyService)
+        {
+            Id = checkout.Id,
+            CouponCode = checkout.CouponCode,
+            IsProductPriceIncludeTax = checkout.IsProductPriceIncludeTax,
+            TaxAmount = checkout.TaxAmount,
+            ShippingAmount = checkout.ShippingAmount,
+            OrderNote = checkout.OrderNote
+        };
+
+        var items = await _checkoutItemRepository
+            .Query()
+            .Include(x => x.Product).ThenInclude(p => p.ThumbnailImage)
+            .Include(x => x.Product).ThenInclude(p => p.OptionCombinations).ThenInclude(o => o.Option)
+            .Where(x => x.CheckoutId == checkout.Id).ToListAsync();
+        checkoutVm.Items = [.. items
+            .Select(x => new CheckoutItemVm(_currencyService)
+            {
+                Id = x.Id,
+                ProductId = x.ProductId,
+                ProductName = x.Product.Name,
+                CalculatedProductPrice = _productPriceService.CalculateProductPrice(x.Product),
+                ProductPrice = x.Product.Price,
+                ProductStockQuantity = x.Product.StockQuantity,
+                ProductStockTrackingIsEnabled = x.Product.StockTrackingIsEnabled,
+                IsProductAvailabeToOrder = x.Product.IsAllowToOrder && x.Product.IsPublished && !x.Product.IsDeleted,
+                ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
+                Quantity = x.Quantity,
+                VariationOptions = CheckoutItemVm.GetVariationOption(x.Product)
+            })];
+
+        checkoutVm.SubTotal = checkoutVm.Items.Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice ?? x.ProductPrice));
+        if (!string.IsNullOrWhiteSpace(checkoutVm.CouponCode))
+        {
+            var cartInfoForCoupon = new CartInfoForCoupon
+            {
+                Items = [.. checkoutVm.Items.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity })]
+            };
+            var couponValidationResult = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, cartInfoForCoupon);
+            if (couponValidationResult.Succeeded)
+            {
+                checkoutVm.Discount = couponValidationResult.DiscountAmount;
             }
             else
             {
-                address = new Address
-                {
-                    CountryId = model.NewShippingAddress.CountryId,
-                    StateOrProvinceId = model.NewShippingAddress.StateOrProvinceId,
-                    DistrictId = model.NewShippingAddress.DistrictId,
-                    ZipCode = model.NewShippingAddress.ZipCode,
-                    AddressLine1 = model.NewShippingAddress.AddressLine1,
-                };
+                checkoutVm.CouponValidationErrorMessage = couponValidationResult.ErrorMessage;
             }
-
-            var orderTaxAndShippingPrice = new CheckoutTaxAndShippingPriceVm
-            {
-                CheckoutVm = await GetCheckoutDetails(checkoutId)
-            };
-
-            checkout.TaxAmount = orderTaxAndShippingPrice.CheckoutVm.TaxAmount = await GetTax(checkoutId, address.CountryId, address.StateOrProvinceId, address.ZipCode);
-
-            var request = new GetShippingPriceRequest
-            {
-                OrderAmount = orderTaxAndShippingPrice.CheckoutVm.OrderTotal,
-                ShippingAddress = address
-            };
-
-            orderTaxAndShippingPrice.ShippingPrices = await _shippingPriceService.GetApplicableShippingPrices(request);
-            var selectedShippingMethod = string.IsNullOrWhiteSpace(model.SelectedShippingMethodName)
-                ? orderTaxAndShippingPrice.ShippingPrices.FirstOrDefault()
-                : orderTaxAndShippingPrice.ShippingPrices.FirstOrDefault(x => x.Name == model.SelectedShippingMethodName);
-            if (selectedShippingMethod != null)
-            {
-                checkout.ShippingAmount = orderTaxAndShippingPrice.CheckoutVm.ShippingAmount = selectedShippingMethod.Price;
-                checkout.ShippingMethod = orderTaxAndShippingPrice.SelectedShippingMethodName = selectedShippingMethod.Name;
-            }
-
-            await _checkoutRepository.SaveChangesAsync();
-            return orderTaxAndShippingPrice;
         }
 
-        public async Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode)
+        checkoutVm.Discount += checkoutVm.Items
+            .Where(x => x.CalculatedProductPrice.OldPrice.HasValue)
+            .Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice.Value - x.CalculatedProductPrice.Price)); 
+
+        return checkoutVm;
+    }
+
+    public async Task<bool> OwnsAddress(long customerId, long userAddressId) =>
+        await _userAddressRepository.Query().AnyAsync(x => x.Id == userAddressId && x.UserId == customerId);
+
+    public async Task<Result> SaveDeliveryInformation(Guid checkoutId, long customerId, DeliveryInformationVm model)
+    {
+        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
+        if (checkout == null || checkout.CustomerId != customerId)
         {
-            decimal taxAmount = 0;
-
-            var checkoutItems = _checkoutItemRepository.Query()
-                .Where(x => x.CheckoutId == checkoutId)
-                .Select(x => new CheckoutItemWithTaxVm
-                {
-                    Quantity = x.Quantity,
-                    Price = x.Product.Price,
-                    TaxClassId = x.Product.TaxClass.Id
-                }).ToList();
-
-            foreach (var item in checkoutItems)
-            {
-                if (item.TaxClassId.HasValue)
-                {
-                    var taxRate = await _taxService.GetTaxPercent(item.TaxClassId, countryId, stateOrProvinceId, zipCode);
-                    taxAmount = taxAmount + item.Quantity * item.Price * taxRate / 100;
-                }
-            }
-
-            return taxAmount;
+            return Result.Fail("checkout-not-found");
         }
 
-        public async Task<CheckoutVm> GetCheckoutDetails(Guid checkoutId)
+        if (checkout.OrderedOn.HasValue)
         {
-            var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
+            return Result.Fail("checkout-already-ordered");
+        }
 
-            var checkoutVm = new CheckoutVm(_currencyService)
+        if (model.ShippingAddressId != 0)
+        {
+            if (!await OwnsAddress(customerId, model.ShippingAddressId))
             {
-                Id = checkout.Id,
-                CouponCode = checkout.CouponCode,
-                IsProductPriceIncludeTax = checkout.IsProductPriceIncludeTax,
-                TaxAmount = checkout.TaxAmount,
-                ShippingAmount = checkout.ShippingAmount,
-                OrderNote = checkout.OrderNote
-            };
+                return Result.Fail("shipping-address-not-found");
+            }
+        }
+        else if (model.NewAddressForm == null || !model.NewAddressForm.IsValid())
+        {
+            return Result.Fail("shipping-address-invalid");
+        }
 
-            checkoutVm.Items = _checkoutItemRepository
-                .Query()
-                .Include(x => x.Product).ThenInclude(p => p.ThumbnailImage)
-                .Include(x => x.Product).ThenInclude(p => p.OptionCombinations).ThenInclude(o => o.Option)
-                .Where(x => x.CheckoutId == checkout.Id).ToList()
-                .Select(x => new CheckoutItemVm(_currencyService)
-                {
-                    Id = x.Id,
-                    ProductId = x.ProductId,
-                    ProductName = x.Product.Name,
-                    CalculatedProductPrice = _productPriceService.CalculateProductPrice(x.Product),
-                    ProductPrice = x.Product.Price,
-                    ProductStockQuantity = x.Product.StockQuantity,
-                    ProductStockTrackingIsEnabled = x.Product.StockTrackingIsEnabled,
-                    IsProductAvailabeToOrder = x.Product.IsAllowToOrder && x.Product.IsPublished && !x.Product.IsDeleted,
-                    ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
-                    Quantity = x.Quantity,
-                    VariationOptions = CheckoutItemVm.GetVariationOption(x.Product)
-                }).ToList();
-
-            checkoutVm.SubTotal = checkoutVm.Items.Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice ?? x.ProductPrice));
-            if (!string.IsNullOrWhiteSpace(checkoutVm.CouponCode))
+        if (!model.UseShippingAddressAsBillingAddress)
+        {
+            if (model.BillingAddressId != 0)
             {
-                var cartInfoForCoupon = new CartInfoForCoupon
+                if (!await OwnsAddress(customerId, model.BillingAddressId))
                 {
-                    Items = checkoutVm.Items.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity }).ToList()
-                };
-                var couponValidationResult = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, cartInfoForCoupon);
-                if (couponValidationResult.Succeeded)
-                {
-                    checkoutVm.Discount = couponValidationResult.DiscountAmount;
-                }
-                else
-                {
-                    checkoutVm.CouponValidationErrorMessage = couponValidationResult.ErrorMessage;
+                    return Result.Fail("billing-address-not-found");
                 }
             }
-
-            checkoutVm.Discount += checkoutVm.Items
-                .Where(x => x.CalculatedProductPrice.OldPrice.HasValue)
-                .Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice.Value - x.CalculatedProductPrice.Price)); 
-
-            return checkoutVm;
+            else if (model.NewBillingAddressForm == null || !model.NewBillingAddressForm.IsValid())
+            {
+                return Result.Fail("billing-address-invalid");
+            }
         }
+
+        model.CheckoutId = checkoutId;
+        model.ExistingShippingAddresses = [];
+        checkout.ShippingData = VibeJson.Serialize(model);
+        // OrderService copies the note onto the order.
+        var note = model.OrderNote?.Trim();
+        checkout.OrderNote = string.IsNullOrEmpty(note) ? null : note.Length > 1000 ? note[..1000] : note;
+        checkout.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        await _checkoutRepository.SaveChangesAsync();
+        return Result.Ok();
     }
 }

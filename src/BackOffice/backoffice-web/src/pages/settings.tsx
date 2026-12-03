@@ -2,8 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
-import { ErrorState, Field, PageHeader, Section } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -83,18 +82,26 @@ export default function SettingsPage() {
                 return (
                   <Field key={s.key} label={meta?.label ?? s.key} htmlFor={id} hint={meta?.hint ?? (meta ? s.key : undefined)}>
                     {meta?.type === "bool" ? (
-                      <NativeSelect className="w-full" id={id} value={value.toLowerCase()} onChange={(e) => onChange(e.target.value)}>
-                        <NativeSelectOption value="true">{t("Bật")}</NativeSelectOption>
-                        <NativeSelectOption value="false">{t("Tắt")}</NativeSelectOption>
-                      </NativeSelect>
+                      <SelectInput
+                        id={id}
+                        className="w-full"
+                        value={value.toLowerCase()}
+                        onValueChange={onChange}
+                        options={[
+                          { value: "true", label: t("Bật") },
+                          { value: "false", label: t("Tắt") },
+                        ]}
+                      />
                     ) : meta?.type === "culture" ? (
-                      <NativeSelect className="w-full" id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-                        {[...new Set(["vi-VN", "en-US", value])].filter(Boolean).map((c) => (
-                          <NativeSelectOption key={c} value={c}>
-                            {c === "vi-VN" ? t("Tiếng Việt (vi-VN)") : c === "en-US" ? "English (en-US)" : c}
-                          </NativeSelectOption>
-                        ))}
-                      </NativeSelect>
+                      <SelectInput
+                        id={id}
+                        className="w-full"
+                        value={value}
+                        onValueChange={onChange}
+                        options={[...new Set(["vi-VN", "en-US", value])]
+                          .filter(Boolean)
+                          .map((c) => ({ value: c, label: c === "vi-VN" ? t("Tiếng Việt (vi-VN)") : c === "en-US" ? "English (en-US)" : c }))}
+                      />
                     ) : (
                       <Input id={id} type={meta?.type === "number" ? "number" : "text"} value={value} onChange={(e) => onChange(e.target.value)} />
                     )}

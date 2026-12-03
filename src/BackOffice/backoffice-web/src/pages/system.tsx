@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { FlagDot } from "@/components/status"
 import { ArrowLeftIcon, EyeIcon, EyeOffIcon, PlusIcon, SettingsIcon, Trash2Icon, UploadIcon } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
 import { Link, useParams } from "react-router"
@@ -7,9 +8,7 @@ import { api, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, useUrlSort, type SortValue } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { Badge } from "@/components/ui/badge"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
@@ -74,7 +73,7 @@ function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
             )
           },
         },
-        { key: "status", sortValue: (p) => p.isEnabled, header: t("Trạng thái"), cell: (p) => (p.isEnabled ? <Badge>{t("Đang bật")}</Badge> : <Badge variant="outline">{t("Đang tắt")}</Badge>) },
+        { key: "status", sortValue: (p) => p.isEnabled, header: t("Trạng thái"), cell: (p) => <FlagDot on={p.isEnabled} onLabel={t("Đang bật")} offLabel={t("Đang tắt")} /> },
         {
           key: "actions",
           header: <span className="sr-only">{t("Thao tác")}</span>,
@@ -131,6 +130,8 @@ const FIELD_LABEL: Record<string, string> = {
   secretKey: "Secret key",
   clientId: "Client ID",
   clientSecret: "Client secret",
+  currencyCode: t("Tiền tệ PayPal (vd. USD; để trống = tiền của cửa hàng)"),
+  exchangeRate: t("Tỉ giá (1 đơn vị tiền cửa hàng = ? tiền PayPal)"),
   receiverEmail: t("Email nhận tiền"),
   appId: "App ID",
   returnURL: t("URL quay lại"),
@@ -140,7 +141,7 @@ const FIELD_LABEL: Record<string, string> = {
 // Derived values the API returns but does not store.
 const READ_ONLY = new Set(["environment", "environmentUrlPart"])
 const isSecret = (key: string) => /secret|private|password/i.test(key)
-const NUMERIC_KEYS = new Set(["minOrderValue", "maxOrderValue", "paymentFee", "merchantId"])
+const NUMERIC_KEYS = new Set(["minOrderValue", "maxOrderValue", "paymentFee", "merchantId", "exchangeRate"])
 
 function SecretInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
   const [shown, setShown] = useState(false)
@@ -333,33 +334,33 @@ export function TableRatePage() {
             }}
           >
             <Field label={t("Quốc gia")} htmlFor="tr-country">
-              <NativeSelect className="w-full" id="tr-country" value={draft.countryId} onChange={(e) => setDraft({ ...draft, countryId: e.target.value, stateOrProvinceId: null, districtId: null })}>
-                {countries.data?.map((c) => (
-                  <NativeSelectOption key={c.id} value={c.id}>
-                    {c.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <SelectInput
+                id="tr-country"
+                className="w-full"
+                value={draft.countryId}
+                onValueChange={(value) => setDraft({ ...draft, countryId: value, stateOrProvinceId: null, districtId: null })}
+                options={(countries.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+              />
             </Field>
             <Field label={t("Tỉnh / thành")} htmlFor="tr-state">
-              <NativeSelect className="w-full" id="tr-state" value={draft.stateOrProvinceId ?? ""} onChange={(e) => setDraft({ ...draft, stateOrProvinceId: e.target.value ? Number(e.target.value) : null, districtId: null })}>
-                <NativeSelectOption value="">{t("Tất cả")}</NativeSelectOption>
-                {states.data?.map((s) => (
-                  <NativeSelectOption key={s.id} value={s.id}>
-                    {s.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <SelectInput
+                id="tr-state"
+                className="w-full"
+                value={draft.stateOrProvinceId}
+                onValueChange={(value) => setDraft({ ...draft, stateOrProvinceId: value ? Number(value) : null, districtId: null })}
+                clearLabel={t("Tất cả")}
+                options={(states.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
+              />
             </Field>
             <Field label={t("Quận / huyện")} htmlFor="tr-district">
-              <NativeSelect className="w-full" id="tr-district" value={draft.districtId ?? ""} onChange={(e) => setDraft({ ...draft, districtId: e.target.value ? Number(e.target.value) : null })}>
-                <NativeSelectOption value="">{t("Tất cả")}</NativeSelectOption>
-                {districts.data?.map((d) => (
-                  <NativeSelectOption key={d.id} value={d.id}>
-                    {d.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <SelectInput
+                id="tr-district"
+                className="w-full"
+                value={draft.districtId}
+                onValueChange={(value) => setDraft({ ...draft, districtId: value ? Number(value) : null })}
+                clearLabel={t("Tất cả")}
+                options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
+              />
             </Field>
             <Field label={t("Mã bưu chính")} htmlFor="tr-zip">
               <Input id="tr-zip" value={draft.zipCode} onChange={(e) => setDraft({ ...draft, zipCode: e.target.value })} />
@@ -448,11 +449,17 @@ export function TaxRateImportPage() {
         </Field>
         <SwitchField id="csv-header" label={t("Dòng đầu là tiêu đề cột")} checked={includeHeader} onCheckedChange={setIncludeHeader} />
         <Field label={t("Ký tự phân cách")} htmlFor="csv-delim">
-          <NativeSelect className="w-full" id="csv-delim" value={delimiter} onChange={(e) => setDelimiter(e.target.value)}>
-            <NativeSelectOption value=",">{t("Dấu phẩy (,)")}</NativeSelectOption>
-            <NativeSelectOption value=";">{t("Dấu chấm phẩy (;)")}</NativeSelectOption>
-            <NativeSelectOption value={"\t"}>Tab</NativeSelectOption>
-          </NativeSelect>
+          <SelectInput
+            id="csv-delim"
+            className="w-full"
+            value={delimiter}
+            onValueChange={setDelimiter}
+            options={[
+              { value: ",", label: t("Dấu phẩy (,)") },
+              { value: ";", label: t("Dấu chấm phẩy (;)") },
+              { value: "\t", label: "Tab" },
+            ]}
+          />
         </Field>
         <div>
           <Button disabled={!file || upload.isPending} onClick={() => upload.mutate()}>
@@ -559,7 +566,7 @@ export function WarehouseProductsPage() {
             },
             { key: "name", sortKey: "Name", header: t("Sản phẩm"), cell: (r) => <span className="font-medium">{r.name}</span> },
             { key: "sku", sortKey: "Sku", header: "SKU", className: "text-muted-foreground", cell: (r) => r.sku ?? "—" },
-            { key: "in", header: t("Trong kho"), cell: (r) => (r.isExistInWarehouse ? <Badge>{t("Có")}</Badge> : <Badge variant="outline">{t("Chưa có")}</Badge>) },
+            { key: "in", header: t("Trong kho"), cell: (r) => <FlagDot on={r.isExistInWarehouse} onLabel={t("Có")} offLabel={t("Chưa có")} /> },
             { key: "qty", sortKey: "Quantity", header: t("Tồn"), className: "text-right tabular-nums", cell: (r) => (r.isExistInWarehouse ? r.quantity ?? 0 : "—") },
           ]}
         />

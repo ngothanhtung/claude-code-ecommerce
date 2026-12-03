@@ -1,79 +1,70 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Inventory.Event;
 using VibeCommerce.Module.Inventory.Models;
 
-namespace VibeCommerce.Module.Inventory.Services
+namespace VibeCommerce.Module.Inventory.Services;
+
+public class StockService(IRepository<Stock> stockRepository, IRepository<Product> productRepository, IRepository<StockHistory> stockHistoryRepository, IDomainEventPublisher events) : IStockService
 {
-    public class StockService : IStockService
+    private readonly IRepository<Stock> _stockRepository = stockRepository;
+    private readonly IRepository<Product> _productRepository = productRepository;
+    private readonly IRepository<StockHistory> _stockHistoryRepository = stockHistoryRepository;
+    private readonly IDomainEventPublisher _events = events;
+
+    public async Task AddAllProduct(Warehouse warehouse)
     {
-        private readonly IRepository<Stock> _stockRepository;
-        private readonly IRepository<Product> _productRepository;
-        private readonly IRepository<StockHistory> _stockHistoryRepository;
-        private readonly IMediator _mediator;
+        var products = await _productRepository.Query()
+            .Where(x => !x.HasOptions && x.VendorId == warehouse.VendorId)
+            .GroupJoin(_stockRepository.Query().Where(x => x.WarehouseId == warehouse.Id),
+                product => product.Id, stock => stock.ProductId,
+                (product, stock) => new { ProductId = product.Id, stock })
+            .SelectMany(x => x.stock.DefaultIfEmpty(), (x, stock) => new
+            {
+                x.ProductId,
+                stock.Quantity
+            }).Where(x => x.Quantity !=0).ToArrayAsync();
 
-        public StockService(IRepository<Stock> stockRepository, IRepository<Product> productRepository, IRepository<StockHistory> stockHistoryRepository, IMediator mediator)
+        var stocks = products.Select(x => new Stock { ProductId = x.ProductId, WarehouseId = warehouse.Id, Quantity = 0 });
+        _stockRepository.AddRange(stocks);
+        await _stockRepository.SaveChangesAsync();
+    }
+
+    public async Task UpdateStock(StockUpdateRequest stockUpdateRequest)
+    {
+        var product = await _productRepository.Query().FirstOrDefaultAsync(x => x.Id == stockUpdateRequest.ProductId);
+        var stock = await _stockRepository.Query().FirstOrDefaultAsync(x => x.ProductId == stockUpdateRequest.ProductId && x.WarehouseId == stockUpdateRequest.WarehouseId);
+
+        var adjustedQuantity = stockUpdateRequest.AdjustedQuantity;
+        if (adjustedQuantity < 0 && Math.Abs(adjustedQuantity) > stock.Quantity)
         {
-            _stockRepository = stockRepository;
-            _productRepository = productRepository;
-            _stockHistoryRepository = stockHistoryRepository;
-            _mediator = mediator;
+            adjustedQuantity = -stock.Quantity;
         }
 
-        public async Task AddAllProduct(Warehouse warehouse)
+        var prevStockQuantity = product.StockQuantity;
+        stock.Quantity = stock.Quantity + adjustedQuantity;
+        product.StockQuantity = product.StockQuantity + adjustedQuantity;
+        var stockHistory = new StockHistory
         {
-            var products = await _productRepository.Query()
-                .Where(x => !x.HasOptions && x.VendorId == warehouse.VendorId)
-                .GroupJoin(_stockRepository.Query().Where(x => x.WarehouseId == warehouse.Id),
-                    product => product.Id, stock => stock.ProductId,
-                    (product, stock) => new { ProductId = product.Id, stock })
-                .SelectMany(x => x.stock.DefaultIfEmpty(), (x, stock) => new
-                {
-                    x.ProductId,
-                    stock.Quantity
-                }).Where(x => x.Quantity !=0).ToArrayAsync();
+            ProductId = stockUpdateRequest.ProductId,
+            WarehouseId = stockUpdateRequest.WarehouseId,
+            AdjustedQuantity = stockUpdateRequest.AdjustedQuantity,
+            Note = stockUpdateRequest.Note,
+            CreatedById = stockUpdateRequest.UserId,
+            CreatedOn = DateTimeOffset.UtcNow,
+        };
 
-            var stocks = products.Select(x => new Stock { ProductId = x.ProductId, WarehouseId = warehouse.Id, Quantity = 0 });
-            _stockRepository.AddRange(stocks);
-            await _stockRepository.SaveChangesAsync();
-        }
+        _stockHistoryRepository.Add(stockHistory);
+        await _stockHistoryRepository.SaveChangesAsync();
 
-        public async Task UpdateStock(StockUpdateRequest stockUpdateRequest)
+        if (prevStockQuantity <= 0 && product.StockQuantity > 0)
         {
-            var product = await _productRepository.Query().FirstOrDefaultAsync(x => x.Id == stockUpdateRequest.ProductId);
-            var stock = await _stockRepository.Query().FirstOrDefaultAsync(x => x.ProductId == stockUpdateRequest.ProductId && x.WarehouseId == stockUpdateRequest.WarehouseId);
-
-            var adjustedQuantity = stockUpdateRequest.AdjustedQuantity;
-            if (adjustedQuantity < 0 && Math.Abs(adjustedQuantity) > stock.Quantity)
-            {
-                adjustedQuantity = -stock.Quantity;
-            }
-
-            var prevStockQuantity = product.StockQuantity;
-            stock.Quantity = stock.Quantity + adjustedQuantity;
-            product.StockQuantity = product.StockQuantity + adjustedQuantity;
-            var stockHistory = new StockHistory
-            {
-                ProductId = stockUpdateRequest.ProductId,
-                WarehouseId = stockUpdateRequest.WarehouseId,
-                AdjustedQuantity = stockUpdateRequest.AdjustedQuantity,
-                Note = stockUpdateRequest.Note,
-                CreatedById = stockUpdateRequest.UserId,
-                CreatedOn = DateTimeOffset.UtcNow,
-            };
-
-            _stockHistoryRepository.Add(stockHistory);
-            await _stockHistoryRepository.SaveChangesAsync();
-
-            if (prevStockQuantity <= 0 && product.StockQuantity > 0)
-            {
-                await _mediator.Publish(new ProductBackInStock { ProductId = product.Id });
-            }
+            await _events.Publish(new ProductBackInStock { ProductId = product.Id });
         }
     }
 }

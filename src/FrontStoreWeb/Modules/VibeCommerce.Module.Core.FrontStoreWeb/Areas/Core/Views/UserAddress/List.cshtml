@@ -1,0 +1,46 @@
+﻿@model IEnumerable<VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.UserAddressListItem>
+@{
+    ViewData["Title"] = Localizer["Address book"];
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h2>@Localizer["Address Book"]</h2>
+        <hr />
+        @foreach (var address in Model)
+        {
+            <div>
+                <strong>@address.ContactName </strong><br />
+                @address.AddressLine1 <br />
+                @if(address.DisplayDistrict){
+                    <text>@address.DistrictName,</text>
+                }
+                @address.StateOrProvinceName <br />
+                Phone: @address.Phone
+            </div>
+            <div>
+                @if (address.IsDefaultShippingAddress)
+                {
+                    <span class="ui-badge ui-badge-accent">@Localizer["Default shipping address"]</span>
+                }
+                else
+                {
+                    <form method="post" style="display: inline" asp-area="Core" asp-controller="UserAddress" asp-action="SetAsDefault" asp-route-id="@address.UserAddressId">
+                        <button type="submit" class="ui-btn ui-btn-link" style="padding: 0">@Localizer["Set as default shipping address"]</button>
+                    </form>
+                    <span> | </span>
+                }
+                <a href="~/user/address/edit/@address.UserAddressId">@Localizer["Edit"]</a><span> | </span>
+                <form method="post" style="display: inline" asp-area="Core" asp-controller="UserAddress" asp-action="Delete" asp-route-id="@address.UserAddressId">
+                    <button type="submit" class="ui-btn ui-btn-link" style="padding: 0">@Localizer["Delete"]</button>
+                </form>
+            </div>
+            <hr />
+        }
+
+        <div class="tw:text-right"><a class="ui-btn ui-btn-primary" href="~/user/address/create">@Localizer["Add Address"]</a></div>
+    </div>
+</div>

@@ -3,55 +3,54 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Localization;
 
-namespace VibeCommerce.Module.Localization.Extensions
+namespace VibeCommerce.Module.Localization.Extensions;
+
+public static class LocalizationServiceCollectionExtensions
 {
-    public static class LocalizationServiceCollectionExtensions
+    public static IServiceCollection AddCustomizedLocalization(this IServiceCollection services)
     {
-        public static IServiceCollection AddCustomizedLocalization(this IServiceCollection services)
+        if (services == null)
         {
-            if (services == null)
-            {
-                throw new ArgumentNullException(nameof(services));
-            }
-
-            services.AddOptions();
-
-            AddLocalizationServices(services);
-
-            return services;
+            throw new ArgumentNullException(nameof(services));
         }
 
-        public static IServiceCollection AddLocalization(
-            this IServiceCollection services,
-            Action<LocalizationOptions> setupAction)
+        services.AddOptions();
+
+        AddLocalizationServices(services);
+
+        return services;
+    }
+
+    public static IServiceCollection AddLocalization(
+        this IServiceCollection services,
+        Action<LocalizationOptions> setupAction)
+    {
+        if (services == null)
         {
-            if (services == null)
-            {
-                throw new ArgumentNullException(nameof(services));
-            }
-
-            if (setupAction == null)
-            {
-                throw new ArgumentNullException(nameof(setupAction));
-            }
-
-            AddLocalizationServices(services, setupAction);
-
-            return services;
+            throw new ArgumentNullException(nameof(services));
         }
 
-        private static void AddLocalizationServices(
-            IServiceCollection services,
-            Action<LocalizationOptions> setupAction)
+        if (setupAction == null)
         {
-            AddLocalizationServices(services);
-            services.Configure(setupAction);
+            throw new ArgumentNullException(nameof(setupAction));
         }
 
-        private static void AddLocalizationServices(IServiceCollection services)
-        {
-            services.TryAddSingleton<IStringLocalizerFactory, EfStringLocalizerFactory>();
-            services.TryAddTransient(typeof(IStringLocalizer<>), typeof(EfStringLocalizer<>));
-        }
+        AddLocalizationServices(services, setupAction);
+
+        return services;
+    }
+
+    private static void AddLocalizationServices(
+        IServiceCollection services,
+        Action<LocalizationOptions> setupAction)
+    {
+        AddLocalizationServices(services);
+        services.Configure(setupAction);
+    }
+
+    private static void AddLocalizationServices(IServiceCollection services)
+    {
+        services.TryAddSingleton<IStringLocalizerFactory, EfStringLocalizerFactory>();
+        services.TryAddTransient(typeof(IStringLocalizer<>), typeof(EfStringLocalizer<>));
     }
 }

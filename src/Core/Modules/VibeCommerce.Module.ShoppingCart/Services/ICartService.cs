@@ -2,16 +2,21 @@
 using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.ShoppingCart.ViewModels;
 
-namespace VibeCommerce.Module.ShoppingCart.Services
+namespace VibeCommerce.Module.ShoppingCart.Services;
+
+public interface ICartService
 {
-    public interface ICartService
-    {
-        Task<AddToCartResult> AddToCart(long customerId, long productId, int quantity);
+    Task<AddToCartResult> AddToCart(long customerId, long productId, int quantity);
 
-        Task<CartVm> GetCartDetails(long customerId);
+    Task<CartVm> GetCartDetails(long customerId);
 
-        Task<CouponValidationResult> ApplyCoupon(long customerId, string couponCode);
+    Task<CouponValidationResult> ApplyCoupon(long customerId, string couponCode);
 
-        Task MigrateCart(long fromUserId, long toUserId);
-    }
+    Task MigrateCart(long fromUserId, long toUserId);
+
+    /// <summary>Sets the quantity of one of the customer's cart items (more than in stock is refused; less is always allowed).</summary>
+    Task<AddToCartResult> UpdateQuantity(long customerId, long cartItemId, int quantity);
+
+    /// <summary>Removes one of the customer's cart items; false when it is not theirs or does not exist.</summary>
+    Task<bool> RemoveItem(long customerId, long cartItemId);
 }

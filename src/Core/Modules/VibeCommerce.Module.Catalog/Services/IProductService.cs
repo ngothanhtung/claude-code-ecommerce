@@ -1,14 +1,13 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using VibeCommerce.Module.Catalog.Models;
 
-namespace VibeCommerce.Module.Catalog.Services
+namespace VibeCommerce.Module.Catalog.Services;
+
+public interface IProductService
 {
-    public interface IProductService
-    {
-        void Create(Product product);
+    Task Create(Product product);
 
-        void Update(Product product);
+    Task Update(Product product);
 
-        Task Delete(Product product);
-    }
+    Task Delete(Product product);
 }

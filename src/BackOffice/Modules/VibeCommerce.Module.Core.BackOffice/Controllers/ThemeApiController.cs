@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -38,22 +37,6 @@ namespace VibeCommerce.Module.Core.BackOffice.Controllers
             return path == null ? NotFound() : PhysicalFile(path, "image/png");
         }
 
-        [HttpDelete("{themeName}")]
-        public IActionResult Delete(string themeName)
-        {
-            if (ThemeResolver.IsDefault(themeName))
-            {
-                return BadRequest(new { error = "The default theme cannot be deleted." });
-            }
-
-            if (!ThemeResolver.IsInstalled(themeName))
-            {
-                return NotFound();
-            }
-
-            _themeService.Delete(themeName);
-            return NoContent();
-        }
 
         [HttpPost("use-theme")]
         public async Task<IActionResult> Post([FromBody] ThemeListItem model)
@@ -72,12 +55,5 @@ namespace VibeCommerce.Module.Core.BackOffice.Controllers
             return BadRequest(ModelState);
         }
 
-        [HttpGet("{themeName}/download")]
-        public IActionResult Download(string themeName)
-        {
-            var filePath = _themeService.PackTheme(themeName);
-            var fileStream = new FileStream(filePath, FileMode.Open);
-            return File(fileStream, "application/octet-stream", $"{themeName}.zip");
-        }
     }
 }

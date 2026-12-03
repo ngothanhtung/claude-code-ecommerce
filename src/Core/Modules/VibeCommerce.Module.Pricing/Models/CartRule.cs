@@ -3,43 +3,42 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Infrastructure.Models;
 
-namespace VibeCommerce.Module.Pricing.Models
+namespace VibeCommerce.Module.Pricing.Models;
+
+public class CartRule : EntityBase
 {
-    public class CartRule : EntityBase
-    {
-        [Required(ErrorMessage = "The {0} field is required.")]
-        [StringLength(450)]
-        public string Name { get; set; }
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(450)]
+    public string Name { get; set; }
 
-        public string Description { get; set; }
+    public string Description { get; set; }
 
-        public bool IsActive { get; set; }
+    public bool IsActive { get; set; }
 
-        public DateTimeOffset? StartOn { get; set; }
+    public DateTimeOffset? StartOn { get; set; }
 
-        public DateTimeOffset? EndOn { get; set; }
+    public DateTimeOffset? EndOn { get; set; }
 
-        public bool IsCouponRequired { get; set; }
+    public bool IsCouponRequired { get; set; }
 
-        [StringLength(450)]
-        public string RuleToApply { get; set; }
+    [StringLength(450)]
+    public string RuleToApply { get; set; }
 
-        public decimal DiscountAmount { get; set; }
+    public decimal DiscountAmount { get; set; }
 
-        public decimal? MaxDiscountAmount { get; set; }
+    public decimal? MaxDiscountAmount { get; set; }
 
-        public int? DiscountStep { get; set; }
+    public int? DiscountStep { get; set; }
 
-        public int? UsageLimitPerCoupon { get; set; }
+    public int? UsageLimitPerCoupon { get; set; }
 
-        public int? UsageLimitPerCustomer { get; set; }
+    public int? UsageLimitPerCustomer { get; set; }
 
-        public IList<Coupon> Coupons { get; set; } = new List<Coupon>();
+    public IList<Coupon> Coupons { get; set; } = [];
 
-        public IList<CartRuleCustomerGroup> CustomerGroups { get; set; } = new List<CartRuleCustomerGroup>();
+    public IList<CartRuleCustomerGroup> CustomerGroups { get; set; } = [];
 
-        public IList<CartRuleProduct> Products { get; set; } = new List<CartRuleProduct>();
+    public IList<CartRuleProduct> Products { get; set; } = [];
 
-        public IList<CartRuleCategory> Categories { get; set; } = new List<CartRuleCategory>();
-    }
+    public IList<CartRuleCategory> Categories { get; set; } = [];
 }

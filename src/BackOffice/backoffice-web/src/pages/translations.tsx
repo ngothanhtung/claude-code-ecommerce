@@ -4,8 +4,7 @@ import { useEffect, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
-import { EmptyState, ErrorState, Field, PageHeader, Section } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { SafeHtml } from "@/components/safe-html"
 import { Button } from "@/components/ui/button"
@@ -79,13 +78,7 @@ function CulturePicker({ cultures, culture, onChange }: { cultures: Culture[]; c
     <div className="flex flex-wrap items-center gap-3">
       <LanguagesIcon className="size-4 text-muted-foreground" aria-hidden />
       <Label htmlFor="culture">{t("Ngôn ngữ")}</Label>
-      <NativeSelect id="culture" className="w-56" value={culture} onChange={(e) => onChange(e.target.value)}>
-        {cultures.map((c) => (
-          <NativeSelectOption key={c.id} value={c.id}>
-            {c.name} ({c.id})
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+      <SelectInput id="culture" className="w-56" value={culture} onValueChange={onChange} options={cultures.map((c) => ({ value: c.id, label: `${c.name} (${c.id})` }))} />
     </div>
   )
 }
@@ -245,13 +238,7 @@ function EntityTranslation({ type, id }: { type: string; id: string }) {
           <div className="flex flex-wrap items-center gap-3">
             <LanguagesIcon className="size-4 text-muted-foreground" aria-hidden />
             <Label htmlFor="culture">{t("Ngôn ngữ")}</Label>
-            <NativeSelect id="culture" className="w-56" value={culture} onChange={(e) => setCulture(e.target.value)}>
-              {cultures.data.map((c) => (
-                <NativeSelectOption key={c.id} value={c.id}>
-                  {c.name} ({c.id})
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+            <SelectInput id="culture" className="w-56" value={culture} onValueChange={setCulture} options={cultures.data.map((c) => ({ value: c.id, label: `${c.name} (${c.id})` }))} />
           </div>
           {translation.error ? <ErrorState error={translation.error} /> : null}
           {!translation.data ? (

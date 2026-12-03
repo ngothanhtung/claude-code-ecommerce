@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Contacts.FrontStoreWeb",
+  "name": "Contacts FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreWeb",
+  "dependsOn": [
+    "VibeCommerce.Module.Contacts",
+    "VibeCommerce.Module.Core.FrontStoreWeb"
+  ]
+}

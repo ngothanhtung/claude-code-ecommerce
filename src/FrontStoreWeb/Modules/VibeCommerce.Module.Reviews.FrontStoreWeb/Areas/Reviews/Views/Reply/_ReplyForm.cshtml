@@ -1,0 +1,29 @@
+﻿@using VibeCommerce.Module.Core.Models
+@using VibeCommerce.Module.Core.Extensions
+
+@using VibeCommerce.Module.Core.FrontStoreWeb.Extensions
+
+@model VibeCommerce.Module.Reviews.FrontStoreWeb.ViewModels.ReplyForm
+
+@inject IWorkContext WorkContext
+@inject SignInManager<User> SignInManager
+
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <form class="form-add-review-reply" asp-area="Reviews" asp-controller="Reply" asp-action="AddReply" method="post" role="form">
+        <input asp-for="ReviewId" type="hidden" />
+        <div class="tw:mb-4">
+            <textarea asp-for="Comment" rows="3" placeholder="@Localizer["Your reply"]" maxlength="300" class="ui-input"></textarea>
+            <span asp-validation-for="Comment" class="tw:text-danger"></span>
+        </div>
+        <div class="tw:mb-4 tw:text-right">
+             <button class="ui-btn btn-submit-review-reply" type="submit">@Localizer["Submit reply"]</button>
+        </div>
+    </form>
+}
+else
+{
+    var localizedTextParts = Localizer["Please <a>login</a> or <a>register</a> to submit your reply."].GetTextPartsFunction("<a>", "</a>");
+    <p>@localizedTextParts(0)<a href="~/login?ReturnUrl=@Context.Request.Path">@localizedTextParts(1)</a>@localizedTextParts(2)<a href="~/register?ReturnUrl=@Context.Request.Path">@localizedTextParts(3)</a>@localizedTextParts(4)</p>
+}

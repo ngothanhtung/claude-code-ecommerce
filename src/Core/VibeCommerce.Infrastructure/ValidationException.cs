@@ -3,26 +3,19 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 
-namespace VibeCommerce.Infrastructure
+namespace VibeCommerce.Infrastructure;
+
+public class ValidationException(Type target, IList<ValidationResult> validationResults) : Exception
 {
-    public class ValidationException : Exception
+    public IList<ValidationResult> ValidationResults { get; } = validationResults;
+
+    public Type TargetType { get; } = target;
+
+    public override string Message
     {
-        public ValidationException(Type target, IList<ValidationResult> validationResults)
+        get
         {
-            TargetType = target;
-            ValidationResults = validationResults;
-        }
-
-        public IList<ValidationResult> ValidationResults { get; }
-
-        public Type TargetType { get; }
-
-        public override string Message
-        {
-            get
-            {
-                return string.Concat(TargetType.ToString(), ": ", string.Join(';', ValidationResults.Select(x => $"{x.ErrorMessage}")));
-            }
+            return string.Concat(TargetType.ToString(), ": ", string.Join(';', ValidationResults.Select(x => $"{x.ErrorMessage}")));
         }
     }
 }

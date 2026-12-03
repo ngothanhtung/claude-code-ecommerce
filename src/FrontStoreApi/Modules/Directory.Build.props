@@ -1,0 +1,16 @@
+<Project>
+  <!-- FrontStoreApi modules: headless storefront JSON API controllers (/store/v1, for Next.js, mobile apps…). No views, no entities. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- module.json is embedded so the host can check the module kind and dependencies at startup. -->
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" LogicalName="VibeCommerce.ModuleManifest.json" />
+  </ItemGroup>
+</Project>

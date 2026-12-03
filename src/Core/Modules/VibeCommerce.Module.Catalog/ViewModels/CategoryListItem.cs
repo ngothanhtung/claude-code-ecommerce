@@ -1,17 +1,16 @@
-﻿namespace VibeCommerce.Module.Catalog.ViewModels
+﻿namespace VibeCommerce.Module.Catalog.ViewModels;
+
+public class CategoryListItem
 {
-    public class CategoryListItem
-    {
-        public long Id { get; set; }
+    public long Id { get; set; }
 
-        public string Name { get; set; }
+    public string Name { get; set; }
 
-        public int DisplayOrder { get; set; }
+    public int DisplayOrder { get; set; }
 
-        public bool IncludeInMenu { get; set; }
+    public bool IncludeInMenu { get; set; }
 
-        public bool IsPublished { get; set; }
+    public bool IsPublished { get; set; }
 
-        public long? ParentId { get; set; }
-    }
+    public long? ParentId { get; set; }
 }

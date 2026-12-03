@@ -1,0 +1,49 @@
+﻿@model VibeCommerce.Module.Contacts.FrontStoreWeb.ViewModels.ContactVm
+@inject IConfiguration Config
+
+@{
+    ViewData["Title"] = Localizer["Contact Us"];
+}
+<div class="tw:grid tw:gap-8 tw:md:grid-cols-2">
+    <div>
+        <h3 class="tw:mb-6 tw:pb-3 tw:border-b tw:border-line">@Localizer["Contact Us"]</h3>
+        <form class="tw:grid tw:gap-4 tw:sm:grid-cols-2" action="~/contact" method="POST">
+            <div>
+                <input asp-for="FullName" class="ui-input input-contact" type="text" placeholder="@Localizer["Full name"]" />
+                <span asp-validation-for="FullName" class="tw:text-danger"></span>
+            </div>
+            <div>
+                <input asp-for="PhoneNumber" class="ui-input input-contact" type="text" placeholder="@Localizer["Phone number"]" />
+                <span asp-validation-for="PhoneNumber" class="tw:text-danger"></span>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <input asp-for="EmailAddress" class="ui-input input-contact" type="email" placeholder="@Localizer["Email"]" />
+                <span asp-validation-for="EmailAddress" class="tw:text-danger"></span>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <input asp-for="Address" type="text" class="ui-input input-contact" placeholder="@Localizer["Address"]">
+                <span asp-validation-for="Address" class="tw:text-danger"></span>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <select class="ui-input input-contact" asp-for="ContactAreaId">
+                    @foreach (var item in Model.ContactAreas)
+                    {
+                        <option value="@item.Id"> @item.Name </option>
+                    }
+                </select>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <textarea class="ui-input input-contact" rows="5" asp-for="Content"></textarea>
+            </div>
+            <div class="tw:sm:col-span-2">
+                <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Submit"]</button>
+            </div>
+        </form>
+    </div>
+    <div id="googleMap"></div>
+</div>
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Contacts.FrontStoreWeb/init-google-map.js"></script>
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=@Config["GoogleAppKey"]&callback=initMap"> </script>
+}

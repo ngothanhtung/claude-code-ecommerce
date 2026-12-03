@@ -1,13 +1,12 @@
-﻿namespace VibeCommerce.Module.Core.Models
+﻿namespace VibeCommerce.Module.Core.Models;
+
+public class ThemeManifest
 {
-    public class ThemeManifest
-    {
-        public string Name { get; set; }
+    public string Name { get; set; }
 
-        public string FullName { get; set; }
+    public string FullName { get; set; }
 
-        public string DisplayName { get; set; }
+    public string DisplayName { get; set; }
 
-        public string Version { get; set; }
-    }
+    public string Version { get; set; }
 }

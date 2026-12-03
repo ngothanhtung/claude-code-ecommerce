@@ -1,9 +1,8 @@
-﻿namespace VibeCommerce.Infrastructure.Web.SmartTable
-{
-    public class Sort
-    {
-        public string Predicate { get; set; }
+﻿namespace VibeCommerce.Infrastructure.Web.SmartTable;
 
-        public bool Reverse { get; set; }
-    }
+public class Sort
+{
+    public string Predicate { get; set; }
+
+    public bool Reverse { get; set; }
 }

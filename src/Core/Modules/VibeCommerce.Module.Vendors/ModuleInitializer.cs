@@ -1,21 +1,20 @@
 ﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Module.Vendors.Services;
-using VibeCommerce.Infrastructure;
 
-namespace VibeCommerce.Module.Vendors
+namespace VibeCommerce.Module.Vendors;
+
+public class ModuleInitializer : IModuleInitializer
 {
-    public class ModuleInitializer : IModuleInitializer
+    public void ConfigureServices(IServiceCollection serviceCollection)
     {
-        public void ConfigureServices(IServiceCollection serviceCollection)
-        {
-            serviceCollection.AddTransient<IVendorService, VendorService>();
-        }
+        serviceCollection.AddTransient<IVendorService, VendorService>();
+    }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-        }
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
     }
 }

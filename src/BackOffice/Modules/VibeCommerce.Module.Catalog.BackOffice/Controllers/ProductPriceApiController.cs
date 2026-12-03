@@ -37,20 +37,16 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                 query = query.Where(x => x.VendorId == currentUser.VendorId);
             }
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.ProductName != null)
+                var search = param.ReadFilter<ProductPriceGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.ProductName))
                 {
-                    string productName = search.ProductName;
-                    query = query.WhereContainsText(x => x.Name, productName);
+                    query = query.WhereContainsText(x => x.Name, search.ProductName);
                 }
 
-                if (search.ProductSku != null)
+                if (!string.IsNullOrWhiteSpace(search.ProductSku))
                 {
-                    string productSku = search.productSku;
-                    query = query.WhereContainsText(x => x.Sku, productSku);
+                    query = query.WhereContainsText(x => x.Sku, search.ProductSku);
                 }
             }
 
@@ -114,6 +110,14 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
 
             await _productRepository.SaveChangesAsync();
             return Accepted();
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class ProductPriceGridSearch
+        {
+            public string ProductName { get; set; }
+
+            public string ProductSku { get; set; }
         }
     }
 }

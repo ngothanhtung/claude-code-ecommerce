@@ -1,9 +1,8 @@
-﻿namespace VibeCommerce.Module.Core.Models
-{
-    public enum AddressType
-    {
-        Shipping,
+﻿namespace VibeCommerce.Module.Core.Models;
 
-        Billing
-    }
+public enum AddressType
+{
+    Shipping,
+
+    Billing
 }

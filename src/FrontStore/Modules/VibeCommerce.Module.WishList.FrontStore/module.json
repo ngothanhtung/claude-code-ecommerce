@@ -6,7 +6,7 @@
   "kind": "FrontStore",
   "dependsOn": [
     "VibeCommerce.Module.WishList",
-    "VibeCommerce.Module.Catalog.FrontStore",
-    "VibeCommerce.Module.Core.FrontStore"
+    "VibeCommerce.Module.Catalog",
+    "VibeCommerce.Module.Core"
   ]
 }

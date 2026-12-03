@@ -2,16 +2,24 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./base-colors.css";
-@import "@fontsource/be-vietnam-pro/400.css";
-@import "@fontsource/be-vietnam-pro/500.css";
-@import "@fontsource/be-vietnam-pro/600.css";
-@import "@fontsource/be-vietnam-pro/700.css";
+/* Inter (variable, includes the Vietnamese subset), the typeface of the Medusa admin. */
+@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Medusa admin type scale: UI text is 13px/20px (Medusa "txt-compact-small"), section titles 16px/24px,
+  page titles 18px/28px, weights 400 and 500 only. shadcn components use text-sm for UI text, so the
+  scale is changed here instead of in components/ui.
+*/
+@theme {
+    --text-sm: 0.8125rem;
+    --text-sm--line-height: 1.25rem;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -126,7 +134,7 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     }
   html {
     @apply font-sans;
@@ -158,5 +166,35 @@
     height: 0;
     color: var(--muted-foreground);
     pointer-events: none;
+  }
+}
+
+/*
+  Base UI renders no backdrop for a dialog opened inside another one (picker, confirmation…), so the
+  parent dialog would stay sharp behind it. Dim and blur the parent like the stock overlay
+  (bg-black/10 + backdrop-blur-xs) while a nested dialog is open. Route dialogs stacked as siblings
+  already get their own overlay.
+*/
+@layer components {
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-nested-dialog-open]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    border-radius: inherit;
+    background-color: rgb(0 0 0 / 0.1);
+    animation: nested-dialog-dim 100ms ease-out;
+  }
+
+  @supports (backdrop-filter: blur(0)) {
+    :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-nested-dialog-open]::after {
+      backdrop-filter: blur(var(--blur-xs, 4px));
+    }
+  }
+}
+
+@keyframes nested-dialog-dim {
+  from {
+    opacity: 0;
   }
 }

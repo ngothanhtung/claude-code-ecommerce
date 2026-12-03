@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.Comments.Models
+﻿namespace VibeCommerce.Module.Comments.Models;
+
+public enum CommentStatus
 {
-    public enum CommentStatus
-    {
-        Pending = 1,
+    Pending = 1,
 
-        Approved = 5,
+    Approved = 5,
 
-        NotApproved = 8
-    }
+    NotApproved = 8
 }

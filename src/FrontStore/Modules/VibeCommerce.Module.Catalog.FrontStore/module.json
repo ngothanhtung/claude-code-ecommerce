@@ -6,6 +6,6 @@
   "kind": "FrontStore",
   "dependsOn": [
     "VibeCommerce.Module.Catalog",
-    "VibeCommerce.Module.Core.FrontStore"
+    "VibeCommerce.Module.Core"
   ]
 }

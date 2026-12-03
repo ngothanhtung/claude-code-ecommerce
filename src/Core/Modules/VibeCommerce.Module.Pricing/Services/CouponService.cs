@@ -4,197 +4,189 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Pricing.Models;
-using VibeCommerce.Module.Catalog.Models;
 
-namespace VibeCommerce.Module.Pricing.Services
+namespace VibeCommerce.Module.Pricing.Services;
+
+public class CouponService(IRepository<Coupon> couponRepository, IRepository<CartRuleUsage> cartRuleUsageRepository, IRepository<Product> productRespository, IWorkContext workContext) : ICouponService
 {
-    public class CouponService : ICouponService
+    private readonly IRepository<Coupon> _couponRepository = couponRepository;
+    private readonly IRepository<CartRuleUsage> _cartRuleUsageRepository = cartRuleUsageRepository;
+    private readonly IRepository<Product> _productRepository = productRespository;
+
+    public async Task<CouponValidationResult> Validate(long customerId, string couponCode, CartInfoForCoupon cart)
     {
-        private readonly IRepository<Coupon> _couponRepository;
-        private readonly IRepository<CartRuleUsage> _cartRuleUsageRepository;
-        private readonly IRepository<Product> _productRepository;
+        // PostgreSQL compares text case-sensitively; coupon codes are matched regardless of case.
+        var code = (couponCode ?? string.Empty).Trim().ToLower();
+        var coupon = await _couponRepository.Query()
+            .Include(x => x.CartRule).ThenInclude(c => c.Products)
+            .Include(x => x.CartRule).ThenInclude(c => c.Categories)
+            .FirstOrDefaultAsync(x => x.Code.ToLower() == code);
+        var validationResult = new CouponValidationResult { Succeeded = false };
 
-        public CouponService(IRepository<Coupon> couponRepository, IRepository<CartRuleUsage> cartRuleUsageRepository, IRepository<Product> productRespository, IWorkContext workContext)
+        if (coupon == null || !coupon.CartRule.IsActive)
         {
-            _couponRepository = couponRepository;
-            _cartRuleUsageRepository = cartRuleUsageRepository;
-            _productRepository = productRespository;
+            validationResult.ErrorMessage = $"The coupon {couponCode} is not exist.";
+            return validationResult;
         }
 
-        public async Task<CouponValidationResult> Validate(long customerId, string couponCode, CartInfoForCoupon cart)
+        if (coupon.CartRule.StartOn.HasValue && coupon.CartRule.StartOn > DateTimeOffset.UtcNow)
         {
-            // PostgreSQL compares text case-sensitively; coupon codes are matched regardless of case.
-            var code = (couponCode ?? string.Empty).Trim().ToLower();
-            var coupon = await _couponRepository.Query()
-                .Include(x => x.CartRule).ThenInclude(c => c.Products)
-                .Include(x => x.CartRule).ThenInclude(c => c.Categories)
-                .FirstOrDefaultAsync(x => x.Code.ToLower() == code);
-            var validationResult = new CouponValidationResult { Succeeded = false };
+            validationResult.ErrorMessage = $"The coupon {couponCode} should be used after {coupon.CartRule.StartOn}.";
+            return validationResult;
+        }
 
-            if (coupon == null || !coupon.CartRule.IsActive)
+        if (coupon.CartRule.EndOn.HasValue && coupon.CartRule.EndOn <= DateTimeOffset.UtcNow)
+        {
+            validationResult.ErrorMessage = $"The coupon {couponCode} is expired.";
+            return validationResult;
+        }
+
+        var couponUsageCount = _cartRuleUsageRepository.Query().Count(x => x.CouponId == coupon.Id);
+        if (coupon.CartRule.UsageLimitPerCoupon.HasValue && couponUsageCount >= coupon.CartRule.UsageLimitPerCoupon)
+        {
+            validationResult.ErrorMessage = $"The coupon {couponCode} is all used.";
+            return validationResult;
+        }
+
+        var couponUsageByCustomerCount = _cartRuleUsageRepository.Query().Count(x => x.CouponId == coupon.Id && x.UserId == customerId);
+        if (coupon.CartRule.UsageLimitPerCustomer.HasValue && couponUsageByCustomerCount >= coupon.CartRule.UsageLimitPerCustomer)
+        {
+            validationResult.ErrorMessage = $"You can use the coupon {couponCode} only {coupon.CartRule.UsageLimitPerCustomer} times";
+            return validationResult;
+        }
+
+        IList<DiscountableProduct> discountableProducts = [];
+        if (!coupon.CartRule.Products.Any() && !coupon.CartRule.Categories.Any())
+        {
+            var productIds = cart.Items.Select(x => x.ProductId);
+            discountableProducts = [.. _productRepository.Query()
+               .Where(x => productIds.Contains(x.Id))
+               .Select(x => new DiscountableProduct { Id = x.Id, Name = x.Name, Price = x.Price })];
+        }
+        else
+        {
+            discountableProducts = GetDiscountableProduct(coupon.CartRule.Products, coupon.CartRule.Categories);
+        }
+
+        foreach (var item in cart.Items)
+        {
+            if ((coupon.CartRule.UsageLimitPerCoupon.HasValue && couponUsageCount >= coupon.CartRule.UsageLimitPerCoupon) ||
+                (coupon.CartRule.UsageLimitPerCustomer.HasValue && couponUsageByCustomerCount >= coupon.CartRule.UsageLimitPerCustomer))
             {
-                validationResult.ErrorMessage = $"The coupon {couponCode} is not exist.";
+                break;
+            }
+
+            var discountableProduct = discountableProducts.FirstOrDefault(x => x.Id == item.ProductId);
+            if (discountableProduct != null)
+            {
+                var discountedProduct = new DiscountedProduct { Id = discountableProduct.Id, Name = discountableProduct.Name, Price = discountableProduct.Price, Quantity = item.Quantity };
+                validationResult.DiscountedProducts.Add(discountedProduct);
+            }
+        }
+
+        if (!validationResult.DiscountedProducts.Any())
+        {
+            validationResult.ErrorMessage = $"The coupon {couponCode} doesn't apply to any products in your cart";
+            return validationResult;
+        }
+
+        validationResult.Succeeded = true;
+        validationResult.CouponId = coupon.Id;
+        validationResult.CouponCode = coupon.Code;
+        validationResult.CouponRuleName = coupon.CartRule.Name;
+        validationResult.CartRule = coupon.CartRule;
+
+        switch (coupon.CartRule.RuleToApply)
+        {
+            case "cart_fixed":
+                validationResult.DiscountAmount = Math.Min(coupon.CartRule.DiscountAmount, coupon.CartRule.MaxDiscountAmount.GetValueOrDefault(decimal.MaxValue));
                 return validationResult;
-            }
 
-            if (coupon.CartRule.StartOn.HasValue && coupon.CartRule.StartOn > DateTimeOffset.UtcNow)
-            {
-                validationResult.ErrorMessage = $"The coupon {couponCode} should be used after {coupon.CartRule.StartOn}.";
-                return validationResult;
-            }
-
-            if (coupon.CartRule.EndOn.HasValue && coupon.CartRule.EndOn <= DateTimeOffset.UtcNow)
-            {
-                validationResult.ErrorMessage = $"The coupon {couponCode} is expired.";
-                return validationResult;
-            }
-
-            var couponUsageCount = _cartRuleUsageRepository.Query().Count(x => x.CouponId == coupon.Id);
-            if (coupon.CartRule.UsageLimitPerCoupon.HasValue && couponUsageCount >= coupon.CartRule.UsageLimitPerCoupon)
-            {
-                validationResult.ErrorMessage = $"The coupon {couponCode} is all used.";
-                return validationResult;
-            }
-
-            var couponUsageByCustomerCount = _cartRuleUsageRepository.Query().Count(x => x.CouponId == coupon.Id && x.UserId == customerId);
-            if (coupon.CartRule.UsageLimitPerCustomer.HasValue && couponUsageByCustomerCount >= coupon.CartRule.UsageLimitPerCustomer)
-            {
-                validationResult.ErrorMessage = $"You can use the coupon {couponCode} only {coupon.CartRule.UsageLimitPerCustomer} times";
-                return validationResult;
-            }
-
-            IList<DiscountableProduct> discountableProducts = new List<DiscountableProduct>();
-            if (!coupon.CartRule.Products.Any() && !coupon.CartRule.Categories.Any())
-            {
-                var productIds = cart.Items.Select(x => x.ProductId);
-                discountableProducts = _productRepository.Query()
-                   .Where(x => productIds.Contains(x.Id))
-                   .Select(x => new DiscountableProduct { Id = x.Id, Name = x.Name, Price = x.Price }).ToList();
-            }
-            else
-            {
-                discountableProducts = GetDiscountableProduct(coupon.CartRule.Products, coupon.CartRule.Categories);
-            }
-
-            foreach (var item in cart.Items)
-            {
-                if ((coupon.CartRule.UsageLimitPerCoupon.HasValue && couponUsageCount >= coupon.CartRule.UsageLimitPerCoupon) ||
-                    (coupon.CartRule.UsageLimitPerCustomer.HasValue && couponUsageByCustomerCount >= coupon.CartRule.UsageLimitPerCustomer))
+            case "by_percent":
+                var maxDiscountAmount = coupon.CartRule.MaxDiscountAmount.GetValueOrDefault(decimal.MaxValue);
+                foreach (var item in validationResult.DiscountedProducts)
                 {
-                    break;
+                    item.DiscountAmount = Math.Min((item.Price * coupon.CartRule.DiscountAmount / 100) * item.Quantity, maxDiscountAmount);
+                    maxDiscountAmount -= item.DiscountAmount;
                 }
 
-                var discountableProduct = discountableProducts.FirstOrDefault(x => x.Id == item.ProductId);
-                if (discountableProduct != null)
-                {
-                    var discountedProduct = new DiscountedProduct { Id = discountableProduct.Id, Name = discountableProduct.Name, Price = discountableProduct.Price, Quantity = item.Quantity };
-                    validationResult.DiscountedProducts.Add(discountedProduct);
-                }
-            }
-
-            if (!validationResult.DiscountedProducts.Any())
-            {
-                validationResult.ErrorMessage = $"The coupon {couponCode} doesn't apply to any products in your cart";
+                validationResult.DiscountAmount = validationResult.DiscountedProducts.Sum(x => x.DiscountAmount);
                 return validationResult;
-            }
 
-            validationResult.Succeeded = true;
-            validationResult.CouponId = coupon.Id;
-            validationResult.CouponCode = coupon.Code;
-            validationResult.CouponRuleName = coupon.CartRule.Name;
-            validationResult.CartRule = coupon.CartRule;
+            default:
+                throw new InvalidOperationException($"{coupon.CartRule.RuleToApply} is not supported");
+        }
+    }
 
-            switch (coupon.CartRule.RuleToApply)
-            {
-                case "cart_fixed":
-                    validationResult.DiscountAmount = Math.Min(coupon.CartRule.DiscountAmount, coupon.CartRule.MaxDiscountAmount.GetValueOrDefault(decimal.MaxValue));
-                    return validationResult;
-
-                case "by_percent":
-                    var maxDiscountAmount = coupon.CartRule.MaxDiscountAmount.GetValueOrDefault(decimal.MaxValue);
-                    foreach (var item in validationResult.DiscountedProducts)
-                    {
-                        item.DiscountAmount = Math.Min((item.Price * coupon.CartRule.DiscountAmount / 100) * item.Quantity, maxDiscountAmount);
-                        maxDiscountAmount -= item.DiscountAmount;
-                    }
-
-                    validationResult.DiscountAmount = validationResult.DiscountedProducts.Sum(x => x.DiscountAmount);
-                    return validationResult;
-
-                default:
-                    throw new InvalidOperationException($"{coupon.CartRule.RuleToApply} is not supported");
-            }
+    private IList<DiscountableProduct> GetDiscountableProduct(IList<CartRuleProduct> cartRuleProducts, IList<CartRuleCategory> cartRuleCategorys)
+    {
+        IList<DiscountableProduct> discountedProducts = [];
+        if (cartRuleProducts.Any())
+        {
+            var productIds = cartRuleProducts.Select(x => x.ProductId);
+            discountedProducts = [.. _productRepository.Query()
+                .Where(x => productIds.Contains(x.Id))
+                .Select(x => new DiscountableProduct { Id = x.Id, Name = x.Name, Price = x.Price })];
         }
 
-        private IList<DiscountableProduct> GetDiscountableProduct(IList<CartRuleProduct> cartRuleProducts, IList<CartRuleCategory> cartRuleCategorys)
+        if (cartRuleCategorys.Any())
         {
-            IList<DiscountableProduct> discountedProducts = new List<DiscountableProduct>();
-            if (cartRuleProducts.Any())
-            {
-                var productIds = cartRuleProducts.Select(x => x.ProductId);
-                discountedProducts = _productRepository.Query()
-                    .Where(x => productIds.Contains(x.Id))
-                    .Select(x => new DiscountableProduct { Id = x.Id, Name = x.Name, Price = x.Price }).ToList();
-            }
-
-            if (cartRuleCategorys.Any())
-            {
-                var categoryIds = cartRuleCategorys.Select(x => x.CategoryId);
-                var discountedProductByCategories = _productRepository.Query()
-                    .Where(x => x.Categories.Any(c => categoryIds.Contains(c.Id)))
-                    .Select(x => new DiscountableProduct { Id = x.Id, Name = x.Name, Price = x.Price }).ToList();
-                discountedProducts = discountedProducts.Concat(discountedProductByCategories).ToList();
-            }
-
-            return discountedProducts;
+            var categoryIds = cartRuleCategorys.Select(x => x.CategoryId);
+            var discountedProductByCategories = _productRepository.Query()
+                .Where(x => x.Categories.Any(c => categoryIds.Contains(c.Id)))
+                .Select(x => new DiscountableProduct { Id = x.Id, Name = x.Name, Price = x.Price }).ToList();
+            discountedProducts = [.. discountedProducts, .. discountedProductByCategories];
         }
 
-        public void AddCouponUsage(long customerId, long orderId, CouponValidationResult couponValidationResult)
+        return discountedProducts;
+    }
+
+    public void AddCouponUsage(long customerId, long orderId, CouponValidationResult couponValidationResult)
+    {
+        if (!couponValidationResult.Succeeded || couponValidationResult.CartRule == null)
         {
-            if (!couponValidationResult.Succeeded || couponValidationResult.CartRule == null)
-            {
-                return;
-            }
+            return;
+        }
 
-            CartRuleUsage couponUsage;
-            switch (couponValidationResult.CartRule.RuleToApply)
-            {
-                case "cart_fixed":
-                    couponUsage = new CartRuleUsage
+        CartRuleUsage couponUsage;
+        switch (couponValidationResult.CartRule.RuleToApply)
+        {
+            case "cart_fixed":
+                couponUsage = new CartRuleUsage
+                {
+                    UserId = customerId,
+                    OrderId = orderId,
+                    CouponId = couponValidationResult.CouponId,
+                    CartRuleId = couponValidationResult.CartRule.Id
+                };
+
+                _cartRuleUsageRepository.Add(couponUsage);
+                break;
+
+            case "by_percent":
+                foreach (var item in couponValidationResult.DiscountedProducts)
+                {
+                    for (var i = 0; i < item.Quantity; i++)
                     {
-                        UserId = customerId,
-                        OrderId = orderId,
-                        CouponId = couponValidationResult.CouponId,
-                        CartRuleId = couponValidationResult.CartRule.Id
-                    };
-
-                    _cartRuleUsageRepository.Add(couponUsage);
-                    break;
-
-                case "by_percent":
-                    foreach (var item in couponValidationResult.DiscountedProducts)
-                    {
-                        for (var i = 0; i < item.Quantity; i++)
+                        couponUsage = new CartRuleUsage
                         {
-                            couponUsage = new CartRuleUsage
-                            {
-                                UserId = customerId,
-                                OrderId = orderId,
-                                CouponId = couponValidationResult.CouponId,
-                                CartRuleId = couponValidationResult.CartRule.Id
-                            };
+                            UserId = customerId,
+                            OrderId = orderId,
+                            CouponId = couponValidationResult.CouponId,
+                            CartRuleId = couponValidationResult.CartRule.Id
+                        };
 
-                            _cartRuleUsageRepository.Add(couponUsage);
-                        }
+                        _cartRuleUsageRepository.Add(couponUsage);
                     }
+                }
 
-                    break;
+                break;
 
-                default:
-                    throw new InvalidOperationException($"{couponValidationResult.CartRule.RuleToApply} is not supported");
-            }
+            default:
+                throw new InvalidOperationException($"{couponValidationResult.CartRule.RuleToApply} is not supported");
         }
     }
 }

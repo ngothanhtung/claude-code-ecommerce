@@ -1,0 +1,19 @@
+﻿@model VibeCommerce.Module.WishList.FrontStoreWeb.ViewModels.AddToWishListResult
+
+<div class="ui-modal-header">
+    <h4 class="ui-modal-title" id="myModalLabel">@Localizer[Model.Message]</h4>
+    <button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+</div>
+<div class="ui-modal-body">
+    <div class="tw:flex tw:flex-wrap tw:-mx-3">
+        <div class="tw:w-full tw:px-3 tw:md:w-4/12">
+            <img alt="@Model.Item.ProductName" class="tw:max-w-full tw:h-auto" src="@Model.Item.ProductImage">
+        </div>
+        <div class="tw:w-full tw:px-3 tw:md:w-8/12">
+            <h4>@Model.Item.ProductName</h4>
+        </div>
+    </div>
+</div>
+<div class="ui-modal-footer">
+    <a href="~/user/wishlist" type="button" class="ui-btn">@Localizer["View Wish List"]</a>
+</div>

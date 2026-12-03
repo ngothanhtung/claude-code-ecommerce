@@ -4,18 +4,17 @@ using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Module.Checkouts.Services;
 
-namespace VibeCommerce.Module.Checkouts
-{
-    public class ModuleInitializer : IModuleInitializer
-    {
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-            
-        }
+namespace VibeCommerce.Module.Checkouts;
 
-        public void ConfigureServices(IServiceCollection serviceCollection)
-        {
-            serviceCollection.AddTransient<ICheckoutService, CheckoutService>();
-        }
+public class ModuleInitializer : IModuleInitializer
+{
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
+        
+    }
+
+    public void ConfigureServices(IServiceCollection serviceCollection)
+    {
+        serviceCollection.AddTransient<ICheckoutService, CheckoutService>();
     }
 }

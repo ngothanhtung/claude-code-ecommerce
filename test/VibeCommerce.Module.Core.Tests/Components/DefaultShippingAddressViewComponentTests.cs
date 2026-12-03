@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Moq;
 using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Extensions;
-using VibeCommerce.Module.Core.FrontStore.Extensions;
+using VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 using VibeCommerce.Module.Core.Models;
 using Xunit;
 

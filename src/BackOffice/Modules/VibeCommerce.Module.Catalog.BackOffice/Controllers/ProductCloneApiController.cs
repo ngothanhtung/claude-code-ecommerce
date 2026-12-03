@@ -73,7 +73,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                 var productPriceHistory = CreatePriceHistory(currentUser, newProduct);
                 newProduct.PriceHistories.Add(productPriceHistory);
 
-                _productService.Create(newProduct);
+                await _productService.Create(newProduct);
                 return Created($"api/products/{newProduct.Id}", new { Id = newProduct.Id });
             }
 

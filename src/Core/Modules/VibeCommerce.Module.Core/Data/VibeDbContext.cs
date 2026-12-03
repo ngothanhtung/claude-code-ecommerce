@@ -14,118 +14,113 @@ using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Core.Data
+namespace VibeCommerce.Module.Core.Data;
+
+public class VibeDbContext(DbContextOptions options) : IdentityDbContext<User, Role, long, IdentityUserClaim<long>, UserRole, IdentityUserLogin<long>, IdentityRoleClaim<long>, IdentityUserToken<long>>(options)
 {
-    public class VibeDbContext : IdentityDbContext<User, Role, long, IdentityUserClaim<long>, UserRole, IdentityUserLogin<long>, IdentityRoleClaim<long>, IdentityUserToken<long>>
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        public VibeDbContext(DbContextOptions options) : base(options)
+        ValidateEntities();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        ValidateEntities();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        List<Type> typeToRegisters = [];
+        foreach (var module in GlobalConfiguration.Modules)
         {
+            typeToRegisters.AddRange(module.Assembly.DefinedTypes.Select(t => t.AsType()));
         }
 
-        public override int SaveChanges(bool acceptAllChangesOnSuccess)
-        {
-            ValidateEntities();
-            return base.SaveChanges(acceptAllChangesOnSuccess);
-        }
+        RegisterEntities(modelBuilder, typeToRegisters);
 
-        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            ValidateEntities();
-            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-        }
+        RegisterConvention(modelBuilder);
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        base.OnModelCreating(modelBuilder);
+
+        RegisterCustomMappings(modelBuilder, typeToRegisters);
+
+        DatabaseObjectNames.ApplyPrefixes(modelBuilder);
+
+        modelBuilder.HasPostgresExtension("unaccent");
+
+        // PostgreSQL "timestamp with time zone" only stores UTC instants, and Npgsql refuses
+        // DateTimeOffset values with a non-zero offset. Normalise every DateTimeOffset to UTC on
+        // write so values coming from forms/JSON (e.g. +07:00) are accepted.
+        var toUtc = new ValueConverter<DateTimeOffset, DateTimeOffset>(v => v.ToUniversalTime(), v => v);
+        foreach (var property in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetProperties()))
         {
-            List<Type> typeToRegisters = new List<Type>();
-            foreach (var module in GlobalConfiguration.Modules)
+            if (property.ClrType == typeof(DateTimeOffset) || property.ClrType == typeof(DateTimeOffset?))
             {
-                typeToRegisters.AddRange(module.Assembly.DefinedTypes.Select(t => t.AsType()));
+                property.SetValueConverter(toUtc);
             }
+        }
+    }
 
-            RegisterEntities(modelBuilder, typeToRegisters);
+    private void ValidateEntities()
+    {
+        var modifiedEntries = ChangeTracker.Entries()
+                .Where(x => (x.State == EntityState.Added || x.State == EntityState.Modified));
 
-            RegisterConvention(modelBuilder);
-
-            base.OnModelCreating(modelBuilder);
-
-            RegisterCustomMappings(modelBuilder, typeToRegisters);
-
-            DatabaseObjectNames.ApplyPrefixes(modelBuilder);
-
-            modelBuilder.HasPostgresExtension("unaccent");
-
-            // PostgreSQL "timestamp with time zone" only stores UTC instants, and Npgsql refuses
-            // DateTimeOffset values with a non-zero offset. Normalise every DateTimeOffset to UTC on
-            // write so values coming from forms/JSON (e.g. +07:00) are accepted.
-            var toUtc = new ValueConverter<DateTimeOffset, DateTimeOffset>(v => v.ToUniversalTime(), v => v);
-            foreach (var property in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetProperties()))
+        foreach (var entity in modifiedEntries)
+        {
+            if (entity.Entity is ValidatableObject validatableObject)
             {
-                if (property.ClrType == typeof(DateTimeOffset) || property.ClrType == typeof(DateTimeOffset?))
+                var validationResults = validatableObject.Validate();
+                if (validationResults.Any())
                 {
-                    property.SetValueConverter(toUtc);
+                    throw new ValidationException(entity.Entity.GetType(), validationResults);
                 }
             }
         }
+    }
 
-        private void ValidateEntities()
+    private static void RegisterConvention(ModelBuilder modelBuilder)
+    {
+        foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {
-            var modifiedEntries = ChangeTracker.Entries()
-                    .Where(x => (x.State == EntityState.Added || x.State == EntityState.Modified));
-
-            foreach (var entity in modifiedEntries)
+            if (entity.ClrType.Namespace != null)
             {
-                if (entity.Entity is ValidatableObject validatableObject)
-                {
-                    var validationResults = validatableObject.Validate();
-                    if (validationResults.Any())
-                    {
-                        throw new ValidationException(entity.Entity.GetType(), validationResults);
-                    }
-                }
+                var nameParts = entity.ClrType.Namespace.Split('.');
+                var moduleName = nameParts[2].Underscore();
+                var entityName = entity.ClrType.Name.Underscore();
+                var lastWordStart = entityName.LastIndexOf('_') + 1;
+                var pluralName = entityName[..lastWordStart]
+                    + entityName[lastWordStart..].Pluralize(inputIsKnownToBeSingular: false);
+                modelBuilder.Entity(entity.Name).ToTable($"{moduleName}_{pluralName}");
             }
         }
 
-        private static void RegisterConvention(ModelBuilder modelBuilder)
+        foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
         {
-            foreach (var entity in modelBuilder.Model.GetEntityTypes())
-            {
-                if (entity.ClrType.Namespace != null)
-                {
-                    var nameParts = entity.ClrType.Namespace.Split('.');
-                    var moduleName = nameParts[2].Underscore();
-                    var entityName = entity.ClrType.Name.Underscore();
-                    var lastWordStart = entityName.LastIndexOf('_') + 1;
-                    var pluralName = entityName[..lastWordStart]
-                        + entityName[lastWordStart..].Pluralize(inputIsKnownToBeSingular: false);
-                    modelBuilder.Entity(entity.Name).ToTable($"{moduleName}_{pluralName}");
-                }
-            }
-
-            foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
-            {
-                relationship.DeleteBehavior = DeleteBehavior.Restrict;
-            }
+            relationship.DeleteBehavior = DeleteBehavior.Restrict;
         }
+    }
 
-        private static void RegisterEntities(ModelBuilder modelBuilder, IEnumerable<Type> typeToRegisters)
+    private static void RegisterEntities(ModelBuilder modelBuilder, IEnumerable<Type> typeToRegisters)
+    {
+        var entityTypes = typeToRegisters.Where(x => x.GetTypeInfo().IsSubclassOf(typeof(EntityBase)) && !x.GetTypeInfo().IsAbstract);
+        foreach (var type in entityTypes)
         {
-            var entityTypes = typeToRegisters.Where(x => x.GetTypeInfo().IsSubclassOf(typeof(EntityBase)) && !x.GetTypeInfo().IsAbstract);
-            foreach (var type in entityTypes)
-            {
-                modelBuilder.Entity(type);
-            }
+            modelBuilder.Entity(type);
         }
+    }
 
-        private static void RegisterCustomMappings(ModelBuilder modelBuilder, IEnumerable<Type> typeToRegisters)
+    private static void RegisterCustomMappings(ModelBuilder modelBuilder, IEnumerable<Type> typeToRegisters)
+    {
+        var customModelBuilderTypes = typeToRegisters.Where(x => typeof(ICustomModelBuilder).IsAssignableFrom(x));
+        foreach (var builderType in customModelBuilderTypes)
         {
-            var customModelBuilderTypes = typeToRegisters.Where(x => typeof(ICustomModelBuilder).IsAssignableFrom(x));
-            foreach (var builderType in customModelBuilderTypes)
+            if (builderType != null && builderType != typeof(ICustomModelBuilder))
             {
-                if (builderType != null && builderType != typeof(ICustomModelBuilder))
-                {
-                    var builder = (ICustomModelBuilder)Activator.CreateInstance(builderType);
-                    builder.Build(modelBuilder);
-                }
+                var builder = (ICustomModelBuilder)Activator.CreateInstance(builderType);
+                builder.Build(modelBuilder);
             }
         }
     }

@@ -1,41 +1,35 @@
-﻿using System;
+﻿using VibeCommerce.Infrastructure.Json;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
-using Newtonsoft.Json;
+using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Orders.Models;
 
-namespace VibeCommerce.Module.Orders.Events
+namespace VibeCommerce.Module.Orders.Events;
+
+public class OrderChangedCreateOrderHistoryHandler(IRepository<OrderHistory> orderHistoryRepository) : IDomainEventHandler<OrderChanged>
 {
-    public class OrderChangedCreateOrderHistoryHandler : INotificationHandler<OrderChanged>
+    private readonly IRepository<OrderHistory> _orderHistoryRepository = orderHistoryRepository;
+
+    public async Task Handle(OrderChanged notification, CancellationToken cancellationToken)
     {
-        private readonly IRepository<OrderHistory> _orderHistoryRepository;
-
-        public OrderChangedCreateOrderHistoryHandler(IRepository<OrderHistory> orderHistoryRepository)
+        var orderHistory = new OrderHistory
         {
-            _orderHistoryRepository = orderHistoryRepository;
+            OrderId = notification.OrderId,
+            CreatedOn = DateTimeOffset.UtcNow,
+            CreatedById = notification.UserId,
+            OldStatus = notification.OldStatus,
+            NewStatus = notification.NewStatus,
+            Note = notification.Note,
+        };
+
+        if(notification.Order != null)
+        {
+            orderHistory.OrderSnapshot = VibeJson.Serialize(notification.Order);
         }
 
-        public async Task Handle(OrderChanged notification, CancellationToken cancellationToken)
-        {
-            var orderHistory = new OrderHistory
-            {
-                OrderId = notification.OrderId,
-                CreatedOn = DateTimeOffset.UtcNow,
-                CreatedById = notification.UserId,
-                OldStatus = notification.OldStatus,
-                NewStatus = notification.NewStatus,
-                Note = notification.Note,
-            };
-
-            if(notification.Order != null)
-            {
-                orderHistory.OrderSnapshot = JsonConvert.SerializeObject(notification.Order);
-            }
-
-            _orderHistoryRepository.Add(orderHistory);
-            await _orderHistoryRepository.SaveChangesAsync();
-        }
+        _orderHistoryRepository.Add(orderHistory);
+        await _orderHistoryRepository.SaveChangesAsync();
     }
 }

@@ -1,234 +1,316 @@
-﻿using System;
+using VibeCommerce.Infrastructure.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Catalog.Services;
+using VibeCommerce.Module.Checkouts.Models;
+using VibeCommerce.Module.Checkouts.Services;
+using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.Models;
-using VibeCommerce.Module.Orders.ViewModels;
+using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Orders.ViewModels;
 using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.ShippingPrices.Services;
 using VibeCommerce.Module.ShoppingCart.Models;
 using VibeCommerce.Module.Tax.Services;
-using VibeCommerce.Module.Orders.Events;
-using VibeCommerce.Module.Checkouts.Services;
-using VibeCommerce.Module.Checkouts.Models;
-using VibeCommerce.Module.Checkouts.ViewModels;
-using VibeCommerce.Module.Catalog.Services;
 
-namespace VibeCommerce.Module.Orders.Services
+namespace VibeCommerce.Module.Orders.Services;
+
+public class OrderService(IRepository<Order> orderRepository,
+    ICouponService couponService,
+    IRepository<CheckoutItem> checkoutItemRepository,
+    IRepository<OrderItem> orderItemRepository,
+    ITaxService taxService,
+    ICheckoutService checkoutSerivce,
+    IRepositoryWithTypedId<Checkout, Guid> checkoutRepository,
+    IShippingPriceService shippingPriceService,
+    IRepository<UserAddress> userAddressRepository,
+    IDomainEventPublisher events,
+    IProductPricingService productPricingService) : IOrderService
 {
-    public class OrderService : IOrderService
+    /// <summary>Error of CreateOrder when the checkout already produced an order.</summary>
+    public const string CheckoutAlreadyOrdered = "checkout-already-ordered";
+
+    private readonly IRepository<Order> _orderRepository = orderRepository;
+    private readonly ICouponService _couponService = couponService;
+    private readonly IRepository<CheckoutItem> _checkoutItemRepository = checkoutItemRepository;
+    private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
+    private readonly ITaxService _taxService = taxService;
+    private readonly ICheckoutService _checkoutService = checkoutSerivce;
+    private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
+    private readonly IShippingPriceService _shippingPriceService = shippingPriceService;
+    private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
+    private readonly IDomainEventPublisher _events = events;
+    private readonly IProductPricingService _productPricingService = productPricingService;
+
+    public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, OrderStatus orderStatus = OrderStatus.New)
     {
-        private readonly IRepository<Order> _orderRepository;
-        private readonly ICouponService _couponService;
-        private readonly IRepository<CheckoutItem> _checkoutItemRepository;
-        private readonly IRepository<OrderItem> _orderItemRepository;
-        private readonly ITaxService _taxService;
-        private readonly ICheckoutService _checkoutService;
-        private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository;
-        private readonly IShippingPriceService _shippingPriceService;
-        private readonly IRepository<UserAddress> _userAddressRepository;
-        private readonly IMediator _mediator;
-        private readonly IProductPricingService _productPricingService;
+        var checkout = await _checkoutRepository
+           .Query()
+           .Where(x => x.Id == checkoutId).FirstOrDefaultAsync();
 
-        public OrderService(IRepository<Order> orderRepository,
-            ICouponService couponService,
-            IRepository<CheckoutItem> checkoutItemRepository,
-            IRepository<OrderItem> orderItemRepository,
-            ITaxService taxService,
-            ICheckoutService checkoutSerivce,
-            IRepositoryWithTypedId<Checkout, Guid> checkoutRepository,
-            IShippingPriceService shippingPriceService,
-            IRepository<UserAddress> userAddressRepository,
-            IMediator mediator,
-            IProductPricingService productPricingService)
+        if (checkout == null)
         {
-            _orderRepository = orderRepository;
-            _couponService = couponService;
-            _checkoutItemRepository = checkoutItemRepository;
-            _orderItemRepository = orderItemRepository;
-            _taxService = taxService;
-            _checkoutService = checkoutSerivce;
-            _checkoutRepository = checkoutRepository;
-            _shippingPriceService = shippingPriceService;
-            _userAddressRepository = userAddressRepository;
-            _mediator = mediator;
-            _productPricingService = productPricingService;
+            return Result.Fail<Order>($"Checkout id {checkoutId} cannot be found");
         }
 
-        public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, OrderStatus orderStatus = OrderStatus.New)
+        if (checkout.OrderedOn.HasValue)
         {
-            var checkout = await _checkoutRepository
-               .Query()
-               .Where(x => x.Id == checkoutId).FirstOrDefaultAsync();
-
-            if (checkout == null)
-            {
-                return Result.Fail<Order>($"Checkout id {checkoutId} cannot be found");
-            }
-
-            var shippingData = JsonConvert.DeserializeObject<DeliveryInformationVm>(checkout.ShippingData);
-            Address billingAddress;
-            Address shippingAddress;
-            if (shippingData.ShippingAddressId == 0)
-            {
-                var address = new Address
-                {
-                    AddressLine1 = shippingData.NewAddressForm.AddressLine1,
-                    AddressLine2 = shippingData.NewAddressForm.AddressLine2,
-                    ContactName = shippingData.NewAddressForm.ContactName,
-                    CountryId = shippingData.NewAddressForm.CountryId,
-                    StateOrProvinceId = shippingData.NewAddressForm.StateOrProvinceId,
-                    DistrictId = shippingData.NewAddressForm.DistrictId,
-                    City = shippingData.NewAddressForm.City,
-                    ZipCode = shippingData.NewAddressForm.ZipCode,
-                    Phone = shippingData.NewAddressForm.Phone
-                };
-
-                var userAddress = new UserAddress
-                {
-                    Address = address,
-                    AddressType = AddressType.Shipping,
-                    UserId = checkout.CustomerId
-                };
-
-                _userAddressRepository.Add(userAddress);
-
-                shippingAddress = address;
-            }
-            else
-            {
-                shippingAddress = _userAddressRepository.Query().Where(x => x.Id == shippingData.ShippingAddressId).Select(x => x.Address).First();
-            }
-
-            if (shippingData.UseShippingAddressAsBillingAddress)
-            {
-                billingAddress = shippingAddress;
-            }
-            else if (shippingData.BillingAddressId == 0)
-            {
-                var address = new Address
-                {
-                    AddressLine1 = shippingData.NewBillingAddressForm.AddressLine1,
-                    AddressLine2 = shippingData.NewBillingAddressForm.AddressLine2,
-                    ContactName = shippingData.NewBillingAddressForm.ContactName,
-                    CountryId = shippingData.NewBillingAddressForm.CountryId,
-                    StateOrProvinceId = shippingData.NewBillingAddressForm.StateOrProvinceId,
-                    DistrictId = shippingData.NewBillingAddressForm.DistrictId,
-                    City = shippingData.NewBillingAddressForm.City,
-                    ZipCode = shippingData.NewBillingAddressForm.ZipCode,
-                    Phone = shippingData.NewBillingAddressForm.Phone
-                };
-
-                var userAddress = new UserAddress
-                {
-                    Address = address,
-                    AddressType = AddressType.Billing,
-                    UserId = checkout.CustomerId
-                };
-
-                _userAddressRepository.Add(userAddress);
-
-                billingAddress = address;
-            }
-            else
-            {
-                billingAddress = _userAddressRepository.Query().Where(x => x.Id == shippingData.BillingAddressId).Select(x => x.Address).First();
-            }
-
-            return await CreateOrder(checkoutId, paymentMethod, paymentFeeAmount, shippingData.ShippingMethod, billingAddress, shippingAddress, orderStatus);
+            return Result.Fail<Order>(CheckoutAlreadyOrdered);
         }
 
-        public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, string shippingMethodName, Address billingAddress, Address shippingAddress, OrderStatus orderStatus = OrderStatus.New)
+        var shippingData = VibeJson.Deserialize<DeliveryInformationVm>(checkout.ShippingData);
+        Address billingAddress;
+        Address shippingAddress;
+        if (shippingData.ShippingAddressId == 0)
         {
-            var checkout = _checkoutRepository
-                .Query()
-                .Include(c => c.CheckoutItems).ThenInclude(x => x.Product)
-                .Include(c => c.Customer)
-                .Include(c => c.CreatedBy)
-                .Where(x => x.Id == checkoutId).FirstOrDefault();
-
-            if (checkout == null)
+            var address = new Address
             {
-                return Result.Fail<Order>($"Checkout id {checkoutId} cannot be found");
-            }
-
-            var checkingDiscountResult = await CheckForDiscountIfAny(checkout);
-            if (!checkingDiscountResult.Succeeded)
-            {
-                return Result.Fail<Order>(checkingDiscountResult.ErrorMessage);
-            }
-
-            var validateShippingMethodResult = await ValidateShippingMethod(shippingMethodName, shippingAddress, checkout);
-            if (!validateShippingMethodResult.Success)
-            {
-                return Result.Fail<Order>(validateShippingMethodResult.Error);
-            }
-
-            var shippingMethod = validateShippingMethodResult.Value;
-
-            var orderBillingAddress = new OrderAddress()
-            {
-                AddressLine1 = billingAddress.AddressLine1,
-                AddressLine2 = billingAddress.AddressLine2,
-                ContactName = billingAddress.ContactName,
-                CountryId = billingAddress.CountryId,
-                StateOrProvinceId = billingAddress.StateOrProvinceId,
-                DistrictId = billingAddress.DistrictId,
-                City = billingAddress.City,
-                ZipCode = billingAddress.ZipCode,
-                Phone = billingAddress.Phone
+                AddressLine1 = shippingData.NewAddressForm.AddressLine1,
+                AddressLine2 = shippingData.NewAddressForm.AddressLine2,
+                ContactName = shippingData.NewAddressForm.ContactName,
+                CountryId = shippingData.NewAddressForm.CountryId,
+                StateOrProvinceId = shippingData.NewAddressForm.StateOrProvinceId,
+                DistrictId = shippingData.NewAddressForm.DistrictId,
+                City = shippingData.NewAddressForm.City,
+                ZipCode = shippingData.NewAddressForm.ZipCode,
+                Phone = shippingData.NewAddressForm.Phone
             };
 
-            var orderShippingAddress = new OrderAddress()
+            var userAddress = new UserAddress
             {
-                AddressLine1 = shippingAddress.AddressLine1,
-                AddressLine2 = shippingAddress.AddressLine2,
-                ContactName = shippingAddress.ContactName,
-                CountryId = shippingAddress.CountryId,
-                StateOrProvinceId = shippingAddress.StateOrProvinceId,
-                DistrictId = shippingAddress.DistrictId,
-                City = shippingAddress.City,
-                ZipCode = shippingAddress.ZipCode,
-                Phone = shippingAddress.Phone
+                Address = address,
+                AddressType = AddressType.Shipping,
+                UserId = checkout.CustomerId
             };
 
-            var order = new Order
+            _userAddressRepository.Add(userAddress);
+
+            shippingAddress = address;
+        }
+        else
+        {
+            shippingAddress = await _userAddressRepository.Query().Where(x => x.Id == shippingData.ShippingAddressId).Select(x => x.Address).FirstAsync();
+        }
+
+        if (shippingData.UseShippingAddressAsBillingAddress)
+        {
+            billingAddress = shippingAddress;
+        }
+        else if (shippingData.BillingAddressId == 0)
+        {
+            var address = new Address
             {
-                Customer = checkout.Customer,
+                AddressLine1 = shippingData.NewBillingAddressForm.AddressLine1,
+                AddressLine2 = shippingData.NewBillingAddressForm.AddressLine2,
+                ContactName = shippingData.NewBillingAddressForm.ContactName,
+                CountryId = shippingData.NewBillingAddressForm.CountryId,
+                StateOrProvinceId = shippingData.NewBillingAddressForm.StateOrProvinceId,
+                DistrictId = shippingData.NewBillingAddressForm.DistrictId,
+                City = shippingData.NewBillingAddressForm.City,
+                ZipCode = shippingData.NewBillingAddressForm.ZipCode,
+                Phone = shippingData.NewBillingAddressForm.Phone
+            };
+
+            var userAddress = new UserAddress
+            {
+                Address = address,
+                AddressType = AddressType.Billing,
+                UserId = checkout.CustomerId
+            };
+
+            _userAddressRepository.Add(userAddress);
+
+            billingAddress = address;
+        }
+        else
+        {
+            billingAddress = await _userAddressRepository.Query().Where(x => x.Id == shippingData.BillingAddressId).Select(x => x.Address).FirstAsync();
+        }
+
+        return await CreateOrder(checkoutId, paymentMethod, paymentFeeAmount, shippingData.ShippingMethod, billingAddress, shippingAddress, orderStatus);
+    }
+
+    public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, string shippingMethodName, Address billingAddress, Address shippingAddress, OrderStatus orderStatus = OrderStatus.New)
+    {
+        var checkout = await _checkoutRepository
+            .Query()
+            .Include(c => c.CheckoutItems).ThenInclude(x => x.Product)
+            .Include(c => c.Customer)
+            .Include(c => c.CreatedBy)
+            .Where(x => x.Id == checkoutId).FirstOrDefaultAsync();
+
+        if (checkout == null)
+        {
+            return Result.Fail<Order>($"Checkout id {checkoutId} cannot be found");
+        }
+
+        if (checkout.OrderedOn.HasValue)
+        {
+            return Result.Fail<Order>(CheckoutAlreadyOrdered);
+        }
+
+        var checkingDiscountResult = await CheckForDiscountIfAny(checkout);
+        if (!checkingDiscountResult.Succeeded)
+        {
+            return Result.Fail<Order>(checkingDiscountResult.ErrorMessage);
+        }
+
+        var validateShippingMethodResult = await ValidateShippingMethod(shippingMethodName, shippingAddress, checkout);
+        if (!validateShippingMethodResult.Success)
+        {
+            return Result.Fail<Order>(validateShippingMethodResult.Error);
+        }
+
+        var shippingMethod = validateShippingMethodResult.Value;
+
+        var orderBillingAddress = new OrderAddress()
+        {
+            AddressLine1 = billingAddress.AddressLine1,
+            AddressLine2 = billingAddress.AddressLine2,
+            ContactName = billingAddress.ContactName,
+            CountryId = billingAddress.CountryId,
+            StateOrProvinceId = billingAddress.StateOrProvinceId,
+            DistrictId = billingAddress.DistrictId,
+            City = billingAddress.City,
+            ZipCode = billingAddress.ZipCode,
+            Phone = billingAddress.Phone
+        };
+
+        var orderShippingAddress = new OrderAddress()
+        {
+            AddressLine1 = shippingAddress.AddressLine1,
+            AddressLine2 = shippingAddress.AddressLine2,
+            ContactName = shippingAddress.ContactName,
+            CountryId = shippingAddress.CountryId,
+            StateOrProvinceId = shippingAddress.StateOrProvinceId,
+            DistrictId = shippingAddress.DistrictId,
+            City = shippingAddress.City,
+            ZipCode = shippingAddress.ZipCode,
+            Phone = shippingAddress.Phone
+        };
+
+        var order = new Order
+        {
+            Customer = checkout.Customer,
+            CreatedOn = DateTimeOffset.UtcNow,
+            CreatedBy = checkout.CreatedBy,
+            LatestUpdatedOn = DateTimeOffset.UtcNow,
+            LatestUpdatedById = checkout.CreatedById,
+            BillingAddress = orderBillingAddress,
+            ShippingAddress = orderShippingAddress,
+            PaymentMethod = paymentMethod,
+            PaymentFeeAmount = paymentFeeAmount
+        };
+        foreach (var checkoutItem in checkout.CheckoutItems)
+        {
+            if (!checkoutItem.Product.IsAllowToOrder || !checkoutItem.Product.IsPublished || checkoutItem.Product.IsDeleted)
+            {
+                return Result.Fail<Order>($"The product {checkoutItem.Product.Name} is not available any more");
+            }
+
+            if (checkoutItem.Product.StockTrackingIsEnabled && checkoutItem.Product.StockQuantity < checkoutItem.Quantity)
+            {
+                return Result.Fail<Order>($"There are only {checkoutItem.Product.StockQuantity} items available for {checkoutItem.Product.Name}");
+            }
+        }
+
+        // One transaction from claiming the checkout to the saved order: a second request for the same
+        // checkout (double click, client retry) waits on the row lock, then finds it claimed. Any failure
+        // rolls back the claim and the stock.
+        using var transaction = _orderRepository.BeginTransaction();
+        var claimed = await _checkoutRepository.Query()
+            .Where(x => x.Id == checkout.Id && x.OrderedOn == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.OrderedOn, DateTimeOffset.UtcNow));
+        if (claimed == 0)
+        {
+            return Result.Fail<Order>(CheckoutAlreadyOrdered);
+        }
+
+        foreach (var checkoutItem in checkout.CheckoutItems)
+        {
+            var taxPercent = await _taxService.GetTaxPercent(checkoutItem.Product.TaxClassId, shippingAddress.CountryId, shippingAddress.StateOrProvinceId, shippingAddress.ZipCode);
+            
+            var calculatedProductPrice = _productPricingService.CalculateProductPrice(checkoutItem.Product);
+
+            var productPrice = calculatedProductPrice.OldPrice ?? calculatedProductPrice.Price;
+            if (checkout.IsProductPriceIncludeTax)
+            {
+                productPrice = productPrice / (1 + (taxPercent / 100));
+            }
+
+            var orderItem = new OrderItem
+            {
+                Product = checkoutItem.Product,
+                ProductPrice = productPrice,
+                Quantity = checkoutItem.Quantity,
+                TaxPercent = taxPercent,
+                TaxAmount = checkoutItem.Quantity * (productPrice * taxPercent / 100)
+            };
+
+            var discountedItem = checkingDiscountResult.DiscountedProducts.FirstOrDefault(x => x.Id == checkoutItem.ProductId);
+            if (discountedItem != null)
+            {
+                orderItem.DiscountAmount = discountedItem.DiscountAmount;
+            }
+
+            if (calculatedProductPrice.OldPrice.HasValue)
+            {
+                orderItem.DiscountAmount += orderItem.Quantity * (calculatedProductPrice.OldPrice.Value - calculatedProductPrice.Price);
+            }
+
+            order.AddOrderItem(orderItem);
+            if (checkoutItem.Product.StockTrackingIsEnabled)
+            {
+                checkoutItem.Product.StockQuantity = checkoutItem.Product.StockQuantity - checkoutItem.Quantity;
+            }
+        }
+
+        order.OrderStatus = orderStatus;
+        order.OrderNote = checkout.OrderNote;
+        order.CouponCode = checkingDiscountResult.CouponCode;
+        order.CouponRuleName = checkout.CouponRuleName;
+        order.DiscountAmount = checkingDiscountResult.DiscountAmount + order.OrderItems.Sum(x => x.DiscountAmount);
+        order.ShippingFeeAmount = shippingMethod.Price;
+        order.ShippingMethod = shippingMethod.Name;
+        order.TaxAmount = order.OrderItems.Sum(x => x.TaxAmount);
+        order.SubTotal = order.OrderItems.Sum(x => x.ProductPrice * x.Quantity);
+        order.SubTotalWithDiscount = order.SubTotal - checkingDiscountResult.DiscountAmount;
+        order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount - order.DiscountAmount;
+        _orderRepository.Add(order);
+
+        var vendorIds = checkout.CheckoutItems.Where(x => x.Product.VendorId.HasValue).Select(x => x.Product.VendorId.Value).Distinct();
+        if (vendorIds.Any())
+        {
+            order.IsMasterOrder = true;
+        }
+
+        IList<Order> subOrders = [];
+        foreach (var vendorId in vendorIds)
+        {
+            var subOrder = new Order
+            {
+                CustomerId = checkout.CustomerId,
                 CreatedOn = DateTimeOffset.UtcNow,
-                CreatedBy = checkout.CreatedBy,
+                CreatedById = checkout.CreatedById,
                 LatestUpdatedOn = DateTimeOffset.UtcNow,
                 LatestUpdatedById = checkout.CreatedById,
                 BillingAddress = orderBillingAddress,
                 ShippingAddress = orderShippingAddress,
-                PaymentMethod = paymentMethod,
-                PaymentFeeAmount = paymentFeeAmount
+                VendorId = vendorId,
+                Parent = order
             };
-        using (var transaction = _checkoutItemRepository.BeginTransaction())
-        {
-            foreach (var checkoutItem in checkout.CheckoutItems)
+
+            foreach (var cartItem in checkout.CheckoutItems.Where(x => x.Product.VendorId == vendorId))
             {
-                if (!checkoutItem.Product.IsAllowToOrder || !checkoutItem.Product.IsPublished || checkoutItem.Product.IsDeleted)
-                {
-                    return Result.Fail<Order>($"The product {checkoutItem.Product.Name} is not available any more");
-                }
-
-                if (checkoutItem.Product.StockTrackingIsEnabled && checkoutItem.Product.StockQuantity < checkoutItem.Quantity)
-                {
-                    return Result.Fail<Order>($"There are only {checkoutItem.Product.StockQuantity} items available for {checkoutItem.Product.Name}");
-                }
-
-                var taxPercent = await _taxService.GetTaxPercent(checkoutItem.Product.TaxClassId, shippingAddress.CountryId, shippingAddress.StateOrProvinceId, shippingAddress.ZipCode);
-                
-                var calculatedProductPrice = _productPricingService.CalculateProductPrice(checkoutItem.Product);
-
-                var productPrice = calculatedProductPrice.OldPrice ?? calculatedProductPrice.Price;
+                var taxPercent = await _taxService.GetTaxPercent(cartItem.Product.TaxClassId, shippingAddress.CountryId, shippingAddress.StateOrProvinceId, shippingAddress.ZipCode);
+                var productPrice = cartItem.Product.Price;
                 if (checkout.IsProductPriceIncludeTax)
                 {
                     productPrice = productPrice / (1 + (taxPercent / 100));
@@ -236,193 +318,114 @@ namespace VibeCommerce.Module.Orders.Services
 
                 var orderItem = new OrderItem
                 {
-                    Product = checkoutItem.Product,
+                    Product = cartItem.Product,
                     ProductPrice = productPrice,
-                    Quantity = checkoutItem.Quantity,
+                    Quantity = cartItem.Quantity,
                     TaxPercent = taxPercent,
-                    TaxAmount = checkoutItem.Quantity * (productPrice * taxPercent / 100)
+                    TaxAmount = cartItem.Quantity * (productPrice * taxPercent / 100)
                 };
 
-                var discountedItem = checkingDiscountResult.DiscountedProducts.FirstOrDefault(x => x.Id == checkoutItem.ProductId);
-                if (discountedItem != null)
+                if (checkout.IsProductPriceIncludeTax)
                 {
-                    orderItem.DiscountAmount = discountedItem.DiscountAmount;
+                    orderItem.ProductPrice = orderItem.ProductPrice - orderItem.TaxAmount;
                 }
 
-                if (calculatedProductPrice.OldPrice.HasValue)
-                {
-                    orderItem.DiscountAmount += orderItem.Quantity * (calculatedProductPrice.OldPrice.Value - calculatedProductPrice.Price);
-                }
-
-                order.AddOrderItem(orderItem);
-                if (checkoutItem.Product.StockTrackingIsEnabled)
-                {
-                    checkoutItem.Product.StockQuantity = checkoutItem.Product.StockQuantity - checkoutItem.Quantity;
-                }
+                subOrder.AddOrderItem(orderItem);
             }
 
-            _checkoutItemRepository.SaveChanges();
-            transaction.Commit();
+            subOrder.SubTotal = subOrder.OrderItems.Sum(x => x.ProductPrice * x.Quantity);
+            subOrder.TaxAmount = subOrder.OrderItems.Sum(x => x.TaxAmount);
+            subOrder.OrderTotal = subOrder.SubTotal + subOrder.TaxAmount + subOrder.ShippingFeeAmount - subOrder.DiscountAmount;
+            _orderRepository.Add(subOrder);
+            subOrders.Add(subOrder);
         }
 
-            order.OrderStatus = orderStatus;
-            order.OrderNote = checkout.OrderNote;
-            order.CouponCode = checkingDiscountResult.CouponCode;
-            order.CouponRuleName = checkout.CouponRuleName;
-            order.DiscountAmount = checkingDiscountResult.DiscountAmount + order.OrderItems.Sum(x => x.DiscountAmount);
-            order.ShippingFeeAmount = shippingMethod.Price;
-            order.ShippingMethod = shippingMethod.Name;
-            order.TaxAmount = order.OrderItems.Sum(x => x.TaxAmount);
-            order.SubTotal = order.OrderItems.Sum(x => x.ProductPrice * x.Quantity);
-            order.SubTotalWithDiscount = order.SubTotal - checkingDiscountResult.DiscountAmount;
-            order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount - order.DiscountAmount;
-            _orderRepository.Add(order);
-
-            var vendorIds = checkout.CheckoutItems.Where(x => x.Product.VendorId.HasValue).Select(x => x.Product.VendorId.Value).Distinct();
-            if (vendorIds.Any())
-            {
-                order.IsMasterOrder = true;
-            }
-
-            IList<Order> subOrders = new List<Order>();
-            foreach (var vendorId in vendorIds)
-            {
-                var subOrder = new Order
-                {
-                    CustomerId = checkout.CustomerId,
-                    CreatedOn = DateTimeOffset.UtcNow,
-                    CreatedById = checkout.CreatedById,
-                    LatestUpdatedOn = DateTimeOffset.UtcNow,
-                    LatestUpdatedById = checkout.CreatedById,
-                    BillingAddress = orderBillingAddress,
-                    ShippingAddress = orderShippingAddress,
-                    VendorId = vendorId,
-                    Parent = order
-                };
-
-                foreach (var cartItem in checkout.CheckoutItems.Where(x => x.Product.VendorId == vendorId))
-                {
-                    var taxPercent = await _taxService.GetTaxPercent(cartItem.Product.TaxClassId, shippingAddress.CountryId, shippingAddress.StateOrProvinceId, shippingAddress.ZipCode);
-                    var productPrice = cartItem.Product.Price;
-                    if (checkout.IsProductPriceIncludeTax)
-                    {
-                        productPrice = productPrice / (1 + (taxPercent / 100));
-                    }
-
-                    var orderItem = new OrderItem
-                    {
-                        Product = cartItem.Product,
-                        ProductPrice = productPrice,
-                        Quantity = cartItem.Quantity,
-                        TaxPercent = taxPercent,
-                        TaxAmount = cartItem.Quantity * (productPrice * taxPercent / 100)
-                    };
-
-                    if (checkout.IsProductPriceIncludeTax)
-                    {
-                        orderItem.ProductPrice = orderItem.ProductPrice - orderItem.TaxAmount;
-                    }
-
-                    subOrder.AddOrderItem(orderItem);
-                }
-
-                subOrder.SubTotal = subOrder.OrderItems.Sum(x => x.ProductPrice * x.Quantity);
-                subOrder.TaxAmount = subOrder.OrderItems.Sum(x => x.TaxAmount);
-                subOrder.OrderTotal = subOrder.SubTotal + subOrder.TaxAmount + subOrder.ShippingFeeAmount - subOrder.DiscountAmount;
-                _orderRepository.Add(subOrder);
-                subOrders.Add(subOrder);
-            }
-
-            using (var transaction = _orderRepository.BeginTransaction())
-            {
-                _orderRepository.SaveChanges();
-                await _mediator.Publish(new OrderCreated(order));
-                foreach (var subOrder in subOrders)
-                {
-                    await _mediator.Publish(new OrderCreated(subOrder));
-                }
-
-                _couponService.AddCouponUsage(checkout.CustomerId, order.Id, checkingDiscountResult);
-                _orderRepository.SaveChanges();
-                transaction.Commit();
-            }
-
-            await _mediator.Publish(new AfterOrderCreated(order));
-
-            return Result.Ok(order);
-        }
-
-        public void CancelOrder(Order order)
+        await _orderRepository.SaveChangesAsync();
+        await _events.Publish(new OrderCreated(order));
+        foreach (var subOrder in subOrders)
         {
-            order.OrderStatus = OrderStatus.Canceled;
-            order.LatestUpdatedOn = DateTimeOffset.UtcNow;
-
-            var orderItems = _orderItemRepository.Query().Include(x => x.Product).Where(x => x.Order.Id == order.Id);
-            foreach (var item in orderItems)
-            {
-                if (item.Product.StockTrackingIsEnabled)
-                {
-                    item.Product.StockQuantity = item.Product.StockQuantity + item.Quantity;
-                }
-            }
+            await _events.Publish(new OrderCreated(subOrder));
         }
 
-        public async Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode)
+        _couponService.AddCouponUsage(checkout.CustomerId, order.Id, checkingDiscountResult);
+        await _orderRepository.SaveChangesAsync();
+        transaction.Commit();
+
+        await _events.Publish(new AfterOrderCreated(order));
+
+        return Result.Ok(order);
+    }
+
+    public void CancelOrder(Order order)
+    {
+        order.OrderStatus = OrderStatus.Canceled;
+        order.LatestUpdatedOn = DateTimeOffset.UtcNow;
+
+        var orderItems = _orderItemRepository.Query().Include(x => x.Product).Where(x => x.Order.Id == order.Id);
+        foreach (var item in orderItems)
         {
-            decimal taxAmount = 0;
-
-            var cartItems = _checkoutItemRepository.Query()
-                .Where(x => x.CheckoutId == checkoutId)
-                .Select(x => new CartItemVm
-                {
-                    Quantity = x.Quantity,
-                    Price = x.Product.Price,
-                    TaxClassId = x.Product.TaxClass.Id
-                }).ToList();
-
-            foreach (var cartItem in cartItems)
+            if (item.Product.StockTrackingIsEnabled)
             {
-                if (cartItem.TaxClassId.HasValue)
-                {
-                    var taxRate = await _taxService.GetTaxPercent(cartItem.TaxClassId, countryId, stateOrProvinceId, zipCode);
-                    taxAmount = taxAmount + cartItem.Quantity * cartItem.Price * taxRate / 100;
-                }
+                item.Product.StockQuantity = item.Product.StockQuantity + item.Quantity;
             }
-
-            return taxAmount;
         }
+    }
 
-        private async Task<CouponValidationResult> CheckForDiscountIfAny(Checkout checkout)
+    public async Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode)
+    {
+        decimal taxAmount = 0;
+
+        var cartItems = await _checkoutItemRepository.Query()
+            .Where(x => x.CheckoutId == checkoutId)
+            .Select(x => new CartItemVm
+            {
+                Quantity = x.Quantity,
+                Price = x.Product.Price,
+                TaxClassId = x.Product.TaxClass.Id
+            }).ToListAsync();
+
+        foreach (var cartItem in cartItems)
         {
-            if (string.IsNullOrWhiteSpace(checkout.CouponCode))
+            if (cartItem.TaxClassId.HasValue)
             {
-                return new CouponValidationResult { Succeeded = true, DiscountAmount = 0 };
+                var taxRate = await _taxService.GetTaxPercent(cartItem.TaxClassId, countryId, stateOrProvinceId, zipCode);
+                taxAmount = taxAmount + cartItem.Quantity * cartItem.Price * taxRate / 100;
             }
-
-            var cartInfoForCoupon = new CartInfoForCoupon
-            {
-                Items = checkout.CheckoutItems.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity }).ToList()
-            };
-
-            var couponValidationResult = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, cartInfoForCoupon);
-            return couponValidationResult;
         }
 
-        private async Task<Result<ShippingPrice>> ValidateShippingMethod(string shippingMethodName, Address shippingAddress, Checkout checkout)
+        return taxAmount;
+    }
+
+    private async Task<CouponValidationResult> CheckForDiscountIfAny(Checkout checkout)
+    {
+        if (string.IsNullOrWhiteSpace(checkout.CouponCode))
         {
-            var applicableShippingPrices = await _shippingPriceService.GetApplicableShippingPrices(new GetShippingPriceRequest
-            {
-                OrderAmount = checkout.CheckoutItems.Sum(x => x.Product.Price * x.Quantity),
-                ShippingAddress = shippingAddress
-            });
-
-            var shippingMethod = applicableShippingPrices.FirstOrDefault(x => x.Name == shippingMethodName);
-            if (shippingMethod == null)
-            {
-                return Result.Fail<ShippingPrice>($"Invalid shipping method {shippingMethod}");
-            }
-
-            return Result.Ok(shippingMethod);
+            return new CouponValidationResult { Succeeded = true, DiscountAmount = 0 };
         }
+
+        var cartInfoForCoupon = new CartInfoForCoupon
+        {
+            Items = [.. checkout.CheckoutItems.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity })]
+        };
+
+        var couponValidationResult = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, cartInfoForCoupon);
+        return couponValidationResult;
+    }
+
+    private async Task<Result<ShippingPrice>> ValidateShippingMethod(string shippingMethodName, Address shippingAddress, Checkout checkout)
+    {
+        var applicableShippingPrices = await _shippingPriceService.GetApplicableShippingPrices(new GetShippingPriceRequest
+        {
+            OrderAmount = checkout.CheckoutItems.Sum(x => x.Product.Price * x.Quantity),
+            ShippingAddress = shippingAddress
+        });
+
+        var shippingMethod = applicableShippingPrices.FirstOrDefault(x => x.Name == shippingMethodName);
+        if (shippingMethod == null)
+        {
+            return Result.Fail<ShippingPrice>($"Invalid shipping method {shippingMethod}");
+        }
+
+        return Result.Ok(shippingMethod);
     }
 }

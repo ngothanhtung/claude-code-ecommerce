@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.ShoppingCart.FrontStoreWeb",
+  "name": "ShoppingCart FrontStore",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreWeb",
+  "dependsOn": [
+    "VibeCommerce.Module.ShoppingCart",
+    "VibeCommerce.Module.Catalog.FrontStoreWeb",
+    "VibeCommerce.Module.Core.FrontStoreWeb"
+  ]
+}

@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.Core.Models
+﻿namespace VibeCommerce.Module.Core.Models;
+
+public enum MediaType
 {
-    public enum MediaType
-    {
-        Image = 1,
+    Image = 1,
 
-        File = 5,
+    File = 5,
 
-        Video = 10,
-    }
+    Video = 10,
 }

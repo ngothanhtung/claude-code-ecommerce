@@ -1,11 +1,10 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.Collections.Generic;
+using Microsoft.AspNetCore.Identity;
 using VibeCommerce.Infrastructure.Models;
-using System.Collections.Generic;
 
-namespace VibeCommerce.Module.Core.Models
+namespace VibeCommerce.Module.Core.Models;
+
+public class Role : IdentityRole<long>, IEntityWithTypedId<long>
 {
-    public class Role : IdentityRole<long>, IEntityWithTypedId<long>
-    {
-        public IList<UserRole> Users { get; set; } = new List<UserRole>();
-    }
+    public IList<UserRole> Users { get; set; } = [];
 }

@@ -1,9 +1,8 @@
 ﻿using System.Threading.Tasks;
 
-namespace VibeCommerce.Module.Core.Services
+namespace VibeCommerce.Module.Core.Services;
+
+public interface IEmailSender
 {
-    public interface IEmailSender
-    {
-        Task SendEmailAsync(string email, string subject, string message, bool isHtml = false);
-    }
+    Task SendEmailAsync(string email, string subject, string message, bool isHtml = false);
 }

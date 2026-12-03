@@ -1,4 +1,4 @@
-﻿using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,23 +9,22 @@ using VibeCommerce.Module.Catalog.Events;
 using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Core.Events;
 
-namespace VibeCommerce.Module.Catalog
+namespace VibeCommerce.Module.Catalog;
+
+public class ModuleInitializer : IModuleInitializer
 {
-    public class ModuleInitializer : IModuleInitializer
+    public void ConfigureServices(IServiceCollection services)
     {
-        public void ConfigureServices(IServiceCollection services)
-        {
-            services.AddTransient<IProductTemplateProductAttributeRepository, ProductTemplateProductAttributeRepository>();
-            services.AddTransient<INotificationHandler<ReviewSummaryChanged>, ReviewSummaryChangedHandler>();
-            services.AddTransient<IBrandService, BrandService>();
-            services.AddTransient<ICategoryService, CategoryService>();
-            services.AddTransient<IProductPricingService, ProductPricingService>();
-            services.AddTransient<IProductService, ProductService>();
-        }
+        services.AddTransient<IProductTemplateProductAttributeRepository, ProductTemplateProductAttributeRepository>();
+        services.AddTransient<IDomainEventHandler<ReviewSummaryChanged>, ReviewSummaryChangedHandler>();
+        services.AddTransient<IBrandService, BrandService>();
+        services.AddTransient<ICategoryService, CategoryService>();
+        services.AddTransient<IProductPricingService, ProductPricingService>();
+        services.AddTransient<IProductService, ProductService>();
+    }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
 
-        }
     }
 }

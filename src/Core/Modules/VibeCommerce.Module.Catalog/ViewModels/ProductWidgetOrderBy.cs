@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.Catalog.ViewModels
+﻿namespace VibeCommerce.Module.Catalog.ViewModels;
+
+public enum ProductWidgetOrderBy
 {
-    public enum ProductWidgetOrderBy
-    {
-        Newest,
+    Newest,
 
-        BestSelling,
+    BestSelling,
 
-        Discount
-    }
+    Discount
 }

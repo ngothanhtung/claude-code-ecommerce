@@ -158,18 +158,15 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
             var query = _productCategoryRepository.Query().Include(x => x.Product)
                 .Where(x => x.CategoryId == id && !x.Product.IsDeleted && x.Product.IsVisibleIndividually);
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-                if (search.Name != null)
+                var search = param.ReadFilter<CategoryProductGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.Name))
                 {
-                    string name = search.Name;
-                    query = query.WhereContainsText(x => x.Product.Name, name);
+                    query = query.WhereContainsText(x => x.Product.Name, search.Name);
                 }
 
-                if (search.IsPublished != null)
+                if (search.IsPublished is { } isPublished)
                 {
-                    bool isPublished = search.IsPublished;
                     query = query.Where(x => x.Product.IsPublished == isPublished);
                 }
             }
@@ -244,6 +241,14 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
             }
 
             return false;
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class CategoryProductGridSearch
+        {
+            public string Name { get; set; }
+
+            public bool? IsPublished { get; set; }
         }
     }
 }

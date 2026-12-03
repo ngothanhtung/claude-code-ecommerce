@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
+using VibeCommerce.Infrastructure.Events;
 using MockQueryable.Moq;
 using Moq;
 using VibeCommerce.Infrastructure.Data;
@@ -20,14 +20,14 @@ namespace VibeCommerce.Module.Inventory.Tests
         private Mock<IRepository<Stock>> _stockRepoMock;
         private Mock<IRepository<Product>> _productRepoMock;
 
-        private readonly Mock<IMediator> _mediatorMock;
+        private readonly Mock<IDomainEventPublisher> _eventsMock;
         private readonly Mock<IRepository<StockHistory>> _stockHistoryRepoMock;
         private readonly Warehouse _testWarehouse = new(100) { VendorId = 123 };
 
         public StockServiceTests()
         {
             _stockHistoryRepoMock = new Mock<IRepository<StockHistory>>();
-            _mediatorMock = new Mock<IMediator>();
+            _eventsMock = new Mock<IDomainEventPublisher>();
         }
 
         //[Theory]
@@ -40,7 +40,7 @@ namespace VibeCommerce.Module.Inventory.Tests
         //    InitializeMocks(productsCount, stocksCount);
             
         //    var service = new StockService(_stockRepoMock.Object, _productRepoMock.Object,
-        //        _stockHistoryRepoMock.Object, _mediatorMock.Object);
+        //        _stockHistoryRepoMock.Object, _eventsMock.Object);
         //    await service.AddAllProduct(_testWarehouse);
 
         //    _stockRepoMock.Verify(m =>
@@ -62,7 +62,7 @@ namespace VibeCommerce.Module.Inventory.Tests
                 _stockRepoMock.Object,
                 _productRepoMock.Object,
                _stockHistoryRepoMock.Object,
-               _mediatorMock.Object);
+               _eventsMock.Object);
 
             var product = _productRepoMock.Object
                 .Query()
@@ -119,9 +119,9 @@ namespace VibeCommerce.Module.Inventory.Tests
                 .Setup(x => x.Query())
                 .Returns(productsMock);
 
-            _mediatorMock
-                .Setup(m => m.Send(It.IsAny<ProductBackInStock>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(Task.CompletedTask);
+            _eventsMock
+                .Setup(m => m.Publish(It.IsAny<ProductBackInStock>(), It.IsAny<CancellationToken>()))
+                .Returns(Task.CompletedTask);
         }
     }
 }

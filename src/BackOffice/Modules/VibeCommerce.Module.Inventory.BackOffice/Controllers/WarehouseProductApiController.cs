@@ -67,33 +67,21 @@ namespace VibeCommerce.Module.Inventory.BackOffice.Controllers
                     Quantity = stock.Quantity
                 });
 
-            if (param.Search.PredicateObject != null)
             {
-                dynamic search = param.Search.PredicateObject;
-
-                if (search.ProductName != null)
+                var search = param.ReadFilter<WarehouseProductGridSearch>();
+                if (!string.IsNullOrWhiteSpace(search.ProductName))
                 {
-                    string productName = search.ProductName;
-                    joinedQuery = joinedQuery.WhereContainsText(x => x.Name, productName);
+                    joinedQuery = joinedQuery.WhereContainsText(x => x.Name, search.ProductName);
                 }
 
-                if (search.ProductSku != null)
+                if (!string.IsNullOrWhiteSpace(search.ProductSku))
                 {
-                    string productSku = search.productSku;
-                    joinedQuery = joinedQuery.WhereContainsText(x => x.Sku, productSku);
+                    joinedQuery = joinedQuery.WhereContainsText(x => x.Sku, search.ProductSku);
                 }
 
-                if (search.IsExistInWarehouse != null)
+                if (search.IsExistInWarehouse is { } isExistInWarehouse)
                 {
-                    bool isExistInWarehouse = search.IsExistInWarehouse;
-                    if (isExistInWarehouse)
-                    {
-                        joinedQuery = joinedQuery.Where(x => x.Quantity != null);
-                    }
-                    else
-                    {
-                        joinedQuery = joinedQuery.Where(x => x.Quantity == null);
-                    }                   
+                    joinedQuery = isExistInWarehouse ? joinedQuery.Where(x => x.Quantity != null) : joinedQuery.Where(x => x.Quantity == null);
                 }
             }
 
@@ -155,6 +143,16 @@ namespace VibeCommerce.Module.Inventory.BackOffice.Controllers
 
             await _stockService.AddAllProduct(warehouse);
             return Accepted();
+        }
+
+        /// <summary>Filter values of the grid (search.predicateObject).</summary>
+        public sealed class WarehouseProductGridSearch
+        {
+            public string ProductName { get; set; }
+
+            public string ProductSku { get; set; }
+
+            public bool? IsExistInWarehouse { get; set; }
         }
     }
 }

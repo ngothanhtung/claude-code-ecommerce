@@ -1,15 +1,14 @@
-﻿using MediatR;
+﻿using VibeCommerce.Infrastructure.Events;
 
-namespace VibeCommerce.Module.Core.Events
+namespace VibeCommerce.Module.Core.Events;
+
+public class ReviewSummaryChanged : IDomainEvent
 {
-    public class ReviewSummaryChanged : INotification
-    {
-        public long EntityId { get; set; }
+    public long EntityId { get; set; }
 
-        public string EntityTypeId { get; set; }
+    public string EntityTypeId { get; set; }
 
-        public int ReviewsCount { get; set; }
+    public int ReviewsCount { get; set; }
 
-        public double? RatingAverage { get; set; }
-    }
+    public double? RatingAverage { get; set; }
 }

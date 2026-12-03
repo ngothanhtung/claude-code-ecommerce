@@ -398,5 +398,12 @@
   "Your review will be shown within the next 24h.": "Đánh giá của bạn sẽ hiển thị trong vòng 24 giờ.",
   "{0} products": "{0} sản phẩm",
   "{0} reviews": "{0} đánh giá",
-  "{0}% off": "Giảm {0}%"
+  "{0}% off": "Giảm {0}%",
+  "This product is not available.": "Sản phẩm này hiện không bán.",
+  "Choose a variation of this product before adding it to the cart.": "Hãy chọn phân loại (màu, cỡ…) trước khi thêm vào giỏ.",
+  "Contact us for the price of this product.": "Liên hệ để được báo giá sản phẩm này.",
+  "Please reset your password by clicking this link: {0}": "Vui lòng đặt lại mật khẩu bằng cách bấm vào liên kết sau: {0}",
+  "Pay by card": "Thanh toán bằng thẻ",
+  "Pay now": "Thanh toán ngay",
+  "This payment method is not configured yet.": "Phương thức thanh toán này chưa được cấu hình."
 }

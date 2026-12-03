@@ -1,7 +1,6 @@
-﻿namespace VibeCommerce.Module.Catalog.ViewModels
+﻿namespace VibeCommerce.Module.Catalog.ViewModels;
+
+public class CategoryWidgetSettings
 {
-    public class CategoryWidgetSettings
-    {
-        public long CategoryId { get; set; }
-    }
+    public long CategoryId { get; set; }
 }

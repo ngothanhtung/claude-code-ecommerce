@@ -11,6 +11,7 @@ Comes with two ready-made looks: **Green Store** (fresh produce) and **Fashion S
 |---|---|---|
 | **Shop** | What customers see: products, cart, checkout | https://localhost:7100 |
 | **Admin** | Where you manage products, orders, customers, content | https://localhost:7200 |
+| **Store API** | Headless JSON API for your own storefront (Next.js, mobile app…), docs at `/docs` | https://localhost:7300 |
 | **Database** | PostgreSQL, stores everything | runs in Docker |
 
 ## Try it on your computer
@@ -27,8 +28,8 @@ dotnet run --project src/Core/VibeCommerce.Migrations
 Then start the two sites, each in its own terminal:
 
 ```bash
-dotnet run --project src/FrontStore/VibeCommerce.FrontStoreWeb
-dotnet run --project src/BackOffice/VibeCommerce.BackOfficeHost
+dotnet run --project src/FrontStoreWeb/VibeCommerce.FrontStoreWeb
+dotnet run --project src/BackOffice/VibeCommerce.BackOfficeApi
 ```
 
 1. Open the admin at https://localhost:7200 and sign in with **admin@vibecommerce.com** / **1qazZAQ!**
@@ -68,6 +69,7 @@ Có sẵn hai giao diện: **Green Store** (rau củ quả) và **Fashion Store*
 |---|---|---|
 | **Cửa hàng** | Khách xem sản phẩm, đặt hàng, thanh toán | https://localhost:7100 |
 | **Trang quản trị** | Bạn quản lý sản phẩm, đơn hàng, khách hàng, nội dung | https://localhost:7200 |
+| **API cửa hàng** | API JSON dạng headless cho giao diện riêng (Next.js, app di động…), tài liệu ở `/docs` | https://localhost:7300 |
 | **Cơ sở dữ liệu** | PostgreSQL, lưu toàn bộ dữ liệu | chạy bằng Docker |
 
 ### Chạy thử trên máy
@@ -84,8 +86,8 @@ dotnet run --project src/Core/VibeCommerce.Migrations
 Sau đó mở hai terminal, mỗi cái chạy một trang:
 
 ```bash
-dotnet run --project src/FrontStore/VibeCommerce.FrontStoreWeb
-dotnet run --project src/BackOffice/VibeCommerce.BackOfficeHost
+dotnet run --project src/FrontStoreWeb/VibeCommerce.FrontStoreWeb
+dotnet run --project src/BackOffice/VibeCommerce.BackOfficeApi
 ```
 
 1. Mở trang quản trị https://localhost:7200, đăng nhập bằng **admin@vibecommerce.com** / **1qazZAQ!**

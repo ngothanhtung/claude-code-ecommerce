@@ -12,9 +12,9 @@ import {
 } from "@tanstack/react-table"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from "lucide-react"
 import { useCallback, useMemo, useState, type ReactNode } from "react"
-import { useSearchParams } from "react-router"
+import { useNavigate, useSearchParams } from "react-router"
+import { SelectInput } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PAGE_SIZES, useUiStore } from "@/lib/ui-store"
@@ -86,6 +86,7 @@ export function DataTable<T extends RowData>({
   sort,
   onSortChange,
   caption,
+  rowHref,
 }: {
   columns: Column<T>[]
   rows: T[] | undefined
@@ -102,7 +103,13 @@ export function DataTable<T extends RowData>({
   sort?: SortValue
   onSortChange?: (sort: SortValue | undefined) => void
   caption: string
+  /**
+   * Detail page of a row (Medusa style: the whole row opens it). Clicks on links, buttons, checkboxes and menus
+   * inside the row keep their own behaviour; Ctrl/⌘-click opens a new tab. Keep a link in the row for keyboards.
+   */
+  rowHref?: (row: T) => string | undefined
 }) {
+  const navigate = useNavigate()
   const storePageSize = useUiStore((state) => state.pageSize)
   const setStorePageSize = useUiStore((state) => state.setPageSize)
   const pageSize = pageSizeProp ?? storePageSize
@@ -228,15 +235,30 @@ export function DataTable<T extends RowData>({
                     ))}
                   </TableRow>
                 ))
-              : table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id}>
+              : table.getRowModel().rows.map((row) => {
+                  const href = rowHref?.(row.original)
+                  return (
+                  <TableRow
+                    key={row.id}
+                    className={href ? "cursor-pointer" : undefined}
+                    onClick={
+                      href
+                        ? (event) => {
+                            if ((event.target as HTMLElement).closest("a, button, input, label, select, textarea, [role=checkbox], [role=menuitem]")) return
+                            if (event.metaKey || event.ctrlKey) window.open(href, "_blank")
+                            else navigate(href)
+                          }
+                        : undefined
+                    }
+                  >
                     {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id} className={metaClass(cell.column.columnDef.meta)}>
                         <table.FlexRender cell={cell} />
                       </TableCell>
                     ))}
                   </TableRow>
-                ))}
+                  )
+                })}
             {!isLoading && rows && rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={visibleColumns.length}>{empty}</TableCell>
@@ -255,13 +277,14 @@ export function DataTable<T extends RowData>({
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:gap-x-8">
             <div className="flex items-center gap-2">
               <p className="text-sm font-medium whitespace-nowrap">{t("Số dòng mỗi trang")}</p>
-              <NativeSelect size="sm" aria-label={t("Số dòng mỗi trang")} value={String(pageSize)} onChange={(event) => table.setPageSize(Number(event.target.value))}>
-                {PAGE_SIZES.map((size) => (
-                  <NativeSelectOption key={size} value={size}>
-                    {size}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <SelectInput
+                size="sm"
+                className="w-20"
+                aria-label={t("Số dòng mỗi trang")}
+                value={pageSize}
+                onValueChange={(value) => table.setPageSize(Number(value))}
+                options={PAGE_SIZES.map((size) => ({ value: size, label: size }))}
+              />
             </div>
             <div className="flex min-w-24 items-center justify-center text-sm font-medium whitespace-nowrap">
               {t("Trang {0} / {1}", [page, Math.max(pageCount, 1)])}

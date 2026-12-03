@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,14 +9,14 @@ using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Core.Extensions;
-using VibeCommerce.Module.Core.FrontStore.Extensions;
+using VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
-using VibeCommerce.Module.ProductComparison.FrontStore.Controllers;
-using VibeCommerce.Module.ProductComparison.FrontStore.ViewModels;
+using VibeCommerce.Module.ProductComparison.FrontStoreWeb.Controllers;
+using VibeCommerce.Module.ProductComparison.FrontStoreWeb.ViewModels;
 using VibeCommerce.Module.ProductComparison.Models;
-using VibeCommerce.Module.ProductComparison.Services;
 using Xunit;
+using VibeCommerce.Module.ProductComparison.FrontStore.Services;
 
 namespace VibeCommerce.Module.ProductComparison.Tests.Controllers
 {

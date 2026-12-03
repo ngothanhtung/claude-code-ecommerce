@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { useMoney } from "@/lib/format"
 import { Label } from "@/components/ui/label"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { SelectInput } from "@/components/common"
 import {
   Combobox,
   ComboboxChip,
@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Field as UiField, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { t } from "@/lib/i18n"
+import { buildVariation, nextSkuNumber, variantSku } from "./model"
 
 /* ---------- Types mirroring the Catalog view models ---------- */
 
@@ -37,6 +38,8 @@ export type ProductVariation = {
   gtin: string | null
   price: number
   oldPrice: number | null
+  /** Read-only: adjusted per warehouse on the inventory page. */
+  stockQuantity: number
   thumbnailImageUrl: string | null
   imageUrls: string[]
   optionCombinations: OptionCombination[]
@@ -44,7 +47,15 @@ export type ProductVariation = {
   thumbnailImage?: File | null
 }
 export type ProductAttribute = { id: number; attributeValueId: number; name: string; value: string | null; groupName: string | null }
-export type ProductLink = { id: number; name: string; isPublished: boolean }
+export type ProductLink = {
+  id: number
+  name: string
+  isPublished: boolean
+  /** Display-only (related / cross-sell tables). */
+  sku?: string | null
+  price?: number
+  thumbnailImageUrl?: string | null
+}
 
 type Named = { id: number; name: string }
 
@@ -113,36 +124,7 @@ function ValueChips({ id, option, onChange }: { id: string; option: ProductOptio
   )
 }
 
-/** Variant SKU = the product's SKU + "-01", "-02", … (left empty while the product has no SKU). */
-function variantSku(baseSku: string | null, n: number) {
-  const base = baseSku?.trim()
-  return base ? `${base}-${String(n).padStart(2, "0")}` : null
-}
-
-/** Next free suffix number: after the highest "-NN" already used with this SKU, and never below the row count. */
-function nextSkuNumber(baseSku: string | null, variations: ProductVariation[]) {
-  const prefix = `${baseSku?.trim()}-`
-  const used = variations.map((v) => (v.sku?.startsWith(prefix) ? Number(v.sku.slice(prefix.length)) : Number.NaN)).filter(Number.isInteger)
-  return Math.max(variations.length, ...used) + 1
-}
-
-function buildVariation(productName: string, base: { sku: string | null; price: number; oldPrice: number | null }, combos: OptionCombination[]): ProductVariation {
-  const values = combos.map((c) => c.value)
-  return {
-    id: 0,
-    name: `${productName} ${values.join(" ")}`.trim(),
-    normalizedName: values.join("-"),
-    sku: base.sku,
-    gtin: null,
-    price: base.price,
-    oldPrice: base.oldPrice,
-    thumbnailImageUrl: null,
-    imageUrls: [],
-    optionCombinations: combos,
-  }
-}
-
-function VariationThumb({ variation, onPick }: { variation: ProductVariation; onPick: (file: File) => void }) {
+export function VariationThumb({ variation, onPick }: { variation: ProductVariation; onPick: (file: File) => void }) {
   const preview = useMemo(() => (variation.thumbnailImage ? URL.createObjectURL(variation.thumbnailImage) : null), [variation.thumbnailImage])
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview)
@@ -166,7 +148,10 @@ export function VariationsEditor({
   options,
   variations,
   onChange,
+  mode = "all",
 }: {
+  /** "options": only the option rows and "generate" (the product detail's "Tuỳ chọn" dialog); variants are edited one by one there. */
+  mode?: "all" | "options"
   productName: string
   baseSku: string | null
   basePrice: number
@@ -195,23 +180,33 @@ export function VariationsEditor({
     onChange({ options: options.filter((o) => o.id !== id), variations: [] })
   }
 
+  // Creates the missing combinations and keeps existing variants (id, SKU, price, stock); variants whose
+  // values no longer exist are dropped after confirmation.
   const generate = () => {
     if (options.some((o) => o.values.length === 0)) {
       toast.error(t("Mỗi tuỳ chọn cần ít nhất một giá trị."))
       return
     }
-    if (variations.length && !window.confirm(t("Tạo lại sẽ thay thế toàn bộ biến thể hiện có. Tiếp tục?"))) return
+    const existing = new Map(variations.map((v) => [v.normalizedName, v]))
     const out: ProductVariation[] = []
+    let added = 0
     const walk = (index: number, acc: OptionCombination[]) => {
       if (index === options.length) {
-        out.push(buildVariation(productName, { sku: variantSku(baseSku, out.length + 1), price: basePrice, oldPrice: baseOldPrice }, acc))
+        const kept = existing.get(acc.map((c) => c.value).join("-"))
+        if (kept) out.push(kept)
+        else {
+          added++
+          out.push(buildVariation(productName, { sku: variantSku(baseSku, nextSkuNumber(baseSku, [...variations, ...out])), price: basePrice, oldPrice: baseOldPrice }, acc))
+        }
         return
       }
       for (const v of options[index].values) walk(index + 1, [...acc, { optionId: options[index].id, optionName: options[index].name, value: v.key, sortIndex: index }])
     }
     walk(0, [])
+    const removed = variations.filter((v) => !out.includes(v))
+    if (removed.length && !window.confirm(t("{0} biến thể không còn khớp với các giá trị sẽ bị xoá: {1}. Tiếp tục?", [removed.length, removed.map((v) => v.normalizedName).join(", ")]))) return
     onChange({ variations: out })
-    toast.success(t("Đã tạo {0} biến thể", [out.length]))
+    toast.success(added ? t("Đã tạo {0} biến thể mới", [added]) : t("Các biến thể đã đủ, không cần tạo thêm"))
   }
 
   const addManual = () => {
@@ -256,14 +251,15 @@ export function VariationsEditor({
           </div>
         ))}
         <div className="flex flex-wrap items-center gap-2">
-          <NativeSelect aria-label={t("Chọn tuỳ chọn để thêm")} className="w-56" value={adding} onChange={(e) => setAdding(e.target.value)}>
-            <NativeSelectOption value="">{available.length ? t("— Chọn tuỳ chọn —") : t("Đã thêm hết tuỳ chọn")}</NativeSelectOption>
-            {available.map((o) => (
-              <NativeSelectOption key={o.id} value={o.id}>
-                {o.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <SelectInput
+            aria-label={t("Chọn tuỳ chọn để thêm")}
+            className="w-56"
+            value={adding}
+            onValueChange={setAdding}
+            placeholder={available.length ? t("— Chọn tuỳ chọn —") : t("Đã thêm hết tuỳ chọn")}
+            disabled={!available.length}
+            options={available.map((o) => ({ value: o.id, label: o.name }))}
+          />
           <Button type="button" variant="outline" size="sm" disabled={!adding} onClick={addOption}>
             <PlusIcon aria-hidden /> {t("Thêm tuỳ chọn")}
           </Button>
@@ -275,20 +271,26 @@ export function VariationsEditor({
         </div>
       </div>
 
-      {options.length ? (
+      {options.length && mode === "options" ? (
+        <p className="text-sm text-muted-foreground">
+          {variations.length
+            ? t("Sản phẩm có {0} biến thể. Sau khi thêm giá trị, bấm “Tạo tất cả biến thể” để tạo các biến thể còn thiếu; biến thể đã có được giữ nguyên.", [variations.length])
+            : t("Nhập giá trị cho từng tuỳ chọn rồi bấm “Tạo tất cả biến thể”.")}
+        </p>
+      ) : options.length ? (
         <div className="grid gap-3">
           <div className="flex flex-wrap items-end gap-2 rounded-lg bg-muted/40 p-3">
             {options.map((o) => (
               <UiField key={o.id} className="w-auto">
                 <FieldLabel htmlFor={`manual-${o.id}`}>{o.name}</FieldLabel>
-                <NativeSelect id={`manual-${o.id}`} className="w-36" value={manual[o.name] ?? ""} onChange={(e) => setManual({ ...manual, [o.name]: e.target.value })}>
-                  <NativeSelectOption value="">{t("— Chọn —")}</NativeSelectOption>
-                  {o.values.map((v) => (
-                    <NativeSelectOption key={v.key} value={v.key}>
-                      {v.key}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                <SelectInput
+                  id={`manual-${o.id}`}
+                  className="w-36"
+                  value={manual[o.name] ?? ""}
+                  onValueChange={(value) => setManual({ ...manual, [o.name]: value })}
+                  placeholder={t("— Chọn —")}
+                  options={o.values.map((v) => ({ value: v.key, label: v.key }))}
+                />
               </UiField>
             ))}
             <Button type="button" variant="outline" size="sm" onClick={addManual}>
@@ -431,33 +433,27 @@ export function AttributesEditor({ attributes, onChange }: { attributes: Product
         <p className="text-sm text-muted-foreground">{t("Chưa có thuộc tính. Thuộc tính hiện thành bảng thông số trên trang sản phẩm.")}</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <NativeSelect aria-label={t("Chọn thuộc tính")} className="w-56" value={adding} onChange={(e) => setAdding(e.target.value)}>
-          <NativeSelectOption value="">{all.data?.length === 0 ? t("Chưa tạo thuộc tính nào") : t("— Chọn thuộc tính —")}</NativeSelectOption>
-          {groups.map((g) => (
-            <optgroup key={g} label={g}>
-              {available
-                .filter((a) => a.groupName === g)
-                .map((a) => (
-                  <NativeSelectOption key={a.id} value={a.id}>
-                    {a.name}
-                  </NativeSelectOption>
-                ))}
-            </optgroup>
-          ))}
-        </NativeSelect>
+        <SelectInput
+          aria-label={t("Chọn thuộc tính")}
+          className="w-56"
+          value={adding}
+          onValueChange={setAdding}
+          placeholder={all.data?.length === 0 ? t("Chưa tạo thuộc tính nào") : t("— Chọn thuộc tính —")}
+          groups={groups.map((g) => ({ label: g ?? "", options: available.filter((a) => a.groupName === g).map((a) => ({ value: a.id, label: a.name })) }))}
+        />
         <Button type="button" variant="outline" size="sm" disabled={!adding} onClick={add}>
           <PlusIcon aria-hidden /> {t("Thêm")}
         </Button>
         {templates.data?.length ? (
           <>
-            <NativeSelect aria-label={t("Chọn mẫu sản phẩm")} className="w-48" value={template} onChange={(e) => setTemplate(e.target.value)}>
-              <NativeSelectOption value="">{t("— Mẫu sản phẩm —")}</NativeSelectOption>
-              {templates.data.map((tpl) => (
-                <NativeSelectOption key={tpl.id} value={tpl.id}>
-                  {tpl.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+            <SelectInput
+              aria-label={t("Chọn mẫu sản phẩm")}
+              className="w-48"
+              value={template}
+              onValueChange={setTemplate}
+              placeholder={t("— Mẫu sản phẩm —")}
+              options={templates.data.map((tpl) => ({ value: tpl.id, label: tpl.name }))}
+            />
             <Button type="button" variant="outline" size="sm" disabled={!template} onClick={applyTemplate}>
               {t("Áp dụng mẫu")}
             </Button>

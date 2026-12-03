@@ -1,11 +1,12 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.Models;
@@ -45,14 +46,14 @@ namespace VibeCommerce.Module.Pricing.Tests.Controllers
                 Search = new Search
                 {
 
-                    PredicateObject = new JObject()
+                    PredicateObject = new JsonObject()
                 },
                 Sort = new Sort() { }
             };
             smartTableParam.Search.PredicateObject.Add("RuleName", "TestRule");
             smartTableParam.Search.PredicateObject.Add("CouponCode", "TestCoupon");
             smartTableParam.Search.PredicateObject.Add("FullName", "TestUser");
-            smartTableParam.Search.PredicateObject.Add("CreatedOn", new JObject
+            smartTableParam.Search.PredicateObject.Add("CreatedOn", new JsonObject
             {
                 { "after" , DateTimeOffset.Now.AddDays(-7)},
                 { "before" , DateTimeOffset.Now}
@@ -85,8 +86,8 @@ namespace VibeCommerce.Module.Pricing.Tests.Controllers
 
             // Add more assertions based on your expectations for the result
             Assert.NotNull(jsonResult.Value);
-            var serializeobj = JsonConvert.SerializeObject(jsonResult.Value);
-            var deserializeobj = JsonConvert.DeserializeObject<searchObject>(serializeobj);
+            var serializeobj = JsonSerializer.Serialize(jsonResult.Value, VibeJson.Web);
+            var deserializeobj = JsonSerializer.Deserialize<searchObject>(serializeobj, VibeJson.Web);
             Assert.Equal("TestRule", deserializeobj.Items[0].CartRuleName);
             Assert.Equal("TestUser", deserializeobj.Items[0].FullName);
             Assert.Equal("TestCoupon", deserializeobj.Items[0].CouponCode);

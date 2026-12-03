@@ -12,26 +12,39 @@ import {
 } from "@/components/ui/alert-dialog"
 import { t } from "@/lib/i18n"
 
-/** Confirmation dialog for destructive actions. The trigger is rendered via Base UI `render`. */
+/**
+ * Confirmation dialog for destructive actions. The trigger is rendered via Base UI `render`; without a
+ * trigger the dialog is controlled with `open`/`onOpenChange` (e.g. opened from a dropdown menu item,
+ * whose menu closes before the dialog would show).
+ */
 export function ConfirmAction({
   trigger,
+  open: controlledOpen,
+  onOpenChange,
   title,
   description,
   confirmLabel,
   onConfirm,
 }: {
-  trigger: ReactElement
+  trigger?: ReactElement
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   title: string
   description: string
   confirmLabel: string
   onConfirm: () => Promise<unknown> | void
 }) {
-  const [open, setOpen] = useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
+  const open = controlledOpen ?? uncontrolledOpen
+  const setOpen = (next: boolean) => {
+    setUncontrolledOpen(next)
+    onOpenChange?.(next)
+  }
   const [pending, setPending] = useState(false)
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={trigger} />
+      {trigger ? <AlertDialogTrigger render={trigger} /> : null}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

@@ -1,3 +1,4 @@
+using VibeCommerce.Infrastructure.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +9,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Net.Http.Headers;
-using Newtonsoft.Json;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Helpers;
 using VibeCommerce.Infrastructure.Web.SmartTable;
@@ -37,6 +37,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
         private readonly IProductService _productService;
         private readonly IRepository<ProductMedia> _productMediaRepository;
         private readonly IWorkContext _workContext;
+        private readonly IRepository<Category> _categoryRepository;
 
         public ProductApiController(
             IRepository<Product> productRepository,
@@ -47,8 +48,10 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
             IRepository<ProductOptionValue> productOptionValueRepository,
             IRepository<ProductAttributeValue> productAttributeValueRepository,
             IRepository<ProductMedia> productMediaRepository,
-            IWorkContext workContext)
+            IWorkContext workContext,
+            IRepository<Category> categoryRepository)
         {
+            _categoryRepository = categoryRepository;
             _productRepository = productRepository;
             _mediaService = mediaService;
             _productService = productService;
@@ -126,7 +129,8 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                 ThumbnailImageUrl = _mediaService.GetThumbnailUrl(product.ThumbnailImage),
                 BrandId = product.BrandId,
                 TaxClassId = product.TaxClassId,
-                StockTrackingIsEnabled = product.StockTrackingIsEnabled
+                StockTrackingIsEnabled = product.StockTrackingIsEnabled,
+                StockQuantity = product.StockQuantity
             };
 
             foreach (var productMedia in product.Medias.Where(x => x.Media.MediaType == MediaType.Image))
@@ -155,7 +159,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                     Id = x.OptionId,
                     Name = x.Option.Name,
                     DisplayType = x.DisplayType,
-                    Values = JsonConvert.DeserializeObject<IList<ProductOptionValueVm>>(x.Value)
+                    Values = VibeJson.Deserialize<IList<ProductOptionValueVm>>(x.Value)
                 }).ToList();
 
             foreach (var variation in product.ProductLinks.Where(x => x.LinkType == ProductLinkType.Super).Select(x => x.LinkedProduct).Where(x => !x.IsDeleted).OrderBy(x => x.Id))
@@ -168,6 +172,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                     Gtin = variation.Gtin,
                     Price = variation.Price,
                     OldPrice = variation.OldPrice,
+                    StockQuantity = variation.StockQuantity,
                     NormalizedName = variation.NormalizedName,
                     ThumbnailImageUrl = _mediaService.GetMediaUrl(variation.ThumbnailImage),
                     ImageUrls = GetProductImageUrls(variation.Id).ToList(),
@@ -183,22 +188,12 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
 
             foreach (var relatedProduct in product.ProductLinks.Where(x => x.LinkType == ProductLinkType.Related).Select(x => x.LinkedProduct).Where(x => !x.IsDeleted).OrderBy(x => x.Id))
             {
-                productVm.RelatedProducts.Add(new ProductLinkVm
-                {
-                    Id = relatedProduct.Id,
-                    Name = relatedProduct.Name,
-                    IsPublished = relatedProduct.IsPublished
-                });
+                productVm.RelatedProducts.Add(ToLinkItem(relatedProduct));
             }
 
             foreach (var crossSellProduct in product.ProductLinks.Where(x => x.LinkType == ProductLinkType.CrossSell).Select(x => x.LinkedProduct).Where(x => !x.IsDeleted).OrderBy(x => x.Id))
             {
-                productVm.CrossSellProducts.Add(new ProductLinkVm
-                {
-                    Id = crossSellProduct.Id,
-                    Name = crossSellProduct.Name,
-                    IsPublished = crossSellProduct.IsPublished
-                });
+                productVm.CrossSellProducts.Add(ToLinkItem(crossSellProduct));
             }
 
             productVm.Attributes = product.AttributeValues.Select(x => new ProductAttributeVm
@@ -223,48 +218,8 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                 query = query.Where(x => x.VendorId == currentUser.VendorId);
             }
 
-            if (param.Search.PredicateObject != null)
-            {
-                dynamic search = param.Search.PredicateObject;
-                if (search.Name != null)
-                {
-                    string name = search.Name;
-                    query = query.WhereContainsText(x => x.Name, name);
-                }
-
-                if (search.HasOptions != null)
-                {
-                    bool hasOptions = search.HasOptions;
-                    query = query.Where(x => x.HasOptions == hasOptions);
-                }
-
-                if (search.IsVisibleIndividually != null)
-                {
-                    bool isVisibleIndividually = search.IsVisibleIndividually;
-                    query = query.Where(x => x.IsVisibleIndividually == isVisibleIndividually);
-                }
-
-                if (search.IsPublished != null)
-                {
-                    bool isPublished = search.IsPublished;
-                    query = query.Where(x => x.IsPublished == isPublished);
-                }
-
-                if (search.CreatedOn != null)
-                {
-                    if (search.CreatedOn.before != null)
-                    {
-                        DateTimeOffset before = search.CreatedOn.before;
-                        query = query.Where(x => x.CreatedOn <= before);
-                    }
-
-                    if (search.CreatedOn.after != null)
-                    {
-                        DateTimeOffset after = search.CreatedOn.after;
-                        query = query.Where(x => x.CreatedOn >= after);
-                    }
-                }
-            }
+            var filter = param.ReadFilter<ProductGridFilter>();
+            query = await ApplyFilter(query, filter);
 
             var gridData = query.ToSmartTableResult(
                 param,
@@ -277,12 +232,119 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                     IsFeatured = x.IsFeatured,
                     IsAllowToOrder = x.IsAllowToOrder,
                     IsCallForPricing = x.IsCallForPricing,
-                    StockQuantity = x.StockQuantity,
+                    StockQuantity = x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted)
+                        ? x.ProductLinks.Where(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted).Sum(l => l.LinkedProduct.StockQuantity)
+                        : x.StockQuantity,
                     CreatedOn = x.CreatedOn,
-                    IsPublished = x.IsPublished
+                    IsPublished = x.IsPublished,
+                    Sku = x.Sku,
+                    Price = x.Price,
+                    ThumbnailImageUrl = x.ThumbnailImage == null ? null : x.ThumbnailImage.FileName,
+                    CategoryNames = x.Categories.OrderBy(c => c.Category.Name).Select(c => c.Category.Name).ToList(),
+                    VariantCount = x.ProductLinks.Count(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted)
                 });
 
+            foreach (var item in gridData.Items)
+            {
+                item.ThumbnailImageUrl = item.ThumbnailImageUrl == null ? null : _mediaService.GetMediaUrl(item.ThumbnailImageUrl);
+            }
+
             return Json(gridData);
+        }
+
+        private async Task<IQueryable<Product>> ApplyFilter(IQueryable<Product> query, ProductGridFilter filter)
+        {
+            if (!string.IsNullOrWhiteSpace(filter.Name))
+            {
+                query = query.WhereContainsText(x => x.Name, filter.Name);
+            }
+
+            if (filter.HasOptions.HasValue)
+            {
+                query = query.Where(x => x.HasOptions == filter.HasOptions.Value);
+            }
+
+            if (filter.IsVisibleIndividually.HasValue)
+            {
+                query = query.Where(x => x.IsVisibleIndividually == filter.IsVisibleIndividually.Value);
+            }
+
+            if (filter.IsPublished.HasValue)
+            {
+                query = query.Where(x => x.IsPublished == filter.IsPublished.Value);
+            }
+
+            if (filter.Status.Count > 0)
+            {
+                var published = filter.Status.Contains("published");
+                var hidden = filter.Status.Contains("hidden");
+                var stopped = filter.Status.Contains("stopped");
+                query = query.Where(x => (published && x.IsPublished && x.IsAllowToOrder) || (hidden && !x.IsPublished) || (stopped && x.IsPublished && !x.IsAllowToOrder));
+            }
+
+            if (filter.CategoryIds.Count > 0)
+            {
+                var categoryIds = await WithSubcategories(filter.CategoryIds);
+                query = query.Where(x => x.Categories.Any(c => categoryIds.Contains(c.CategoryId)));
+            }
+
+            if (filter.BrandIds.Count > 0)
+            {
+                query = query.Where(x => x.BrandId.HasValue && filter.BrandIds.Contains(x.BrandId.Value));
+            }
+
+            if (filter.Stock.Count > 0)
+            {
+                var inStock = filter.Stock.Contains("in");
+                var outOfStock = filter.Stock.Contains("out");
+                var untracked = filter.Stock.Contains("untracked");
+                // A product with variants is in stock when any of its variants is.
+                query = query.Where(x =>
+                    (untracked && !x.StockTrackingIsEnabled) ||
+                    (x.StockTrackingIsEnabled && (
+                        (inStock && (x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted)
+                            ? x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted && l.LinkedProduct.StockQuantity > 0)
+                            : x.StockQuantity > 0)) ||
+                        (outOfStock && !(x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted)
+                            ? x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted && l.LinkedProduct.StockQuantity > 0)
+                            : x.StockQuantity > 0)))));
+            }
+
+            if (filter.Kind.Count > 0)
+            {
+                var variants = filter.Kind.Contains("variants");
+                var simple = filter.Kind.Contains("simple");
+                var featured = filter.Kind.Contains("featured");
+                var callForPricing = filter.Kind.Contains("call-for-pricing");
+                query = query.Where(x =>
+                    (variants && x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted)) ||
+                    (simple && !x.ProductLinks.Any(l => l.LinkType == ProductLinkType.Super && !l.LinkedProduct.IsDeleted)) ||
+                    (featured && x.IsFeatured) ||
+                    (callForPricing && x.IsCallForPricing));
+            }
+
+            query = query.WhereInNumberRange(x => x.Price, filter.Price);
+            query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
+            query = query.WhereInDateRange(x => x.LatestUpdatedOn, filter.Updated);
+            return query;
+        }
+
+        /// <summary>The given categories plus every category below them.</summary>
+        private async Task<List<long>> WithSubcategories(IEnumerable<long> ids)
+        {
+            var all = await _categoryRepository.Query().Where(x => !x.IsDeleted).Select(x => new { x.Id, x.ParentId }).ToListAsync();
+            var result = new HashSet<long>(ids);
+            var queue = new Queue<long>(result);
+            while (queue.Count > 0)
+            {
+                var parent = queue.Dequeue();
+                foreach (var child in all.Where(x => x.ParentId == parent && result.Add(x.Id)))
+                {
+                    queue.Enqueue(child.Id);
+                }
+            }
+
+            return result.ToList();
         }
 
         [HttpPost]
@@ -339,7 +401,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                 {
                     OptionId = option.Id,
                     DisplayType = option.DisplayType,
-                    Value = JsonConvert.SerializeObject(option.Values),
+                    Value = VibeJson.Serialize(option.Values),
                     SortIndex = optionIndex
                 });
 
@@ -374,7 +436,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
             var productPriceHistory = CreatePriceHistory(currentUser, product);
             product.PriceHistories.Add(productPriceHistory);
 
-            _productService.Create(product);
+            await _productService.Create(product);
             return CreatedAtAction(nameof(Get), new { id = product.Id }, new { id = product.Id });
         }
 
@@ -441,7 +503,11 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
             product.IsCallForPricing = model.Product.IsCallForPricing;
             product.IsAllowToOrder = model.Product.IsAllowToOrder;
             product.StockTrackingIsEnabled = model.Product.StockTrackingIsEnabled;
+            // Same rule as on create: a product with variations is a "parent" (not sold itself). Without this,
+            // a product that gets variants after it was created stays a simple product for the storefront.
+            product.HasOptions = model.Product.Variations.Any();
             product.LatestUpdatedBy = currentUser;
+            product.LatestUpdatedOn = DateTimeOffset.UtcNow;
 
             if (isPriceChanged)
             {
@@ -464,7 +530,7 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
             await AddOrDeleteProductVariation(currentUser, model, product);
             AddOrDeleteProductLinks(model, product);
 
-            _productService.Update(product);
+            await _productService.Update(product);
 
             return Accepted();
         }
@@ -611,6 +677,16 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
             };
         }
 
+        private ProductLinkItemVm ToLinkItem(Product linked) => new ProductLinkItemVm
+        {
+            Id = linked.Id,
+            Name = linked.Name,
+            IsPublished = linked.IsPublished,
+            Sku = linked.Sku,
+            Price = linked.Price,
+            ThumbnailImageUrl = linked.ThumbnailImage == null ? null : _mediaService.GetThumbnailUrl(linked.ThumbnailImage)
+        };
+
         private static void MapProductLinkVmToProduct(ProductForm model, Product product)
         {
             foreach (var relatedProductVm in model.Product.RelatedProducts)
@@ -678,13 +754,13 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                     {
                         OptionId = optionVm.Id,
                         DisplayType = optionVm.DisplayType,
-                        Value = JsonConvert.SerializeObject(optionVm.Values),
+                        Value = VibeJson.Serialize(optionVm.Values),
                         SortIndex = optionIndex
                     });
                 }
                 else
                 {
-                    optionValue.Value = JsonConvert.SerializeObject(optionVm.Values);
+                    optionValue.Value = VibeJson.Serialize(optionVm.Values);
                     optionValue.DisplayType = optionVm.DisplayType;
                     optionValue.SortIndex = optionIndex;
                 }
@@ -726,6 +802,8 @@ namespace VibeCommerce.Module.Catalog.BackOffice.Controllers
                     productLink.LinkedProduct.NormalizedName = productVariationVm.NormalizedName;
                     productLink.LinkedProduct.HasOptions = false;
                     productLink.LinkedProduct.IsVisibleIndividually = false;
+                    // Clone() copies the parent's StockQuantity; a new variant has no stock until it is received into a warehouse.
+                    productLink.LinkedProduct.StockQuantity = 0;
                     if(product.ThumbnailImage != null)
                     {
                         productLink.LinkedProduct.ThumbnailImage = new Media { FileName = product.ThumbnailImage.FileName };

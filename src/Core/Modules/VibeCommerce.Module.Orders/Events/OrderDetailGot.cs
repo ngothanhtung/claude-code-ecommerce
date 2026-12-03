@@ -1,10 +1,9 @@
-﻿using MediatR;
+﻿using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Module.Orders.ViewModels;
 
-namespace VibeCommerce.Module.Orders.Events
+namespace VibeCommerce.Module.Orders.Events;
+
+public class OrderDetailGot : IDomainEvent
 {
-    public class OrderDetailGot : INotification
-    {
-        public OrderDetailVm OrderDetailVm { get; set; }
-    }
+    public OrderDetailVm OrderDetailVm { get; set; }
 }

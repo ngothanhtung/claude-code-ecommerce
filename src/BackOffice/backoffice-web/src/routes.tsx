@@ -63,6 +63,10 @@ const content = () => import("@/pages/content")
 const sales = () => import("@/pages/sales")
 const system = () => import("@/pages/system")
 const catalog = () => import("@/pages/catalog-extra")
+const productEditors = () => import("@/pages/products/edit")
+type ProductEditor = Exclude<keyof Awaited<ReturnType<typeof productEditors>>, "VariantEditPage">
+const productEdit = (section: string, name: ProductEditor, size: "md" | "lg" | "xl") =>
+  dialog(`edit/${section}`, named(productEditors, name), { size, up: 2 })
 
 function Splash() {
   return (
@@ -86,8 +90,25 @@ export const routes: RouteObject[] = [
         path: "products",
         ...withDialogs(page(() => import("@/pages/products/list")), [
           dialog("new", page(() => import("@/pages/products/form")), { size: "full" }),
-          dialog(":id", page(() => import("@/pages/products/form")), { size: "full" }),
-          dialog(":id/clone", named(catalog, "ProductClonePage"), { size: "md", up: 2 }),
+          // Product detail (read-only sections, Medusa style); each section's edit dialog is nested on top of it.
+          dialog(":id", page(() => import("@/pages/products/detail")), {
+            size: "full",
+            children: [
+              productEdit("general", "EditGeneralPage", "xl"),
+              productEdit("media", "EditMediaPage", "xl"),
+              productEdit("options", "EditOptionsPage", "xl"),
+              productEdit("attributes", "EditAttributesPage", "lg"),
+              productEdit("documents", "EditDocumentsPage", "lg"),
+              productEdit("seo", "EditSeoPage", "lg"),
+              productEdit("status", "EditStatusPage", "md"),
+              productEdit("pricing", "EditPricingPage", "lg"),
+              productEdit("organize", "EditOrganizePage", "lg"),
+              productEdit("inventory", "EditInventoryPage", "lg"),
+              dialog("variants/new", named(productEditors, "VariantEditPage"), { size: "lg", up: 2 }),
+              dialog("variants/:variantId", named(productEditors, "VariantEditPage"), { size: "lg", up: 2 }),
+              dialog("clone", named(catalog, "ProductClonePage"), { size: "md" }),
+            ],
+          }),
         ]),
       },
       {
@@ -103,7 +124,10 @@ export const routes: RouteObject[] = [
         ...withDialogs(named(() => import("@/pages/orders"), "OrderListPage"), [
           dialog("new", named(sales, "OrderCreatePage"), { size: "full" }),
           // Order detail is a dialog; creating a shipment opens a nested dialog on top of it.
-          dialog(":id", named(() => import("@/pages/orders"), "OrderDetailPage"), { size: "full", children: [dialog("ship", named(sales, "ShipmentCreatePage"))] }),
+          dialog(":id", named(() => import("@/pages/orders"), "OrderDetailPage"), {
+            size: "full",
+            children: [dialog("ship", named(sales, "ShipmentCreatePage")), dialog("status", named(() => import("@/pages/orders"), "OrderStatusPage"))],
+          }),
         ]),
       },
       {

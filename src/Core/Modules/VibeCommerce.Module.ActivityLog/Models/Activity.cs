@@ -2,22 +2,21 @@
 using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Infrastructure.Models;
 
-namespace VibeCommerce.Module.ActivityLog.Models
+namespace VibeCommerce.Module.ActivityLog.Models;
+
+public class Activity : EntityBase
 {
-    public class Activity : EntityBase
-    {
-        public long ActivityTypeId { get; set; }
+    public long ActivityTypeId { get; set; }
 
-        public ActivityType ActivityType { get; set; }
+    public ActivityType ActivityType { get; set; }
 
-        public long UserId { get; set; }
+    public long UserId { get; set; }
 
-        public DateTimeOffset CreatedOn { get; set; }
+    public DateTimeOffset CreatedOn { get; set; }
 
-        public long EntityId { get; set; }
+    public long EntityId { get; set; }
 
-        [Required(ErrorMessage = "The {0} field is required.")]
-        [StringLength(450)]
-        public string EntityTypeId { get; set; }
-    }
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(450)]
+    public string EntityTypeId { get; set; }
 }

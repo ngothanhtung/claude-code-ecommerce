@@ -1,0 +1,47 @@
+﻿@model IEnumerable<VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels.OrderHistoryListItem>
+
+@{
+    ViewData["Title"] = Localizer["Order History"];
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h2>@ViewData["Title"]</h2>
+        <hr />
+        <table class="ui-table ui-table-striped order-history">
+            <tr>
+                <th>@Localizer["Order Id"]</th>
+                <th>@Localizer["Date"]</th>
+                <th>@Localizer["Products"]</th>
+                <th>@Localizer["SubTotal"]</th>
+                <th>@Localizer["Status"]</th>
+            </tr>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td><a href="~/user/orders/@order.Id">@order.Id</a></td>
+                    <td>@order.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @foreach (var item in order.OrderItems)
+                        {
+                            <div class="tw:flex tw:flex-wrap tw:-mx-3">
+                                <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+                                    <img src="@item.ThumbnailImage" />
+                                </div>
+                                <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+                                     <p>@item.ProductName</p>
+                                     <p>@Localizer["Quantity"] @item.Quantity</p>
+                                </div>
+                            </div>
+                        }
+                    </td>
+                    <td>@order.SubTotalString</td>
+                    <td>@Localizer[order.OrderStatus.ToString()]</td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>

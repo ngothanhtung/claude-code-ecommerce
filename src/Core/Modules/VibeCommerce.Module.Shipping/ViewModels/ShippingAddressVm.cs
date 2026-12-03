@@ -1,11 +1,10 @@
-﻿namespace VibeCommerce.Module.Shipping.ViewModels
+﻿namespace VibeCommerce.Module.Shipping.ViewModels;
+
+public class ShippingAddressVm
 {
-    public class ShippingAddressVm
-    {
-        public long CountryId { get; set; }
+    public long CountryId { get; set; }
 
-        public long StateOrProvinceId { get; set; }
+    public long StateOrProvinceId { get; set; }
 
-        public string AddressLine1 { get; set; }
-    }
+    public string AddressLine1 { get; set; }
 }

@@ -4,22 +4,21 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore.Storage;
 using VibeCommerce.Infrastructure.Models;
 
-namespace VibeCommerce.Infrastructure.Data
+namespace VibeCommerce.Infrastructure.Data;
+
+public interface IRepositoryWithTypedId<T, TId> where T : IEntityWithTypedId<TId>
 {
-    public interface IRepositoryWithTypedId<T, TId> where T : IEntityWithTypedId<TId>
-    {
-        IQueryable<T> Query();
+    IQueryable<T> Query();
 
-        void Add(T entity);
+    void Add(T entity);
 
-        void AddRange(IEnumerable<T> entity);
+    void AddRange(IEnumerable<T> entity);
 
-        IDbContextTransaction BeginTransaction();
+    IDbContextTransaction BeginTransaction();
 
-        void SaveChanges();
+    void SaveChanges();
 
-        Task SaveChangesAsync();
+    Task SaveChangesAsync();
 
-        void Remove(T entity);
-    }
+    void Remove(T entity);
 }

@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { FlagDot } from "@/components/status"
 import { ArrowLeftIcon, MinusIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, UserRoundIcon } from "lucide-react"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router"
@@ -7,10 +8,8 @@ import { api, ApiError, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, useUrlSort } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section, SwitchField } from "@/components/common"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -86,6 +85,7 @@ export function ShipmentListPage() {
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
+          rowHref={(r) => `/shipments/${r.id}`}
           empty={<EmptyState title={search ? t("Không có vận đơn phù hợp") : t("Chưa có vận đơn nào")} />}
           page={page}
           pageCount={query.data?.numberOfPages}
@@ -220,13 +220,13 @@ export function ShipmentCreatePage() {
       <div className="grid gap-6">
         <Section title={t("Kho và mã vận đơn")}>
           <Field label={t("Kho xuất hàng")} htmlFor="wh">
-            <NativeSelect className="w-full" id="wh" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}>
-              {warehouses.data?.map((w) => (
-                <NativeSelectOption key={w.id} value={w.id}>
-                  {w.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+            <SelectInput
+              id="wh"
+              className="w-full"
+              value={warehouseId}
+              onValueChange={setWarehouseId}
+              options={(warehouses.data ?? []).map((w) => ({ value: w.id, label: w.name }))}
+            />
           </Field>
           <Field label={t("Mã vận đơn của đơn vị vận chuyển")} htmlFor="tracking">
             <Input id="tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder={t("Không bắt buộc")} />
@@ -540,33 +540,33 @@ export function OrderCreatePage() {
                       <Input id="a-line" value={address.addressLine1} onChange={(e) => setAddr({ addressLine1: e.target.value })} />
                     </Field>
                     <Field label={t("Quốc gia")} htmlFor="a-country">
-                      <NativeSelect className="w-full" id="a-country" value={address.countryId} onChange={(e) => setAddr({ countryId: e.target.value, stateOrProvinceId: null, districtId: null })}>
-                        {countries.data?.map((c) => (
-                          <NativeSelectOption key={c.id} value={c.id}>
-                            {c.name}
-                          </NativeSelectOption>
-                        ))}
-                      </NativeSelect>
+                      <SelectInput
+                        id="a-country"
+                        className="w-full"
+                        value={address.countryId}
+                        onValueChange={(value) => setAddr({ countryId: value, stateOrProvinceId: null, districtId: null })}
+                        options={(countries.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+                      />
                     </Field>
                     <Field label={t("Tỉnh / thành")} htmlFor="a-state" required>
-                      <NativeSelect className="w-full" id="a-state" value={address.stateOrProvinceId ?? ""} onChange={(e) => setAddr({ stateOrProvinceId: e.target.value ? Number(e.target.value) : null, districtId: null })}>
-                        <NativeSelectOption value="">{t("— Chọn —")}</NativeSelectOption>
-                        {states.data?.map((s) => (
-                          <NativeSelectOption key={s.id} value={s.id}>
-                            {s.name}
-                          </NativeSelectOption>
-                        ))}
-                      </NativeSelect>
+                      <SelectInput
+                        id="a-state"
+                        className="w-full"
+                        value={address.stateOrProvinceId}
+                        onValueChange={(value) => setAddr({ stateOrProvinceId: value ? Number(value) : null, districtId: null })}
+                        placeholder={t("— Chọn —")}
+                        options={(states.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
+                      />
                     </Field>
                     <Field label={t("Quận / huyện")} htmlFor="a-district">
-                      <NativeSelect className="w-full" id="a-district" value={address.districtId ?? ""} onChange={(e) => setAddr({ districtId: e.target.value ? Number(e.target.value) : null })}>
-                        <NativeSelectOption value="">{t("— Chọn —")}</NativeSelectOption>
-                        {districts.data?.map((d) => (
-                          <NativeSelectOption key={d.id} value={d.id}>
-                            {d.name}
-                          </NativeSelectOption>
-                        ))}
-                      </NativeSelect>
+                      <SelectInput
+                        id="a-district"
+                        className="w-full"
+                        value={address.districtId}
+                        onValueChange={(value) => setAddr({ districtId: value ? Number(value) : null })}
+                        clearLabel={t("— Chọn —")}
+                        options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
+                      />
                     </Field>
                   </div>
                 ) : null}
@@ -594,13 +594,13 @@ export function OrderCreatePage() {
                 </ul>
                 {shippingOptions.length ? (
                   <Field label={t("Phương thức vận chuyển")} htmlFor="ship">
-                    <NativeSelect className="w-full" id="ship" value={shippingMethod} onChange={(e) => setShippingMethod(e.target.value)}>
-                      {shippingOptions.map((o) => (
-                        <NativeSelectOption key={o.name} value={o.name}>
-                          {o.name} ({money(o.price)})
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelect>
+                    <SelectInput
+                      id="ship"
+                      className="w-full"
+                      value={shippingMethod}
+                      onValueChange={setShippingMethod}
+                      options={shippingOptions.map((o) => ({ value: o.name, label: `${o.name} (${money(o.price)})` }))}
+                    />
                   </Field>
                 ) : null}
                 <dl className="grid gap-1 border-t pt-3 text-sm">
@@ -613,7 +613,7 @@ export function OrderCreatePage() {
                       <dd className="tabular-nums">{money(checkout.taxAmount)}</dd>
                     </div>
                   ) : null}
-                  <div className="mt-1 flex justify-between border-t pt-2 font-semibold">
+                  <div className="mt-1 flex justify-between border-t pt-2 font-medium">
                     <dt>{t("Tổng cộng")}</dt>
                     <dd className="tabular-nums">
                       {money(
@@ -685,6 +685,7 @@ export function CartRuleListPage() {
           rows={query.data?.items}
           isLoading={query.isLoading}
           getRowKey={(r) => r.id}
+          rowHref={(r) => `/cart-rules/${r.id}`}
           empty={<EmptyState title={t("Chưa có khuyến mãi nào")} action={<Button render={<Link to="/cart-rules/new" />}>{t("Thêm khuyến mãi")}</Button>} />}
           page={page}
           pageCount={query.data?.numberOfPages}
@@ -694,7 +695,7 @@ export function CartRuleListPage() {
             { key: "name", sortKey: "Name", header: t("Tên"), cell: (r) => <Link className="font-medium hover:underline" to={`/cart-rules/${r.id}`}>{r.name}</Link> },
             { key: "start", sortKey: "StartOn", header: t("Bắt đầu"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.startOn) },
             { key: "end", sortKey: "EndOn", header: t("Kết thúc"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.endOn) },
-            { key: "active", sortKey: "IsActive", header: t("Trạng thái"), cell: (r) => (r.isActive ? <Badge>{t("Đang chạy")}</Badge> : <Badge variant="outline">{t("Tắt")}</Badge>) },
+            { key: "active", sortKey: "IsActive", header: t("Trạng thái"), cell: (r) => <FlagDot on={r.isActive} onLabel={t("Đang chạy")} offLabel={t("Tắt")} /> },
             {
               key: "actions",
               header: <span className="sr-only">{t("Thao tác")}</span>,
@@ -841,10 +842,16 @@ export function CartRuleFormPage() {
         </Section>
         <Section title={t("Mức giảm")} className="xl:col-span-2">
           <Field label={t("Kiểu giảm giá")} htmlFor="cr-rule">
-            <NativeSelect className="w-full" id="cr-rule" value={form.ruleToApply} onChange={(e) => set("ruleToApply", e.target.value)}>
-              <NativeSelectOption value="cart_fixed">{t("Giảm số tiền cố định cho cả đơn")}</NativeSelectOption>
-              <NativeSelectOption value="by_percent">{t("Giảm % giá sản phẩm")}</NativeSelectOption>
-            </NativeSelect>
+            <SelectInput
+              id="cr-rule"
+              className="w-full"
+              value={form.ruleToApply}
+              onValueChange={(value) => set("ruleToApply", value)}
+              options={[
+                { value: "cart_fixed", label: t("Giảm số tiền cố định cho cả đơn") },
+                { value: "by_percent", label: t("Giảm % giá sản phẩm") },
+              ]}
+            />
           </Field>
           <Field label={percent ? t("Phần trăm giảm (%)") : t("Số tiền giảm")} htmlFor="cr-amount" required error={errors.discountAmount}>
             <Input id="cr-amount" type="number" min={0} step="any" value={form.discountAmount} onChange={(e) => set("discountAmount", Number(e.target.value))} />
