@@ -1,59 +1,69 @@
 @model VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.HomeViewModel
 
 @{
+    // A published HeroWidget (back office "Khối trang chủ") takes the built-in hero's place; the first one goes to the top.
+    var hero = Model.WidgetInstances.FirstOrDefault(x => x.WidgetId == "HeroWidget");
+    var widgets = Model.WidgetInstances.Where(x => x != hero).ToList();
     ViewData["Title"] = Localizer["Clothing made in Vietnam"].Value;
 }
 
 @section featured {
-    <section class="tw:overflow-hidden tw:border-b tw:border-line tw:bg-mist/70" aria-labelledby="fs-hero-title">
-        <div class="fs-container tw:grid tw:items-center tw:gap-12 tw:py-14 tw:lg:grid-cols-[1.2fr_1fr] tw:lg:py-20">
-            <div>
-                <h1 id="fs-hero-title"
-                    class="animate__animated animate__fadeInUp tw:m-0 tw:max-w-[12ch] tw:text-[clamp(3.2rem,8vw,6.5rem)] tw:font-black tw:leading-[1.08]">
-                    @Localizer["A perfect fit from the first wear."]
-                </h1>
-                <p class="animate__animated animate__fadeInUp tw:mt-6 tw:max-w-[46ch] tw:text-lg tw:text-ink-soft" style="animation-delay:.12s">
-                    @Localizer["Fashion Store sews silk, linen and denim in its workshops in Saigon and Bảo Lộc. Every style comes with a size chart, so you can pick the right size without trying it on."]
-                </p>
-                <div class="animate__animated animate__fadeInUp tw:mt-8 tw:flex tw:flex-wrap tw:gap-3" style="animation-delay:.24s">
-                    <a href="#fs-products" class="fs-btn">
-                        <i data-lucide="shirt" aria-hidden="true"></i>
-                        @Localizer["See new arrivals"]
-                    </a>
-                    <a href="~/search?query=" class="fs-btn fs-btn-ghost">@Localizer["All products"]</a>
+    @if (hero != null)
+    {
+        <partial name="_WidgetInstances" model="new[] { hero }" />
+    }
+    else
+    {
+        <section class="tw:overflow-hidden tw:border-b tw:border-line tw:bg-mist/70" aria-labelledby="fs-hero-title">
+            <div class="fs-container tw:grid tw:items-center tw:gap-12 tw:py-14 tw:lg:grid-cols-[1.2fr_1fr] tw:lg:py-20">
+                <div>
+                    <h1 id="fs-hero-title"
+                        class="animate__animated animate__fadeInUp tw:m-0 tw:max-w-[12ch] tw:text-[clamp(3.2rem,8vw,6.5rem)] tw:font-black tw:leading-[1.08]">
+                        @Localizer["A perfect fit from the first wear."]
+                    </h1>
+                    <p class="animate__animated animate__fadeInUp tw:mt-6 tw:max-w-[46ch] tw:text-lg tw:text-ink-soft" style="animation-delay:.12s">
+                        @Localizer["Fashion Store sews silk, linen and denim in its workshops in Saigon and Bảo Lộc. Every style comes with a size chart, so you can pick the right size without trying it on."]
+                    </p>
+                    <div class="animate__animated animate__fadeInUp tw:mt-8 tw:flex tw:flex-wrap tw:gap-3" style="animation-delay:.24s">
+                        <a href="#fs-products" class="fs-btn">
+                            <i data-lucide="shirt" aria-hidden="true"></i>
+                            @Localizer["See new arrivals"]
+                        </a>
+                        <a href="~/search?query=" class="fs-btn fs-btn-ghost">@Localizer["All products"]</a>
+                    </div>
+                    <ul class="tw:mt-10 tw:grid tw:max-w-2xl tw:list-none tw:grid-cols-1 tw:gap-3 tw:p-0 tw:text-sm tw:text-ink-soft tw:sm:grid-cols-3">
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="repeat" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Free size exchange for 7 days"]</li>
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="package-open" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Check your order before you pay"]</li>
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="truck" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Nationwide delivery in 2 to 4 days"]</li>
+                    </ul>
                 </div>
-                <ul class="tw:mt-10 tw:grid tw:max-w-2xl tw:list-none tw:grid-cols-1 tw:gap-3 tw:p-0 tw:text-sm tw:text-ink-soft tw:sm:grid-cols-3">
-                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="repeat" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Free size exchange for 7 days"]</li>
-                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="package-open" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Check your order before you pay"]</li>
-                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="truck" class="tw:text-indigo" aria-hidden="true"></i>@Localizer["Nationwide delivery in 2 to 4 days"]</li>
-                </ul>
+
+                @* The tailor's card with a measuring tape across the top: the theme's one loud element. *@
+                <aside class="animate__animated animate__fadeInDown tw:relative tw:mx-auto tw:w-full tw:max-w-md tw:overflow-hidden tw:rounded-lg tw:bg-white tw:shadow-[0_24px_48px_-24px_rgb(20_23_43/0.45)]"
+                       style="animation-delay:.35s" aria-labelledby="fs-size-title">
+                    <div class="fs-tape tw:-rotate-1 tw:scale-105" aria-hidden="true">
+                        <ol class="fs-tape-numbers">
+                            @for (var cm = 0; cm <= 150; cm += 10)
+                            {
+                                <li>@cm</li>
+                            }
+                        </ol>
+                    </div>
+                    <div class="tw:px-5 tw:pb-7 tw:pt-6 tw:sm:px-7">
+                        <h2 id="fs-size-title" class="tw:m-0 tw:text-3xl">@Localizer["Size chart"]</h2>
+                        <p class="tw:mt-1 tw:mb-4 tw:text-sm tw:text-ink-soft">@Localizer["Measurements in cm. If you are between two sizes, choose the larger one."]</p>
+                        <partial name="_FashionSizeChart" />
+                    </div>
+                </aside>
             </div>
+        </section>
+    }
 
-            @* The tailor's card with a measuring tape across the top: the theme's one loud element. *@
-            <aside class="animate__animated animate__fadeInDown tw:relative tw:mx-auto tw:w-full tw:max-w-md tw:overflow-hidden tw:rounded-lg tw:bg-white tw:shadow-[0_24px_48px_-24px_rgb(20_23_43/0.45)]"
-                   style="animation-delay:.35s" aria-labelledby="fs-size-title">
-                <div class="fs-tape tw:-rotate-1 tw:scale-105" aria-hidden="true">
-                    <ol class="fs-tape-numbers">
-                        @for (var cm = 0; cm <= 150; cm += 10)
-                        {
-                            <li>@cm</li>
-                        }
-                    </ol>
-                </div>
-                <div class="tw:px-5 tw:pb-7 tw:pt-6 tw:sm:px-7">
-                    <h2 id="fs-size-title" class="tw:m-0 tw:text-3xl">@Localizer["Size chart"]</h2>
-                    <p class="tw:mt-1 tw:mb-4 tw:text-sm tw:text-ink-soft">@Localizer["Measurements in cm. If you are between two sizes, choose the larger one."]</p>
-                    <partial name="_FashionSizeChart" />
-                </div>
-            </aside>
-        </div>
-    </section>
-
-    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeFeatured)" />
+    <partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeFeatured)" />
 }
 
 <div id="fs-products" class="tw:scroll-mt-32">
-    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeMainContent)" />
+    <partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeMainContent)" />
 </div>
 
-<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeAfterMainContent)" />
+<partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeAfterMainContent)" />

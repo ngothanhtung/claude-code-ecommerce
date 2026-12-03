@@ -1,0 +1,31 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.HeroWidgetViewComponentVm
+
+@* Neutral hero for themes without their own HeroWidget view (shared ui-* components). *@
+<section class="tw:border-b tw:border-line tw:bg-tint" aria-labelledby="hero-@Model.Id">
+    <div class="tw:mx-auto tw:grid tw:max-w-7xl tw:items-center tw:gap-10 tw:px-4 tw:py-14 tw:lg:grid-cols-2 tw:lg:py-20">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.Kicker))
+            {
+                <p class="tw:m-0 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-widest tw:text-action">@Model.Kicker</p>
+            }
+            <h1 id="hero-@Model.Id" class="tw:mt-3 tw:mb-0 tw:text-4xl tw:font-bold tw:leading-tight tw:lg:text-5xl">@Model.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="tw:mt-5 tw:mb-0 tw:max-w-[46ch] tw:whitespace-pre-line tw:text-lg">@Model.Description</p>
+            }
+            @if (Model.Buttons.Any())
+            {
+                <div class="tw:mt-8 tw:flex tw:flex-wrap tw:gap-3">
+                    @for (var i = 0; i < Model.Buttons.Count; i++)
+                    {
+                        <a href="@Model.Buttons[i].Url" class="ui-btn@(i == 0 ? " ui-btn-primary" : "")">@Model.Buttons[i].Text</a>
+                    }
+                </div>
+            }
+        </div>
+        @if (Model.ImageUrl != null)
+        {
+            <img src="@Model.ImageUrl" alt="" class="tw:aspect-[4/3] tw:w-full tw:rounded-box tw:object-cover" />
+        }
+    </div>
+</section>

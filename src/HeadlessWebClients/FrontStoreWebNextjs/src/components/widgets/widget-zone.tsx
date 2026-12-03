@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { getT } from "@/lib/server-i18n";
-import type { CarouselSlide, SpaceBarItem, Widget } from "@/lib/types";
+import type { CarouselSlide, HeroContent, SpaceBarItem, Widget } from "@/lib/types";
 import { ProductGrid } from "../product-card";
 
 /** Storefront paths ("/thoi-trang-nu") open in the app; absolute URLs as plain links. */
@@ -16,6 +16,40 @@ function SmartLink({ href, className, children }: { href: string; className?: st
     <a href={href} className={className}>
       {children}
     </a>
+  );
+}
+
+/**
+ * Home page banner managed in the back office ("Banner đầu trang (hero)"). The home page shows it instead of
+ * its built-in hero; the first one on the page gets the h1 and a priority image.
+ */
+export function HeroBanner({ hero, first = false }: { hero: HeroContent; first?: boolean }) {
+  const Heading = first ? "h1" : "h2";
+  return (
+    <section className="border-b border-line bg-brand-soft">
+      <div className={`container-page grid items-center gap-10 py-14 md:py-20 ${hero.imageUrl ? "md:grid-cols-2" : ""}`}>
+        <div>
+          {hero.kicker && <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">{hero.kicker}</p>}
+          <Heading className="mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{hero.title}</Heading>
+          {hero.description && <p className="mt-5 max-w-md whitespace-pre-line text-lg leading-8 text-stone-600">{hero.description}</p>}
+          {hero.buttons.length > 0 && (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {hero.buttons.map((button, i) => (
+                <SmartLink key={`${button.url}-${i}`} href={button.url} className={`${i === 0 ? "btn-primary" : "btn-outline"} px-7 py-3`}>
+                  {button.text}
+                  {i === 0 && <ArrowRight className="size-4" />}
+                </SmartLink>
+              ))}
+            </div>
+          )}
+        </div>
+        {hero.imageUrl && (
+          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-white shadow-sm md:aspect-square lg:aspect-[4/3]">
+            <Image src={hero.imageUrl} alt="" fill priority={first} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -81,7 +115,7 @@ function SpaceBar({ items, label }: { items: SpaceBarItem[]; label: string }) {
 }
 
 /** Renders the widgets of one home page zone in their display order, like _WidgetInstances in the theme shop. */
-export async function WidgetZone({ widgets }: { widgets: Widget[] }) {
+export async function WidgetZone({ widgets, firstHeroId }: { widgets: Widget[]; firstHeroId?: number }) {
   if (widgets.length === 0) return null;
   const { t } = await getT();
   const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
@@ -90,6 +124,8 @@ export async function WidgetZone({ widgets }: { widgets: Widget[] }) {
     <>
       {widgets.map((widget) => {
         switch (widget.type) {
+          case "HeroWidget":
+            return <HeroBanner key={widget.id} hero={widget.content} first={widget.id === firstHeroId} />;
           case "CarouselWidget":
             return <Carousel key={widget.id} items={widget.content.items} label={widget.name} seeMore={t("Xem bộ sưu tập")} />;
           case "ProductWidget":

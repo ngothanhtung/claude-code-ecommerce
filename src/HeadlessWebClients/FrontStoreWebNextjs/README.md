@@ -52,7 +52,7 @@ npm run check:i18n   # mọi chuỗi t("…") phải có bản tiếng Anh trong
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `/` | Trang chủ: hero rồi các widget của 3 vùng (`GET widgets`, quản trị tại **Nội dung > Khối trang chủ**); cửa hàng chưa có widget thì hiện danh mục nổi bật, sản phẩm mới, đang giảm giá |
+| `/` | Trang chủ: hero rồi các widget của 3 vùng (`GET widgets`, quản trị tại **Nội dung > Khối trang chủ**). Có widget "Banner đầu trang (hero)" đang hiển thị thì nó thay hero có sẵn. Cửa hàng chưa có widget nào khác thì hiện danh mục nổi bật, sản phẩm mới, đang giảm giá |
 | `/{slug}` | Sản phẩm (chọn biến thể, thêm giỏ, yêu thích), danh mục / thương hiệu (lọc, sắp xếp, phân trang), trang CMS, tin tức |
 | `/search?q=` | Tìm kiếm |
 | `/news` | Tin tức |

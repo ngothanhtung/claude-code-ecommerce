@@ -370,8 +370,18 @@ export type CarouselSlide = { imageUrl: string; caption: string | null; subCapti
 
 export type SpaceBarItem = { iconHtml: string | null; title: string | null; description: string | null; imageUrl: string | null };
 
+export type HeroContent = {
+  kicker: string | null;
+  title: string;
+  description: string | null;
+  imageUrl: string | null;
+  /** The first one is the main button. */
+  buttons: { text: string; url: string }[];
+};
+
 export type Widget = WidgetBase &
   (
+    | { type: "HeroWidget"; html: null; content: HeroContent }
     | { type: "CarouselWidget"; html: null; content: { items: CarouselSlide[] } }
     | { type: "ProductWidget" | "SimpleProductWidget"; html: null; content: { products: ProductSummary[] } }
     | { type: "CategoryWidget"; html: null; content: { category: { id: number; name: string; slug: string; description: string | null; thumbnailUrl: string | null } } }

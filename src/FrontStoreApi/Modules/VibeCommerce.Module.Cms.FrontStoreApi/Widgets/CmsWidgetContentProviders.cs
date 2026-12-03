@@ -45,6 +45,29 @@ public class SpaceBarItemDto
     public string ImageUrl { get; set; }
 }
 
+public class HeroWidgetContent
+{
+    public string Kicker { get; set; }
+
+    public string Title { get; set; }
+
+    public string Description { get; set; }
+
+    /// <summary>Absolute URL, or null when the hero has no image.</summary>
+    public string ImageUrl { get; set; }
+
+    /// <summary>The first button is the main one.</summary>
+    public IList<HeroButtonDto> Buttons { get; set; } = [];
+}
+
+public class HeroButtonDto
+{
+    public string Text { get; set; }
+
+    /// <summary>Storefront path ("/thoi-trang-nu") or absolute URL.</summary>
+    public string Url { get; set; }
+}
+
 /// <summary>
 /// CarouselWidget slides. Like the theme shop, captions go through the UI string localizer, so they can be
 /// translated in the back office's translation pages.
@@ -109,4 +132,38 @@ public class SpaceBarWidgetContentProvider(IMediaService mediaService, IStringLo
         }).ToList();
         return items.Count == 0 ? null : new SpaceBarWidgetContent { Items = items };
     }
+}
+
+/// <summary>
+/// HeroWidget: the home page banner. Clients hide their own hero when the list contains one and render it where
+/// it is placed. Texts go through the UI string localizer, like the theme shop.
+/// </summary>
+public class HeroWidgetContentProvider(IMediaService mediaService, IStringLocalizerFactory stringLocalizerFactory) : IStoreWidgetContentProvider
+{
+    private readonly IMediaService _mediaService = mediaService;
+    private readonly IStringLocalizer _localizer = stringLocalizerFactory.Create(null);
+
+    public string WidgetId => "HeroWidget";
+
+    public object GetContent(StoreWidget widget, Func<string, string> absoluteUrl)
+    {
+        var setting = VibeJson.Deserialize<HeroWidgetSetting>(widget.Data);
+        if (string.IsNullOrWhiteSpace(setting?.Title))
+        {
+            return null;
+        }
+
+        return new HeroWidgetContent
+        {
+            Kicker = Translate(setting.Kicker),
+            Title = Translate(setting.Title),
+            Description = Translate(setting.Description),
+            ImageUrl = string.IsNullOrEmpty(setting.Image) ? null : absoluteUrl(_mediaService.GetMediaUrl(setting.Image)),
+            Buttons = [.. (setting.Buttons ?? [])
+                .Where(x => !string.IsNullOrWhiteSpace(x.Text) && !string.IsNullOrWhiteSpace(x.Url))
+                .Select(x => new HeroButtonDto { Text = Translate(x.Text), Url = x.Url })]
+        };
+    }
+
+    private string Translate(string text) => string.IsNullOrWhiteSpace(text) ? text : _localizer[text].Value;
 }

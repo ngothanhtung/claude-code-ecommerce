@@ -22,7 +22,8 @@ public class CmsCustomModelBuilder : ICustomModelBuilder
         modelBuilder.Entity<Widget>().HasData(
             new Widget("HtmlWidget") { Name = "Html Widget", ViewComponentName = "HtmlWidget", CreateUrl = "widget-html-create", EditUrl = "widget-html-edit", CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 164, DateTimeKind.Unspecified), TimeSpan.Zero) },
             new Widget("CarouselWidget") { Name = "Carousel Widget", ViewComponentName = "CarouselWidget", CreateUrl = "widget-carousel-create", EditUrl = "widget-carousel-edit", CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 164, DateTimeKind.Unspecified), TimeSpan.Zero) },
-            new Widget("SpaceBarWidget") { Name = "SpaceBar Widget", ViewComponentName = "SpaceBarWidget", CreateUrl = "widget-spacebar-create", EditUrl = "widget-spacebar-edit", CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 164, DateTimeKind.Unspecified), TimeSpan.Zero) }
+            new Widget("SpaceBarWidget") { Name = "SpaceBar Widget", ViewComponentName = "SpaceBarWidget", CreateUrl = "widget-spacebar-create", EditUrl = "widget-spacebar-edit", CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 164, DateTimeKind.Unspecified), TimeSpan.Zero) },
+            new Widget("HeroWidget") { Name = "Hero Widget", ViewComponentName = "HeroWidget", CreateUrl = "widget-hero-create", EditUrl = "widget-hero-edit", CreatedOn = new DateTimeOffset(new DateTime(2026, 12, 4, 0, 0, 0, DateTimeKind.Unspecified), TimeSpan.Zero) }
         );
     }
 }

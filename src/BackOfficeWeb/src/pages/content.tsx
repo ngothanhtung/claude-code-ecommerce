@@ -379,6 +379,7 @@ type WidgetRow = { id: number; name: string; widgetType: string; widgetZone: str
 
 /** Widget type id (from /api/widgets) -> API path and Vietnamese label. */
 const WIDGET_TYPES: Record<string, { api: string; label: string; description: string; legacyEdit: string; multipart?: boolean }> = {
+  HeroWidget: { api: "/api/hero-widgets", label: t("Banner đầu trang (hero)"), description: t("Tiêu đề lớn, mô tả, ảnh và nút ở đầu trang chủ, thay cho hero có sẵn của giao diện."), legacyEdit: "widget-hero-edit", multipart: true },
   CarouselWidget: { api: "/api/carousel-widgets", label: t("Băng ảnh quảng cáo"), description: t("Nhiều ảnh lớn có tiêu đề và nút bấm."), legacyEdit: "widget-carousel-edit", multipart: true },
   ProductWidget: { api: "/api/product-widgets", label: t("Danh sách sản phẩm tự động"), description: t("Sản phẩm mới, bán chạy hoặc đang giảm giá, có thể lọc theo danh mục."), legacyEdit: "widget-product-edit" },
   SimpleProductWidget: { api: "/api/simple-product-widgets", label: t("Sản phẩm chọn tay"), description: t("Danh sách sản phẩm bạn tự chọn."), legacyEdit: "widget-simple-product-edit" },
@@ -516,6 +517,7 @@ export function WidgetListPage() {
 
 type CarouselItem = { image: string | null; imageUrl: string | null; caption: string; subCaption: string; linkText: string; targetUrl: string; uploadImage?: File | null }
 type SpaceBarItem = { iconHtml: string; title: string; description: string; image: string | null; imageUrl: string | null; uploadImage?: File | null }
+type HeroButton = { text: string; url: string }
 
 type WidgetForm = {
   id: number
@@ -530,11 +532,22 @@ type WidgetForm = {
   itemCount?: number
   setting?: { numberOfProducts?: number; categoryId?: number | null; orderBy?: string; featuredOnly?: boolean; products?: ProductLink[] }
   settings?: { categoryId: number | null }
+  // HeroWidget
+  kicker?: string | null
+  title?: string | null
+  description?: string | null
+  image?: string | null
+  imageUrl?: string | null
+  uploadImage?: File | null
+  removeImage?: boolean
+  buttons?: HeroButton[]
 }
 
 function defaultsFor(type: string): WidgetForm {
   const base: WidgetForm = { id: 0, name: "", widgetZoneId: null, publishStart: new Date().toISOString(), publishEnd: null, displayOrder: 0 }
   switch (type) {
+    case "HeroWidget":
+      return { ...base, kicker: "", title: "", description: "", image: null, imageUrl: null, removeImage: false, buttons: [{ text: "", url: "" }] }
     case "CarouselWidget":
       return { ...base, items: [] }
     case "SpaceBarWidget":
@@ -587,7 +600,7 @@ export function WidgetFormPage() {
     if (detail.data) setForm({ ...defaultsFor(type), ...detail.data })
   }, [detail.data, type])
   useEffect(() => {
-    if (isNew && form.widgetZoneId === null && zones.data?.length) setForm((f) => ({ ...f, widgetZoneId: zones.data![type === "CarouselWidget" ? 0 : Math.min(1, zones.data!.length - 1)].id }))
+    if (isNew && form.widgetZoneId === null && zones.data?.length) setForm((f) => ({ ...f, widgetZoneId: zones.data![type === "CarouselWidget" || type === "HeroWidget" ? 0 : Math.min(1, zones.data!.length - 1)].id }))
   }, [zones.data, isNew, form.widgetZoneId, type])
 
   const set = <K extends keyof WidgetForm>(key: K, value: WidgetForm[K]) => setForm((f) => ({ ...f, [key]: value }))
@@ -616,6 +629,10 @@ export function WidgetFormPage() {
       if (!form.items?.length) next.items = t("Thêm ít nhất một ảnh.")
       else if ((form.items as CarouselItem[]).some((it) => !it.image && !it.uploadImage)) next.items = t("Mỗi mục cần có ảnh.")
     }
+    if (type === "HeroWidget") {
+      if (!form.title?.trim()) next.title = t("Nhập tiêu đề.")
+      if ((form.buttons ?? []).some((b) => !!b.text.trim() !== !!b.url.trim())) next.buttons = t("Mỗi nút cần cả chữ và đường dẫn.")
+    }
     if (type === "CategoryWidget" && !form.settings?.categoryId) next.category = t("Chọn danh mục.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
@@ -625,7 +642,65 @@ export function WidgetFormPage() {
   if (!isNew && !detail.data) return <DialogLoading title={t("Sửa khối trang chủ")} error={detail.error} />
 
   let body: ReactNode = null
-  if (type === "CarouselWidget") {
+  if (type === "HeroWidget") {
+    const buttons = form.buttons ?? []
+    const setButton = (index: number, patch: Partial<HeroButton>) => set("buttons", buttons.map((b, i) => (i === index ? { ...b, ...patch } : b)))
+    body = (
+      <>
+        <Section title={t("Nội dung")} description={t("Chữ hiển thị trên trang chủ. Dịch sang ngôn ngữ khác trong “Dịch giao diện”.")}>
+          <Field label={t("Dòng nhỏ phía trên")} htmlFor="h-kicker" hint={t("Ví dụ tên cửa hàng hoặc mùa. Có thể để trống.")}>
+            <Input id="h-kicker" value={form.kicker ?? ""} onChange={(e) => set("kicker", e.target.value)} />
+          </Field>
+          <Field label={t("Tiêu đề")} htmlFor="h-title" required error={errors.title}>
+            <Input id="h-title" value={form.title ?? ""} onChange={(e) => set("title", e.target.value)} />
+          </Field>
+          <Field label={t("Mô tả")} htmlFor="h-desc">
+            <Textarea id="h-desc" rows={3} value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} />
+          </Field>
+        </Section>
+        <Section title={t("Ảnh")} description={t("Ảnh ngang tỉ lệ khoảng 4:3 hiển thị đẹp nhất. Không có ảnh thì phần chữ chiếm cả chiều ngang.")}>
+          <div className="flex flex-wrap items-end gap-3">
+            <ImageSlot
+              url={form.removeImage ? null : form.imageUrl ?? null}
+              file={form.uploadImage}
+              label={t("Ảnh banner")}
+              onPick={(f) => setForm((prev) => ({ ...prev, uploadImage: f, removeImage: false }))}
+            />
+            {form.uploadImage || (form.imageUrl && !form.removeImage) ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => setForm((prev) => ({ ...prev, uploadImage: null, removeImage: !!prev.imageUrl }))}>
+                <Trash2Icon aria-hidden /> {t("Bỏ ảnh")}
+              </Button>
+            ) : null}
+          </div>
+        </Section>
+        <Section title={t("Nút bấm")} description={t("Nút đầu tiên là nút chính. Đường dẫn trong cửa hàng viết dạng /thoi-trang-nu hoặc /search?query=.")}>
+          {buttons.map((b, index) => (
+            <div key={index} className="flex flex-wrap items-start gap-3 rounded-lg border p-3">
+              <div className="grid min-w-64 flex-1 gap-3 sm:grid-cols-2">
+                <Field label={t("Chữ trên nút")} htmlFor={`h-btn-text-${index}`}>
+                  <Input id={`h-btn-text-${index}`} value={b.text} onChange={(e) => setButton(index, { text: e.target.value })} />
+                </Field>
+                <Field label={t("Đường dẫn khi bấm")} htmlFor={`h-btn-url-${index}`}>
+                  <Input id={`h-btn-url-${index}`} placeholder="/search?query=" value={b.url} onChange={(e) => setButton(index, { url: e.target.value })} />
+                </Field>
+              </div>
+              <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={t("Xoá nút {0}", [index + 1])} onClick={() => set("buttons", buttons.filter((_, i) => i !== index))}>
+                <Trash2Icon />
+              </Button>
+            </div>
+          ))}
+          {errors.buttons ? <FieldError>{errors.buttons}</FieldError> : null}
+          {buttons.length < 3 ? (
+            <div>
+              <Button type="button" variant="outline" size="sm" onClick={() => set("buttons", [...buttons, { text: "", url: "" }])}>
+                <PlusIcon aria-hidden /> {t("Thêm nút")}
+              </Button>
+            </div>
+          ) : null}
+        </Section>
+      </>
+    )
+  } else if (type === "CarouselWidget") {
     const items = (form.items ?? []) as CarouselItem[]
     body = (
       <Section title={t("Ảnh trong băng")} description={t("Ảnh ngang tỉ lệ khoảng 16:9 hiển thị đẹp nhất.")}>

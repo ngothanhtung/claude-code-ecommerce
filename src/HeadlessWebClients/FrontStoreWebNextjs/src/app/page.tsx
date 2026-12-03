@@ -11,20 +11,24 @@ import { getWidgets, ZONE } from "@/lib/widgets";
 
 /**
  * Home page = hero, then the widgets of the three zones managed in the back office ("Khối trang chủ"), like
- * the theme shop: HomeFeatured under the hero, HomeMainContent, HomeAfterMainContent. A store without widgets
- * gets built-in sections instead.
+ * the theme shop: HomeFeatured under the hero, HomeMainContent, HomeAfterMainContent. A published HeroWidget
+ * replaces the built-in hero (the first one goes to the top; place it in HomeFeatured with order 0, where the
+ * theme shop shows it). A store without other widgets gets built-in sections instead.
  */
 export default async function HomePage() {
   const [{ t }, widgets, newest] = await Promise.all([getT(), getWidgets(), listProducts({ sort: "newest", pageSize: 8 })]);
   const heroImage = newest.items.find((p) => p.thumbnailUrl)?.thumbnailUrl;
-  const zone = (id: number) => (widgets ?? []).filter((w) => w.zoneId === id);
-  const hasWidgets = (widgets?.length ?? 0) > 0;
+  const all = widgets ?? [];
+  // Widgets come sorted by zone then order: the first HeroWidget takes the built-in hero's place at the top.
+  const firstHero = all.find((w) => w.type === "HeroWidget");
+  const rest = all.filter((w) => w !== firstHero);
+  const zone = (id: number) => rest.filter((w) => w.zoneId === id);
 
   return (
     <>
-      <Hero t={t} image={heroImage} />
-      {!(widgets ?? []).some((w) => w.type === "SpaceBarWidget") && <FeatureStrip t={t} />}
-      {hasWidgets ? (
+      {firstHero ? <WidgetZone widgets={[firstHero]} firstHeroId={firstHero.id} /> : <Hero t={t} image={heroImage} />}
+      {!all.some((w) => w.type === "SpaceBarWidget") && <FeatureStrip t={t} />}
+      {rest.some((w) => w.type !== "HeroWidget") ? (
         <>
           <WidgetZone widgets={zone(ZONE.featured)} />
           <div id="products" className="scroll-mt-24">

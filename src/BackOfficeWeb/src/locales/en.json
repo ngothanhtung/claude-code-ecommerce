@@ -1133,5 +1133,18 @@
   "Địa chỉ thanh toán": "Billing address",
   "Trạng thái: {0}": "Status: {0}",
   "Giao đến": "Ship to",
-  "Không giao": "Not shipped"
+  "Không giao": "Not shipped",
+  "Dòng nhỏ phía trên": "Small line above",
+  "Ví dụ tên cửa hàng hoặc mùa. Có thể để trống.": "For example the store name or the season. May be left empty.",
+  "Bỏ ảnh": "Remove image",
+  "Banner đầu trang (hero)": "Top banner (hero)",
+  "Chữ hiển thị trên trang chủ. Dịch sang ngôn ngữ khác trong “Dịch giao diện”.": "Text shown on the home page. Translate it into other languages under “Translate UI”.",
+  "Ảnh banner": "Banner image",
+  "Nút đầu tiên là nút chính. Đường dẫn trong cửa hàng viết dạng /thoi-trang-nu hoặc /search?query=.": "The first button is the main one. Store links look like /thoi-trang-nu or /search?query=.",
+  "Tiêu đề lớn, mô tả, ảnh và nút ở đầu trang chủ, thay cho hero có sẵn của giao diện.": "Large title, description, image and buttons at the top of the home page, in place of the theme's built-in hero.",
+  "Mỗi nút cần cả chữ và đường dẫn.": "Each button needs both a label and a link.",
+  "Ảnh ngang tỉ lệ khoảng 4:3 hiển thị đẹp nhất. Không có ảnh thì phần chữ chiếm cả chiều ngang.": "Landscape images around 4:3 look best. Without an image the text takes the full width.",
+  "Nút bấm": "Buttons",
+  "Thêm nút": "Add button",
+  "Xoá nút {0}": "Delete button {0}"
 }

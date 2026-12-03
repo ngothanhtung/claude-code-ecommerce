@@ -13,6 +13,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<IStoreWidgetContentProvider, CarouselWidgetContentProvider>();
         services.AddTransient<IStoreWidgetContentProvider, SpaceBarWidgetContentProvider>();
+        services.AddTransient<IStoreWidgetContentProvider, HeroWidgetContentProvider>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

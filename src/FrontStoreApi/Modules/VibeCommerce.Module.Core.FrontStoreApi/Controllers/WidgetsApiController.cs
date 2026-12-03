@@ -22,7 +22,7 @@ public partial class WidgetsApiController(IStoreWidgetService storeWidgetService
         /// <summary>Title of the widget (product widgets show it above their products).</summary>
         public string Name { get; set; }
 
-        /// <summary>CarouselWidget, ProductWidget, SimpleProductWidget, CategoryWidget, SpaceBarWidget, HtmlWidget, RecentlyViewedWidget…</summary>
+        /// <summary>HeroWidget, CarouselWidget, ProductWidget, SimpleProductWidget, CategoryWidget, SpaceBarWidget, HtmlWidget, RecentlyViewedWidget…</summary>
         public string Type { get; set; }
 
         /// <summary>1 HomeFeatured (below the hero), 2 HomeMainContent, 3 HomeAfterMainContent.</summary>
@@ -34,7 +34,8 @@ public partial class WidgetsApiController(IStoreWidgetService storeWidgetService
         public string Html { get; set; }
 
         /// <summary>
-        /// Type-specific data: CarouselWidget <c>{ items: [{ imageUrl, caption, subCaption, linkText, targetUrl }] }</c>,
+        /// Type-specific data: HeroWidget <c>{ kicker, title, description, imageUrl, buttons: [{ text, url }] }</c>
+        /// (a client shows it in place of its own hero), CarouselWidget <c>{ items: [{ imageUrl, caption, subCaption, linkText, targetUrl }] }</c>,
         /// ProductWidget / SimpleProductWidget <c>{ products: ProductSummary[] }</c>, CategoryWidget
         /// <c>{ category: { id, name, slug, description, thumbnailUrl } }</c>, SpaceBarWidget
         /// <c>{ items: [{ iconHtml, title, description, imageUrl }] }</c>; null for types without data for clients.

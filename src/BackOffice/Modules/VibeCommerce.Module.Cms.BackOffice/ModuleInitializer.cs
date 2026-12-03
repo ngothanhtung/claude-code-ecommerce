@@ -17,6 +17,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IWidgetFormService<HtmlWidgetForm>, HtmlWidgetFormService>();
         services.AddTransient<IWidgetFormService<CarouselWidgetForm>, CarouselWidgetFormService>();
         services.AddTransient<IWidgetFormService<SpaceBarWidgetForm>, SpaceBarWidgetFormService>();
+        services.AddTransient<IWidgetFormService<HeroWidgetForm>, HeroWidgetFormService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

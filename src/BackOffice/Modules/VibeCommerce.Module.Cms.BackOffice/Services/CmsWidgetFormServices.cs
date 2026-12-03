@@ -115,3 +115,58 @@ public class SpaceBarWidgetFormService(IRepository<WidgetInstance> widgetInstanc
         return Result.Ok();
     }
 }
+
+/// <summary>Hero widget: the home page banner (texts, one image, buttons) as JSON.</summary>
+public class HeroWidgetFormService(IRepository<WidgetInstance> widgetInstanceRepository, IMediaService mediaService, IMediaUploadService mediaUpload)
+    : WidgetFormService<HeroWidgetForm>(widgetInstanceRepository)
+{
+    private readonly IMediaService _mediaService = mediaService;
+    private readonly IMediaUploadService _mediaUpload = mediaUpload;
+
+    protected override string WidgetId => "HeroWidget";
+
+    protected override Task ReadData(WidgetInstance widget, HeroWidgetForm form)
+    {
+        var setting = VibeJson.Deserialize<HeroWidgetSetting>(widget.Data) ?? new HeroWidgetSetting();
+        form.Kicker = setting.Kicker;
+        form.Title = setting.Title;
+        form.Description = setting.Description;
+        form.Image = setting.Image;
+        form.ImageUrl = string.IsNullOrEmpty(setting.Image) ? null : _mediaService.GetMediaUrl(setting.Image);
+        form.Buttons = setting.Buttons ?? [];
+        return Task.CompletedTask;
+    }
+
+    protected override async Task<Result> WriteData(HeroWidgetForm form, WidgetInstance widget, bool isNew)
+    {
+        if (string.IsNullOrWhiteSpace(form.Title))
+        {
+            return Result.Fail("Title is required");
+        }
+
+        // The stored image name, never the one posted by the client.
+        var image = isNew ? null : VibeJson.Deserialize<HeroWidgetSetting>(widget.Data)?.Image;
+        if ((form.UploadImage != null || form.RemoveImage) && !string.IsNullOrWhiteSpace(image))
+        {
+            await _mediaService.DeleteMediaAsync(image);
+            image = null;
+        }
+
+        if (form.UploadImage != null)
+        {
+            image = await _mediaUpload.Save(form.UploadImage);
+        }
+
+        widget.Data = VibeJson.Serialize(new HeroWidgetSetting
+        {
+            Kicker = form.Kicker?.Trim(),
+            Title = form.Title.Trim(),
+            Description = form.Description?.Trim(),
+            Image = image,
+            Buttons = [.. form.Buttons
+                .Where(x => !string.IsNullOrWhiteSpace(x.Text) && !string.IsNullOrWhiteSpace(x.Url))
+                .Select(x => new HeroWidgetButton { Text = x.Text.Trim(), Url = x.Url.Trim() })]
+        });
+        return Result.Ok();
+    }
+}

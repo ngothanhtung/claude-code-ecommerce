@@ -1,0 +1,36 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.HeroWidgetViewComponentVm
+
+@* Hero from the back office ("Khối trang chủ" > Hero), in place of the built-in one with the seasonal board. *@
+<section class="tw:overflow-hidden tw:border-b tw:border-line tw:bg-cabbage/60" aria-labelledby="gs-hero-@Model.Id">
+    <div class="gs-container tw:grid tw:items-center tw:gap-12 tw:py-14 tw:lg:grid-cols-[1.15fr_1fr] tw:lg:py-20">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.Kicker))
+            {
+                <p class="gs-hand animate__animated animate__fadeInUp tw:m-0 tw:mb-3 tw:text-2xl tw:text-leaf">@Model.Kicker</p>
+            }
+            <h1 id="gs-hero-@Model.Id"
+                class="animate__animated animate__fadeInUp tw:m-0 tw:max-w-[14ch] tw:text-[clamp(2.6rem,6vw,4.5rem)] tw:font-extrabold tw:leading-[1.02] tw:tracking-[-0.03em]">
+                @Model.Title
+            </h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="animate__animated animate__fadeInUp tw:mt-6 tw:max-w-[46ch] tw:whitespace-pre-line tw:text-lg tw:text-ink-soft" style="animation-delay:.12s">@Model.Description</p>
+            }
+            @if (Model.Buttons.Any())
+            {
+                <div class="animate__animated animate__fadeInUp tw:mt-8 tw:flex tw:flex-wrap tw:gap-3" style="animation-delay:.24s">
+                    @for (var i = 0; i < Model.Buttons.Count; i++)
+                    {
+                        <a href="@Model.Buttons[i].Url" class="gs-btn@(i == 0 ? "" : " gs-btn-ghost")">@Model.Buttons[i].Text</a>
+                    }
+                </div>
+            }
+        </div>
+        @if (Model.ImageUrl != null)
+        {
+            <div class="animate__animated animate__fadeInDown tw:relative tw:mx-auto tw:aspect-[4/3] tw:w-full tw:max-w-xl tw:overflow-hidden tw:rounded-2xl tw:shadow-lg" style="animation-delay:.35s">
+                <img src="@Model.ImageUrl" alt="" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+            </div>
+        }
+    </div>
+</section>

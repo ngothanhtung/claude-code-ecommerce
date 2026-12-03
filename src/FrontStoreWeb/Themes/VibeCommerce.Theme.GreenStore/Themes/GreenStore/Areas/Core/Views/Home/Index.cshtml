@@ -1,6 +1,9 @@
 @model VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.HomeViewModel
 
 @{
+    // A published HeroWidget (back office "Khối trang chủ") takes the built-in hero's place; the first one goes to the top.
+    var hero = Model.WidgetInstances.FirstOrDefault(x => x.WidgetId == "HeroWidget");
+    var widgets = Model.WidgetInstances.Where(x => x != hero).ToList();
     ViewData["Title"] = Localizer["Seasonal fruit and vegetables"].Value;
 
     // Seasonal produce shown on the hero board, by month (names are UI-string keys, translated in "Dịch giao diện"). Edit freely for your own suppliers.
@@ -24,55 +27,62 @@
 }
 
 @section featured {
-    <section class="tw:overflow-hidden tw:border-b tw:border-line tw:bg-cabbage/60" aria-labelledby="gs-hero-title">
-        <div class="gs-container tw:grid tw:items-center tw:gap-12 tw:py-14 tw:lg:grid-cols-[1.15fr_1fr] tw:lg:py-20">
-            <div>
-                <h1 id="gs-hero-title"
-                    class="animate__animated animate__fadeInUp tw:m-0 tw:max-w-[14ch] tw:text-[clamp(2.6rem,6vw,4.5rem)] tw:font-extrabold tw:leading-[1.02] tw:tracking-[-0.03em]">
-                    @Localizer["The best vegetables are the ones in season."]
-                </h1>
-                <p class="animate__animated animate__fadeInUp tw:mt-6 tw:max-w-[46ch] tw:text-lg tw:text-ink-soft" style="animation-delay:.12s">
-                    @Localizer["Every morning Green Store collects produce from farms in Đà Lạt, Mộc Châu and the Mekong Delta, and delivers it to your kitchen the same day."]
-                </p>
-                <div class="animate__animated animate__fadeInUp tw:mt-8 tw:flex tw:flex-wrap tw:gap-3" style="animation-delay:.24s">
-                    <a href="#gs-products" class="gs-btn">
-                        <i data-lucide="shopping-basket" aria-hidden="true"></i>
-                        @Localizer["Shop today's produce"]
-                    </a>
-                    <a href="~/search?query=" class="gs-btn gs-btn-ghost">@Localizer["See all products"]</a>
+    @if (hero != null)
+    {
+        <partial name="_WidgetInstances" model="new[] { hero }" />
+    }
+    else
+    {
+        <section class="tw:overflow-hidden tw:border-b tw:border-line tw:bg-cabbage/60" aria-labelledby="gs-hero-title">
+            <div class="gs-container tw:grid tw:items-center tw:gap-12 tw:py-14 tw:lg:grid-cols-[1.15fr_1fr] tw:lg:py-20">
+                <div>
+                    <h1 id="gs-hero-title"
+                        class="animate__animated animate__fadeInUp tw:m-0 tw:max-w-[14ch] tw:text-[clamp(2.6rem,6vw,4.5rem)] tw:font-extrabold tw:leading-[1.02] tw:tracking-[-0.03em]">
+                        @Localizer["The best vegetables are the ones in season."]
+                    </h1>
+                    <p class="animate__animated animate__fadeInUp tw:mt-6 tw:max-w-[46ch] tw:text-lg tw:text-ink-soft" style="animation-delay:.12s">
+                        @Localizer["Every morning Green Store collects produce from farms in Đà Lạt, Mộc Châu and the Mekong Delta, and delivers it to your kitchen the same day."]
+                    </p>
+                    <div class="animate__animated animate__fadeInUp tw:mt-8 tw:flex tw:flex-wrap tw:gap-3" style="animation-delay:.24s">
+                        <a href="#gs-products" class="gs-btn">
+                            <i data-lucide="shopping-basket" aria-hidden="true"></i>
+                            @Localizer["Shop today's produce"]
+                        </a>
+                        <a href="~/search?query=" class="gs-btn gs-btn-ghost">@Localizer["See all products"]</a>
+                    </div>
+                    <ul class="tw:mt-10 tw:grid tw:max-w-2xl tw:list-none tw:grid-cols-1 tw:gap-3 tw:p-0 tw:text-sm tw:text-ink-soft tw:sm:grid-cols-3">
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="sun" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Picked within 24 hours"]</li>
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="scale" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Weighed exactly, grams on the label"]</li>
+                        <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="refresh-ccw" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Free replacement if bruised"]</li>
+                    </ul>
                 </div>
-                <ul class="tw:mt-10 tw:grid tw:max-w-2xl tw:list-none tw:grid-cols-1 tw:gap-3 tw:p-0 tw:text-sm tw:text-ink-soft tw:sm:grid-cols-3">
-                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="sun" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Picked within 24 hours"]</li>
-                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="scale" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Weighed exactly, grams on the label"]</li>
-                    <li class="tw:flex tw:items-center tw:gap-2"><i data-lucide="refresh-ccw" class="tw:text-leaf" aria-hidden="true"></i>@Localizer["Free replacement if bruised"]</li>
-                </ul>
+
+                @* The market-stall board: the theme's one loud element. *@
+                <aside class="gs-kraft animate__animated animate__fadeInDown tw:relative tw:mx-auto tw:w-full tw:max-w-md tw:rotate-[1.5deg] tw:rounded-md tw:px-7 tw:pb-8 tw:pt-10 tw:motion-reduce:rotate-0"
+                       style="animation-delay:.35s" aria-labelledby="gs-season-title">
+                    <span class="tw:absolute tw:left-1/2 tw:top-3 tw:size-3 tw:-translate-x-1/2 tw:rounded-full tw:bg-wash tw:shadow-[inset_0_0_0_1px_#b98b4e]" aria-hidden="true"></span>
+                    <h2 id="gs-season-title" class="gs-hand tw:m-0 tw:text-center tw:text-3xl tw:leading-tight">
+                        @Localizer["In season in month {0}", month]
+                    </h2>
+                    <ul class="tw:mt-6 tw:list-none tw:space-y-1 tw:p-0">
+                        @foreach (var item in inSeason)
+                        {
+                            <li class="tw:flex tw:items-baseline tw:gap-3 tw:border-0 tw:border-b tw:border-dashed tw:border-kraft-edge/50 tw:py-2">
+                                <span class="gs-hand tw:text-2xl tw:leading-none">@Localizer[item.Name]</span>
+                                <span class="tw:ml-auto tw:text-sm tw:text-ink-soft">@item.Origin</span>
+                            </li>
+                        }
+                    </ul>
+                </aside>
             </div>
+        </section>
+    }
 
-            @* The market-stall board: the theme's one loud element. *@
-            <aside class="gs-kraft animate__animated animate__fadeInDown tw:relative tw:mx-auto tw:w-full tw:max-w-md tw:rotate-[1.5deg] tw:rounded-md tw:px-7 tw:pb-8 tw:pt-10 tw:motion-reduce:rotate-0"
-                   style="animation-delay:.35s" aria-labelledby="gs-season-title">
-                <span class="tw:absolute tw:left-1/2 tw:top-3 tw:size-3 tw:-translate-x-1/2 tw:rounded-full tw:bg-wash tw:shadow-[inset_0_0_0_1px_#b98b4e]" aria-hidden="true"></span>
-                <h2 id="gs-season-title" class="gs-hand tw:m-0 tw:text-center tw:text-3xl tw:leading-tight">
-                    @Localizer["In season in month {0}", month]
-                </h2>
-                <ul class="tw:mt-6 tw:list-none tw:space-y-1 tw:p-0">
-                    @foreach (var item in inSeason)
-                    {
-                        <li class="tw:flex tw:items-baseline tw:gap-3 tw:border-0 tw:border-b tw:border-dashed tw:border-kraft-edge/50 tw:py-2">
-                            <span class="gs-hand tw:text-2xl tw:leading-none">@Localizer[item.Name]</span>
-                            <span class="tw:ml-auto tw:text-sm tw:text-ink-soft">@item.Origin</span>
-                        </li>
-                    }
-                </ul>
-            </aside>
-        </div>
-    </section>
-
-    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeFeatured)" />
+    <partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeFeatured)" />
 }
 
 <div id="gs-products" class="tw:scroll-mt-32">
-    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeMainContent)" />
+    <partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeMainContent)" />
 </div>
 
-<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeAfterMainContent)" />
+<partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeAfterMainContent)" />

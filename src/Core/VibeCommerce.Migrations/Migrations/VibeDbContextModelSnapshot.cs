@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203142153_StorefrontMapAndAnalyticsSettings";
+    public override string LastMigrationId => "20261203233151_HeroWidget";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2117,6 +2117,16 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsPublished = false,
                         Name = "SpaceBar Widget",
                         ViewComponentName = "SpaceBarWidget"
+                    },
+                    new
+                    {
+                        Id = "HeroWidget",
+                        CreateUrl = "widget-hero-create",
+                        CreatedOn = new DateTimeOffset(new DateTime(2026, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        EditUrl = "widget-hero-edit",
+                        IsPublished = false,
+                        Name = "Hero Widget",
+                        ViewComponentName = "HeroWidget"
                     },
                     new
                     {
