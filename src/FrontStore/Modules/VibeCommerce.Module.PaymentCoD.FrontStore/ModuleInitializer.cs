@@ -5,17 +5,16 @@ using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Module.PaymentCoD.FrontStore.Services;
 using VibeCommerce.Module.Payments.FrontStore.Services;
 
-namespace VibeCommerce.Module.PaymentCoD.FrontStore
-{
-    public class ModuleInitializer : IModuleInitializer
-    {
-        public void ConfigureServices(IServiceCollection services)
-        {
-            services.AddTransient<IPaymentGateway, CoDPaymentGateway>();
-        }
+namespace VibeCommerce.Module.PaymentCoD.FrontStore;
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-        }
+public class ModuleInitializer : IModuleInitializer
+{
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddTransient<IPaymentGateway, CoDPaymentGateway>();
+    }
+
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
     }
 }

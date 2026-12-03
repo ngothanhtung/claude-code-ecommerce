@@ -1,0 +1,12 @@
+﻿using System.ComponentModel.DataAnnotations;
+using VibeCommerce.Module.Catalog.ViewModels;
+
+namespace VibeCommerce.Module.Catalog.BackOffice.ViewModels;
+
+public class ProductAttributeGroupFormVm
+{
+    public long Id { get; set; }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public string Name { get; set; }
+}

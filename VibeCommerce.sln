@@ -91,67 +91,67 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Vendors
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.WishList", "src\Core\Modules\VibeCommerce.Module.WishList\VibeCommerce.Module.WishList.csproj", "{046AF9DB-1DB2-41B7-922B-92A89A8375E2}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BackOffice", "BackOffice", "{5632E92D-A3D7-46A4-7845-C4EBF6EAC8CC}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BackOfficeApi", "BackOfficeApi", "{5632E92D-A3D7-46A4-7845-C4EBF6EAC8CC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.BackOfficeApi", "src\BackOffice\VibeCommerce.BackOfficeApi\VibeCommerce.BackOfficeApi.csproj", "{5FC63870-8BA3-4F28-86AB-252C8B012ACA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.BackOfficeApi", "src\BackOfficeApi\VibeCommerce.BackOfficeApi\VibeCommerce.BackOfficeApi.csproj", "{5FC63870-8BA3-4F28-86AB-252C8B012ACA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{4DE65079-820A-FEFD-A5AB-8AB21AC9608F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ActivityLog.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.ActivityLog.BackOffice\VibeCommerce.Module.ActivityLog.BackOffice.csproj", "{F855C4AE-FC1D-4724-B38E-DFBCDF6B6CA4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ActivityLog.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.ActivityLog.BackOffice\VibeCommerce.Module.ActivityLog.BackOffice.csproj", "{F855C4AE-FC1D-4724-B38E-DFBCDF6B6CA4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Catalog.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Catalog.BackOffice\VibeCommerce.Module.Catalog.BackOffice.csproj", "{CD7A4DB0-7A1E-484F-BDF5-BFBDD0BE77AC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Catalog.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Catalog.BackOffice\VibeCommerce.Module.Catalog.BackOffice.csproj", "{CD7A4DB0-7A1E-484F-BDF5-BFBDD0BE77AC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Cms.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Cms.BackOffice\VibeCommerce.Module.Cms.BackOffice.csproj", "{54F9F436-5104-4890-8CA4-558B3738B9C3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Cms.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Cms.BackOffice\VibeCommerce.Module.Cms.BackOffice.csproj", "{54F9F436-5104-4890-8CA4-558B3738B9C3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Comments.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Comments.BackOffice\VibeCommerce.Module.Comments.BackOffice.csproj", "{35AD3BD8-2BDD-4D35-A72B-953C7236B2F8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Comments.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Comments.BackOffice\VibeCommerce.Module.Comments.BackOffice.csproj", "{35AD3BD8-2BDD-4D35-A72B-953C7236B2F8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Contacts.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Contacts.BackOffice\VibeCommerce.Module.Contacts.BackOffice.csproj", "{4749DB5F-EF76-4245-AF11-51B47C3DC2A0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Contacts.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Contacts.BackOffice\VibeCommerce.Module.Contacts.BackOffice.csproj", "{4749DB5F-EF76-4245-AF11-51B47C3DC2A0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Core.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Core.BackOffice\VibeCommerce.Module.Core.BackOffice.csproj", "{7DA26898-DCB2-4649-B34D-923A4B2F8B43}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Core.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Core.BackOffice\VibeCommerce.Module.Core.BackOffice.csproj", "{7DA26898-DCB2-4649-B34D-923A4B2F8B43}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Inventory.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Inventory.BackOffice\VibeCommerce.Module.Inventory.BackOffice.csproj", "{EC7737C7-B482-4A69-86A0-DAD8717DD7A2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Inventory.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Inventory.BackOffice\VibeCommerce.Module.Inventory.BackOffice.csproj", "{EC7737C7-B482-4A69-86A0-DAD8717DD7A2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Localization.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Localization.BackOffice\VibeCommerce.Module.Localization.BackOffice.csproj", "{B34A1CD4-566D-4F73-ACC4-C94FBF599947}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Localization.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Localization.BackOffice\VibeCommerce.Module.Localization.BackOffice.csproj", "{B34A1CD4-566D-4F73-ACC4-C94FBF599947}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.News.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.News.BackOffice\VibeCommerce.Module.News.BackOffice.csproj", "{75403702-4D8D-4AFC-89B6-E54A041B6B88}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.News.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.News.BackOffice\VibeCommerce.Module.News.BackOffice.csproj", "{75403702-4D8D-4AFC-89B6-E54A041B6B88}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Orders.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Orders.BackOffice\VibeCommerce.Module.Orders.BackOffice.csproj", "{30128184-F58D-4A47-BD83-4A84F77887D0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Orders.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Orders.BackOffice\VibeCommerce.Module.Orders.BackOffice.csproj", "{30128184-F58D-4A47-BD83-4A84F77887D0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentBraintree.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.PaymentBraintree.BackOffice\VibeCommerce.Module.PaymentBraintree.BackOffice.csproj", "{82ACD54D-0600-49B8-AEBD-8C0A67712B5F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentBraintree.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.PaymentBraintree.BackOffice\VibeCommerce.Module.PaymentBraintree.BackOffice.csproj", "{82ACD54D-0600-49B8-AEBD-8C0A67712B5F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentCashfree.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.PaymentCashfree.BackOffice\VibeCommerce.Module.PaymentCashfree.BackOffice.csproj", "{91D7A723-D6CB-4A42-A1F4-63684EB81BB0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentCashfree.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.PaymentCashfree.BackOffice\VibeCommerce.Module.PaymentCashfree.BackOffice.csproj", "{91D7A723-D6CB-4A42-A1F4-63684EB81BB0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentCoD.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.PaymentCoD.BackOffice\VibeCommerce.Module.PaymentCoD.BackOffice.csproj", "{231AB5DE-C31B-47FD-B066-A638A2FFC8B6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentCoD.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.PaymentCoD.BackOffice\VibeCommerce.Module.PaymentCoD.BackOffice.csproj", "{231AB5DE-C31B-47FD-B066-A638A2FFC8B6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentMomo.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.PaymentMomo.BackOffice\VibeCommerce.Module.PaymentMomo.BackOffice.csproj", "{45A0E80C-30F5-48AF-B9A0-853BA6737F82}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentMomo.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.PaymentMomo.BackOffice\VibeCommerce.Module.PaymentMomo.BackOffice.csproj", "{45A0E80C-30F5-48AF-B9A0-853BA6737F82}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentNganLuong.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.PaymentNganLuong.BackOffice\VibeCommerce.Module.PaymentNganLuong.BackOffice.csproj", "{22EE9BA7-2241-4195-A1F5-5EE2A2CD7593}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentNganLuong.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.PaymentNganLuong.BackOffice\VibeCommerce.Module.PaymentNganLuong.BackOffice.csproj", "{22EE9BA7-2241-4195-A1F5-5EE2A2CD7593}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentPaypalExpress.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.PaymentPaypalExpress.BackOffice\VibeCommerce.Module.PaymentPaypalExpress.BackOffice.csproj", "{197918D0-0C48-42FB-8451-704E3896466D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentPaypalExpress.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.PaymentPaypalExpress.BackOffice\VibeCommerce.Module.PaymentPaypalExpress.BackOffice.csproj", "{197918D0-0C48-42FB-8451-704E3896466D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentStripe.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.PaymentStripe.BackOffice\VibeCommerce.Module.PaymentStripe.BackOffice.csproj", "{F8012A2B-EA2A-41DE-B0AF-754B9917B9C1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.PaymentStripe.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.PaymentStripe.BackOffice\VibeCommerce.Module.PaymentStripe.BackOffice.csproj", "{F8012A2B-EA2A-41DE-B0AF-754B9917B9C1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Payments.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Payments.BackOffice\VibeCommerce.Module.Payments.BackOffice.csproj", "{B483CFF1-3B1C-4667-AC4F-70772BDBC609}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Payments.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Payments.BackOffice\VibeCommerce.Module.Payments.BackOffice.csproj", "{B483CFF1-3B1C-4667-AC4F-70772BDBC609}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Pricing.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Pricing.BackOffice\VibeCommerce.Module.Pricing.BackOffice.csproj", "{4AE29BB4-E9CE-427A-8799-DBD7AF8200E4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Pricing.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Pricing.BackOffice\VibeCommerce.Module.Pricing.BackOffice.csproj", "{4AE29BB4-E9CE-427A-8799-DBD7AF8200E4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ProductRecentlyViewed.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.ProductRecentlyViewed.BackOffice\VibeCommerce.Module.ProductRecentlyViewed.BackOffice.csproj", "{64BD0AE0-CEAC-4E4A-9B35-DE72C0248A41}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ProductRecentlyViewed.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.ProductRecentlyViewed.BackOffice\VibeCommerce.Module.ProductRecentlyViewed.BackOffice.csproj", "{64BD0AE0-CEAC-4E4A-9B35-DE72C0248A41}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Reviews.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Reviews.BackOffice\VibeCommerce.Module.Reviews.BackOffice.csproj", "{D425CFE6-D0DD-49DE-A4EE-71F07AD548BF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Reviews.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Reviews.BackOffice\VibeCommerce.Module.Reviews.BackOffice.csproj", "{D425CFE6-D0DD-49DE-A4EE-71F07AD548BF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.SampleData.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.SampleData.BackOffice\VibeCommerce.Module.SampleData.BackOffice.csproj", "{58457B2D-CD42-44D5-A4E8-8A2574041167}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.SampleData.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.SampleData.BackOffice\VibeCommerce.Module.SampleData.BackOffice.csproj", "{58457B2D-CD42-44D5-A4E8-8A2574041167}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Search.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Search.BackOffice\VibeCommerce.Module.Search.BackOffice.csproj", "{97B1ABB1-B54A-46CD-AB00-3222174A9CCD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Search.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Search.BackOffice\VibeCommerce.Module.Search.BackOffice.csproj", "{97B1ABB1-B54A-46CD-AB00-3222174A9CCD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Shipments.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Shipments.BackOffice\VibeCommerce.Module.Shipments.BackOffice.csproj", "{846E4D6A-7CF3-4858-932D-5539C63A7E4D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Shipments.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Shipments.BackOffice\VibeCommerce.Module.Shipments.BackOffice.csproj", "{846E4D6A-7CF3-4858-932D-5539C63A7E4D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Shipping.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Shipping.BackOffice\VibeCommerce.Module.Shipping.BackOffice.csproj", "{08B8952F-BB34-4B66-8463-5E0028F7A9E1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Shipping.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Shipping.BackOffice\VibeCommerce.Module.Shipping.BackOffice.csproj", "{08B8952F-BB34-4B66-8463-5E0028F7A9E1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ShippingTableRate.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.ShippingTableRate.BackOffice\VibeCommerce.Module.ShippingTableRate.BackOffice.csproj", "{D36575F3-E249-4D4A-B270-8D4828150C2A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ShippingTableRate.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.ShippingTableRate.BackOffice\VibeCommerce.Module.ShippingTableRate.BackOffice.csproj", "{D36575F3-E249-4D4A-B270-8D4828150C2A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Tax.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Tax.BackOffice\VibeCommerce.Module.Tax.BackOffice.csproj", "{EB774D9A-1434-4CE9-B6A3-1809C4049001}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Tax.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Tax.BackOffice\VibeCommerce.Module.Tax.BackOffice.csproj", "{EB774D9A-1434-4CE9-B6A3-1809C4049001}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Vendors.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Vendors.BackOffice\VibeCommerce.Module.Vendors.BackOffice.csproj", "{A0C3355B-F171-403B-AFEC-848CA2472E1E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Vendors.BackOffice", "src\BackOfficeApi\Modules\VibeCommerce.Module.Vendors.BackOffice\VibeCommerce.Module.Vendors.BackOffice.csproj", "{A0C3355B-F171-403B-AFEC-848CA2472E1E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "FrontStoreWeb", "FrontStoreWeb", "{7ACF9FCD-34C2-0AF3-9AFA-953191C97E3D}"
 EndProject

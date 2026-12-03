@@ -29,7 +29,7 @@ Then start the two sites, each in its own terminal:
 
 ```bash
 dotnet run --project src/FrontStoreWeb/VibeCommerce.FrontStoreWeb
-dotnet run --project src/BackOffice/VibeCommerce.BackOfficeApi
+dotnet run --project src/BackOfficeApi/VibeCommerce.BackOfficeApi
 ```
 
 1. Open the admin at https://localhost:7200 and sign in with **admin@vibecommerce.com** / **1qazZAQ!**
@@ -87,7 +87,7 @@ Sau đó mở hai terminal, mỗi cái chạy một trang:
 
 ```bash
 dotnet run --project src/FrontStoreWeb/VibeCommerce.FrontStoreWeb
-dotnet run --project src/BackOffice/VibeCommerce.BackOfficeApi
+dotnet run --project src/BackOfficeApi/VibeCommerce.BackOfficeApi
 ```
 
 1. Mở trang quản trị https://localhost:7200, đăng nhập bằng **admin@vibecommerce.com** / **1qazZAQ!**

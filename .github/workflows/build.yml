@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: src/BackOffice/backoffice-web
+        working-directory: src/BackOfficeWeb
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -78,7 +78,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: src/BackOffice/backoffice-web/package-lock.json
+          cache-dependency-path: src/BackOfficeWeb/package-lock.json
 
       - run: npm ci
       - run: npm run build

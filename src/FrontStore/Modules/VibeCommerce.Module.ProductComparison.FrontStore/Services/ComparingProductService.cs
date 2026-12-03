@@ -1,52 +1,46 @@
 using System;
 using System.Linq;
-using VibeCommerce.Module.ProductComparison.Models;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.ProductComparison.Models;
 
-namespace VibeCommerce.Module.ProductComparison.FrontStore.Services
+namespace VibeCommerce.Module.ProductComparison.FrontStore.Services;
+
+public class ComparingProductService(IRepository<ComparingProduct> productComparisonRepository) : IComparingProductService
 {
-    public class ComparingProductService : IComparingProductService
+    private readonly IRepository<ComparingProduct> _comparingProductRepository = productComparisonRepository;
+    private readonly int MaxNumComparingProduct = 4;
+
+    public void AddToComparison(long userId, long productId)
     {
-        private readonly IRepository<ComparingProduct> _comparingProductRepository;
-        private readonly int MaxNumComparingProduct = 4;
-
-        public ComparingProductService(IRepository<ComparingProduct> productComparisonRepository)
+        var numComparingProduct = _comparingProductRepository.Query().Where(x => x.UserId == userId).Count();
+        if(numComparingProduct >= MaxNumComparingProduct)
         {
-            _comparingProductRepository = productComparisonRepository;
+            throw new TooManyComparingProductException(MaxNumComparingProduct);
         }
 
-        public void AddToComparison(long userId, long productId)
+        var isProductExisted = _comparingProductRepository.Query().Any(x => x.ProductId == productId && x.UserId == userId);
+        if (!isProductExisted)
         {
-            var numComparingProduct = _comparingProductRepository.Query().Where(x => x.UserId == userId).Count();
-            if(numComparingProduct >= MaxNumComparingProduct)
+            var comparingProduct = new ComparingProduct
             {
-                throw new TooManyComparingProductException(MaxNumComparingProduct);
-            }
+                UserId = userId,
+                ProductId = productId,
+                CreatedOn = DateTimeOffset.UtcNow
+            };
 
-            var isProductExisted = _comparingProductRepository.Query().Any(x => x.ProductId == productId && x.UserId == userId);
-            if (!isProductExisted)
-            {
-                var comparingProduct = new ComparingProduct
-                {
-                    UserId = userId,
-                    ProductId = productId,
-                    CreatedOn = DateTimeOffset.UtcNow
-                };
-
-                _comparingProductRepository.Add(comparingProduct);
-                _comparingProductRepository.SaveChanges();
-            }
-        }
-
-        public void MigrateComparingProduct(long fromUserId, long toUserId)
-        {
-            var comparingProducts = _comparingProductRepository.Query().Where(x => x.UserId == fromUserId);
-            foreach(var item in comparingProducts)
-            {
-                item.UserId = toUserId;
-            }
-
+            _comparingProductRepository.Add(comparingProduct);
             _comparingProductRepository.SaveChanges();
         }
+    }
+
+    public void MigrateComparingProduct(long fromUserId, long toUserId)
+    {
+        var comparingProducts = _comparingProductRepository.Query().Where(x => x.UserId == fromUserId);
+        foreach(var item in comparingProducts)
+        {
+            item.UserId = toUserId;
+        }
+
+        _comparingProductRepository.SaveChanges();
     }
 }

@@ -1,0 +1,15 @@
+﻿using System.Collections.Generic;
+using VibeCommerce.Module.Shipments.Services;
+
+namespace VibeCommerce.Module.Shipments.BackOffice.ViewModels;
+
+public class ShipmentForm
+{
+    public long OrderId { get; set; }
+
+    public long WarehouseId { get; set; }
+
+    public string TrackingNumber { get; set; }
+
+    public IList<ShipmentItemVm> Items { get; set; } = [];
+}

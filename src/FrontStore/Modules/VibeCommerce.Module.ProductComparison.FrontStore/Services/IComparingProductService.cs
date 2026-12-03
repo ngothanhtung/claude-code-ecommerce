@@ -1,9 +1,8 @@
-namespace VibeCommerce.Module.ProductComparison.FrontStore.Services
-{
-    public interface IComparingProductService
-    {
-        void AddToComparison(long userId, long productId);
+namespace VibeCommerce.Module.ProductComparison.FrontStore.Services;
 
-        void MigrateComparingProduct(long fromUserId, long toUserId);
-    }
+public interface IComparingProductService
+{
+    void AddToComparison(long userId, long productId);
+
+    void MigrateComparingProduct(long fromUserId, long toUserId);
 }

@@ -1,0 +1,43 @@
+﻿using System.Collections.Generic;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using VibeCommerce.Module.Catalog.ViewModels;
+
+namespace VibeCommerce.Module.Catalog.BackOffice.ViewModels;
+
+public class ProductVariationVm
+{
+    public long Id { get; set; }
+
+    public string Name { get; set; }
+
+    public string NormalizedName { get; set; }
+
+    public string Sku { get; set; }
+
+    public string Gtin { get; set; }
+
+    public decimal Price { get; set; }
+
+    public decimal? OldPrice { get; set; }
+
+    /// <summary>Units on hand (read-only here: stock is adjusted per warehouse on the inventory page).</summary>
+    [BindNever]
+    public int StockQuantity { get; set; }
+
+    // File input doesn't get bound on nested models
+    // https://github.com/aspnet/Mvc/issues/4485
+    // Workaround by moving file input to the top
+    [BindNever]
+    public IFormFile ThumbnailImage { get; set; }
+
+    public string ThumbnailImageUrl { get; set; }
+
+    [BindNever]
+    public IList<IFormFile> NewImages { get; set; } = [];
+
+    public IList<string> ImageUrls { get; set; } = [];
+
+    public IList<ProductOptionCombinationVm> OptionCombinations { get; set; } =
+        [];
+}

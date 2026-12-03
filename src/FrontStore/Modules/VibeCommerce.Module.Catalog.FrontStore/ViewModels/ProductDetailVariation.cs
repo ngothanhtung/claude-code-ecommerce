@@ -1,30 +1,29 @@
 using System.Collections.Generic;
 using VibeCommerce.Module.Catalog.Models;
-using VibeCommerce.Module.Core.ViewModels;
 using VibeCommerce.Module.Catalog.ViewModels;
+using VibeCommerce.Module.Core.ViewModels;
 
-namespace VibeCommerce.Module.Catalog.FrontStore.ViewModels
+namespace VibeCommerce.Module.Catalog.FrontStore.ViewModels;
+
+public class ProductDetailVariation
 {
-    public class ProductDetailVariation
-    {
-        public long Id { get; set; }
+    public long Id { get; set; }
 
-        public string Name { get; set; }
+    public string Name { get; set; }
 
-        public string NormalizedName { get; set; }
+    public string NormalizedName { get; set; }
 
-        public bool IsCallForPricing { get; set; }
+    public bool IsCallForPricing { get; set; }
 
-        public bool IsAllowToOrder { get; set; }
+    public bool IsAllowToOrder { get; set; }
 
-        public int StockQuantity { get; set; }
+    public int StockQuantity { get; set; }
 
-        public bool StockTrackingIsEnabled { get; set; }
+    public bool StockTrackingIsEnabled { get; set; }
 
-        public CalculatedProductPrice CalculatedProductPrice { get; set; }
+    public CalculatedProductPrice CalculatedProductPrice { get; set; }
 
-        public IList<MediaViewModel> Images { get; set; } = new List<MediaViewModel>();
+    public IList<MediaViewModel> Images { get; set; } = [];
 
-        public IList<ProductDetailVariationOption> Options { get; protected set; } = new List<ProductDetailVariationOption>();
-    }
+    public IList<ProductDetailVariationOption> Options { get; protected set; } = [];
 }

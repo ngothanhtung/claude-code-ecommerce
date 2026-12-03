@@ -1,0 +1,78 @@
+using System;
+using System.Net;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using VibeCommerce.Hosting;
+using VibeCommerce.Infrastructure.Json;
+using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Infrastructure.Web.ModelBinders;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.AddVibeCommerce(ModuleKind.BackOffice);
+
+var services = builder.Services;
+services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = ".Vibe.BackOffice";
+    options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = Microsoft.AspNetCore.Http.CookieSecurePolicy.Always;
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = true;
+    // The SPA handles navigation; the API only answers with status codes.
+    options.Events.OnRedirectToLogin = context => Status(context.HttpContext, HttpStatusCode.Unauthorized);
+    options.Events.OnRedirectToAccessDenied = context => Status(context.HttpContext, HttpStatusCode.Forbidden);
+});
+services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-XSRF-Token";
+    options.Cookie.Name = ".Vibe.BackOffice.Antiforgery";
+    options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict;
+});
+services
+    .AddControllers(options =>
+    {
+        options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
+        options.Filters.Add<CookieOnlyAutoValidateAntiforgeryTokenAuthorizationFilter>();
+    })
+    .AddDataAnnotationsLocalization(o => o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(null))
+    // System.Text.Json, shaped like the former Newtonsoft output (camelCase incl. dictionary keys, lenient input).
+    .AddJsonOptions(options => VibeJson.ConfigureWeb(options.JsonSerializerOptions))
+    .AddVibeModuleParts();
+services.AddOpenApi();
+services.AddProblemDetails();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler();
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseVibeUserContent();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseVibeRequestLocalization();
+app.MapControllers();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseVibeModules();
+
+app.Run();
+
+static Task Status(HttpContext context, HttpStatusCode status)
+{
+    context.Response.StatusCode = (int)status;
+    return Task.CompletedTask;
+}

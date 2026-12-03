@@ -4,17 +4,16 @@ using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Module.WishList.FrontStore.Services;
 
-namespace VibeCommerce.Module.WishList.FrontStore
-{
-    public class ModuleInitializer : IModuleInitializer
-    {
-        public void ConfigureServices(IServiceCollection services)
-        {
-            services.AddTransient<IWishListService, WishListService>();
-        }
+namespace VibeCommerce.Module.WishList.FrontStore;
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-        }
+public class ModuleInitializer : IModuleInitializer
+{
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddTransient<IWishListService, WishListService>();
+    }
+
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
     }
 }

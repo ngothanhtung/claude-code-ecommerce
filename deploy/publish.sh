@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the release artifacts for a Linux x64 server into ./artifacts (or the folder given as $1):
-#   artifacts/backoffice  VibeCommerce.BackOfficeApi (API + admin app)
+#   artifacts/backoffice      VibeCommerce.BackOfficeApi
+#   artifacts/backoffice-web  Static admin frontend
 #   artifacts/frontstore  VibeCommerce.FrontStoreWeb (storefront)
 #   artifacts/storeapi    VibeCommerce.FrontStoreApi (headless storefront API, /store/v1)
 #   artifacts/migrations  VibeCommerce.Migrations (applies EF migrations, run before starting the hosts)
@@ -8,10 +9,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-artifacts}"
 RID="${RID:-linux-x64}"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
 
-(cd src/BackOffice/backoffice-web && npm ci && npm run build)
+(cd src/BackOfficeWeb && npm ci && npm run build -- --outDir "$OUT/backoffice-web")
 
-for project in src/BackOffice/VibeCommerce.BackOfficeApi:backoffice \
+for project in src/BackOfficeApi/VibeCommerce.BackOfficeApi:backoffice \
                src/FrontStoreWeb/VibeCommerce.FrontStoreWeb:frontstore \
                src/FrontStoreApi/VibeCommerce.FrontStoreApi:storeapi \
                src/Core/VibeCommerce.Migrations:migrations; do

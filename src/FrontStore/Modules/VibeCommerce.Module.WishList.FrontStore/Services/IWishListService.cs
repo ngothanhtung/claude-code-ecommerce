@@ -1,7 +1,6 @@
-namespace VibeCommerce.Module.WishList.FrontStore.Services
+namespace VibeCommerce.Module.WishList.FrontStore.Services;
+
+public interface IWishListService
 {
-    public interface IWishListService
-    {
-        string GenerateSharingCode(long wishListId);
-    }
+    string GenerateSharingCode(long wishListId);
 }

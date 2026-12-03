@@ -5,17 +5,16 @@ using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Module.PaymentCashfree.FrontStore.Services;
 using VibeCommerce.Module.Payments.FrontStore.Services;
 
-namespace VibeCommerce.Module.PaymentCashfree.FrontStore
-{
-    public class ModuleInitializer : IModuleInitializer
-    {
-        public void ConfigureServices(IServiceCollection services)
-        {
-            services.AddTransient<IPaymentGateway, CashfreePaymentGateway>();
-        }
+namespace VibeCommerce.Module.PaymentCashfree.FrontStore;
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-        }
+public class ModuleInitializer : IModuleInitializer
+{
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddTransient<IPaymentGateway, CashfreePaymentGateway>();
+    }
+
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
     }
 }

@@ -23,7 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Core\VibeCommerce.Hosting\VibeCommerce.Hosting.csproj" />
     <ProjectReference Include="..\..\src\Core\Modules\*\*.csproj" />
-    <ProjectReference Include="..\..\src\BackOffice\Modules\*\*.csproj" />
+    <ProjectReference Include="..\..\src\BackOfficeApi\Modules\*\*.csproj" />
     <ProjectReference Include="..\..\src\FrontStore\Modules\*\*.csproj" />
     <ProjectReference Include="..\..\src\FrontStoreWeb\Modules\*\*.csproj" />
     <ProjectReference Include="..\..\src\FrontStoreWeb\VibeCommerce.FrontStoreWeb\VibeCommerce.FrontStoreWeb.csproj" />

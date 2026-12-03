@@ -1,0 +1,15 @@
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
+
+namespace VibeCommerce.Module.Tax.BackOffice.ViewModels;
+
+public class TaxRateImportForm
+{
+    public bool IncludeHeader { get; set; }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public string CsvDelimiter { get; set; }
+
+    [Required(ErrorMessage = "The {0} field is required.")]
+    public IFormFile CsvFile { get; set; }
+}

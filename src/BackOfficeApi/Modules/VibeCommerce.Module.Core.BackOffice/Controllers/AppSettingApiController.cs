@@ -1,0 +1,57 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.ViewModels;
+
+namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+
+[Area("Core")]
+[Authorize(Roles = "admin")]
+[Route("api/appsettings")]
+[ApiController]
+public class AppSettingApiController(IRepositoryWithTypedId<AppSetting, string> appSettingRepository, IConfiguration configuration) : ControllerBase
+{
+    private readonly IRepositoryWithTypedId<AppSetting, string> _appSettingRepository = appSettingRepository;
+    private readonly IConfigurationRoot _configurationRoot = (IConfigurationRoot)configuration;
+
+    [HttpGet]
+    public async Task<ActionResult<IList<AppSettingVm>>> Get()
+    {
+        var settings = await _appSettingRepository.Query()
+            .Where(x => x.IsVisibleInCommonSettingPage)
+            .Select(x => new AppSettingVm { Key = x.Id, Value = x.Value })
+            .ToListAsync();
+        return settings;
+    }
+
+    [HttpPut]
+    public async Task<IActionResult> Put([FromBody] IList<AppSettingVm> model)
+    {
+        if (ModelState.IsValid)
+        {
+            var settings = await _appSettingRepository.Query().Where(x => x.IsVisibleInCommonSettingPage).ToListAsync();
+            foreach(var item in settings)
+            {
+                var vm = model.FirstOrDefault(x => x.Key == item.Id);
+                if (vm != null)
+                {
+                    item.Value = vm.Value;
+                }
+            }
+
+            await _appSettingRepository.SaveChangesAsync();
+            _configurationRoot.Reload();
+
+            return Accepted();
+        }
+
+        return BadRequest(ModelState);
+    }
+}

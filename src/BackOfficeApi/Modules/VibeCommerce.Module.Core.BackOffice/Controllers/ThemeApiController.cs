@@ -1,0 +1,53 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using VibeCommerce.Infrastructure.Web;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Core.ViewModels;
+
+namespace VibeCommerce.Module.Core.BackOffice.Controllers;
+
+[Area("Core")]
+[Authorize(Roles = "admin")]
+[Route("api/themes")]
+public class ThemeApiController(IThemeService themeService) : Controller
+{
+    private readonly IThemeService _themeService = themeService;
+
+    [HttpGet]
+    public async Task<IActionResult> Get()
+    {
+        var themes = await _themeService.GetInstalledThemes();
+        return Json(themes);
+    }
+
+    [HttpGet("{themeName}/thumbnail")]
+    public IActionResult Thumbnail(string themeName)
+    {
+        var path = _themeService.GetThumbnailPath(themeName);
+        return path == null ? NotFound() : PhysicalFile(path, "image/png");
+    }
+
+
+    [HttpPost("use-theme")]
+    public async Task<IActionResult> Post([FromBody] ThemeListItem model)
+    {
+        if (ModelState.IsValid && !ThemeResolver.IsInstalled(model.Name))
+        {
+            ModelState.AddModelError(nameof(model.Name), "Theme is not installed.");
+        }
+
+        if (ModelState.IsValid)
+        {
+            await _themeService.SetCurrentTheme(model.Name);
+
+            return Accepted();
+        }
+        return BadRequest(ModelState);
+    }
+
+}

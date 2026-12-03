@@ -63,5 +63,4 @@
 #*.RTF   diff=astextplain
 *.sh text eol=lf
 src/FrontStoreWeb/VibeCommerce.FrontStoreWeb/wwwroot/lib/* linguist-vendored
-src/BackOffice/VibeCommerce.BackOfficeApi/wwwroot/** linguist-generated
 src/FrontStoreWeb/VibeCommerce.FrontStoreWeb/wwwroot/themes/*/site.css linguist-generated

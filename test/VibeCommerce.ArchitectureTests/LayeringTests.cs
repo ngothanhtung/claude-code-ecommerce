@@ -19,7 +19,7 @@ namespace VibeCommerce.ArchitectureTests
         private static readonly string RepoRoot = FindRepoRoot();
 
         public static IEnumerable<object[]> CoreModules => Modules("Core").Select(a => new object[] { a.GetName().Name });
-        public static IEnumerable<object[]> BackOfficeModules => Modules("BackOffice").Select(a => new object[] { a.GetName().Name });
+        public static IEnumerable<object[]> BackOfficeModules => Modules("BackOfficeApi").Select(a => new object[] { a.GetName().Name });
         public static IEnumerable<object[]> FrontStoreModules => Modules("FrontStore").Select(a => new object[] { a.GetName().Name });
         public static IEnumerable<object[]> FrontStoreWebModules => Modules("FrontStoreWeb").Select(a => new object[] { a.GetName().Name });
         public static IEnumerable<object[]> FrontStoreApiModules => Modules("FrontStoreApi").Select(a => new object[] { a.GetName().Name });
@@ -94,7 +94,7 @@ namespace VibeCommerce.ArchitectureTests
         }
 
         [Theory]
-        [InlineData("src/BackOffice/VibeCommerce.BackOfficeApi/modules.json", "BackOffice")]
+        [InlineData("src/BackOfficeApi/VibeCommerce.BackOfficeApi/modules.json", "BackOffice")]
         [InlineData("src/FrontStoreWeb/VibeCommerce.FrontStoreWeb/modules.json", "FrontStoreWeb")]
         [InlineData("src/FrontStoreApi/VibeCommerce.FrontStoreApi/modules.json", "FrontStoreApi")]
         public void Hosts_load_every_core_module_that_shapes_the_database(string modulesJson, string hostKind)

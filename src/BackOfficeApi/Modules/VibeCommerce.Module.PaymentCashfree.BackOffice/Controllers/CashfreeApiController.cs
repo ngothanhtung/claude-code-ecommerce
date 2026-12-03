@@ -1,0 +1,41 @@
+﻿using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Json;
+using VibeCommerce.Module.PaymentCashfree.Models;
+using VibeCommerce.Module.PaymentCashfree.ViewModels;
+using VibeCommerce.Module.Payments.Models;
+
+namespace VibeCommerce.Module.PaymentCashfree.BackOffice.Controllers;
+
+[Area("PaymentCashfree")]
+[Authorize(Roles = "admin")]
+[Route("api/cashfree")]
+public class CashfreeApiController(IRepositoryWithTypedId<PaymentProvider, string> paymentProviderRepository) : Controller
+{
+    private readonly IRepositoryWithTypedId<PaymentProvider, string> _paymentProviderRepository = paymentProviderRepository;
+
+    [HttpGet("config")]
+    public async Task<IActionResult> Config()
+    {
+        var cashfreeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.CashfreeProviderId);
+        var model = VibeJson.Deserialize<CashfreeConfigForm>(cashfreeProvider.AdditionalSettings);
+        return Ok(model);
+    }
+
+    [HttpPut("config")]
+    public async Task<IActionResult> Config([FromBody] CashfreeConfigForm model)
+    {
+        if (ModelState.IsValid)
+        {
+            var cashfreeProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.CashfreeProviderId);
+            cashfreeProvider.AdditionalSettings = VibeJson.Serialize(model);
+            await _paymentProviderRepository.SaveChangesAsync();
+            return Accepted();
+        }
+
+        return BadRequest(ModelState);
+    }
+}

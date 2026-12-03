@@ -1,0 +1,45 @@
+﻿using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Json;
+using VibeCommerce.Module.PaymentCoD.Models;
+using VibeCommerce.Module.Payments.Models;
+
+namespace VibeCommerce.Module.PaymentCoD.BackOffice.Controllers;
+
+[Authorize(Roles = "admin")]
+[Area("PaymentCoD")]
+[Route("api/cod")]
+public class CoDApiController(IRepositoryWithTypedId<PaymentProvider, string> paymentProviderRepository) : Controller
+{
+    private readonly IRepositoryWithTypedId<PaymentProvider, string> _paymentProviderRepository = paymentProviderRepository;
+
+    [HttpGet("config")]
+    public async Task<IActionResult> Config()
+    {
+        var codProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.CODProviderId);
+        if (string.IsNullOrEmpty(codProvider.AdditionalSettings))
+        {
+            return Ok(new CoDSetting());
+        }
+
+        var model = VibeJson.Deserialize<CoDSetting>(codProvider.AdditionalSettings);
+        return Ok(model);
+    }
+
+    [HttpPut("config")]
+    public async Task<IActionResult> Config([FromBody] CoDSetting model)
+    {
+        if (ModelState.IsValid)
+        {
+            var codProvider = await _paymentProviderRepository.Query().FirstOrDefaultAsync(x => x.Id == PaymentProviderHelper.CODProviderId);
+            codProvider.AdditionalSettings = VibeJson.Serialize(model);
+            await _paymentProviderRepository.SaveChangesAsync();
+            return Accepted();
+        }
+
+        return BadRequest(ModelState);
+    }
+}
