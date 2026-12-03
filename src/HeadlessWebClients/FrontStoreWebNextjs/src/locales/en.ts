@@ -132,6 +132,7 @@ const en: Record<string, string> = {
   "Ví dụ: giao giờ hành chính": "E.g. deliver during office hours",
   "Vận chuyển": "Shipping",
   "Về trang chủ": "Back to home",
+  "Xem bộ sưu tập": "See the collection",
   "Xem giỏ hàng": "View cart",
   "Xem tất cả": "View all",
   "Xem đơn hàng": "View order",
