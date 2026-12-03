@@ -1,57 +1,79 @@
-﻿(function () {
-    angular
-        .module('vibe.comment', ['angularUtils.directives.dirPagination'])
-        .controller('CommentCtrl', [
-            '$scope',
-            'commentService',
-            function ($scope, commentService) {
-                var vm = this;
-                vm.comment = { entityId: window.vibeCommentEntity.entityId, entityTypeId: window.vibeCommentEntity.entityTypeId };
-                vm.comments = [];
-                vm.search = '';
-                vm.commentCount = 0;
-                vm.pagination = {
-                    current: 1
-                };
+/*
+  Questions/comments of an entity (Alpine component "comments"): a page of 10 comments with their replies,
+  search by commenter, new comments and replies (signed-in shoppers; 10–300 characters).
+  Usage: x-data="comments({ entityId: 1, entityTypeId: 'Product' })".
+*/
+document.addEventListener('alpine:init', () => {
+    'use strict';
 
-                $scope.$watch(angular.bind(this, function () { return this.search; }),
-                    function (newVal) {
-                        if (newVal && newVal.length > 0) {
-                            getComments(1);
-                        }
+    const pageSize = 10;
+    const url = (path) => (window.vibeBasePath ?? '') + path;
+
+    Alpine.data('comments', (entity) => ({
+        entity,
+        items: [],
+        total: 0,
+        page: 1,
+        search: '',
+        text: '',
+        replyTo: null,
+        replyText: '',
+        saving: false,
+
+        init() {
+            this.load(1);
+            this.$watch('search', Alpine.debounce(() => this.load(1), 300));
+        },
+
+        get pages() {
+            return Math.max(1, Math.ceil(this.total / pageSize));
+        },
+
+        valid(text) {
+            const length = (text ?? '').trim().length;
+            return length >= 10 && length <= 300;
+        },
+
+        async load(page) {
+            const query = new URLSearchParams({ entityId: this.entity.entityId, entityTypeId: this.entity.entityTypeId, search: this.search, page: page });
+            const data = await vibeUi.getJson(url(`/comments?${query}`));
+            this.items = data.items;
+            this.total = data.totalItems;
+            this.page = page;
+        },
+
+        async post(text, parentId) {
+            this.saving = true;
+            try {
+                return await vibeUi.postJson(url('/comments'), {
+                    entityId: this.entity.entityId,
+                    entityTypeId: this.entity.entityTypeId,
+                    commentText: text.trim(),
+                    parentId: parentId
                 });
-
-                vm.saveComment = function saveComment() {
-                    commentService.addComment(vm.comment).then(function (result) {
-                        getComments(1);
-                        vm.comment.commentText = '';
-                    });
-                };
-
-                vm.saveReply = function saveReply(comment) {
-                    comment.newReply.parentId = comment.id;
-                    commentService.addComment(comment.newReply).then(function (result) {
-                        comment.replies.push(result.data);
-                        comment.newReply.commentText = '';
-                    });
-                };
-
-                vm.addReply = function addReply(comment) {
-                    comment.newReply = { entityId: vm.comment.entityId, entityTypeId: vm.comment.entityTypeId };
-                };
-
-                vm.pageChanged = function pageChanged(newPage) {
-                    getComments(newPage);
-                };
-
-                function getComments(page) {
-                    commentService.getComments(vm.comment.entityId, vm.comment.entityTypeId, vm.search, page).then(function (result) {
-                        vm.comments = result.data.items;
-                        vm.commentCount = result.data.totalItems;
-                    });
-                }
-
-                getComments(1); 
+            } finally {
+                this.saving = false;
             }
-        ]);
-})();
+        },
+
+        async addComment() {
+            if (!this.valid(this.text)) { return; }
+            await this.post(this.text, null);
+            this.text = '';
+            this.load(1);
+        },
+
+        openReply(item) {
+            this.replyTo = this.replyTo === item.id ? null : item.id;
+            this.replyText = '';
+        },
+
+        async addReply(item) {
+            if (!this.valid(this.replyText)) { return; }
+            const reply = await this.post(this.replyText, item.id);
+            (item.replies ??= []).push(reply);
+            this.replyText = '';
+            this.replyTo = null;
+        }
+    }));
+});

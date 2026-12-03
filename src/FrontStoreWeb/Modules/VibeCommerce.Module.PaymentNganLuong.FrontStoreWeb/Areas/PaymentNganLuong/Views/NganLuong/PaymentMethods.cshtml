@@ -352,23 +352,4 @@
         <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Pay"]</button>
     </div>
 </form>
-
-<script>
-    $(function () {
-        var bankCode = $(".nl-banks input[name='bankCode']:checked").val();
-        $('#nganluong-checkout input:radio[name=paymentOption]').change(function () {
-            if (this.value == 'ATM_ONLINE') {
-                $('.nl-banks input').prop('disabled', false);
-                $(".nl-banks input[value=" + bankCode + "]").prop("checked", true);
-            }
-            else {
-                var $checkedBank = $(".nl-banks input[name='bankCode']:checked");
-                if ($checkedBank.length !== 0) {
-                    bankCode = $checkedBank.val();
-                    $checkedBank.prop("checked", false);
-                }
-                $('.nl-banks input').prop('disabled', true);
-            }
-        });
-    });
-</script>
+@* The bank picker behaviour lives in the NganLuongLanding component (this view is loaded into the shop dialog). *@

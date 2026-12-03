@@ -14,33 +14,23 @@ else
 
     <script src="https://www.paypal.com/sdk/js?client-id=@Uri.EscapeDataString(Model.ClientId)&currency=@Model.Currency&intent=capture&components=buttons"></script>
     <script>
-        (function () {
-            function showError(message) {
-                var errorDiv = document.getElementById('paymentError');
+        (() => {
+            const checkoutId = '@Model.CheckoutId';
+            const showError = (message) => {
+                const errorDiv = document.getElementById('paymentError');
                 if (!errorDiv) { return; }
-                errorDiv.innerText = message;
+                errorDiv.textContent = message;
                 errorDiv.classList.remove('tw:hidden');
-            }
-
-            function post(url, data) {
-                return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data) })
-                    .then(function (response) {
-                        return response.ok ? response.json() : response.text().then(function (text) { throw new Error(text || response.statusText); });
-                    });
-            }
+            };
 
             paypal.Buttons({
-                createOrder: function () {
-                    return post('@Url.Action("CreatePayment", "PaypalExpress", new { area = "PaymentPaypalExpress" })', { checkoutId: '@Model.CheckoutId' })
-                        .then(function (res) { return res.id; });
+                createOrder: async () =>
+                    (await vibeUi.postForm('@Url.Action("CreatePayment", "PaypalExpress", new { area = "PaymentPaypalExpress" })', { checkoutId })).id,
+                onApprove: async (data) => {
+                    const order = await vibeUi.postForm('@Url.Action("ExecutePayment", "PaypalExpress", new { area = "PaymentPaypalExpress" })', { orderId: data.orderID, checkoutId });
+                    window.location = `@Url.Content("~/checkout/success")?orderId=${order.orderId}`;
                 },
-                onApprove: function (data) {
-                    return post('@Url.Action("ExecutePayment", "PaypalExpress", new { area = "PaymentPaypalExpress" })', { orderId: data.orderID, checkoutId: '@Model.CheckoutId' })
-                        .then(function (res) { window.location = '@Url.Content("~/checkout/success")?orderId=' + res.orderId; });
-                },
-                onError: function (error) {
-                    showError(error && error.message ? error.message : String(error));
-                }
+                onError: (error) => showError(error?.message ?? String(error))
             }).render('#paypal-button');
         })();
     </script>

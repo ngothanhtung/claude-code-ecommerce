@@ -1,8 +1,16 @@
-﻿@model VibeCommerce.Module.Contacts.FrontStoreWeb.ViewModels.ContactVm
+@model VibeCommerce.Module.Contacts.FrontStoreWeb.ViewModels.ContactVm
 @inject IConfiguration Config
 
 @{
     ViewData["Title"] = Localizer["Contact Us"];
+    // Embedded Google map (an iframe, no script): settings Contact.MapLocation (address or "lat,lng") and, optionally,
+    // GoogleAppKey for the Maps Embed API.
+    var mapLocation = Config["Contact.MapLocation"];
+    var mapKey = Config["GoogleAppKey"];
+    var mapUrl = string.IsNullOrWhiteSpace(mapLocation) ? null
+        : string.IsNullOrWhiteSpace(mapKey)
+            ? $"https://maps.google.com/maps?q={Uri.EscapeDataString(mapLocation)}&z=15&output=embed"
+            : $"https://www.google.com/maps/embed/v1/place?key={Uri.EscapeDataString(mapKey)}&q={Uri.EscapeDataString(mapLocation)}&zoom=15";
 }
 <div class="tw:grid tw:gap-8 tw:md:grid-cols-2">
     <div>
@@ -40,10 +48,12 @@
             </div>
         </form>
     </div>
-    <div id="googleMap"></div>
+    @if (mapUrl != null)
+    {
+        <iframe src="@mapUrl" title="@Localizer["Map"]" class="tw:h-full tw:min-h-80 tw:w-full tw:rounded-lg tw:border tw:border-line"
+                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    }
 </div>
 @section scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Contacts.FrontStoreWeb/init-google-map.js"></script>
-    <script async defer src="https://maps.googleapis.com/maps/api/js?key=@Config["GoogleAppKey"]&callback=initMap"> </script>
 }

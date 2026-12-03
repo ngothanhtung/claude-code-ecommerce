@@ -1,44 +1,52 @@
-﻿@{
+@{
     ViewData["Title"] = Localizer["Shopping Cart"];
 }
 
-<div class="tw:flex tw:flex-wrap tw:-mx-3 cart-list" ng-app="vibe.shoppingCart" ng-controller="shoppingCartListCtrl as vm" ng-cloak>
+<div class="tw:flex tw:flex-wrap tw:-mx-3 cart-list" x-data="shoppingCart" data-error="@Localizer["Something went wrong. Please try again."]">
     <div class="tw:w-full tw:px-3 tw:md:w-8/12">
-        <table class="ui-table ui-table-striped cart-items">
+        <table class="ui-table ui-table-striped cart-items" x-bind:aria-busy="busy">
             <thead>
                 <tr>
                     <th colspan="2">@Localizer["Product"]</th>
                     <th class="tw:text-right">@Localizer["Price"]</th>
                     <th class="tw:text-center">@Localizer["Quantity"]</th>
-                    <th></th>
+                    <th><span class="tw:sr-only">@Localizer["Remove"]</span></th>
                 </tr>
             </thead>
             <tbody>
-                <tr ng-if="vm.cart.items.length" ng-repeat="cartItem in vm.cart.items">
-                    <td class="product-image"><img ng-src="{{cartItem.productImage}}" /></td>
-                    <td>
-                        <h6>{{cartItem.productName}}</h6>
-                        <ul class="tw:list-none tw:pl-0">
-                            <li ng-repeat="opt in cartItem.variationOptions">
-                                <span>{{opt.optionName}}:</span> {{opt.value}}
-                            </li>
-                        </ul>
-                        <span ng-if="!cartItem.isProductAvailabeToOrder" class="ui-badge ui-badge-danger">@Localizer["Not availabe any more"]</span>
-                        <span ng-if="cartItem.productStockTrackingIsEnabled && cartItem.productStockQuantity < cartItem.quantity" class="ui-badge ui-badge-danger">@Localizer["Not enough stock. Available:"] {{cartItem.productStockQuantity}}</span>
-                    </td>
-                    <td class="tw:text-right">
-                        {{cartItem.calculatedProductPrice.priceString}} 
-                        <br />
-                        <del ng-if="cartItem.calculatedProductPrice.oldPrice > cartItem.calculatedProductPrice.price">{{cartItem.calculatedProductPrice.oldPriceString}}</del>
-                    </td>
-                    <td class="tw:text-center">
-                        <button type="button" class="quantity-button" ng-click="vm.decreaseQuantity(cartItem)" name="subtract" value="-">-</button>
-                        <input type="text" class="quantity-field" ng-model="cartItem.quantity" readonly="readonly" />
-                        <button type="button" class="quantity-button" ng-click="vm.increaseQuantity(cartItem)" name="subtract" value="+">+</button>
-                    </td>
-                    <td class="tw:text-right"><button class="ui-btn ui-btn-link" ng-click="vm.removeShoppingCartItem(cartItem)"><span class="fa fa-remove" aria-hidden="true"></span></button></td>
-                </tr>
-                <tr ng-if="!vm.cart.items.length">
+                <template x-for="item in cart.items" x-bind:key="item.id">
+                    <tr>
+                        <td class="product-image"><img x-bind:src="item.productImage" x-bind:alt="item.productName" /></td>
+                        <td>
+                            <h6 x-text="item.productName"></h6>
+                            <ul class="tw:list-none tw:pl-0">
+                                <template x-for="option in item.variationOptions">
+                                    <li><span x-text="option.optionName + ':'"></span> <span x-text="option.value"></span></li>
+                                </template>
+                            </ul>
+                            <span x-show="!item.isProductAvailabeToOrder" class="ui-badge ui-badge-danger">@Localizer["Not availabe any more"]</span>
+                            <span x-show="item.productStockTrackingIsEnabled && item.productStockQuantity < item.quantity" class="ui-badge ui-badge-danger">
+                                @Localizer["Not enough stock. Available:"] <span x-text="item.productStockQuantity"></span>
+                            </span>
+                        </td>
+                        <td class="tw:text-right">
+                            <span x-text="item.calculatedProductPrice.priceString"></span>
+                            <br />
+                            <del x-show="item.calculatedProductPrice.oldPrice > item.calculatedProductPrice.price" x-text="item.calculatedProductPrice.oldPriceString"></del>
+                        </td>
+                        <td class="tw:text-center tw:whitespace-nowrap">
+                            <button type="button" class="quantity-button" x-on:click="changeQuantity(item, -1)" x-bind:disabled="busy || item.quantity <= 1" aria-label="@Localizer["Decrease"]">-</button>
+                            <input type="text" class="quantity-field" x-bind:value="item.quantity" readonly aria-label="@Localizer["Quantity"]" />
+                            <button type="button" class="quantity-button" x-on:click="changeQuantity(item, 1)" x-bind:disabled="busy" aria-label="@Localizer["Increase"]">+</button>
+                        </td>
+                        <td class="tw:text-right">
+                            <button type="button" class="ui-btn ui-btn-link" x-on:click="remove(item)" x-bind:disabled="busy" aria-label="@Localizer["Remove"]">
+                                <i data-lucide="x" aria-hidden="true"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+                <tr x-show="loaded && !hasItems" x-cloak>
                     <td colspan="5" class="tw:text-center">
                         @Localizer["There are no items in this cart."] <a href="~/">@Localizer["Go to shopping"]</a>
                     </td>
@@ -46,42 +54,41 @@
             </tbody>
         </table>
     </div>
-    <div class="tw:w-full tw:px-3 tw:md:w-4/12">
-        <div class="order-summary" ng-if="vm.cart.items.length">
+    <div class="tw:w-full tw:px-3 tw:md:w-4/12" x-show="hasItems" x-cloak>
+        <div class="order-summary">
             <h4>@Localizer["Order summary"]</h4>
             <table class="ui-table">
                 <tr>
                     <td>@Localizer["Subtotal"]</td>
-                    <td>{{vm.cart.subTotalString}}</td>
+                    <td x-text="cart.subTotalString"></td>
                 </tr>
                 <tr>
-                    <td>@Localizer["Discount"] {{vm.cart.couponCode}}</td>
-                    <td>{{vm.cart.discountString}}</td>
+                    <td>@Localizer["Discount"] <span x-text="cart.couponCode"></span></td>
+                    <td x-text="cart.discountString"></td>
                 </tr>
                 <tr>
                     <td>@Localizer["Order Total"]</td>
-                    <td><strong>{{vm.cart.subTotalWithDiscount}}</strong></td>
+                    <td><strong x-text="cart.subTotalWithDiscountString"></strong></td>
                 </tr>
             </table>
-            <form asp-area="Checkouts" asp-controller="Checkout" asp-action="Create" method="POST" class="">
-                <input type="hidden" name="CouponCode" id="validCouponCode" value="" />
-                <button type="submit" ng-class="{disabled: !vm.cart.isValid}" class="ui-btn ui-btn-primary btn-order tw:w-full">@Localizer["Process to Checkout"]</button>
+            <form asp-area="Checkouts" asp-controller="Checkout" asp-action="Create" method="POST">
+                <input type="hidden" name="CouponCode" x-bind:value="appliedCoupon" />
+                <button type="submit" x-bind:class="{ disabled: !cart.isValid }" x-bind:disabled="!cart.isValid" class="ui-btn ui-btn-primary btn-order tw:w-full">@Localizer["Process to Checkout"]</button>
             </form>
         </div>
-        <div class="coupon-form" ng-if="vm.cart.items.length">
+        <div class="coupon-form">
             <h4>@Localizer["Coupon code"]</h4>
-            <form>
-                <p class="tw:mb-2 tw:text-sm tw:text-danger" ng-if="vm.cart.couponValidationErrorMessage">{{vm.cart.couponValidationErrorMessage}}</p>
+            <form x-on:submit.prevent="applyCoupon()">
+                <p class="tw:mb-2 tw:text-sm tw:text-danger" x-show="couponError || cart.couponValidationErrorMessage" x-text="couponError || cart.couponValidationErrorMessage"></p>
                 <div class="tw:flex tw:gap-2">
-                    <input type="text" class="ui-input" name="couponCode" ng-model="vm.couponCode" aria-label="@Localizer["Coupon code"]" placeholder="@Localizer["Enter coupon"]">
-                    <button type="submit" class="ui-btn" ng-click="vm.applyCoupon()">@Localizer["Apply"]</button>
+                    <input type="text" class="ui-input" name="couponCode" x-model="couponCode" aria-label="@Localizer["Coupon code"]" placeholder="@Localizer["Enter coupon"]">
+                    <button type="submit" class="ui-btn">@Localizer["Apply"]</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-@section head{
-    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/shoppingcart-list.js"></script>
-    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/shoppingcart-service.js"></script>
+@section scripts {
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/shopping-cart.js"></script>
 }

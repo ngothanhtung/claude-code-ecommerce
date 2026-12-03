@@ -1,75 +1,46 @@
-/*global $, vibeUi */
-$(function () {
-    $('body').on('click', '.add-to-wishlist', function (e) {
-        var $form = $(this).closest("form");
-        var productId = $form.find('input[name=productId]').val();
-        var quantity = $form.find('input[name=qty]').val();
+/*
+  Wish list actions: .add-to-wishlist (form with productId, optional qty), .update-wishlist (form with itemId,
+  description, qty) and .remove-from-wishlist (form with itemId). Results are shown in the shop dialog.
+*/
+(() => {
+    'use strict';
+
+    const field = (form, name) => form.querySelector(`[name="${name}"]`)?.value ?? null;
+
+    async function show(request) {
+        try {
+            vibeUi.showModal('shopModal', await request);
+        } catch {
+            vibeUi.showError();
+        }
+    }
+
+    document.addEventListener('click', async (e) => {
+        const add = e.target.closest('.add-to-wishlist');
+        const update = e.target.closest('.update-wishlist');
+        const remove = e.target.closest('.remove-from-wishlist');
+        if (!add && !update && !remove) { return; }
         e.preventDefault();
+        const form = (add ?? update ?? remove).closest('form');
 
-        $.ajax({
-            type: 'POST',
-            url: '/wishlist/add-item',
-            data: JSON.stringify({ productId: productId, quantity: quantity }),
-            contentType: "application/json"  
-        }).done(function (data) {
-            $('#shopModal').find('.ui-modal-content').html(data);
-            vibeUi.showModal('shopModal');
-        }).fail(function () {
-            /*jshint multistr: true */
-            $('#shopModal').find('.ui-modal-content').html(' \
-                <div class="ui-modal-header"> \
-                    <button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> \
-                    <h4 class="ui-modal-title" id="myModalLabel">Oops</h4> \
-                </div> \
-                <div class="ui-modal-body"> \
-                    Something went wrong. \
-                </div>');
-            vibeUi.showModal('shopModal');
-        });
+        if (add) {
+            await show(vibeUi.postJson('/wishlist/add-item', {
+                productId: Number(field(form, 'productId')),
+                quantity: Number(field(form, 'qty')) || 1
+            }));
+        } else if (update) {
+            await show(vibeUi.postJson('/wishlist/update-item', {
+                itemId: Number(field(form, 'itemId')),
+                description: field(form, 'description'),
+                quantity: Number(field(form, 'qty')) || 1
+            }, 'PATCH'));
+        } else {
+            const response = await vibeUi.request(`/wishlist/remove-item?id=${encodeURIComponent(field(form, 'itemId'))}`, { method: 'DELETE' });
+            if (response.ok) {
+                window.location.href = `${window.vibeBasePath ?? ''}/user/wishlist`;
+            } else {
+                vibeUi.showError();
+            }
+        }
     });
-
-    $('body').on('click', '.update-wishlist', function (e) {
-        var $form = $(this).closest("form");
-        var itemId = $form.find('input[name=itemId]').val();
-        var description = $form.find('textarea[name=description]').val();
-        var quantity = $form.find('input[name=qty]').val();
-        e.preventDefault();
-
-        $.ajax({
-            type: 'PATCH',
-            url: '/wishlist/update-item',
-            data: JSON.stringify({ itemId: itemId, description: description, quantity: quantity }),
-            contentType: "application/json"
-        }).done(function (data) {
-            $('#shopModal').find('.ui-modal-content').html(data);
-            vibeUi.showModal('shopModal');
-        }).fail(function () {
-            /*jshint multistr: true */
-            $('#shopModal').find('.ui-modal-content').html(' \
-                <div class="ui-modal-header"> \
-                    <button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> \
-                    <h4 class="ui-modal-title" id="myModalLabel">Oops</h4> \
-                </div> \
-                <div class="ui-modal-body"> \
-                    Something went wrong. \
-                </div>');
-            vibeUi.showModal('shopModal');
-        });
-    });
-
-    $('body').on('click', '.remove-from-wishlist', function (e) {
-        var $item = $(this).closest(".item"),
-            itemId = $(this).closest("form").find('input[name=itemId]').val(),
-            reload = $(this).attr("data-reload");
-        e.preventDefault();
-
-        $.ajax({
-            type: 'DELETE',
-            url: '/wishlist/remove-item?id=' + itemId,
-            contentType: 'application/json; charset=utf-8'
-        }).done(function () {
-            $item.remove();
-            window.location.href = (window.vibeBasePath || '') + '/user/wishlist';
-        });
-    });
-});
+})();

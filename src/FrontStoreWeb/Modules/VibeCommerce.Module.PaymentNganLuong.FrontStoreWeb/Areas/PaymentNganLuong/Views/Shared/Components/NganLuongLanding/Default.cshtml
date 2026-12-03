@@ -1,26 +1,34 @@
-﻿@model Guid
+@model Guid
 
 <label>@Localizer["Domestic bank cards, Visa, Mastercard (NgânLượng)"]</label>
 <button type="button" id="nganluongPayment" class="ui-btn ui-btn-primary btn-order">@Localizer["Choose a bank"]</button>
 
 <script>
-    /*global $ */
-    $(function () {
-        $('body').on('click', '#nganluongPayment', function () {
-            $.ajax({
-                type: 'GET',
-                url: '/ngan-luong/payment-methods'
-            }).done(function (data) {
-                $('#shopModal').find('.ui-modal-content').html(data);
-                vibeUi.showModal('shopModal');
-                const checkoutIdInput = $('#shopModal').find('.ui-modal-content input[name=checkoutId]')
+    (() => {
+        // The bank list is loaded into the shop dialog; scripts in it would not run, so the bank picker is wired here.
+        let lastBank = null;
 
-                if (checkoutIdInput.length) {
-                    checkoutIdInput[0].value = "@Model";
-                }
-            
-            });
+        document.addEventListener('click', async (e) => {
+            if (!e.target.closest('#nganluongPayment')) { return; }
+            const response = await vibeUi.request(`${window.vibeBasePath ?? ''}/ngan-luong/payment-methods`, { html: true });
+            if (!response.ok) {
+                vibeUi.showError();
+                return;
+            }
+            vibeUi.showModal('shopModal', await response.text());
+            const checkoutId = document.querySelector('#shopModal input[name=checkoutId]');
+            if (checkoutId) { checkoutId.value = "@Model"; }
         });
-    });
 
+        document.addEventListener('change', (e) => {
+            if (!e.target.matches('#nganluong-checkout input[name=paymentOption]')) { return; }
+            const banks = document.querySelectorAll('.nl-banks input');
+            if (e.target.value === 'ATM_ONLINE') {
+                banks.forEach((input) => { input.disabled = false; input.checked = input.value === lastBank; });
+            } else {
+                lastBank = document.querySelector(".nl-banks input[name='bankCode']:checked")?.value ?? lastBank;
+                banks.forEach((input) => { input.checked = false; input.disabled = true; });
+            }
+        });
+    })();
 </script>

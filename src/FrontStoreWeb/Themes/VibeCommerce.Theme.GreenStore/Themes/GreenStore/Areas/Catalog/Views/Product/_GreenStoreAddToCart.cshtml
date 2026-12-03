@@ -2,7 +2,7 @@
 
 @* Markup contract with add-to-cart.js / product-detail.js / product-comparison.js. *@
 <div class="add-to-cart tw:mt-6">
-    <form class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-3" onsubmit="return false;">
+    <form class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-3">
         <input type="hidden" name="productId" value="@Model.ProductId" />
         <div class="product-quantity" role="group" aria-label="@Localizer["Quantity"]">
             <button type="button" class="quantity-button" name="subtract" value="-" aria-label="@Localizer["Decrease quantity"]">&minus;</button>

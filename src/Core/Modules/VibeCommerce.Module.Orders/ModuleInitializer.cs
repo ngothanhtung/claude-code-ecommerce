@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Services;
 
@@ -13,6 +14,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<IOrderService, OrderService>();
+        services.AddTransient<IBestSellingProducts, BestSellingProducts>();
         services.AddTransient<IOrderEmailService, OrderEmailService>();
         if (GlobalConfiguration.RunsBackgroundJobs)
         {

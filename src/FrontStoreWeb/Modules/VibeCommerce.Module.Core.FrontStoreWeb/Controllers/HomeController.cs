@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using VibeCommerce.Module.Core.FrontStore.Services;
 using VibeCommerce.Module.Core.FrontStoreWeb.ViewModels;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
@@ -12,11 +13,10 @@ namespace VibeCommerce.Module.Core.FrontStoreWeb.Controllers;
 
 [Area("Core")]
 [ApiExplorerSettings(IgnoreApi = true)]
-public class HomeController(ILoggerFactory factory, IWidgetInstanceService widgetInstanceService, IContentLocalizationService contentLocalizationService) : Controller
+public class HomeController(ILoggerFactory factory, IStoreWidgetService storeWidgetService) : Controller
 {
     private readonly ILogger _logger = factory.CreateLogger("Unhandled Error");
-    private readonly IWidgetInstanceService _widgetInstanceService = widgetInstanceService;
-    private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
+    private readonly IStoreWidgetService _storeWidgetService = storeWidgetService;
 
     public IActionResult TestError()
     {
@@ -26,27 +26,19 @@ public class HomeController(ILoggerFactory factory, IWidgetInstanceService widge
     [HttpGet("/")]
     public IActionResult Index()
     {
-        var model = new HomeViewModel();
-        var getWidgetInstanceTranslations = _contentLocalizationService.GetLocalizationFunction<WidgetInstance>();
-
-        model.WidgetInstances = [.. _widgetInstanceService.GetPublished()
-            .OrderBy(x => x.DisplayOrder)
-            .Select(x => new WidgetInstanceViewModel
+        var model = new HomeViewModel
         {
-            Id = x.Id,
-            Name = x.Name,
-            ViewComponentName = x.Widget.ViewComponentName,
-            WidgetId = x.WidgetId,
-            WidgetZoneId = x.WidgetZoneId,
-            Data = x.Data,
-            HtmlData = x.HtmlData
-        })];
-
-        foreach(var item in model.WidgetInstances)
-        {
-            item.Name = getWidgetInstanceTranslations(item.Id, nameof(item.Name), item.Name);
-            item.HtmlData = getWidgetInstanceTranslations(item.Id, nameof(item.HtmlData), item.HtmlData);
-        }
+            WidgetInstances = [.. _storeWidgetService.GetPublishedWidgets().Select(x => new WidgetInstanceViewModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                ViewComponentName = x.ViewComponentName,
+                WidgetId = x.WidgetId,
+                WidgetZoneId = x.WidgetZoneId,
+                Data = x.Data,
+                HtmlData = x.HtmlData
+            })]
+        };
 
         return View(model);
     }

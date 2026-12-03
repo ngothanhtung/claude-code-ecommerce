@@ -548,3 +548,110 @@ textarea.ui-input {
   outline: 2px solid var(--tw-color-accent);
   outline-offset: 1px;
 }
+
+/* ---------- Toasts (vibeUi.toast) ---------- */
+.ui-toasts {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 2.5rem));
+  pointer-events: none;
+}
+
+.ui-toast {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tw-color-line);
+  border-inline-start-width: 4px;
+  border-radius: var(--tw-radius-box, 0.75rem);
+  background: #fff;
+  color: var(--tw-color-ink);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.35);
+  pointer-events: auto;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.ui-toast-success { border-inline-start-color: var(--tw-color-action); }
+.ui-toast-error { border-inline-start-color: var(--tw-color-danger); }
+.ui-toast-info { border-inline-start-color: var(--tw-color-accent); }
+.ui-toast.is-leaving { opacity: 0; transform: translateY(0.5rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast { transition: none; }
+}
+
+/* ---------- Product gallery ([data-ui-gallery], vibeUi.initGalleries) ---------- */
+.ui-gallery {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ui-gallery-main {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.ui-gallery-main img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ui-gallery-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.ui-gallery-thumb {
+  width: 4.5rem;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--tw-radius-control, 0.5rem);
+  background: none;
+  cursor: pointer;
+}
+
+.ui-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ui-gallery-thumb[aria-current="true"] { border-color: var(--tw-color-action); }
+.ui-gallery-thumb:focus-visible { outline: 3px solid var(--tw-color-accent); outline-offset: 2px; }
+
+.ui-lightbox {
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  background: transparent;
+  box-shadow: none;
+}
+
+.ui-lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 4rem);
+  margin-inline: auto;
+}
+
+.ui-lightbox .ui-close {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  background: #fff;
+  border-radius: 999px;
+}
+
+/* Alpine: hide x-cloak'ed parts until Alpine has initialised them. */
+[x-cloak] { display: none !important; }

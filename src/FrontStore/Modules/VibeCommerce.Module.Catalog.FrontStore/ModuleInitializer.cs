@@ -12,6 +12,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<IStoreCatalogService, StoreCatalogService>();
+        services.AddTransient<IStoreWidgetCatalogService, StoreWidgetCatalogService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

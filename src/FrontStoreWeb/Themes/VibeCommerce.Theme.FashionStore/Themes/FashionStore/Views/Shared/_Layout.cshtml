@@ -17,13 +17,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600..900&display=swap">
 
     <link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Theme.FashionStore/site.css" />
-    <link vibe-append-version="true" rel="stylesheet" href="~/lib/font-awesome/css/font-awesome.css" />
-    <link vibe-append-version="true" rel="stylesheet" href="~/lib/toastr/build/toastr.min.css" />
 
-    <script vibe-append-version="true" src="~/lib/angular/angular.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.3.1.min.js"
-            integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="
-            crossorigin="anonymous"></script>
+    @* Alpine.js (deferred: page scripts register their components on "alpine:init" before it starts). *@
+    <script defer vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/alpine.min.js"></script>
 
     @RenderSection("head", required: false)
 </head>
@@ -124,16 +120,9 @@
         <div class="ui-modal-content"></div>
     </dialog>
 
-    <script>
-        window.vibeGlobalSetting = {};
-        window.vibeGlobalSetting.lang = '@CultureInfo.CurrentCulture.Name';
-    </script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/ui.js"></script>
-    <script vibe-append-version="true" src="~/lib/matchheight/jquery.matchHeight.js"></script>
-    <script vibe-append-version="true" src="~/lib/toastr/build/toastr.min.js"></script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Theme.FashionStore/vendor/lucide.min.js"></script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Theme.FashionStore/fashionstore.js"></script>
-    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/main.js"></script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/add-to-cart.js"></script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ProductComparison.FrontStoreWeb/product-comparison.js"></script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.WishList.FrontStoreWeb/wishlist.js"></script>

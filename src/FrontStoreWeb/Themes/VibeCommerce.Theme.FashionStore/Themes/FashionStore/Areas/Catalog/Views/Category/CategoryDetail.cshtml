@@ -14,7 +14,7 @@
     <meta name="description" content="@Model.CategoryMetaDescription" />
 }
 
-@* nouislider.min.css is bundled into the theme CSS (vendor layer). *@
+@* noUiSlider's CSS is bundled into the theme CSS (vendor layer). *@
 
 <nav aria-label="@Localizer["Breadcrumb"]">
     <ol class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:p-0 tw:text-sm tw:list-none">
@@ -152,18 +152,7 @@
 </div>
 
 @section scripts {
-    <script vibe-append-version="true" src="~/lib/wnumb/wNumb.js"></script>
-    <script vibe-append-version="true" src="~/lib/nouislider/distribute/nouislider.min.js"></script>
-
-    <script>
-        var productFilter = {};
-        productFilter.currentSearchOption = @Html.Raw(Model.CurrentSearchOption.ToJson());
-        productFilter.priceSetting = {
-            min: @Model.FilterOption.Price.MinPrice.ToString("F0"),
-            max: @Model.FilterOption.Price.MaxPrice.ToString("F0"),
-            currentMin: @((Model.CurrentSearchOption.MinPrice ?? Model.FilterOption.Price.MinPrice).ToString("F0")),
-            currentMax: @((Model.CurrentSearchOption.MaxPrice ?? Model.FilterOption.Price.MaxPrice).ToString("F0"))
-        };
-    </script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/nouislider.min.js"></script>
+    <script type="application/json" id="product-filter-data">{ "currentSearchOption": @Html.Raw(Model.CurrentSearchOption.ToJson()), "priceSetting": { "min": @Model.FilterOption.Price.MinPrice.ToString("F0"), "max": @Model.FilterOption.Price.MaxPrice.ToString("F0"), "currentMin": @((Model.CurrentSearchOption.MinPrice ?? Model.FilterOption.Price.MinPrice).ToString("F0")), "currentMax": @((Model.CurrentSearchOption.MaxPrice ?? Model.FilterOption.Price.MaxPrice).ToString("F0")) } }</script>
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Catalog.FrontStoreWeb/product-filter.js"></script>
 }

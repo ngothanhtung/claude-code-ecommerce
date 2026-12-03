@@ -1,88 +1,46 @@
-﻿/*global jQuery, window*/
-$(document).ready(function () {
-    $('.sp-wrap').smoothproducts();
+/*
+  Product page: picking option values (.product-attrs radios) shows the matching variation
+  (.product-variation[data-variation-name="Red-M"]) and its images ([data-images-variation-name], else
+  #main-product-images); quantity buttons (.quantity-button, value "+" or "-") change the form's .quantity-field.
+*/
+(() => {
+    'use strict';
 
-    $('.product-attrs li').on('click', function () {
-        var $variationDiv,
-            selectedproductOptions = [],
-            variationName,
-            $form = $(this).closest("form"),
-            $attrOptions = $form.find('.product-attr-options');
+    function show(element, visible) {
+        element.hidden = !visible;
+        element.classList.remove('tw:hidden');
+    }
 
-        $(this).find('input').prop('checked', true);
+    function selectVariation(form) {
+        const name = [...form.querySelectorAll('.product-attr-options')]
+            .map((options) => options.querySelector('input[type=radio]:checked')?.value ?? '')
+            .join('-');
 
-        $attrOptions.each(function () {
-            selectedproductOptions.push($(this).find('input[type=radio]:checked').val());
-        });
-        variationName = selectedproductOptions.join('-');
-        $variationDiv = $('div[data-variation-name="' + variationName + '"]');
-        $imagesVariationDiv = $('div[data-images-variation-name="' + variationName + '"]');
-        $('.product-variation').hide();
-        $('.product-images').hide();
-
-        if ($variationDiv.length > 0) {
-            $variationDiv.show();
-            $('.product-variation-notavailable').hide();
-        } else {
-            $('.product-variation-notavailable').show();
+        let found = false;
+        for (const variation of document.querySelectorAll('.product-variation[data-variation-name]')) {
+            const match = variation.dataset.variationName === name;
+            found ||= match;
+            show(variation, match);
         }
-        if ($imagesVariationDiv.length > 0) {
-            $imagesVariationDiv.show();
-        }
-        else {
-            $('#main-product-images').show();
-        }
-    });
+        document.querySelector('.product-variation-notavailable')?.classList.toggle('is-open', !found);
 
-    $('.quantity-button').on('click', function () {
-        var quantityInput = $(this).closest("form").find('.quantity-field');
-        if ($(this).val() === '+') {
-            quantityInput.val(parseInt(quantityInput.val(), 10) + 1);
+        const variantImages = document.querySelector(`[data-images-variation-name="${CSS.escape(name)}"]`);
+        for (const images of document.querySelectorAll('.product-images')) {
+            show(images, variantImages ? images === variantImages : images.id === 'main-product-images');
         }
-        else if (quantityInput.val() > 1) {
-            quantityInput.val(quantityInput.val() - 1);
+    }
+
+    document.addEventListener('change', (e) => {
+        if (e.target.matches('.product-attrs input[type=radio]')) {
+            selectVariation(e.target.closest('form'));
         }
     });
 
-    $('#addreview').on('click', '#btn-addreview', function (e) {
-        e.preventDefault();
-        var $form = $('#form-addreview');
-        if (!$form.valid || $form.valid()) {
-            $.post($form.attr('action'), $form.serializeArray())
-                .done(function (result) {
-                    $('#addreview').html(result);
-                    vibeUi.initRatings();
-                });
-        }
+    document.addEventListener('click', (e) => {
+        const button = e.target.closest('.quantity-button');
+        if (!button || button.closest('[x-data]')) { return; } // the cart page (Alpine) handles its own buttons
+        const field = button.closest('form').querySelector('.quantity-field');
+        const quantity = parseInt(field.value, 10) || 1;
+        field.value = button.value === '+' ? quantity + 1 : Math.max(1, quantity - 1);
     });
-
-    $('#reviews').on('click', '.btn-submit-review-reply', function (e) {
-        e.preventDefault();
-        var $form = $(this).closest('.form-add-review-reply');
-        var that = this;
-        if (!$form.valid || $form.valid()) {
-            $.post($form.attr('action'), $form.serializeArray())
-                .done(function (result) {
-                    $(that).closest('.add-review-reply').html(result);
-                });
-        }
-    });
-
-    $("#subscribeBackInStock").on('click', function (e) {
-        e.preventDefault();
-        var $form = $(this).closest("form"),
-            productId = $(this).closest("form").find('input[name=productId]').val(),
-            customerEmail = $(this).closest("form").find('input[name=customerEmail]').val();
-
-        var that = this;
-        $.post($form.attr('action'), $form.serializeArray())
-            .done(function (result) {
-                $(that).closest('.back-in-stock-subscribe').html('<b>Thank you. We\'ll notify you.</b>');
-            })
-            .fail(function (result) {
-                if (result.status === 409) {
-                    $(that).closest('.back-in-stock-subscribe').html('<b>You\'ve already subscribed.</b>');
-                } 
-            });
-    });
-});
+})();

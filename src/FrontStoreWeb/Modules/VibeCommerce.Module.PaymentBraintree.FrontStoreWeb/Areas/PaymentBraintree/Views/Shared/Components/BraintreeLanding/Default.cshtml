@@ -1,4 +1,4 @@
-﻿@model VibeCommerce.Module.PaymentBraintree.FrontStoreWeb.ViewModels.BraintreeCheckoutForm
+@model VibeCommerce.Module.PaymentBraintree.FrontStoreWeb.ViewModels.BraintreeCheckoutForm
 
 <label>Braintree</label>
 
@@ -11,7 +11,7 @@
 <dialog id="braintreeModal" class="ui-modal ui-modal-sm" aria-label="Braintree">
         <div class="ui-modal-content">
             <div class="ui-modal-body">
-                <div class="ui-alert ui-alert-success tw:pr-12" style='display:none;'>
+                <div class="ui-alert ui-alert-danger tw:pr-12" hidden>
                     <span id="alertBraintree"></span>
                     <button data-ui-dismiss="alert" type="button" class="ui-close" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
@@ -26,32 +26,31 @@
         </div>
 </dialog>
 
-<script src="https://js.braintreegateway.com/web/dropin/1.14.1/js/dropin.min.js"></script>
+<script src="https://js.braintreegateway.com/web/dropin/1.48.0/js/dropin.min.js"></script>
 <script>
-    var button = document.querySelector('#braintree-submit-button');
-    var client_token = "@Model.ClientToken";
-        braintree.dropin.create({
-            authorization: client_token,
-            container: '#dropin-container'
-        }, function (createErr, instance) {
-        button.addEventListener('click', function () {
-            instance.requestPaymentMethod(function (requestPaymentMethodErr, payload) {
-                    var request = $.ajax({
-                        type: 'POST',
-                        url: '@Url.Action("Charge", "Braintree", new { Area = "PaymentBraintree" })',
-                    data: { nonce: payload.nonce, checkoutId: "@Model.CheckoutId" }
-                    })
-                    .done(function (data) {
-                        window.location = "/checkout/success?orderId="+ data.orderId;
+    (() => {
+        const button = document.getElementById('braintree-submit-button');
+        const alert = document.querySelector('#braintreeModal .ui-alert');
+        braintree.dropin.create({ authorization: "@Model.ClientToken", container: '#dropin-container' }, (createErr, instance) => {
+            if (createErr) {
+                vibeUi.showError(createErr.message);
+                return;
+            }
 
-                    })
-                        .fail(function (errors) {
-                            $('#alertBraintree').html(errors.responseText);
-                            $('.alert').toggle()
-                            console.log(errors.responseText);
-                    })
-                .always(function () { });
+            button.addEventListener('click', () => {
+                instance.requestPaymentMethod(async (requestErr, payload) => {
+                    if (requestErr) { return; }
+                    button.disabled = true;
+                    try {
+                        const order = await vibeUi.postForm('@Url.Action("Charge", "Braintree", new { Area = "PaymentBraintree" })', { nonce: payload.nonce, checkoutId: "@Model.CheckoutId" });
+                        window.location = `${window.vibeBasePath ?? ''}/checkout/success?orderId=${order.orderId}`;
+                    } catch (error) {
+                        document.getElementById('alertBraintree').textContent = error.message;
+                        alert.hidden = false;
+                        button.disabled = false;
+                    }
+                });
             });
         });
-    });
+    })();
 </script>

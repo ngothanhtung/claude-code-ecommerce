@@ -34,7 +34,7 @@ Mã nguồn chia theo lớp module (mỗi host nạp module qua `modules.json`):
 | .NET SDK | **11.0.x** (≥ 11.0.100) | `global.json` yêu cầu `11.0.100` với `rollForward: latestFeature`. |
 | dotnet-ef | 11.x | Chỉ cần khi tạo migration mới. |
 | PostgreSQL | 15+ (khuyến nghị 17) | Cần extension `unaccent` (có sẵn trong bản PostgreSQL chuẩn và image Docker `postgres`). |
-| Node.js | 22+ | Chỉ cần khi sửa trang quản trị (`BackOfficeWeb`) hoặc CSS theme (`src/FrontStoreWeb/Themes`). Frontend quản trị được build riêng khi triển khai. |
+| Node.js | 22+ | Chỉ cần khi sửa trang quản trị (`BackOfficeWeb`) hoặc CSS/JS của cửa hàng (`src/FrontStoreWeb`). Frontend quản trị được build riêng khi triển khai. |
 | Docker | bất kỳ | Cách nhanh nhất để có PostgreSQL trên máy dev. |
 
 ```bash
@@ -142,13 +142,23 @@ Database mới chưa có sản phẩm. Dữ liệu mẫu chỉ nạp được tr
 cd src/BackOfficeWeb && npm install && npm run dev     # http://localhost:5173, proxy API sang https://localhost:7200
 npm run build                                                      # ghi vào src/BackOfficeWeb/dist
 
-cd src/FrontStoreWeb/Themes && npm install     # một lần: workspace npm chung cho mọi theme
-npm run build                                  # build CSS + icon của mọi theme (hoặc trong VibeCommerce.Theme.GreenStore: npm run build / npm run watch)
+cd src/FrontStoreWeb && npm install           # một lần: workspace npm chung (các theme + thư viện JS của cửa hàng)
+npm run build                                  # build CSS + icon của mọi theme và chép thư viện (Alpine.js, noUiSlider, aspnet-client-validation) vào Core.FrontStoreWeb/wwwroot/vendor (hoặc trong VibeCommerce.Theme.GreenStore: npm run build / npm run watch)
 ```
 
-Khi đã `npm install` trong `src/FrontStoreWeb/Themes`, `dotnet build` tự build lại CSS của theme nếu style hoặc view thay đổi (bỏ qua bằng `-p:SkipThemeAssets=true`). File CSS/JS đã build được commit, nên máy không có Node vẫn build và chạy được.
+Khi đã `npm install` trong `src/FrontStoreWeb`, `dotnet build` tự build lại CSS của theme nếu style hoặc view thay đổi (bỏ qua bằng `-p:SkipThemeAssets=true`). File CSS/JS đã build được commit, nên máy không có Node vẫn build và chạy được.
 
 Thêm theme mới: xem `src/FrontStoreWeb/Themes/README.md`.
+
+### Cửa hàng headless Next.js
+
+`src/HeadlessWebClients/FrontStoreWebNextjs` là cửa hàng Next.js chạy trên FrontStoreApi (cần chạy FrontStoreApi trước):
+
+```bash
+cd src/HeadlessWebClients/FrontStoreWebNextjs && npm install && npm run dev   # http://localhost:3000
+```
+
+Cấu hình (`.env.local`, mẫu ở `.env.example`) và kiến trúc: xem `README.md` của project. Khi dev, `appsettings.Development.json` của FrontStoreApi đã đặt `FrontStoreApi:PasswordResetUrl` = `http://localhost:3000/reset-password` nên link quên mật khẩu mở trang của web này; production đặt `FrontStoreApi__PasswordResetUrl` theo tên miền thật.
 
 ---
 

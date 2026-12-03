@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+    <!-- npm files of Core.FrontStoreWeb (its browser libraries are copied into wwwroot/vendor) are not .NET content. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;scripts/**;package.json</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

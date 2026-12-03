@@ -1,28 +1,32 @@
 // Builds a theme's Lucide bundle with only the icons its views reference (data-lucide="..."), so the browser
 // loads a few KB instead of the full ~500 KB icon set.
-// Usage (from a theme project): node ../theme-kit/build-icons.mjs <views folder> <output file>
+// Usage (from a theme project): node ../theme-kit/build-icons.mjs <output file> <views folder>...
+// (the theme's views plus the module and host views, which use Lucide too).
 import { mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { build } from "esbuild";
 
-const [viewsArg, outArg] = process.argv.slice(2);
-if (!viewsArg || !outArg) {
-  console.error("usage: build-icons.mjs <views folder> <output file>");
+const [outArg, ...viewArgs] = process.argv.slice(2);
+if (!outArg || viewArgs.length === 0) {
+  console.error("usage: build-icons.mjs <output file> <views folder>...");
   process.exit(1);
 }
 
-const views = resolve(viewsArg);
 const outfile = resolve(outArg);
+const skipped = new Set(["bin", "obj", "node_modules", "wwwroot"]);
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
-    return statSync(full).isDirectory() ? walk(full) : [full];
+    if (statSync(full).isDirectory()) {
+      return skipped.has(name) ? [] : walk(full);
+    }
+    return [full];
   });
 }
 
 const used = new Set();
-for (const file of walk(views).filter((f) => f.endsWith(".cshtml"))) {
+for (const file of viewArgs.flatMap((dir) => walk(resolve(dir))).filter((f) => f.endsWith(".cshtml"))) {
   for (const m of readFileSync(file, "utf8").matchAll(/data-lucide="([a-z0-9-]+)"/g)) {
     used.add(m[1]);
   }

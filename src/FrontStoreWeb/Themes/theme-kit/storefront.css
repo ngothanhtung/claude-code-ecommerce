@@ -1,9 +1,8 @@
 /*
   Styles of the storefront modules that every theme compiles into its site.css (import it into the vendor
   layer, so the theme can override it): the shared storefront base, the product page (also styles reviews),
-  the product gallery and the price slider.
+  and the price slider (noUiSlider from npm).
 */
 @import "../../Modules/VibeCommerce.Module.Core.FrontStoreWeb/wwwroot/site.css";
 @import "../../Modules/VibeCommerce.Module.Catalog.FrontStoreWeb/wwwroot/product-detail.css";
-@import "../../VibeCommerce.FrontStoreWeb/wwwroot/lib/smoothproducts/css/smoothproducts.css";
-@import "../../VibeCommerce.FrontStoreWeb/wwwroot/lib/nouislider/distribute/nouislider.min.css";
+@import "nouislider/dist/nouislider.css";

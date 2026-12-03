@@ -84,11 +84,11 @@ jobs:
       - run: npm run build
 
   themes:
-    name: Storefront themes (built CSS and icons are up to date)
+    name: Storefront front-end (built theme CSS, icons and vendor libraries are up to date)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: src/FrontStoreWeb/Themes
+        working-directory: src/FrontStoreWeb
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -98,9 +98,33 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: src/FrontStoreWeb/Themes/package-lock.json
+          cache-dependency-path: src/FrontStoreWeb/package-lock.json
 
       - run: npm ci
       - run: npm run build
       - name: Committed theme assets match their sources
         run: git diff --exit-code -- .
+
+  frontstore-nextjs:
+    name: Headless storefront (Next.js lint, types, translations, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/HeadlessWebClients/FrontStoreWebNextjs
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/HeadlessWebClients/FrontStoreWebNextjs/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:i18n
+      # Every route renders on demand, so the build does not call the Store API.
+      - run: npm run build

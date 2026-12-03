@@ -3,7 +3,7 @@
   "private": true,
   "description": "Build pipeline of the Fashion Store theme (Tailwind CSS + Lucide icon bundle)",
   "scripts": {
-    "build": "node ../theme-kit/build-icons.mjs Themes/FashionStore wwwroot/vendor/lucide.min.js && tailwindcss -i Styles/site.css -o wwwroot/site.css --minify",
+    "build": "node ../theme-kit/build-icons.mjs wwwroot/vendor/lucide.min.js Themes/FashionStore ../../Modules ../../VibeCommerce.FrontStoreWeb/Views && tailwindcss -i Styles/site.css -o wwwroot/site.css --minify",
     "watch": "tailwindcss -i Styles/site.css -o wwwroot/site.css --watch"
   },
   "devDependencies": {

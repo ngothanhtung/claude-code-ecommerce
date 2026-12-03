@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203133138_VietnamAdministrativeUnits2025";
+    public override string LastMigrationId => "20261203142153_StorefrontMapAndAnalyticsSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1271,8 +1271,15 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     },
                     new
                     {
+                        Id = "Contact.MapLocation",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Contact",
+                        Value = "10.8019304,106.639198"
+                    },
+                    new
+                    {
                         Id = "GoogleAppKey",
-                        IsVisibleInCommonSettingPage = false,
+                        IsVisibleInCommonSettingPage = true,
                         Module = "Contact",
                         Value = ""
                     },
@@ -1282,13 +1289,6 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsVisibleInCommonSettingPage = true,
                         Module = "Core",
                         Value = "1.0"
-                    },
-                    new
-                    {
-                        Id = "Global.AssetBundling",
-                        IsVisibleInCommonSettingPage = true,
-                        Module = "Core",
-                        Value = "false"
                     },
                     new
                     {
@@ -1331,6 +1331,13 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsVisibleInCommonSettingPage = true,
                         Module = "Core",
                         Value = "Asia/Ho_Chi_Minh"
+                    },
+                    new
+                    {
+                        Id = "Analytics.GoogleMeasurementId",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Core",
+                        Value = ""
                     },
                     new
                     {
@@ -3311,7 +3318,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         Id = "FreeShip",
-                        AdditionalSettings = "{MinimumOrderAmount : 1}",
+                        AdditionalSettings = "{\"MinimumOrderAmount\": 1}",
                         ConfigureUrl = "",
                         IsEnabled = true,
                         Name = "Free Ship",

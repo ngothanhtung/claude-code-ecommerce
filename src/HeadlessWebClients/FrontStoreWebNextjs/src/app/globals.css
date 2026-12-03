@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --color-ink: #1c1917;
+  --color-muted: #78716c;
+  --color-line: #e7e5e4;
+  --color-paper: #fafaf9;
+  --color-brand: #1f4d3a;
+  --color-brand-hover: #173b2c;
+  --color-brand-soft: #e8f0ec;
+  --color-accent: #c2410c;
+  --color-danger: #b91c1c;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+    line-height: 1.15;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand text-white hover:bg-brand-hover;
+  }
+  .btn-outline {
+    @apply btn border border-line bg-white text-ink hover:border-ink;
+  }
+  .btn-ghost {
+    @apply btn px-3 text-ink hover:bg-stone-100;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-stone-400 focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-stone-50;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white;
+  }
+  .alert-error {
+    @apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger;
+  }
+  .alert-success {
+    @apply rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800;
+  }
+
+  /* HTML written in the back office editors (sanitised by the API on save). */
+  .rich-text {
+    @apply text-[15px] leading-7 text-stone-700;
+  }
+  .rich-text :where(p, ul, ol, table, blockquote) {
+    @apply mb-4;
+  }
+  .rich-text :where(h1, h2, h3) {
+    @apply mt-6 mb-3 font-display text-ink;
+  }
+  .rich-text h1 {
+    @apply text-3xl;
+  }
+  .rich-text h2 {
+    @apply text-2xl;
+  }
+  .rich-text h3 {
+    @apply text-xl;
+  }
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+  .rich-text a {
+    @apply text-brand underline underline-offset-2;
+  }
+  .rich-text img {
+    @apply h-auto max-w-full rounded-lg;
+  }
+  .rich-text table {
+    @apply w-full border-collapse text-sm;
+  }
+  .rich-text td,
+  .rich-text th {
+    @apply border-b border-line py-2 pr-4 text-left align-top;
+  }
+  .rich-text td:first-child {
+    @apply w-1/3 font-medium text-ink;
+  }
+}

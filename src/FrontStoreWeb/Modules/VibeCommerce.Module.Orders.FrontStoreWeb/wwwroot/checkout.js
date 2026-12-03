@@ -1,179 +1,83 @@
-﻿$(function () {
-    function toggleCreateShippingAddress() {
-        var shippingAddressId = $('input[name=ShippingAddressId]:checked').val(),
-            $createShippingAddress = $('.create-shipping-address');
+/*
+  Checkout delivery step: shows the "new address" forms when chosen and reprices shipping and tax whenever the
+  shipping address or method changes (POST /checkout/{id}/update-tax-and-shipping-prices).
+*/
+(() => {
+    'use strict';
 
-        if (shippingAddressId === "0") {
-            $createShippingAddress.show();
-        } else {
-            $createShippingAddress.hide();
-        }
+    const form = document.getElementById('checkout-delivery-address');
+    if (!form) { return; }
+
+    const q = (selector) => form.querySelector(selector);
+    const checkedValue = (name) => q(`input[name="${name}"]:checked`)?.value ?? null;
+    const setOpen = (element, open) => element?.classList.toggle('is-open', open);
+    const enableOrder = (enabled) => form.querySelectorAll('.btn-order').forEach((b) => { b.disabled = !enabled; });
+
+    function toggleAddressForms() {
+        setOpen(q('.create-shipping-address'), checkedValue('ShippingAddressId') === '0');
+        setOpen(q('.change-billing-address'), !q('input[name=UseShippingAddressAsBillingAddress]')?.checked);
+        setOpen(q('.create-billing-address'), checkedValue('BillingAddressId') === '0');
     }
 
-    function toggleChangeBillingAddress() {
-        var shippingAddressId = $('input[name=UseShippingAddressAsBillingAddress]').is(":checked");
-        $changeBillingAddress = $('.change-billing-address');
-
-        if (shippingAddressId) {
-            $changeBillingAddress.hide();
-        } else {
-            $changeBillingAddress.show();
-        }
+    function setText(id, text) {
+        const element = document.getElementById(id);
+        if (element && text != null) { element.textContent = text; }
     }
 
-    function toggleCreateBillingAddress() {
-        var billingAddressId = $('input[name=BillingAddressId]:checked').val(),
-            $createBillingAddress = $('.create-billing-address');
-
-        if (billingAddressId === "0") {
-            $createBillingAddress.show();
-        } else {
-            $createBillingAddress.hide();
-        }
-    }
-
-    function updateShippingInfo() {
-        if ($('input[name=ShippingAddressId]:checked').val() === "0" && !$('#NewAddressForm_StateOrProvinceId').val()) {
+    function renderShippingMethods(container, prices, selected) {
+        if (!prices.length) {
+            container.textContent = container.dataset.noShipping ?? '';
+            enableOrder(false);
             return;
         }
-        var postData = {
-            existingShippingAddressId: Number($('input[name=ShippingAddressId]:checked').val()),
-            selectedShippingMethodName: $('input[name=ShippingMethod]:checked').val(),
+
+        container.replaceChildren(...prices.map((price) => {
+            const label = Object.assign(document.createElement('label'), { className: 'tw:flex tw:items-center tw:gap-2 tw:py-1' });
+            const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'ShippingMethod', value: price.name, checked: price.name === selected });
+            input.dataset.price = price.priceText;
+            label.append(input, Object.assign(document.createElement('strong'), { textContent: `${price.name} (${price.priceText})` }));
+            return label;
+        }));
+        enableOrder(true);
+    }
+
+    let latest = 0;
+    async function updateShippingInfo() {
+        const addressId = checkedValue('ShippingAddressId');
+        const state = q('#NewAddressForm_StateOrProvinceId');
+        if (addressId === '0' && !state?.value) { return; }
+
+        const request = ++latest;
+        const data = await vibeUi.postJson(`/checkout/${q('#checkoutId').value}/update-tax-and-shipping-prices`, {
+            existingShippingAddressId: Number(addressId),
+            selectedShippingMethodName: checkedValue('ShippingMethod'),
             newShippingAddress: {
-                countryId: $('#NewAddressForm_CountryId').val(),
-                stateOrProvinceId: Number($('#NewAddressForm_StateOrProvinceId').val()) || 0,
-                districtId: Number($('#NewAddressForm_DistrictId').val()),
-                zipCode: $('#NewAddressForm_ZipCode').val()
-            }
-        };
-
-        $.ajax({
-            type: "POST",
-            url: "/checkout/" + $("#checkoutId").val() + "/update-tax-and-shipping-prices",
-            data: JSON.stringify(postData),
-            contentType: "application/json",
-            success: function (data) {
-                var $shippingMethods = $('#shippingMethods');
-                $shippingMethods.empty();
-                if (data.shippingPrices.length > 0) {
-                    $.each(data.shippingPrices, function (index, value) {
-                        $shippingMethods.append('<div class="radio"> \
-                        <label> \
-                        <input type="radio" name="ShippingMethod" data-price ="'+ value.priceText + '" value="' + value.name + '"> \
-                            <strong> ' + value.name + ' (' + value.priceText + ')</strong> \
-                        </label> \
-                       </div>');
-                    });
-                    $('.btn-order').prop('disabled', false);
-                } else {
-                    $shippingMethods.append("Sorry, this items can't be shipped to your selected address");
-                    $('.btn-order').prop('disabled', true);
-                }
-
-                var $tax = $('#orderSummaryTax');
-                if ($tax) {
-                    $tax.text(data.checkoutVm.taxAmountString);
-                }
-
-                $('#orderTotal').text(data.checkoutVm.orderTotalString);
-                $('#orderSummaryShipping').text(data.checkoutVm.shippingAmountString);
-
-                $shippingMethods.find('input[value="' + data.selectedShippingMethodName + '"]').prop('checked', true);
+                countryId: q('#NewAddressForm_CountryId')?.value,
+                stateOrProvinceId: Number(state?.value) || 0,
+                districtId: Number(q('#NewAddressForm_DistrictId')?.value) || null,
+                zipCode: q('#NewAddressForm_ZipCode')?.value
             }
         });
+        if (request !== latest) { return; } // a newer request is on its way
+
+        renderShippingMethods(document.getElementById('shippingMethods'), data.shippingPrices, data.selectedShippingMethodName);
+        setText('orderSummaryTax', data.checkoutVm.taxAmountString);
+        setText('orderTotal', data.checkoutVm.orderTotalString);
+        setText('orderSummaryShipping', data.checkoutVm.shippingAmountString);
     }
 
-    $('input[name=ShippingAddressId]').on('change', function () {
-        toggleCreateShippingAddress();
+    const repricing = new Set(['NewAddressForm_StateOrProvinceId', 'NewAddressForm_DistrictId', 'NewAddressForm_ZipCode']);
+
+    form.addEventListener('change', (e) => {
+        const { name, id } = e.target;
+        if (['ShippingAddressId', 'UseShippingAddressAsBillingAddress', 'BillingAddressId'].includes(name)) {
+            toggleAddressForms();
+        }
+        if (name === 'ShippingAddressId' || name === 'ShippingMethod' || repricing.has(id)) {
+            updateShippingInfo().catch(() => vibeUi.showError());
+        }
     });
 
-    $('input[name=UseShippingAddressAsBillingAddress]').on('change', function () {
-        toggleChangeBillingAddress();
-        toggleCreateBillingAddress();
-    });
-
-    $('input[name=BillingAddressId]').on('change', function () {
-        toggleCreateBillingAddress();
-    });
-
-    $(document).on('change', 'input[name=ShippingAddressId], #NewAddressForm_StateOrProvinceId, #NewAddressForm_DistrictId, #NewAddressForm_ZipCode, #shippingMethods input:radio', function () {
-        updateShippingInfo();
-    });
-
-    function resetSelect($select) {
-        var $defaultOption = $select.find("option:first-child");
-        $select.empty();
-        $select.append($defaultOption);
-    }
-
-    $('#NewBillingAddressForm_CountryId').on('change', function () {
-        var countryId = this.value;
-        $('#NewBillingAddressForm_ZipCode').val('');
-
-        $.getJSON('/api/country-states-provinces/' + countryId, function (data) {
-            var $stateOrProvinceSelect = $("#NewBillingAddressForm_StateOrProvinceId");
-            resetSelect($stateOrProvinceSelect);
-
-            var $districtSelect = $("#NewBillingAddressForm_DistrictId");
-            resetSelect($districtSelect);
-
-            $.each(data.statesOrProvinces, function (index, option) {
-                $stateOrProvinceSelect.append($("<option></option>").attr("value", option.id).text(option.name));
-            });
-
-            $("#form-group-district").prop("hidden", !data.isDistrictEnabled);
-            $("#form-group-city").prop("hidden", !data.isCityEnabled);
-            $("#form-group-postalcode").prop("hidden", !data.isZipCodeEnabled);
-        });
-    });
-
-    $('#NewAddressForm_CountryId').on('change', function () {
-        var countryId = this.value;
-        $('#NewAddressForm_ZipCode').val('');
-
-        $.getJSON('/api/country-states-provinces/' + countryId, function (data) {
-            var $stateOrProvinceSelect = $("#NewAddressForm_StateOrProvinceId");
-            resetSelect($stateOrProvinceSelect);
-
-            var $districtSelect = $("#NewAddressForm_DistrictId");
-            resetSelect($districtSelect);
-
-            $.each(data.statesOrProvinces, function (index, option) {
-                $stateOrProvinceSelect.append($("<option></option>").attr("value", option.id).text(option.name));
-            });
-
-            $("#form-group-district").prop("hidden", !data.isDistrictEnabled);
-            $("#form-group-city").prop("hidden", !data.isCityEnabled);
-            $("#form-group-postalcode").prop("hidden", !data.isZipCodeEnabled);
-        });
-    });
-
-    $('#NewBillingAddressForm_StateOrProvinceId').on('change', function () {
-        var selectedStateOrProvinceId = this.value;
-
-        $.getJSON("/api/states-provinces/" + selectedStateOrProvinceId + "/districts", function (data) {
-            var $districtSelect = $("#NewBillingAddressForm_DistrictId");
-            resetSelect($districtSelect);
-
-            $.each(data, function (index, option) {
-                $districtSelect.append($("<option></option>").attr("value", option.id).text(option.name));
-            });
-        });
-    });
-
-    $('#NewAddressForm_StateOrProvinceId').on('change', function () {
-        var selectedStateOrProvinceId = this.value;
-
-        $.getJSON("/api/states-provinces/" + selectedStateOrProvinceId + "/districts", function (data) {
-            var $districtSelect = $("#NewAddressForm_DistrictId");
-            resetSelect($districtSelect);
-
-            $.each(data, function (index, option) {
-                $districtSelect.append($("<option></option>").attr("value", option.id).text(option.name));
-            });
-        });
-    });
-
-    toggleCreateShippingAddress();
-    updateShippingInfo();
-});
+    toggleAddressForms();
+    updateShippingInfo().catch(() => vibeUi.showError());
+})();

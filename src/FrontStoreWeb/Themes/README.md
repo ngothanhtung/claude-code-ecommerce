@@ -6,11 +6,11 @@ nothing about it.
 
 ```
 Themes/
-  package.json                    npm workspace for every theme (one node_modules)
+  (../package.json                npm workspace of the storefront: every theme + Core.FrontStoreWeb's browser libraries)
   theme-kit/                      shared by all themes
-    storefront.css                module styles compiled into each theme (base, product page, gallery, slider)
+    storefront.css                module styles compiled into each theme (base, product page, price slider)
     reboot.css, ui.css            base styles and the ui-* components used by pages a theme does not override
-    build-icons.mjs               Lucide bundle with only the icons the theme's views use
+    build-icons.mjs               Lucide bundle with only the icons the theme's, modules' and host views use
   VibeCommerce.Theme.GreenStore/
     module.json                   kind "Theme", theme name/display name/thumbnail, dependsOn
     Themes/GreenStore/            views; same layout as a module's: Views/Shared/_Layout.cshtml, Areas/<Module>/Views/...
@@ -23,7 +23,7 @@ Themes/
   before the module views. Override only the views the theme changes; other pages use the module views,
   styled by `theme-kit/ui.css` with the theme's semantic tokens (`--tw-color-action`, `accent`, `line`, ...).
 - Assets are served at `/_content/VibeCommerce.Theme.<Name>/...`; link them from the layout with `~/_content/...`.
-- Build: `npm install` once here, then `npm run build` (all themes) or `npm run build` / `npm run watch` in a
+- Build: `npm install` once in `src/FrontStoreWeb`, then `npm run build` (all themes) or `npm run build` / `npm run watch` in a
   theme folder. With the workspace installed, `dotnet build` rebuilds a theme's assets when its styles or any
   storefront view changed. Outputs are committed.
 - The storefront publishes its installed themes to the `Theme.Installed.*` settings at startup; the back office
@@ -36,4 +36,4 @@ Themes/
    `_content` links and partial paths (`/Themes/<Name>/...`).
 2. `dotnet sln add --include-references false --solution-folder FrontStoreWeb/Themes <csproj>` (and the
    `FrontStoreWeb.slnf`), reference it from `VibeCommerce.FrontStoreWeb.csproj` and list it in its `modules.json`.
-3. `npm install && npm run build` here, then build the solution.
+3. `npm install && npm run build` in `src/FrontStoreWeb`, then build the solution.

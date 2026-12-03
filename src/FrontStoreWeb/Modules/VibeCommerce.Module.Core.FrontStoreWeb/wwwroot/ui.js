@@ -1,108 +1,200 @@
 /*
-  Storefront UI behaviours shared by every theme (no Bootstrap, no jQuery needed).
+  Storefront UI behaviours shared by every theme. Plain browser APIs (no jQuery); interactive page parts are
+  Alpine.js components (vendor/alpine.min.js, registered by page scripts on "alpine:init").
+
+  - Requests:  vibeUi.request(url, { method, json, form, html }) → fetch Response (same-origin cookies,
+               X-Requested-With, X-XSRF-Token from the page's antiforgery field). form: a <form>, FormData or a
+               plain object (sent url-encoded). vibeUi.getJson(url), vibeUi.postJson(url, data, method?) → parsed body
+               (JSON or text), throwing on HTTP errors.
   - Dialogs:   <dialog id="x" class="ui-modal"><div class="ui-modal-content">…</div></dialog>
-               vibeUi.showModal('x', html?), vibeUi.hideModal('x');
+               vibeUi.showModal('x', html?), vibeUi.hideModal('x'), vibeUi.showError(message?) (shop dialog);
                [data-ui-toggle="modal"][data-ui-target="#x"] opens, [data-ui-dismiss="modal"] closes.
                Fires "ui:modal-shown" on the dialog (bubbles) after it opens.
+  - Toasts:    vibeUi.toast(message, 'success' | 'error' | 'info').
   - Collapse:  [data-ui-toggle="collapse"] with data-ui-target or href="#id" toggles .is-open on .ui-collapse.
   - Dropdown:  [data-ui-toggle="dropdown"] toggles the .ui-dropdown-menu inside the same .ui-dropdown.
   - Alerts:    [data-ui-dismiss="alert"] removes the closest .ui-alert.
   - Ratings:   input.ui-rating (value 0-5) becomes stars; read-only when it has the readonly attribute.
-               Call vibeUi.initRatings(root) after inserting such inputs.
+  - Gallery:   [data-ui-gallery] holding <a href="full.jpg"><img src="thumb.jpg"></a> items becomes a main image
+               with thumbnails; the main image opens full size in a dialog.
+  - Cookies:   [data-cookie-consent="<cookie string>"] (cookie banner) stores the consent and hides #cookieConsent.
+  - Icons:     vibeUi.icons(root) renders the Lucide icons (data-lucide) of content added after load.
+  - Forms:     ASP.NET data-val-* rules are checked in the browser (aspnet-client-validation, when loaded);
+               vibeUi.isValid(form) validates a form before an AJAX submit.
+  Call vibeUi.enhance(root) after inserting server-rendered HTML (ratings, galleries, icons). Scripts inside
+  inserted HTML do not run: wire behaviour with delegated listeners instead.
 */
-(function () {
+(() => {
     'use strict';
 
-    var ui = window.vibeUi = window.vibeUi || {};
+    const ui = (window.vibeUi ??= {});
 
-    function dialog(idOrElement) {
-        return typeof idOrElement === 'string'
-            ? document.getElementById(idOrElement.replace(/^#/, ''))
-            : idOrElement;
+    // ---------- Requests ----------
+    const antiforgeryToken = () => document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+    function requestBody(options, headers) {
+        if (options.json !== undefined) {
+            headers['Content-Type'] = 'application/json';
+            return JSON.stringify(options.json);
+        }
+
+        const form = options.form;
+        if (!form) { return undefined; }
+        if (form instanceof FormData) { return form; }
+        if (form instanceof HTMLFormElement) { return new FormData(form); }
+        return new URLSearchParams(form); // plain object: url-encoded fields
     }
 
-    ui.showModal = function (id, html) {
-        var d = dialog(id);
+    ui.request = (url, options = {}) => {
+        const headers = {
+            'X-Requested-With': 'XMLHttpRequest',
+            Accept: options.html ? 'text/html' : 'application/json, text/html;q=0.9'
+        };
+        const body = requestBody(options, headers);
+        const token = antiforgeryToken();
+        if (token) { headers['X-XSRF-Token'] = token; }
+
+        return fetch(url, { method: options.method ?? (body ? 'POST' : 'GET'), headers, body, credentials: 'same-origin' });
+    };
+
+    async function parse(response) {
+        if (!response.ok) {
+            throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status, response });
+        }
+        return (response.headers.get('Content-Type') ?? '').includes('json') ? response.json() : response.text();
+    }
+
+    ui.getJson = async (url) => parse(await ui.request(url));
+    ui.postJson = async (url, data, method = 'POST') => parse(await ui.request(url, { method, json: data }));
+
+    /** Posts fields (url-encoded) and returns the JSON answer; on an HTTP error throws an Error carrying the server's text. */
+    ui.postForm = async (url, fields) => {
+        const response = await ui.request(url, { method: 'POST', form: fields });
+        if (!response.ok) {
+            throw new Error((await response.text()) || response.statusText);
+        }
+        return response.json();
+    };
+
+    // ---------- Dialogs ----------
+    const dialog = (idOrElement) =>
+        typeof idOrElement === 'string' ? document.getElementById(idOrElement.replace(/^#/, '')) : idOrElement;
+
+    ui.showModal = (id, html) => {
+        const d = dialog(id);
         if (!d) { return; }
         if (html !== undefined) {
-            var content = d.querySelector('.ui-modal-content') || d;
-            if (window.jQuery) { window.jQuery(content).html(html); } else { content.innerHTML = html; }
+            const content = d.querySelector('.ui-modal-content') ?? d;
+            content.innerHTML = html;
+            ui.enhance(content);
         }
         if (!d.open) { d.showModal(); }
         d.dispatchEvent(new CustomEvent('ui:modal-shown', { bubbles: true }));
     };
 
-    ui.hideModal = function (id) {
-        var d = dialog(id);
-        if (d && d.open) { d.close(); }
+    ui.hideModal = (id) => {
+        const d = dialog(id);
+        if (d?.open) { d.close(); }
     };
 
+    const escapeHtml = (text) => Object.assign(document.createElement('div'), { textContent: text }).innerHTML;
+
+    /** Shows a short error in the shared shop dialog (#shopModal). */
+    ui.showError = (message) => ui.showModal('shopModal',
+        '<div class="ui-modal-header"><h4 class="ui-modal-title">Oops</h4>' +
+        '<button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>' +
+        `<div class="ui-modal-body">${escapeHtml(message || 'Something went wrong. Please try again.')}</div>`);
+
+    // ---------- Toasts ----------
+    function toastRegion() {
+        let region = document.getElementById('ui-toasts');
+        if (!region) {
+            region = Object.assign(document.createElement('div'), { id: 'ui-toasts', className: 'ui-toasts' });
+            region.setAttribute('role', 'status');
+            region.setAttribute('aria-live', 'polite');
+            document.body.append(region);
+        }
+        return region;
+    }
+
+    ui.toast = (message, type = 'info') => {
+        const toast = Object.assign(document.createElement('div'), { className: `ui-toast ui-toast-${type}`, textContent: message });
+        toastRegion().append(toast);
+        setTimeout(() => {
+            toast.classList.add('is-leaving');
+            setTimeout(() => toast.remove(), 300);
+        }, 4000);
+    };
+
+    // ---------- Toggles (collapse, dropdown, dialogs, alerts, cookie banner) ----------
     function targetOf(trigger) {
-        var selector = trigger.getAttribute('data-ui-target') || trigger.getAttribute('href');
-        return selector && selector.charAt(0) === '#' ? document.querySelector(selector) : null;
+        const selector = trigger.getAttribute('data-ui-target') ?? trigger.getAttribute('href');
+        return selector?.startsWith('#') ? document.querySelector(selector) : null;
     }
 
     function closeDropdowns(except) {
-        document.querySelectorAll('.ui-dropdown-menu.is-open').forEach(function (menu) {
-            if (menu !== except) {
-                menu.classList.remove('is-open');
-                var toggle = menu.closest('.ui-dropdown') && menu.closest('.ui-dropdown').querySelector('[data-ui-toggle="dropdown"]');
-                if (toggle) { toggle.setAttribute('aria-expanded', 'false'); }
-            }
-        });
+        for (const menu of document.querySelectorAll('.ui-dropdown-menu.is-open')) {
+            if (menu === except) { continue; }
+            menu.classList.remove('is-open');
+            menu.closest('.ui-dropdown')?.querySelector('[data-ui-toggle="dropdown"]')?.setAttribute('aria-expanded', 'false');
+        }
     }
 
-    document.addEventListener('click', function (e) {
-        var el = e.target;
+    document.addEventListener('click', (e) => {
+        const el = e.target;
 
         // Click on the dialog backdrop closes it.
         if (el instanceof HTMLDialogElement && el.classList.contains('ui-modal')) {
-            var box = el.getBoundingClientRect();
+            const box = el.getBoundingClientRect();
             if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) {
                 el.close();
             }
             return;
         }
 
-        var trigger = el.closest('[data-ui-toggle], [data-ui-dismiss]');
+        const consent = el.closest('[data-cookie-consent]');
+        if (consent) {
+            document.cookie = consent.dataset.cookieConsent;
+            const banner = document.getElementById('cookieConsent');
+            if (banner) { banner.hidden = true; }
+            return;
+        }
+
+        const trigger = el.closest('[data-ui-toggle], [data-ui-dismiss]');
         if (!trigger) {
             closeDropdowns(null);
             return;
         }
 
-        var toggle = trigger.getAttribute('data-ui-toggle');
-        var dismiss = trigger.getAttribute('data-ui-dismiss');
+        const toggle = trigger.getAttribute('data-ui-toggle');
+        const dismiss = trigger.getAttribute('data-ui-dismiss');
 
         if (dismiss === 'modal') {
             e.preventDefault();
-            var open = trigger.closest('dialog');
-            if (open) { open.close(); }
+            trigger.closest('dialog')?.close();
         } else if (dismiss === 'alert') {
             e.preventDefault();
-            var alert = trigger.closest('.ui-alert');
-            if (alert) { alert.remove(); }
+            trigger.closest('.ui-alert')?.remove();
         } else if (toggle === 'modal') {
             e.preventDefault();
             ui.showModal(targetOf(trigger));
         } else if (toggle === 'collapse') {
             e.preventDefault();
-            var panel = targetOf(trigger);
+            const panel = targetOf(trigger);
             if (panel) {
-                var expanded = panel.classList.toggle('is-open');
-                trigger.setAttribute('aria-expanded', String(expanded));
+                trigger.setAttribute('aria-expanded', String(panel.classList.toggle('is-open')));
             }
         } else if (toggle === 'dropdown') {
             e.preventDefault();
-            var menu = trigger.closest('.ui-dropdown') && trigger.closest('.ui-dropdown').querySelector('.ui-dropdown-menu');
+            const menu = trigger.closest('.ui-dropdown')?.querySelector('.ui-dropdown-menu');
             if (menu) {
                 closeDropdowns(menu);
-                var isOpen = menu.classList.toggle('is-open');
-                trigger.setAttribute('aria-expanded', String(isOpen));
+                trigger.setAttribute('aria-expanded', String(menu.classList.toggle('is-open')));
             }
         }
     });
 
-    document.addEventListener('keydown', function (e) {
+    document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') { closeDropdowns(null); }
     });
 
@@ -111,60 +203,130 @@
         if (input.dataset.uiRating === 'ready') { return; }
         input.dataset.uiRating = 'ready';
 
-        var value = Math.round(parseFloat(input.value) || 0);
-        var readOnly = input.hasAttribute('readonly') || input.hasAttribute('disabled');
-        var stars = document.createElement('span');
-        stars.className = 'ui-stars';
+        const current = () => Math.round(parseFloat(input.value) || 0);
+        const readOnly = input.hasAttribute('readonly') || input.hasAttribute('disabled');
+        const stars = Object.assign(document.createElement('span'), { className: 'ui-stars' });
 
         if (readOnly) {
             stars.setAttribute('role', 'img');
-            stars.setAttribute('aria-label', value + '/5');
-            for (var i = 1; i <= 5; i++) {
-                var star = document.createElement('span');
-                star.textContent = '★';
+            stars.setAttribute('aria-label', `${current()}/5`);
+            for (let i = 1; i <= 5; i++) {
+                const star = Object.assign(document.createElement('span'), { textContent: '★', className: i <= current() ? 'is-on' : '' });
                 star.setAttribute('aria-hidden', 'true');
-                if (i <= value) { star.className = 'is-on'; }
-                stars.appendChild(star);
+                stars.append(star);
             }
         } else {
             stars.setAttribute('role', 'radiogroup');
-            stars.setAttribute('aria-label', input.getAttribute('aria-label') || 'Rating');
-            var paint = function (n) {
-                stars.querySelectorAll('button').forEach(function (b, index) {
-                    b.classList.toggle('is-on', index < n);
-                    b.setAttribute('aria-checked', String(index + 1 === n));
+            stars.setAttribute('aria-label', input.getAttribute('aria-label') ?? 'Rating');
+            const paint = (n) => stars.querySelectorAll('button').forEach((b, index) => {
+                b.classList.toggle('is-on', index < n);
+                b.setAttribute('aria-checked', String(index + 1 === n));
+            });
+            for (let n = 1; n <= 5; n++) {
+                const button = Object.assign(document.createElement('button'), { type: 'button', textContent: '★' });
+                button.setAttribute('role', 'radio');
+                button.setAttribute('aria-label', `${n}/5`);
+                button.addEventListener('click', () => {
+                    input.value = n;
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                    paint(n);
                 });
-            };
-            for (var j = 1; j <= 5; j++) {
-                (function (n) {
-                    var button = document.createElement('button');
-                    button.type = 'button';
-                    button.textContent = '★';
-                    button.setAttribute('role', 'radio');
-                    button.setAttribute('aria-label', n + '/5');
-                    button.addEventListener('click', function () {
-                        input.value = n;
-                        input.dispatchEvent(new Event('change', { bubbles: true }));
-                        paint(n);
-                    });
-                    button.addEventListener('mouseenter', function () { paint(n); });
-                    stars.appendChild(button);
-                })(j);
+                button.addEventListener('mouseenter', () => paint(n));
+                stars.append(button);
             }
-            stars.addEventListener('mouseleave', function () { paint(Math.round(parseFloat(input.value) || 0)); });
-            paint(value);
+            stars.addEventListener('mouseleave', () => paint(current()));
+            paint(current());
         }
 
-        input.insertAdjacentElement('afterend', stars);
+        input.after(stars);
     }
 
-    ui.initRatings = function (root) {
-        (root || document).querySelectorAll('input.ui-rating').forEach(renderRating);
+    ui.initRatings = (root = document) => root.querySelectorAll('input.ui-rating').forEach(renderRating);
+
+    // ---------- Gallery ----------
+    function lightbox() {
+        let box = document.getElementById('ui-lightbox');
+        if (!box) {
+            box = Object.assign(document.createElement('dialog'), { id: 'ui-lightbox', className: 'ui-modal ui-lightbox' });
+            box.innerHTML = '<button type="button" class="ui-close" data-ui-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button><img alt="" />';
+            document.body.append(box);
+        }
+        return box;
+    }
+
+    function renderGallery(root) {
+        if (root.dataset.uiGalleryReady) { return; }
+        const slides = [...root.querySelectorAll(':scope > a')].map((a) => {
+            const img = a.querySelector('img');
+            return { full: a.getAttribute('href'), thumb: img?.getAttribute('src') ?? a.getAttribute('href'), alt: img?.alt ?? '' };
+        });
+        if (!slides.length) { return; }
+        root.dataset.uiGalleryReady = 'true';
+
+        const mainImg = document.createElement('img');
+        const main = Object.assign(document.createElement('button'), { type: 'button', className: 'ui-gallery-main' });
+        main.setAttribute('aria-label', 'Zoom');
+        main.append(mainImg);
+
+        const thumbs = Object.assign(document.createElement('div'), { className: 'ui-gallery-thumbs' });
+        const select = (index) => {
+            mainImg.src = slides[index].full;
+            mainImg.alt = slides[index].alt;
+            thumbs.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', String(i === index)));
+        };
+
+        slides.forEach((slide, index) => {
+            const button = Object.assign(document.createElement('button'), { type: 'button', className: 'ui-gallery-thumb' });
+            button.setAttribute('aria-label', `${slide.alt} ${index + 1}`);
+            button.append(Object.assign(document.createElement('img'), { src: slide.thumb, alt: '' }));
+            button.addEventListener('click', () => select(index));
+            thumbs.append(button);
+        });
+
+        main.addEventListener('click', () => {
+            const box = lightbox();
+            Object.assign(box.querySelector('img'), { src: mainImg.src, alt: mainImg.alt });
+            ui.showModal(box);
+        });
+
+        root.replaceChildren(main);
+        if (slides.length > 1) { root.append(thumbs); }
+        root.classList.add('ui-gallery');
+        select(0);
+    }
+
+    ui.initGalleries = (root = document) => root.querySelectorAll('[data-ui-gallery]').forEach(renderGallery);
+
+    // ---------- Icons and validation ----------
+    ui.icons = (root) => window.lucide?.createIcons?.(root ? { root } : undefined);
+
+    let validator = null;
+
+    ui.isValid = (form) => (validator ? validator.isValid(form, true) : form.reportValidity?.() ?? true);
+
+    function initValidation() {
+        if (validator || !window.aspnetValidation) { return; }
+        validator = new window.aspnetValidation.ValidationService();
+        validator.ValidationInputCssClassName = 'input-validation-error';
+        validator.ValidationMessageCssClassName = 'field-validation-error';
+        validator.bootstrap({ watch: true });
+        ui.validator = validator;
+    }
+
+    ui.enhance = (root) => {
+        ui.initRatings(root);
+        ui.initGalleries(root);
+        ui.icons(root);
     };
 
+    function ready() {
+        initValidation();
+        ui.enhance(document);
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () { ui.initRatings(); });
+        document.addEventListener('DOMContentLoaded', ready);
     } else {
-        ui.initRatings();
+        ready();
     }
 })();

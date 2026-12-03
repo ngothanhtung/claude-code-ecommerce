@@ -1,0 +1,66 @@
+/*
+  Cart page (Alpine component "shoppingCart"): loads /cart/list and changes quantities, removes items and
+  applies a coupon; every change answers with the whole cart.
+*/
+document.addEventListener('alpine:init', () => {
+    'use strict';
+
+    Alpine.data('shoppingCart', () => ({
+        cart: { items: [] },
+        loaded: false,
+        busy: false,
+        couponCode: '',
+        couponError: '',
+        appliedCoupon: '',
+
+        init() {
+            this.load(vibeUi.getJson('/cart/list'));
+        },
+
+        get hasItems() {
+            return this.cart.items?.length > 0;
+        },
+
+        async load(request) {
+            this.busy = true;
+            try {
+                const data = await request;
+                if (data.error) {
+                    vibeUi.toast(data.message, 'error');
+                    return;
+                }
+                this.cart = data;
+                document.querySelectorAll('.cart-badge .badge').forEach((badge) => { badge.textContent = data.items.length; });
+                this.$nextTick(() => vibeUi.icons(this.$root));
+            } catch {
+                vibeUi.toast(this.$root.dataset.error, 'error');
+            } finally {
+                this.loaded = true;
+                this.busy = false;
+            }
+        },
+
+        changeQuantity(item, delta) {
+            const quantity = item.quantity + delta;
+            if (quantity < 1) { return; }
+            this.load(vibeUi.postJson('/cart/update-item-quantity', { cartItemId: item.id, quantity }));
+        },
+
+        remove(item) {
+            this.load(vibeUi.postJson('/cart/remove-item', item.id));
+        },
+
+        async applyCoupon() {
+            this.couponError = '';
+            const code = this.couponCode.trim();
+            if (!code) { return; }
+            const result = await vibeUi.postJson('/cart/apply-coupon', { couponCode: code });
+            if (result.succeeded === false) {
+                this.couponError = result.errorMessage;
+                return;
+            }
+            this.appliedCoupon = code;
+            this.load(Promise.resolve(result));
+        }
+    }));
+});

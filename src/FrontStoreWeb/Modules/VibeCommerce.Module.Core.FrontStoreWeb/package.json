@@ -1,0 +1,13 @@
+{
+  "name": "vibecommerce-storefront-libs",
+  "private": true,
+  "description": "Browser libraries of the storefront, copied into wwwroot/vendor (committed): Alpine.js, aspnet-client-validation, noUiSlider",
+  "scripts": {
+    "build": "node scripts/copy-vendor.mjs"
+  },
+  "devDependencies": {
+    "alpinejs": "^3.17.6",
+    "aspnet-client-validation": "^0.11.1",
+    "nouislider": "^15.8.1"
+  }
+}

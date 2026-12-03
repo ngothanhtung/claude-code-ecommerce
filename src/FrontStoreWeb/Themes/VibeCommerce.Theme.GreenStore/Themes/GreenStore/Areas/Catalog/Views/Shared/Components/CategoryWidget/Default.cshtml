@@ -1,12 +1,16 @@
 @model VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels.CategoryWidgetComponentVm
 
-<section class="tw:mb-14" aria-label="@Model.WidgetName">
-    <h2 class="tw:mb-6 tw:text-2xl tw:font-bold">@Model.WidgetName</h2>
-    <a href="~/@Model.Category.Slug" class="tw:group tw:relative tw:block tw:overflow-hidden tw:rounded-2xl tw:bg-cabbage tw:no-underline">
-        <img src="@Model.Category.ThumbnailUrl" alt="" loading="lazy" class="tw:aspect-[16/7] tw:w-full tw:object-cover" />
-        <span class="tw:absolute tw:bottom-5 tw:left-5 tw:inline-flex tw:items-center tw:gap-2 tw:rounded-full tw:bg-wash tw:px-5 tw:py-2.5 tw:font-semibold tw:text-ink tw:group-hover:bg-white">
-            @Model.Category.Name
-            <i data-lucide="arrow-right" aria-hidden="true"></i>
-        </span>
-    </a>
-</section>
+@* Nothing to show when the category was deleted or unpublished. *@
+@if (Model.Category != null)
+{
+    <section class="tw:mb-14" aria-label="@Model.WidgetName">
+        <h2 class="tw:mb-6 tw:text-2xl tw:font-bold">@Model.WidgetName</h2>
+        <a href="~/@Model.Category.Slug" class="tw:group tw:relative tw:block tw:overflow-hidden tw:rounded-2xl tw:bg-cabbage tw:no-underline">
+            <img src="@Model.Category.ThumbnailUrl" alt="" loading="lazy" class="tw:aspect-[16/7] tw:w-full tw:object-cover" />
+            <span class="tw:absolute tw:bottom-5 tw:left-5 tw:inline-flex tw:items-center tw:gap-2 tw:rounded-full tw:bg-wash tw:px-5 tw:py-2.5 tw:font-semibold tw:text-ink tw:group-hover:bg-white">
+                @Model.Category.Name
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </span>
+        </a>
+    </section>
+}

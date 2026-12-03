@@ -1,0 +1,362 @@
+// Shapes returned by FrontStoreApi (/store/v1, camelCase JSON). See https://localhost:7300/docs.
+
+export type Problem = {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  code?: string;
+  errors?: Record<string, string[]>;
+};
+
+export type Meta = { title: string | null; keywords: string | null; description: string | null };
+
+export type StoreInfo = {
+  defaultCulture: string;
+  cultures: { id: string; name: string }[];
+  currency: { culture: string; code: string; decimalPlaces: number };
+  timeZone: string;
+  storefrontUrl: string;
+};
+
+export type Price = {
+  price: number;
+  oldPrice: number | null;
+  percentOfSaving: number;
+  priceText: string | null;
+  oldPriceText: string | null;
+};
+
+export type Category = {
+  id: number;
+  name: string;
+  slug: string;
+  parentId: number | null;
+  displayOrder: number;
+  includeInMenu: boolean;
+  thumbnailUrl: string | null;
+};
+
+export type CategoryDetail = Category & { description: string | null; meta: Meta };
+
+export type Brand = { id: number; name: string; slug: string; description: string | null };
+
+export type ProductSummary = {
+  id: number;
+  name: string;
+  slug: string;
+  thumbnailUrl: string | null;
+  price: Price;
+  isCallForPricing: boolean;
+  isAllowToOrder: boolean;
+  reviewsCount: number;
+  ratingAverage: number | null;
+};
+
+export type Facet = { id: number; name: string; slug: string; parentId: number | null; count: number };
+
+export type ProductList = {
+  total: number;
+  page: number;
+  pageSize: number;
+  items: ProductSummary[];
+  facets: { minPrice: number; maxPrice: number; categories: Facet[]; brands: Facet[] } | null;
+};
+
+export type ProductOption = {
+  id: number;
+  name: string;
+  values: { value: string; display: string; displayType: string }[];
+};
+
+export type ProductVariation = {
+  id: number;
+  name: string;
+  normalizedName: string;
+  price: Price;
+  isAllowToOrder: boolean;
+  isCallForPricing: boolean;
+  stockTrackingIsEnabled: boolean;
+  stockQuantity: number;
+  options: { optionId: number; optionName: string; value: string }[];
+  images: ProductImage[];
+};
+
+export type ProductImage = { url: string; thumbnailUrl: string };
+
+export type ProductDetail = {
+  id: number;
+  name: string;
+  slug: string;
+  shortDescription: string | null;
+  description: string | null;
+  specification: string | null;
+  meta: Meta;
+  price: Price;
+  isCallForPricing: boolean;
+  isAllowToOrder: boolean;
+  stockTrackingIsEnabled: boolean;
+  stockQuantity: number;
+  reviewsCount: number;
+  ratingAverage: number | null;
+  brand: { id: number; name: string; slug: string } | null;
+  categories: { id: number; name: string; slug: string }[];
+  attributes: { name: string; value: string }[];
+  images: ProductImage[];
+  options: ProductOption[];
+  variations: ProductVariation[];
+  relatedProducts: ProductSummary[];
+  crossSellProducts: ProductSummary[];
+};
+
+export type SlugTarget = {
+  slug: string;
+  entityType: "Product" | "Category" | "Brand" | "Page" | "NewsItem" | "NewsCategory" | "Vendor";
+  entityId: number;
+  name: string;
+};
+
+export type MenuItem = {
+  id: number;
+  name: string;
+  link: string | null;
+  entityType: string | null;
+  entityId: number | null;
+  children: MenuItem[];
+};
+
+export type Menu = { id: number; name: string; items: MenuItem[] };
+
+export type CmsPage = { id: number; name: string; slug: string; body: string | null; meta: Meta };
+
+export type NewsSummary = {
+  id: number;
+  name: string;
+  slug: string;
+  shortContent: string | null;
+  thumbnailUrl: string | null;
+  publishedOn: string;
+};
+
+export type NewsItem = NewsSummary & {
+  fullContent: string | null;
+  categories: { id: number; name: string; slug: string }[];
+  meta: Meta;
+};
+
+export type NewsCategory = { id: number; name: string; slug: string };
+
+export type Paged<T> = { total: number; page: number; pageSize: number; items: T[] };
+
+export type CartItem = {
+  id: number;
+  productId: number;
+  productName: string;
+  imageUrl: string | null;
+  quantity: number;
+  price: number;
+  oldPrice: number | null;
+  priceText: string | null;
+  lineTotal: number;
+  lineTotalText: string | null;
+  isAvailable: boolean;
+  stockQuantity: number | null;
+  options: { name: string; value: string }[];
+};
+
+export type Cart = {
+  items: CartItem[];
+  itemCount: number;
+  subTotal: number;
+  discount: number;
+  subTotalWithDiscount: number;
+  subTotalText: string | null;
+  discountText: string | null;
+  subTotalWithDiscountText: string | null;
+  isValid: boolean;
+};
+
+export type CouponResult = { couponCode: string; couponRuleName: string; discountAmount: number; discountText: string };
+
+export type TokenResponse = { tokenType: string; accessToken: string; expiresIn: number; refreshToken: string };
+
+export type Profile = {
+  id: number;
+  email: string;
+  fullName: string | null;
+  phoneNumber: string | null;
+  culture: string | null;
+  defaultShippingAddressId: number | null;
+};
+
+export type Country = {
+  id: string;
+  name: string;
+  isDistrictEnabled: boolean;
+  isCityEnabled: boolean;
+  isZipCodeEnabled: boolean;
+};
+
+export type Region = { id: number; name: string };
+
+export type AddressInput = {
+  contactName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string | null;
+  countryId: string;
+  stateOrProvinceId: number;
+  districtId?: number | null;
+  city?: string | null;
+  zipCode?: string | null;
+};
+
+export type SavedAddress = {
+  id: number;
+  type: string;
+  isDefaultShipping: boolean;
+  contactName: string | null;
+  phone: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  zipCode: string | null;
+  districtId: number | null;
+  districtName: string | null;
+  stateOrProvinceId: number;
+  stateOrProvinceName: string | null;
+  countryId: string;
+  countryName: string | null;
+};
+
+export type Checkout = {
+  id: string;
+  couponCode: string | null;
+  couponError: string | null;
+  items: {
+    productId: number;
+    productName: string;
+    imageUrl: string | null;
+    quantity: number;
+    price: number;
+    priceText: string | null;
+    isAvailable: boolean;
+    options: { key: string; value: string }[];
+  }[];
+  subTotal: number;
+  discount: number;
+  taxAmount: number | null;
+  isProductPriceIncludeTax: boolean;
+  shippingAmount: number | null;
+  shippingMethod: string | null;
+  orderTotal: number;
+  subTotalText: string | null;
+  discountText: string | null;
+  taxAmountText: string | null;
+  shippingAmountText: string | null;
+  orderTotalText: string | null;
+  hasDeliveryInformation: boolean;
+  isOrdered: boolean;
+};
+
+export type ShippingOption = { name: string; description: string | null; price: number; priceText: string | null };
+
+export type ShippingQuote = {
+  shippingOptions: ShippingOption[];
+  selectedShippingMethod: string | null;
+  checkout: Checkout;
+};
+
+export type DeliveryRequest = {
+  shippingAddressId?: number | null;
+  shippingAddress?: AddressInput | null;
+  shippingMethod?: string | null;
+  useShippingAddressAsBillingAddress: boolean;
+  billingAddressId?: number | null;
+  billingAddress?: AddressInput | null;
+  orderNote?: string | null;
+};
+
+export type PaymentMethod = {
+  id: string;
+  name: string;
+  flow: "offline" | "redirect" | "clientSdk" | null;
+  availableInApi: boolean;
+};
+
+export type OrderPayment = {
+  orderId: number;
+  status: string;
+  orderTotal: number;
+  payment: { status: "placed" | "paid" | "redirect" | "failed" | "pending"; redirectUrl: string | null; message: string | null };
+};
+
+export type OrderSummary = {
+  id: number;
+  createdOn: string;
+  status: string;
+  orderTotal: number;
+  orderTotalText: string | null;
+  itemCount: number;
+};
+
+export type OrderDetail = {
+  id: number;
+  createdOn: string;
+  status: string;
+  paymentMethod: string | null;
+  shippingMethod: string | null;
+  orderNote: string | null;
+  couponCode: string | null;
+  totals: {
+    subTotal: number;
+    discountAmount: number;
+    shippingFeeAmount: number;
+    taxAmount: number;
+    paymentFeeAmount: number;
+    orderTotal: number;
+    subTotalText: string;
+    discountAmountText: string;
+    shippingFeeAmountText: string;
+    taxAmountText: string;
+    paymentFeeAmountText: string;
+    orderTotalText: string;
+  };
+  shippingAddress: {
+    contactName: string | null;
+    phone: string | null;
+    addressLine1: string | null;
+    addressLine2: string | null;
+    city: string | null;
+    zipCode: string | null;
+    districtName: string | null;
+    stateOrProvinceName: string | null;
+    countryName: string | null;
+  } | null;
+  items: {
+    productId: number;
+    productName: string;
+    imageUrl: string | null;
+    options: { name: string; value: string }[];
+    quantity: number;
+    productPrice: number;
+    productPriceText: string;
+    lineTotal: number;
+    lineTotalText: string;
+  }[];
+};
+
+export type WishListItem = {
+  productId: number;
+  name: string;
+  slug: string;
+  thumbnailUrl: string | null;
+  price: number;
+  oldPrice: number | null;
+  priceText: string | null;
+  isAllowToOrder: boolean;
+  addedOn: string;
+};
+
+/** Result of a Server Action: the data, or a message for the shopper (and the API's problem code). */
+export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string; code?: string; fields?: Record<string, string[]> };

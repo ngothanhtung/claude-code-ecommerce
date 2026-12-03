@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Http.Features
+@using Microsoft.AspNetCore.Http.Features
 
 @{
     var consentFeature = Context.Features.Get<ITrackingConsentFeature>();
@@ -13,16 +13,8 @@
             <p class="tw:m-0">@Localizer["This store uses cookies to remember your cart and sign-in."]</p>
             <div class="tw:flex tw:gap-2">
                 <a href="~/privacy" class="ui-btn">@Localizer["Learn more"]</a>
-                <button type="button" class="ui-btn ui-btn-primary" data-cookie-string="@cookieString">@Localizer["Accept"]</button>
+                <button type="button" class="ui-btn ui-btn-primary" data-cookie-consent="@cookieString">@Localizer["Accept"]</button>
             </div>
         </div>
     </div>
-    <script>
-        (function () {
-            document.querySelector("#cookieConsent button[data-cookie-string]").addEventListener("click", function (el) {
-                document.cookie = el.target.dataset.cookieString;
-                document.querySelector("#cookieConsent").hidden = true;
-            }, false);
-        })();
-    </script>
 }
