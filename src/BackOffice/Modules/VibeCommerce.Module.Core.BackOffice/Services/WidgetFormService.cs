@@ -50,6 +50,7 @@ public abstract class WidgetFormService<TForm>(IRepository<WidgetInstance> widge
         {
             Id = widget.Id,
             Name = widget.Name,
+            WidgetCategoryId = widget.WidgetCategoryId,
             PublishStart = widget.PublishStart,
             PublishEnd = widget.PublishEnd,
             Placements = [.. widget.Placements.OrderBy(x => x.Id).Select(x => new WidgetPlacementForm { WidgetZoneId = x.WidgetZoneId, DisplayOrder = x.DisplayOrder })]
@@ -107,6 +108,7 @@ public abstract class WidgetFormService<TForm>(IRepository<WidgetInstance> widge
     private static void CopyCommonFields(TForm form, WidgetInstance widget)
     {
         widget.Name = form.Name;
+        widget.WidgetCategoryId = form.WidgetCategoryId is > 0 ? form.WidgetCategoryId : null;
         widget.PublishStart = form.PublishStart;
         widget.PublishEnd = form.PublishEnd;
 

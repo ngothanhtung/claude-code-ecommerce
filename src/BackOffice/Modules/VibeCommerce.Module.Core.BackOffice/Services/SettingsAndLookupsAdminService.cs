@@ -64,18 +64,32 @@ public interface IWidgetAdminService
     Task<int> CountInstances();
 
     Task<Result> DeleteInstance(long id);
+
+    /// <summary>Widget groups (admin only), by display order then name, with their widget count.</summary>
+    Task<IList<WidgetCategoryItem>> GetCategories();
+
+    Task<WidgetCategoryForm> GetCategory(long id);
+
+    Task<Result<long>> CreateCategory(WidgetCategoryForm form);
+
+    Task<Result> UpdateCategory(long id, WidgetCategoryForm form);
+
+    /// <summary>Deletes a group; its widgets stay, without a group.</summary>
+    Task<Result> DeleteCategory(long id);
 }
 
 public class WidgetAdminService(
     IRepositoryWithTypedId<Widget, string> widgetRepository,
     IRepository<WidgetZone> widgetZoneRepository,
     IRepository<WidgetInstance> widgetInstanceRepository,
+    IRepository<WidgetCategory> widgetCategoryRepository,
     IThemeService themeService) : IWidgetAdminService
 {
     private readonly IThemeService _themeService = themeService;
     private readonly IRepositoryWithTypedId<Widget, string> _widgetRepository = widgetRepository;
     private readonly IRepository<WidgetZone> _widgetZoneRepository = widgetZoneRepository;
     private readonly IRepository<WidgetInstance> _widgetInstanceRepository = widgetInstanceRepository;
+    private readonly IRepository<WidgetCategory> _widgetCategoryRepository = widgetCategoryRepository;
 
     public async Task<IList<WidgetTypeItem>> GetWidgetTypes() =>
         await _widgetRepository.Query().Select(x => new WidgetTypeItem(x.Id, x.Name, x.CreateUrl)).ToListAsync();
@@ -119,7 +133,7 @@ public class WidgetAdminService(
 
     public async Task<IList<WidgetInstanceListItem>> GetInstances() =>
         await _widgetInstanceRepository.Query()
-            .Select(x => new WidgetInstanceListItem(x.Id, x.Name, x.Widget.Name,
+            .Select(x => new WidgetInstanceListItem(x.Id, x.Name, x.Widget.Name, x.WidgetCategoryId, x.WidgetCategory.Name,
                 x.Placements.OrderBy(p => p.WidgetZoneId).Select(p => new WidgetPlacementItem(p.WidgetZoneId, p.WidgetZone.CustomName ?? p.WidgetZone.Name, p.DisplayOrder)).ToList(),
                 x.CreatedOn, x.Widget.EditUrl, x.PublishStart, x.PublishEnd))
             .ToListAsync();
@@ -137,6 +151,62 @@ public class WidgetAdminService(
         _widgetInstanceRepository.Remove(widgetInstance);
         await _widgetInstanceRepository.SaveChangesAsync();
         return Result.Ok();
+    }
+
+    public async Task<IList<WidgetCategoryItem>> GetCategories() =>
+        await _widgetCategoryRepository.Query()
+            .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name)
+            .Select(x => new WidgetCategoryItem(x.Id, x.Name, x.Description, x.DisplayOrder,
+                _widgetInstanceRepository.Query().Count(w => w.WidgetCategoryId == x.Id)))
+            .ToListAsync();
+
+    public async Task<WidgetCategoryForm> GetCategory(long id) =>
+        await _widgetCategoryRepository.Query()
+            .Where(x => x.Id == id)
+            .Select(x => new WidgetCategoryForm { Name = x.Name, Description = x.Description, DisplayOrder = x.DisplayOrder })
+            .FirstOrDefaultAsync();
+
+    public async Task<Result<long>> CreateCategory(WidgetCategoryForm form)
+    {
+        var category = new WidgetCategory();
+        Copy(form, category);
+        _widgetCategoryRepository.Add(category);
+        await _widgetCategoryRepository.SaveChangesAsync();
+        return Result.Ok(category.Id);
+    }
+
+    public async Task<Result> UpdateCategory(long id, WidgetCategoryForm form)
+    {
+        var category = await _widgetCategoryRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        if (category == null)
+        {
+            return Result.Fail(ResultErrors.NotFound);
+        }
+
+        Copy(form, category);
+        await _widgetCategoryRepository.SaveChangesAsync();
+        return Result.Ok();
+    }
+
+    public async Task<Result> DeleteCategory(long id)
+    {
+        var category = await _widgetCategoryRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        if (category == null)
+        {
+            return Result.Fail(ResultErrors.NotFound);
+        }
+
+        // The foreign key is ON DELETE SET NULL: the group's widgets stay, without a group.
+        _widgetCategoryRepository.Remove(category);
+        await _widgetCategoryRepository.SaveChangesAsync();
+        return Result.Ok();
+    }
+
+    private static void Copy(WidgetCategoryForm form, WidgetCategory category)
+    {
+        category.Name = form.Name.Trim();
+        category.Description = string.IsNullOrWhiteSpace(form.Description) ? null : form.Description.Trim();
+        category.DisplayOrder = form.DisplayOrder;
     }
 }
 

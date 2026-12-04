@@ -35,6 +35,7 @@ public class SpaceBarWidgetApiContorller(IWidgetFormService<SpaceBarWidgetForm> 
         var model = new SpaceBarWidgetForm
         {
             Name = form["name"],
+            WidgetCategoryId = long.TryParse(form["widgetCategoryId"], out var categoryId) ? categoryId : null,
             PublishStart = DateTimeOffset.TryParse(form["publishStart"], out var publishStart) ? publishStart : null,
             PublishEnd = DateTimeOffset.TryParse(form["publishEnd"], out var publishEnd) ? publishEnd : null
         };

@@ -12,6 +12,8 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
         modelBuilder.Entity<AppSetting>().ToTable("core_app_settings");
 
         modelBuilder.Entity<WidgetZone>().HasIndex(x => x.Key).IsUnique();
+        modelBuilder.Entity<WidgetInstance>()
+            .HasOne(x => x.WidgetCategory).WithMany().HasForeignKey(x => x.WidgetCategoryId).OnDelete(DeleteBehavior.SetNull);
         modelBuilder.Entity<WidgetPlacement>(placement =>
         {
             placement.HasOne(x => x.WidgetInstance).WithMany(x => x.Placements).HasForeignKey(x => x.WidgetInstanceId).OnDelete(DeleteBehavior.Cascade);

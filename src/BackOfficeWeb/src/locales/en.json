@@ -1218,5 +1218,14 @@
   "Vị trí {0}": "Zone {0}",
   "Thứ tự ở vị trí {0}": "Order in zone {0}",
   "Bỏ vị trí {0}": "Remove zone {0}",
-  "Thêm vị trí": "Add zone"
+  "Thêm vị trí": "Add zone",
+  "Nhóm widget": "Widget groups",
+  "Gom các widget thành nhóm (ví dụ Khuyến mãi, Sản phẩm, Hero) để dễ tìm và lọc trong danh sách widget. Nhóm chỉ dùng trong trang quản trị.": "Group widgets (e.g. Sales, Products, Hero) to find and filter them easily in the widget list. Groups are only used in the admin.",
+  "nhóm widget": "widget group",
+  "Số widget": "Widgets",
+  "Số nhỏ đứng trước trong danh sách nhóm.": "Lower numbers come first in the group list.",
+  "Các widget trong nhóm vẫn giữ nguyên, chỉ không còn thuộc nhóm nào.": "The group's widgets are kept; they just no longer belong to a group.",
+  "Chưa có nhóm": "No group",
+  "Không có nhóm": "No group",
+  "Tạo nhóm ở Nội dung > Nhóm widget.": "Create groups under Content > Widget groups."
 }

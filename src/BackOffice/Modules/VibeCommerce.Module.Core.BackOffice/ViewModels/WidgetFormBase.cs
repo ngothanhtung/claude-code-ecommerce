@@ -12,6 +12,9 @@ public class WidgetFormBase
     [Required(ErrorMessage = "The {0} field is required.")]
     public string Name { get; set; }
 
+    /// <summary>Back-office group, or null.</summary>
+    public long? WidgetCategoryId { get; set; }
+
     public DateTimeOffset? PublishStart { get; set; }
 
     public DateTimeOffset? PublishEnd { get; set; }

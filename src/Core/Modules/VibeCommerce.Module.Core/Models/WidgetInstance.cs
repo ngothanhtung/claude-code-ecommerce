@@ -29,6 +29,11 @@ public class WidgetInstance : EntityBase
 
     public Widget Widget { get; set; }
 
+    /// <summary>Back-office group (admin only), or null.</summary>
+    public long? WidgetCategoryId { get; set; }
+
+    public WidgetCategory WidgetCategory { get; set; }
+
     /// <summary>The zones it shows in, each with its own display order.</summary>
     public IList<WidgetPlacement> Placements { get; protected set; } = [];
 

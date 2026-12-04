@@ -16,6 +16,7 @@ import { RichTextEditor } from "@/components/rich-text-editor"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
@@ -381,6 +382,8 @@ type WidgetRow = {
   id: number
   name: string
   widgetType: string
+  widgetCategoryId: number | null
+  widgetCategory: string | null
   placements: (WidgetPlacement & { widgetZone: string })[]
   editUrl: string
   publishStart: string | null
@@ -450,6 +453,39 @@ const WIDGET_TYPES: Record<string, { api: string; label: string; description: st
   RecentlyViewedWidget: { api: "/api/recently-viewed-widgets", label: t("Sản phẩm vừa xem"), description: t("Các sản phẩm khách vừa xem."), legacyEdit: "widget-recently-viewed-edit" },
   SpaceBarWidget: { api: "/api/spacebar-widgets", label: t("Dải cam kết"), description: t("Hàng biểu tượng kèm tiêu đề ngắn, ví dụ giao nhanh, đổi trả."), legacyEdit: "widget-spacebar-edit", multipart: true },
 }
+/** Back-office widget groups ("Nhóm widget", /widget-categories). */
+type WidgetCategory = { id: number; name: string; description: string | null; displayOrder: number; widgetCount: number }
+const useWidgetCategories = () => useQuery({ queryKey: ["widget-categories"], queryFn: () => api<WidgetCategory[]>("/api/widget-categories") })
+const NO_GROUP = "none"
+
+/** Filters of the widget list (applied in the browser: the list is loaded whole). */
+const WIDGET_FILTERS: FilterDef[] = [
+  {
+    key: "group",
+    field: "group",
+    label: t("Nhóm"),
+    type: "multi",
+    load: async () => [
+      ...(await api<WidgetCategory[]>("/api/widget-categories")).map((c) => ({ value: String(c.id), label: c.name })),
+      { value: NO_GROUP, label: t("Chưa có nhóm") },
+    ],
+  },
+  {
+    key: "zone",
+    field: "zone",
+    label: t("Vị trí"),
+    type: "multi",
+    load: async () => sortZones(await api<WidgetZone[]>("/api/widget-zones")).map((z) => ({ value: String(z.id), label: `${pageLabel(z.page)} · ${zoneName(z)}` })),
+  },
+  {
+    key: "type",
+    field: "type",
+    label: t("Loại"),
+    type: "multi",
+    options: Object.entries(WIDGET_TYPES).map(([value, spec]) => ({ value, label: spec.label })),
+  },
+]
+
 const typeFromEditUrl = (url: string) => Object.entries(WIDGET_TYPES).find(([, t]) => t.legacyEdit === url)?.[0]
 
 
@@ -464,19 +500,30 @@ export function WidgetListPage() {
     onSuccess: (_, w) => {
       toast.success(t("Đã xoá “{0}”", [w.name]))
       queryClient.invalidateQueries({ queryKey: ["widgets"] })
+      queryClient.invalidateQueries({ queryKey: ["widget-categories"] })
       queryClient.invalidateQueries({ queryKey: ["widget-zones"] })
     },
   })
   const zoneById = useMemo(() => new Map((zones.data ?? []).map((z) => [z.id, z])), [zones.data])
+  const filters = useUrlFilters(WIDGET_FILTERS)
+  const pick = (key: string) => (filters.values[key] ? new Set(filters.values[key].split(",")) : null)
+  const groups = pick("group")
+  const zoneIds = pick("zone")
+  const types = pick("type")
   // Placements in page order; widgets by their first placement, then its order.
   const rows = useMemo(() => {
     const order = new Map(sortZones(zones.data ?? []).map((z, i) => [z.id, i]))
     const rank = (p: WidgetPlacement) => (order.get(p.widgetZoneId) ?? 999) * 100000 + p.displayOrder
     const first = (w: WidgetRow) => (w.placements.length ? rank(w.placements[0]) : Number.MAX_SAFE_INTEGER)
     return [...(query.data ?? [])]
+      .filter((w) => !groups || groups.has(w.widgetCategoryId ? String(w.widgetCategoryId) : NO_GROUP))
+      .filter((w) => !zoneIds || w.placements.some((p) => zoneIds.has(String(p.widgetZoneId))))
+      .filter((w) => !types || types.has(typeFromEditUrl(w.editUrl) ?? ""))
       .map((w) => ({ ...w, placements: [...w.placements].sort((a, b) => rank(a) - rank(b)) }))
       .sort((a, b) => first(a) - first(b))
-  }, [query.data, zones.data])
+    // The filter sets come from the URL string, which is the real dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query.data, zones.data, filters.values.group, filters.values.zone, filters.values.type])
   const placementLabel = (p: WidgetRow["placements"][number]) => {
     const zone = zoneById.get(p.widgetZoneId)
     return zone ? `${pageLabel(zone.page)} · ${zoneName(zone)}` : p.widgetZone
@@ -507,6 +554,9 @@ export function WidgetListPage() {
           </>
         }
       />
+      <div className="mb-4">
+        <FilterBar defs={WIDGET_FILTERS} filters={filters} />
+      </div>
       {query.error ? (
         <ErrorState error={query.error} />
       ) : (
@@ -536,6 +586,12 @@ export function WidgetListPage() {
               },
             },
             { key: "type", sortValue: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType, header: t("Loại"), cell: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType },
+            {
+              key: "group",
+              sortValue: (w) => w.widgetCategory ?? "",
+              header: t("Nhóm"),
+              cell: (w) => (w.widgetCategory ? <Badge variant="outline">{w.widgetCategory}</Badge> : <span className="text-muted-foreground">—</span>),
+            },
             { key: "zone", header: t("Vị trí (thứ tự)"), cell: zoneCell },
             {
               key: "publish",
@@ -612,6 +668,7 @@ type WidgetForm = {
   id: number
   name: string
   placements: WidgetPlacement[]
+  widgetCategoryId: number | null
   publishStart: string | null
   publishEnd: string | null
   // per type
@@ -637,7 +694,7 @@ type WidgetForm = {
 }
 
 function defaultsFor(type: string): WidgetForm {
-  const base: WidgetForm = { id: 0, name: "", placements: [], publishStart: new Date().toISOString(), publishEnd: null }
+  const base: WidgetForm = { id: 0, name: "", placements: [], widgetCategoryId: null, publishStart: new Date().toISOString(), publishEnd: null }
   switch (type) {
     case "HeroWidget":
       return { ...base, kicker: "", title: "", description: "", image: null, imageUrl: null, removeImage: false, buttons: [{ text: "", url: "" }] }
@@ -685,6 +742,7 @@ export function WidgetFormPage() {
   const { close } = useRouteDialog()
   const queryClient = useQueryClient()
   const zones = useWidgetZones()
+  const widgetGroups = useWidgetCategories()
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<{ id: number; name: string }[]>("/api/categories"), enabled: type === "ProductWidget" || type === "CategoryWidget" })
   const orderBys = useQuery({ queryKey: ["widget-orderby"], queryFn: () => api<{ id: string; name: string }[]>("/api/product-widgets/available-orderby"), enabled: type === "ProductWidget" })
   const detail = useQuery({ queryKey: ["widgets", type, id], queryFn: () => api<WidgetForm>(`${spec.api}/${id}`), enabled: !!spec && !isNew })
@@ -717,6 +775,7 @@ export function WidgetFormPage() {
     onSuccess: () => {
       toast.success(isNew ? t("Đã thêm khối “{0}”", [form.name]) : t("Đã lưu khối “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["widgets"] })
+      queryClient.invalidateQueries({ queryKey: ["widget-categories"] })
       close()
     },
   })
@@ -1022,6 +1081,16 @@ export function WidgetFormPage() {
           <Field label={t("Tên khối")} htmlFor="w-name" required error={errors.name} hint={t("Hiện làm tiêu đề với khối sản phẩm và danh mục.")}>
             <Input id="w-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
+          <Field label={t("Nhóm")} htmlFor="w-group" hint={widgetGroups.data?.length ? undefined : t("Tạo nhóm ở Nội dung > Nhóm widget.")}>
+            <SelectInput
+              id="w-group"
+              className="w-full"
+              value={form.widgetCategoryId}
+              onValueChange={(value) => set("widgetCategoryId", value ? Number(value) : null)}
+              clearLabel={t("Không có nhóm")}
+              options={(widgetGroups.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+            />
+          </Field>
           <Field label={t("Bắt đầu hiện")} htmlFor="w-start" hint={t("Để trống để lưu nháp.")}>
             <Input id="w-start" type="datetime-local" value={toLocalInput(form.publishStart)} onChange={(e) => set("publishStart", fromLocalInput(e.target.value))} />
           </Field>
@@ -1169,6 +1238,7 @@ export function WidgetZoneFormPage() {
       toast.success(t("Đã lưu vị trí “{0}”", [value.customName.trim() || (zone ? defaultZoneName(zone) : "")]))
       queryClient.invalidateQueries({ queryKey: ["widget-zones"] })
       queryClient.invalidateQueries({ queryKey: ["widgets"] })
+      queryClient.invalidateQueries({ queryKey: ["widget-categories"] })
       close()
     },
   })

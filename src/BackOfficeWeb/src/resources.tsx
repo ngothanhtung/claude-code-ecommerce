@@ -400,6 +400,44 @@ export const warehouses: ResourceConfig = {
   ),
 }
 
+export const widgetCategories: ResourceConfig = {
+  path: "widget-categories",
+  title: t("Nhóm widget"),
+  description: t("Gom các widget thành nhóm (ví dụ Khuyến mãi, Sản phẩm, Hero) để dễ tìm và lọc trong danh sách widget. Nhóm chỉ dùng trong trang quản trị."),
+  singular: t("nhóm widget"),
+  list: () => "/api/widget-categories",
+  columns: [
+    { key: "name", sortValue: name, header: t("Tên nhóm"), cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "description", sortValue: field("description"), header: t("Mô tả"), className: "text-muted-foreground", cell: text("description") },
+    {
+      key: "widgets",
+      sortValue: field("widgetCount"),
+      header: t("Số widget"),
+      className: "text-right",
+      cell: (r) => (
+        <Link className="hover:underline" to={`/widgets?group=${r.id}`}>
+          {String(r.widgetCount)}
+        </Link>
+      ),
+    },
+    { key: "order", sortValue: field("displayOrder"), header: t("Thứ tự"), className: "text-right", cell: text("displayOrder") },
+  ],
+  rowLabel: name,
+  api: { get: (id) => `/api/widget-categories/${id}`, create: () => "/api/widget-categories", update: (id) => `/api/widget-categories/${id}`, remove: (id) => `/api/widget-categories/${id}` },
+  groups: [
+    {
+      title: t("Thông tin"),
+      fields: [
+        { name: "name", label: t("Tên nhóm"), type: "text", required: true },
+        { name: "description", label: t("Mô tả"), type: "textarea" },
+        { name: "displayOrder", label: t("Thứ tự"), type: "number", hint: t("Số nhỏ đứng trước trong danh sách nhóm.") },
+      ],
+    },
+  ],
+  defaults: () => ({ name: "", description: "", displayOrder: 0 }),
+  deleteDescription: t("Các widget trong nhóm vẫn giữ nguyên, chỉ không còn thuộc nhóm nào."),
+}
+
 export const RESOURCES = [
   productAttributeGroups,
   productAttributes,
@@ -412,4 +450,5 @@ export const RESOURCES = [
   vendors,
   countries,
   warehouses,
+  widgetCategories,
 ] as ResourceConfig[]

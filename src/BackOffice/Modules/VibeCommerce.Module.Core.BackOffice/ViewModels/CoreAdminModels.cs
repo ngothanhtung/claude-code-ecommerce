@@ -17,8 +17,22 @@ public record CustomerGroupListItem(long Id, string Name, string Description, bo
 public record WidgetTypeItem(string Id, string Name, string CreateUrl);
 
 /// <summary>A widget instance in the list, with every zone it is placed in.</summary>
-public record WidgetInstanceListItem(long Id, string Name, string WidgetType, IList<WidgetPlacementItem> Placements, DateTimeOffset CreatedOn, string EditUrl,
-    DateTimeOffset? PublishStart, DateTimeOffset? PublishEnd);
+public record WidgetInstanceListItem(long Id, string Name, string WidgetType, long? WidgetCategoryId, string WidgetCategory, IList<WidgetPlacementItem> Placements,
+    DateTimeOffset CreatedOn, string EditUrl, DateTimeOffset? PublishStart, DateTimeOffset? PublishEnd);
+
+/// <summary>A widget group of the back office, with how many widgets it holds.</summary>
+public record WidgetCategoryItem(long Id, string Name, string Description, int DisplayOrder, int WidgetCount);
+
+public class WidgetCategoryForm
+{
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(450)]
+    public string Name { get; set; }
+
+    public string Description { get; set; }
+
+    public int DisplayOrder { get; set; }
+}
 
 /// <summary><c>WidgetZone</c> = the zone's custom name, else its default name.</summary>
 public record WidgetPlacementItem(long WidgetZoneId, string WidgetZone, int DisplayOrder);

@@ -1,6 +1,7 @@
 import {
   BadgePercentIcon,
   BlocksIcon,
+  FoldersIcon,
   BuildingIcon,
   CreditCardIcon,
   DatabaseIcon,
@@ -89,6 +90,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/widgets", label: "Widget", icon: BlocksIcon, adminOnly: true },
       { to: "/widget-zones", label: t("Vị trí widget"), icon: PanelsTopLeftIcon, adminOnly: true },
+      { to: "/widget-categories", label: t("Nhóm widget"), icon: FoldersIcon, adminOnly: true },
       { to: "/pages", label: t("Trang nội dung"), icon: FileTextIcon, adminOnly: true },
       { to: "/menus", label: "Menu", icon: MenuIcon, adminOnly: true },
       { to: "/news", label: t("Tin tức"), icon: NewspaperIcon, adminOnly: true },

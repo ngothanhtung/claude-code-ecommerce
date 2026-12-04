@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204010324_WidgetPlacements";
+    public override string LastMigrationId => "20261204015432_WidgetCategories";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2150,6 +2150,30 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetCategory", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Description")
+                    .HasColumnType("text");
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.ToTable("t_vibecommerce_core_widget_categories");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetInstance", b =>
             {
                 var id = b.Property<long>("Id")
@@ -2180,11 +2204,16 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("PublishStart")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<long?>("WidgetCategoryId")
+                    .HasColumnType("bigint");
+
                 b.Property<string>("WidgetId")
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("WidgetCategoryId");
 
                 b.HasIndex("WidgetId");
 
@@ -4228,12 +4257,20 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetInstance", b =>
             {
+                b.HasOne("VibeCommerce.Module.Core.Models.WidgetCategory", "WidgetCategory")
+                    .WithMany()
+                    .HasForeignKey("WidgetCategoryId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("VibeCommerce.Module.Core.Models.Widget", "Widget")
                     .WithMany()
                     .HasForeignKey("WidgetId")
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_core_widget_instances_t_vibecommerce_core_w~1");
 
                 b.Navigation("Widget");
+
+                b.Navigation("WidgetCategory");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetPlacement", b =>
