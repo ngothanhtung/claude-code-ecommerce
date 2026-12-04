@@ -11,6 +11,8 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
     {
         modelBuilder.Entity<AppSetting>().ToTable("core_app_settings");
 
+        modelBuilder.Entity<WidgetZone>().HasIndex(x => x.Key).IsUnique();
+
         modelBuilder.Entity<User>()
             .ToTable("core_users");
 

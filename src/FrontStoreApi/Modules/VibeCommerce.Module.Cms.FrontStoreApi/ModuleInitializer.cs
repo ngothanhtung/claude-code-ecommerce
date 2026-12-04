@@ -14,6 +14,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IStoreWidgetContentProvider, CarouselWidgetContentProvider>();
         services.AddTransient<IStoreWidgetContentProvider, SpaceBarWidgetContentProvider>();
         services.AddTransient<IStoreWidgetContentProvider, HeroWidgetContentProvider>();
+        services.AddTransient<IStoreWidgetContentProvider, RichTextWidgetContentProvider>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

@@ -52,7 +52,7 @@ npm run check:i18n   # mọi chuỗi t("…") phải có bản tiếng Anh trong
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `/` | Trang chủ: hero rồi các widget của 3 vùng (`GET widgets`, quản trị tại **Nội dung > Khối trang chủ**). Có widget "Banner đầu trang (hero)" đang hiển thị thì nó thay hero có sẵn. Cửa hàng chưa có widget nào khác thì hiện danh mục nổi bật, sản phẩm mới, đang giảm giá |
+| `/` | Trang chủ: hero rồi widget của 3 vị trí trang chủ (`GET widgets`, quản trị tại **Nội dung > Widget**). Có widget "Banner đầu trang (hero)" đang hiển thị thì nó thay hero có sẵn. Cửa hàng chưa có widget nào khác thì hiện danh mục nổi bật, sản phẩm mới, đang giảm giá |
 | `/{slug}` | Sản phẩm (chọn biến thể, thêm giỏ, yêu thích), danh mục / thương hiệu (lọc, sắp xếp, phân trang), trang CMS, tin tức |
 | `/search?q=` | Tìm kiếm |
 | `/news` | Tin tức |
@@ -64,3 +64,12 @@ npm run check:i18n   # mọi chuỗi t("…") phải có bản tiếng Anh trong
 ## Triển khai
 
 `npm ci && npm run build && npm start` (Node 20.9+), đặt sau Caddy như các host khác, ví dụ `shop.example.vn` → `127.0.0.1:3000`. `STORE_API_URL` trỏ tới tên miền công khai của FrontStoreApi.
+
+## Widget
+
+Trang hiển thị mọi vị trí widget chuẩn (`ZONE` trong `src/lib/widgets.ts`): `home-featured`, `home-main`,
+`home-after-main` (trang chủ), `category-top`, `category-bottom` (trang danh mục), `product-after-details`
+(trang sản phẩm), `cart-top`, `cart-bottom` (giỏ hàng), `checkout-top`, `checkout-sidebar` (dưới tóm tắt
+đơn hàng), `checkout-success` (thanh toán), `footer-top` (mọi trang). Đặt một vị trí ở trang khác bằng
+`<WidgetSlot zone={ZONE.x} />` (thêm `inset` khi nằm trong `container-page`). Danh sách vị trí và theme nào
+hiển thị chúng xem ở **Nội dung > Vị trí widget** trong back office.

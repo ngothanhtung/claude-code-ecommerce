@@ -3,13 +3,16 @@ using System.Collections.Generic;
 namespace VibeCommerce.Module.Core.FrontStore.Services;
 
 /// <summary>
-/// Widget instances shown on the storefront home page (zones HomeFeatured / HomeMainContent /
-/// HomeAfterMainContent), shared by the theme shop and the headless API.
+/// Widget instances shown on the storefront, by widget zone (WidgetZoneKeys: home-featured, category-top,
+/// footer-top…), shared by the theme shop and the headless API.
 /// </summary>
 public interface IStoreWidgetService
 {
-    /// <summary>Published widgets (PublishStart in the past, PublishEnd not reached), by zone then DisplayOrder; name and HTML translated.</summary>
-    IList<StoreWidget> GetPublishedWidgets(long? zoneId = null);
+    /// <summary>
+    /// Published widgets (PublishStart in the past, PublishEnd not reached) of the given zone keys, or of every zone
+    /// when none is given; by zone then DisplayOrder; name and HTML translated.
+    /// </summary>
+    IList<StoreWidget> GetPublishedWidgets(params string[] zoneKeys);
 }
 
 public class StoreWidget
@@ -24,6 +27,9 @@ public class StoreWidget
     public string ViewComponentName { get; set; }
 
     public long WidgetZoneId { get; set; }
+
+    /// <summary>Key of the zone, e.g. "home-featured".</summary>
+    public string WidgetZoneKey { get; set; }
 
     public int DisplayOrder { get; set; }
 

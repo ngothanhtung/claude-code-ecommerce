@@ -17,6 +17,19 @@ public class WidgetZoneApiController(IWidgetAdminService widgetService) : Contro
 {
     private readonly IWidgetAdminService _widgetService = widgetService;
 
+    /// <summary>Every widget zone: key, name, page, widget count, themes that render it.</summary>
     [HttpGet]
     public async Task<IActionResult> Get() => Json(await _widgetService.GetZones());
+
+    /// <summary>Sets the admin's own name / description of a zone (empty = default).</summary>
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Put(long id, [FromBody] WidgetZoneForm form)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        return this.ToActionResult(await _widgetService.UpdateZone(id, form), Accepted);
+    }
 }

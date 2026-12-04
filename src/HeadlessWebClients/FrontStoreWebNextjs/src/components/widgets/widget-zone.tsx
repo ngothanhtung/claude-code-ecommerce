@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { getT } from "@/lib/server-i18n";
+import { getWidgets, type ZoneKey } from "@/lib/widgets";
 import type { CarouselSlide, HeroContent, SpaceBarItem, Widget } from "@/lib/types";
 import { ProductGrid } from "../product-card";
 
@@ -23,11 +24,11 @@ function SmartLink({ href, className, children }: { href: string; className?: st
  * Home page banner managed in the back office ("Banner đầu trang (hero)"). The home page shows it instead of
  * its built-in hero; the first one on the page gets the h1 and a priority image.
  */
-export function HeroBanner({ hero, first = false }: { hero: HeroContent; first?: boolean }) {
+export function HeroBanner({ hero, first = false, wrap = "container-page" }: { hero: HeroContent; first?: boolean; wrap?: string }) {
   const Heading = first ? "h1" : "h2";
   return (
     <section className="border-b border-line bg-brand-soft">
-      <div className={`container-page grid items-center gap-10 py-14 md:py-20 ${hero.imageUrl ? "md:grid-cols-2" : ""}`}>
+      <div className={`${wrap} grid items-center gap-10 py-14 md:py-20 ${hero.imageUrl ? "md:grid-cols-2" : ""}`}>
         <div>
           {hero.kicker && <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">{hero.kicker}</p>}
           <Heading className="mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{hero.title}</Heading>
@@ -54,9 +55,9 @@ export function HeroBanner({ hero, first = false }: { hero: HeroContent; first?:
 }
 
 /** Lookbook panels, swipeable on phones (scroll-snap), three across on desktops. */
-function Carousel({ items, label, seeMore }: { items: CarouselSlide[]; label: string; seeMore: string }) {
+function Carousel({ items, label, seeMore, wrap }: { items: CarouselSlide[]; label: string; seeMore: string; wrap: string }) {
   return (
-    <section className="container-page py-10" aria-label={label}>
+    <section className={`${wrap} py-10`} aria-label={label}>
       <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         {items.map((slide, i) => (
           <li
@@ -87,9 +88,9 @@ function iconName(html: string | null): IconName | null {
 }
 
 /** Small "why shop here" strip: icon (lucide name from the admin's icon HTML) or image, title, text. */
-function SpaceBar({ items, label }: { items: SpaceBarItem[]; label: string }) {
+function SpaceBar({ items, label, wrap }: { items: SpaceBarItem[]; label: string; wrap: string }) {
   return (
-    <section className="container-page py-8" aria-label={label}>
+    <section className={`${wrap} py-8`} aria-label={label}>
       <ul className="grid gap-6 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item, i) => {
           const icon = iconName(item.iconHtml);
@@ -114,24 +115,29 @@ function SpaceBar({ items, label }: { items: SpaceBarItem[]; label: string }) {
   );
 }
 
-/** Renders the widgets of one home page zone in their display order, like _WidgetInstances in the theme shop. */
-export async function WidgetZone({ widgets, firstHeroId }: { widgets: Widget[]; firstHeroId?: number }) {
+/**
+ * Renders widgets in their display order, like the WidgetZone view component of the theme shop. `inset`: the
+ * zone sits inside a page that already has the page container (category, product, cart), so sections don't add
+ * their own.
+ */
+export async function WidgetZone({ widgets, firstHeroId, inset = false }: { widgets: Widget[]; firstHeroId?: number; inset?: boolean }) {
   if (widgets.length === 0) return null;
   const { t } = await getT();
   const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
+  const wrap = inset ? "" : "container-page";
 
   return (
     <>
       {widgets.map((widget) => {
         switch (widget.type) {
           case "HeroWidget":
-            return <HeroBanner key={widget.id} hero={widget.content} first={widget.id === firstHeroId} />;
+            return <HeroBanner key={widget.id} hero={widget.content} first={widget.id === firstHeroId} wrap={wrap} />;
           case "CarouselWidget":
-            return <Carousel key={widget.id} items={widget.content.items} label={widget.name} seeMore={t("Xem bộ sưu tập")} />;
+            return <Carousel key={widget.id} items={widget.content.items} label={widget.name} seeMore={t("Xem bộ sưu tập")} wrap={wrap} />;
           case "ProductWidget":
           case "SimpleProductWidget":
             return (
-              <section key={widget.id} className="container-page py-10">
+              <section key={widget.id} className={`${wrap} py-10`}>
                 <h2 className="mb-8 text-3xl font-semibold">{widget.name}</h2>
                 <ProductGrid products={widget.content.products} labels={labels} />
               </section>
@@ -139,7 +145,7 @@ export async function WidgetZone({ widgets, firstHeroId }: { widgets: Widget[]; 
           case "CategoryWidget": {
             const category = widget.content.category;
             return (
-              <section key={widget.id} className="container-page py-10">
+              <section key={widget.id} className={`${wrap} py-10`}>
                 <h2 className="mb-6 text-3xl font-semibold">{widget.name}</h2>
                 <Link href={`/${category.slug}`} className="group relative flex aspect-[16/7] items-end overflow-hidden rounded-2xl bg-brand p-6">
                   {category.thumbnailUrl && (
@@ -153,14 +159,35 @@ export async function WidgetZone({ widgets, firstHeroId }: { widgets: Widget[]; 
             );
           }
           case "SpaceBarWidget":
-            return <SpaceBar key={widget.id} items={widget.content.items} label={widget.name} />;
+            return <SpaceBar key={widget.id} items={widget.content.items} label={widget.name} wrap={wrap} />;
+          case "RichTextWidget": {
+            const layout = widget.content;
+            const column = `${layout.width === "wide" ? "" : "mx-auto max-w-3xl"} ${layout.align === "center" ? "text-center [&_p]:mx-auto" : ""}`;
+            return (
+              <section key={widget.id} className={`${wrap} py-10`} aria-label={layout.showTitle ? undefined : widget.name}>
+                <div className={layout.highlight ? "rounded-2xl bg-brand-soft px-6 py-8 sm:px-10" : ""}>
+                  <div className={column}>
+                    {layout.showTitle && <h2 className="mb-4 text-3xl font-semibold">{widget.name}</h2>}
+                    {/* HTML is sanitised by the back office on save. */}
+                    <div className="rich-text [&>:last-child]:mb-0" dangerouslySetInnerHTML={{ __html: widget.html }} />
+                  </div>
+                </div>
+              </section>
+            );
+          }
           case "HtmlWidget":
             // HTML is sanitised by the back office on save.
-            return <section key={widget.id} className="container-page rich-text py-10" dangerouslySetInnerHTML={{ __html: widget.html }} />;
+            return <section key={widget.id} className={`${wrap} rich-text py-10`} dangerouslySetInnerHTML={{ __html: widget.html }} />;
           default:
             return null;
         }
       })}
     </>
   );
+}
+
+/** One zone of a page: `<WidgetSlot zone={ZONE.categoryTop} inset />`. Renders nothing when the zone is empty. */
+export async function WidgetSlot({ zone, inset = false }: { zone: ZoneKey; inset?: boolean }) {
+  const widgets = (await getWidgets())?.filter((w) => w.zone === zone) ?? [];
+  return <WidgetZone widgets={widgets} inset={inset} />;
 }

@@ -30,11 +30,14 @@ export function CheckoutForm({
   addresses,
   countries,
   paymentMethods,
+  sidebar,
 }: {
   checkout: Checkout;
   addresses: SavedAddress[];
   countries: Country[];
   paymentMethods: PaymentMethod[];
+  /** Widgets of the checkout-sidebar zone (rendered on the server), below the order summary. */
+  sidebar?: React.ReactNode;
 }) {
   const t = useT();
   const router = useRouter();
@@ -195,58 +198,61 @@ export function CheckoutForm({
         </Step>
       </div>
 
-      <aside className="card h-fit p-6 lg:sticky lg:top-24">
-        <h2 className="font-sans text-lg font-semibold">{t("Đơn hàng của bạn")}</h2>
-        <ul className="mt-5 space-y-4">
-          {checkout.items.map((item) => (
-            <li key={item.productId} className="flex gap-3">
-              <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-stone-100">
-                {item.imageUrl ? <Image src={item.imageUrl} alt="" fill sizes="64px" className="object-cover" /> : <ImageOff className="size-5 text-stone-300" />}
-                <span className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-ink text-[11px] text-white">{item.quantity}</span>
-              </div>
-              <div className="flex-1 text-sm">
-                <p className="font-medium">{item.productName}</p>
-                {item.options.length > 0 && <p className="text-muted">{item.options.map((o) => `${o.key}: ${o.value}`).join(" · ")}</p>}
-              </div>
-              <p className="text-sm">{item.priceText}</p>
-            </li>
-          ))}
-        </ul>
-        <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted">{t("Tạm tính")}</dt>
-            <dd>{checkout.subTotalText}</dd>
-          </div>
-          {checkout.discount > 0 && (
-            <div className="flex justify-between text-emerald-700">
-              <dt>
-                {t("Giảm giá")} {checkout.couponCode && `(${checkout.couponCode})`}
-              </dt>
-              <dd>−{checkout.discountText}</dd>
-            </div>
-          )}
-          <div className="flex justify-between">
-            <dt className="text-muted">{t("Phí vận chuyển")}</dt>
-            <dd>{quote ? checkout.shippingAmountText : "—"}</dd>
-          </div>
-          {!!checkout.taxAmount && (
+      <div className="h-fit space-y-6 lg:sticky lg:top-24">
+        <aside className="card p-6">
+          <h2 className="font-sans text-lg font-semibold">{t("Đơn hàng của bạn")}</h2>
+          <ul className="mt-5 space-y-4">
+            {checkout.items.map((item) => (
+              <li key={item.productId} className="flex gap-3">
+                <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-stone-100">
+                  {item.imageUrl ? <Image src={item.imageUrl} alt="" fill sizes="64px" className="object-cover" /> : <ImageOff className="size-5 text-stone-300" />}
+                  <span className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-ink text-[11px] text-white">{item.quantity}</span>
+                </div>
+                <div className="flex-1 text-sm">
+                  <p className="font-medium">{item.productName}</p>
+                  {item.options.length > 0 && <p className="text-muted">{item.options.map((o) => `${o.key}: ${o.value}`).join(" · ")}</p>}
+                </div>
+                <p className="text-sm">{item.priceText}</p>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
             <div className="flex justify-between">
-              <dt className="text-muted">{checkout.isProductPriceIncludeTax ? t("Đã gồm thuế") : t("Thuế")}</dt>
-              <dd>{checkout.taxAmountText}</dd>
+              <dt className="text-muted">{t("Tạm tính")}</dt>
+              <dd>{checkout.subTotalText}</dd>
             </div>
-          )}
-          <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">
-            <dt>{t("Tổng cộng")}</dt>
-            <dd>{checkout.orderTotalText}</dd>
-          </div>
-        </dl>
-        {checkout.couponError && <p className="mt-3 text-sm text-danger">{checkout.couponError}</p>}
-        {error && <p className="alert-error mt-4">{error}</p>}
-        <button type="button" className="btn-primary mt-6 w-full py-3" disabled={!canPlace} onClick={submit}>
-          {placing ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
-          {t("Đặt hàng")}
-        </button>
-      </aside>
+            {checkout.discount > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <dt>
+                  {t("Giảm giá")} {checkout.couponCode && `(${checkout.couponCode})`}
+                </dt>
+                <dd>−{checkout.discountText}</dd>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <dt className="text-muted">{t("Phí vận chuyển")}</dt>
+              <dd>{quote ? checkout.shippingAmountText : "—"}</dd>
+            </div>
+            {!!checkout.taxAmount && (
+              <div className="flex justify-between">
+                <dt className="text-muted">{checkout.isProductPriceIncludeTax ? t("Đã gồm thuế") : t("Thuế")}</dt>
+                <dd>{checkout.taxAmountText}</dd>
+              </div>
+            )}
+            <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">
+              <dt>{t("Tổng cộng")}</dt>
+              <dd>{checkout.orderTotalText}</dd>
+            </div>
+          </dl>
+          {checkout.couponError && <p className="mt-3 text-sm text-danger">{checkout.couponError}</p>}
+          {error && <p className="alert-error mt-4">{error}</p>}
+          <button type="button" className="btn-primary mt-6 w-full py-3" disabled={!canPlace} onClick={submit}>
+            {placing ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
+            {t("Đặt hàng")}
+          </button>
+        </aside>
+        {sidebar}
+      </div>
     </div>
   );
 }

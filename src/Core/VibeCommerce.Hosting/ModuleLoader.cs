@@ -106,10 +106,16 @@ public static class ModuleLoader
                 Name = (string)theme["name"],
                 DisplayName = (string)theme["displayName"] ?? (string)theme["name"],
                 Version = (string)manifest["version"],
-                ThumbnailUrl = string.IsNullOrEmpty(thumbnail) ? null : $"/_content/{module.Id}/{thumbnail}"
+                ThumbnailUrl = string.IsNullOrEmpty(thumbnail) ? null : $"/_content/{module.Id}/{thumbnail}",
+                WidgetZones = theme["widgetZones"]?.AsArray().Select(ReadWidgetZone).Where(x => !string.IsNullOrWhiteSpace(x.Key)).ToList() ?? []
             };
         }
     }
+
+    /// <summary>"home-featured", or { "key": "lookbook", "name": "…", "page": "Home", "description": "…" }.</summary>
+    private static ThemeWidgetZone ReadWidgetZone(JsonNode node) => node is JsonObject zone
+        ? new ThemeWidgetZone { Key = (string)zone["key"], Name = (string)zone["name"], Page = (string)zone["page"], Description = (string)zone["description"] }
+        : new ThemeWidgetZone { Key = (string)node };
 
     private static void Validate(IList<ModuleInfo> modules, ModuleKind hostKind)
     {

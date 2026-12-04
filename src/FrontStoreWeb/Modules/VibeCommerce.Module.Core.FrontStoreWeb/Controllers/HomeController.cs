@@ -28,16 +28,7 @@ public class HomeController(ILoggerFactory factory, IStoreWidgetService storeWid
     {
         var model = new HomeViewModel
         {
-            WidgetInstances = [.. _storeWidgetService.GetPublishedWidgets().Select(x => new WidgetInstanceViewModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                ViewComponentName = x.ViewComponentName,
-                WidgetId = x.WidgetId,
-                WidgetZoneId = x.WidgetZoneId,
-                Data = x.Data,
-                HtmlData = x.HtmlData
-            })]
+            WidgetInstances = [.. _storeWidgetService.GetPublishedWidgets(WidgetZoneKeys.Home).Select(x => x.ToViewModel())]
         };
 
         return View(model);

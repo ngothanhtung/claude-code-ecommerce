@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
@@ -29,6 +31,51 @@ public class HtmlWidgetFormService(IRepository<WidgetInstance> widgetInstanceRep
         widget.HtmlData = HtmlContent.Sanitize(form.HtmlContent);
         return Task.FromResult(Result.Ok());
     }
+}
+
+/// <summary>
+/// Rich text widget: sanitised HTML in <see cref="WidgetInstance.HtmlData"/> (translated like the HTML widget), layout
+/// options as JSON (<see cref="RichTextWidgetSetting"/>) in <see cref="WidgetInstance.Data"/>.
+/// </summary>
+public class RichTextWidgetFormService(IRepository<WidgetInstance> widgetInstanceRepository) : WidgetFormService<RichTextWidgetForm>(widgetInstanceRepository)
+{
+    protected override string WidgetId => "RichTextWidget";
+
+    protected override Task ReadData(WidgetInstance widget, RichTextWidgetForm form)
+    {
+        var setting = VibeJson.Deserialize<RichTextWidgetSetting>(widget.Data) ?? new RichTextWidgetSetting();
+        form.HtmlContent = widget.HtmlData;
+        form.ShowTitle = setting.ShowTitle;
+        form.Width = setting.Width;
+        form.Align = setting.Align;
+        form.Highlight = setting.Highlight;
+        return Task.CompletedTask;
+    }
+
+    protected override Task<Result> WriteData(RichTextWidgetForm form, WidgetInstance widget, bool isNew)
+    {
+        var html = HtmlContent.Sanitize(form.HtmlContent);
+        if (!HasContent(html))
+        {
+            return Task.FromResult(Result.Fail("Content is required"));
+        }
+
+        widget.HtmlData = html;
+        widget.Data = VibeJson.Serialize(new RichTextWidgetSetting
+        {
+            ShowTitle = form.ShowTitle,
+            Width = form.Width == RichTextWidths.Wide ? RichTextWidths.Wide : RichTextWidths.Narrow,
+            Align = form.Align == "center" ? "center" : "left",
+            Highlight = form.Highlight
+        });
+        return Task.FromResult(Result.Ok());
+    }
+
+    /// <summary>Text, or an image / table / rule: an editor left empty still sends <c>&lt;p&gt;&lt;/p&gt;</c>.</summary>
+    private static bool HasContent(string html) =>
+        !string.IsNullOrEmpty(html)
+        && (Regex.IsMatch(html, @"<(img|table|hr)\b", RegexOptions.IgnoreCase)
+            || !string.IsNullOrWhiteSpace(WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]*>", "")).Replace('\u00a0', ' ')));
 }
 
 /// <summary>Carousel widget: slides (image + captions + link) as JSON; a new carousel needs an image on every slide.</summary>

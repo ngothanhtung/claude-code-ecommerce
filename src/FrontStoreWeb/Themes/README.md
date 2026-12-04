@@ -28,11 +28,20 @@ Themes/
   storefront view changed. Outputs are committed.
 - The storefront publishes its installed themes to the `Theme.Installed.*` settings at startup; the back office
   lists and switches themes from there.
+- Widget zones: `module.json` `theme.widgetZones` lists the zones the theme's views render, so the back office
+  can tell admins where widgets will show. Standard zones are strings (`home-featured`, `home-main`,
+  `home-after-main`, `category-top`, `category-bottom`, `product-after-details`, `cart-top`, `cart-bottom`,
+  `checkout-top`, `checkout-sidebar`, `checkout-success`, `footer-top`; `WidgetZoneKeys`; the cart and checkout zones
+  are rendered by module views, so every theme lists them); a zone of the theme's own is `{ "key": "lookbook", "name": "…", "page": "Home" }` and is
+  registered at startup. Render one anywhere with
+  `@await Component.InvokeAsync("WidgetZone", new { key = "lookbook" })` (optional `containerClass`). The
+  architecture tests fail when the list and the views disagree (shared module views such as the cart count for
+  every theme).
 
 ## Adding a theme
 
 1. Copy a theme folder to `VibeCommerce.Theme.<Name>`, rename the `.csproj`, `Themes/<Name>/`, and update
-   `module.json` (`id`, `theme.name`, `theme.displayName`), `package.json` (`name`, paths) and the layout's
+   `module.json` (`id`, `theme.name`, `theme.displayName`, `theme.widgetZones`), `package.json` (`name`, paths) and the layout's
    `_content` links and partial paths (`/Themes/<Name>/...`).
 2. `dotnet sln add --include-references false --solution-folder FrontStoreWeb/Themes <csproj>` (and the
    `FrontStoreWeb.slnf`), reference it from `VibeCommerce.FrontStoreWeb.csproj` and list it in its `modules.json`.

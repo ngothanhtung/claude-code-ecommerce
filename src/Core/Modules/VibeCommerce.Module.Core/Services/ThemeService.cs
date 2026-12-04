@@ -12,10 +12,14 @@ using VibeCommerce.Module.Core.ViewModels;
 
 namespace VibeCommerce.Module.Core.Services;
 
-public class ThemeService(IConfiguration configuration, IRepositoryWithTypedId<AppSetting, string> appSettingRepository) : IThemeService
+public class ThemeService(
+    IConfiguration configuration,
+    IRepositoryWithTypedId<AppSetting, string> appSettingRepository,
+    IRepository<WidgetZone> widgetZoneRepository) : IThemeService
 {
     private readonly IConfiguration _configuration = configuration;
     private readonly IRepositoryWithTypedId<AppSetting, string> _appSettingRepository = appSettingRepository;
+    private readonly IRepository<WidgetZone> _widgetZoneRepository = widgetZoneRepository;
 
     public IList<ThemeListItem> GetInstalledThemes()
     {
@@ -48,6 +52,9 @@ public class ThemeService(IConfiguration configuration, IRepositoryWithTypedId<A
 
     public async Task PublishInstalledThemes(IEnumerable<ThemeInfo> themes)
     {
+        themes = [.. themes];
+        await SyncWidgetZones(themes);
+
         var wanted = themes.ToDictionary(t => VibeConstants.InstalledThemeKeyPrefix + t.Name, t => VibeJson.Serialize(t));
         var existing = await _appSettingRepository.Query()
             .Where(x => x.Id.StartsWith(VibeConstants.InstalledThemeKeyPrefix))
@@ -79,6 +86,60 @@ public class ThemeService(IConfiguration configuration, IRepositoryWithTypedId<A
         {
             // Saving app settings notifies every host (pg_notify 'settings'), which reload their configuration.
             await _appSettingRepository.SaveChangesAsync();
+        }
+    }
+
+    /// <summary>
+    /// Writes which installed themes render each zone (<see cref="WidgetZone.Themes"/>) and adds the zones themes
+    /// declare themselves (with a name) that the database does not have yet. Names and descriptions of existing
+    /// zones are left alone (admins edit them), and zones of removed themes stay with their widgets.
+    /// </summary>
+    private async Task SyncWidgetZones(IEnumerable<ThemeInfo> themes)
+    {
+        var renderedBy = themes
+            .SelectMany(t => (t.WidgetZones ?? []).Where(z => !string.IsNullOrWhiteSpace(z.Key)).Select(z => (Key: z.Key.Trim().ToLowerInvariant(), Theme: t.Name, Zone: z)))
+            .GroupBy(x => x.Key)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var zones = await _widgetZoneRepository.Query().ToListAsync();
+        var changed = false;
+        foreach (var zone in zones)
+        {
+            var names = renderedBy.TryGetValue(zone.Key, out var list)
+                ? string.Join(",", list.Select(x => x.Theme).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
+                : null;
+            if (zone.Themes != names)
+            {
+                zone.Themes = names;
+                changed = true;
+            }
+        }
+
+        // Explicit ids from 1000: the seeded standard zones use small ids without moving the identity sequence.
+        var nextId = Math.Max(WidgetZoneKeys.FirstThemeZoneId, zones.Select(x => x.Id).DefaultIfEmpty().Max() + 1);
+        var known = zones.Select(x => x.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, list) in renderedBy.Where(x => !known.Contains(x.Key)))
+        {
+            var declared = list.Select(x => x.Zone).FirstOrDefault(z => !string.IsNullOrWhiteSpace(z.Name));
+            if (declared == null)
+            {
+                continue; // an unknown key without a name: nothing to register (the architecture tests catch typos)
+            }
+
+            _widgetZoneRepository.Add(new WidgetZone(nextId++)
+            {
+                Key = key,
+                Name = declared.Name.Trim(),
+                Page = string.IsNullOrWhiteSpace(declared.Page) ? WidgetZonePages.AllPages : declared.Page.Trim(),
+                Description = declared.Description,
+                Themes = string.Join(",", list.Select(x => x.Theme).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
+            });
+            changed = true;
+        }
+
+        if (changed)
+        {
+            await _widgetZoneRepository.SaveChangesAsync();
         }
     }
 

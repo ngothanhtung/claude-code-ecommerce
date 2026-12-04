@@ -60,6 +60,21 @@ public class HeroWidgetContent
     public IList<HeroButtonDto> Buttons { get; set; } = [];
 }
 
+/// <summary>Layout of a RichTextWidget; its title is the widget name and its content the widget's <c>html</c>.</summary>
+public class RichTextWidgetContent
+{
+    public bool ShowTitle { get; set; }
+
+    /// <summary>"narrow" (reading width) or "wide" (page width).</summary>
+    public string Width { get; set; }
+
+    /// <summary>"left" or "center".</summary>
+    public string Align { get; set; }
+
+    /// <summary>Show the content in a tinted box.</summary>
+    public bool Highlight { get; set; }
+}
+
 public class HeroButtonDto
 {
     public string Text { get; set; }
@@ -166,4 +181,22 @@ public class HeroWidgetContentProvider(IMediaService mediaService, IStringLocali
     }
 
     private string Translate(string text) => string.IsNullOrWhiteSpace(text) ? text : _localizer[text].Value;
+}
+
+/// <summary>RichTextWidget: layout options; the HTML itself comes in the widget's <c>html</c>, like HtmlWidget.</summary>
+public class RichTextWidgetContentProvider : IStoreWidgetContentProvider
+{
+    public string WidgetId => "RichTextWidget";
+
+    public object GetContent(StoreWidget widget, Func<string, string> absoluteUrl)
+    {
+        var setting = VibeJson.Deserialize<RichTextWidgetSetting>(widget.Data) ?? new RichTextWidgetSetting();
+        return new RichTextWidgetContent
+        {
+            ShowTitle = setting.ShowTitle,
+            Width = setting.Width == RichTextWidths.Wide ? RichTextWidths.Wide : RichTextWidths.Narrow,
+            Align = setting.Align == "center" ? "center" : "left",
+            Highlight = setting.Highlight
+        };
+    }
 }

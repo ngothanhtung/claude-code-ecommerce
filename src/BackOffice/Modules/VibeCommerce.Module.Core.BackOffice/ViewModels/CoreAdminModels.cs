@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 
 namespace VibeCommerce.Module.Core.BackOffice.ViewModels;
@@ -15,10 +16,27 @@ public record CustomerGroupListItem(long Id, string Name, string Description, bo
 
 public record WidgetTypeItem(string Id, string Name, string CreateUrl);
 
-public record WidgetInstanceListItem(long Id, string Name, string WidgetType, string WidgetZone, DateTimeOffset CreatedOn, string EditUrl,
+public record WidgetInstanceListItem(long Id, string Name, string WidgetType, long WidgetZoneId, string WidgetZone, DateTimeOffset CreatedOn, string EditUrl,
     DateTimeOffset? PublishStart, DateTimeOffset? PublishEnd, int DisplayOrder);
 
-public record WidgetZoneItem(long Id, string Name, string Description);
+/// <summary>
+/// A widget zone for the back office. <see cref="Name"/> / <see cref="Description"/> are the defaults (the admin
+/// app labels standard zones by <see cref="Key"/> in its own language), <see cref="CustomName"/> /
+/// <see cref="CustomDescription"/> what an admin typed; <see cref="Themes"/> = installed themes whose views render it,
+/// <see cref="ShownByCurrentTheme"/> = the store's theme renders it (the Next.js storefront renders the standard zones),
+/// null when unknown: no storefront has published its themes' zones yet (it does at startup).
+/// </summary>
+public record WidgetZoneItem(long Id, string Key, string Name, string Description, string CustomName, string CustomDescription,
+    string Page, bool IsStandard, int WidgetCount, IList<string> Themes, bool? ShownByCurrentTheme);
+
+/// <summary>What admins may change on a widget zone: a name and description of their own (empty = the default).</summary>
+public class WidgetZoneForm
+{
+    [StringLength(450)]
+    public string CustomName { get; set; }
+
+    public string CustomDescription { get; set; }
+}
 
 public record EntityLookupItem(long Id, string Name, string Slug, string EntityTypeId, string EntityTypeName);
 

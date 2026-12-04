@@ -361,10 +361,8 @@ export type WishListItem = {
 /** Result of a Server Action: the data, or a message for the shopper (and the API's problem code). */
 export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string; code?: string; fields?: Record<string, string[]> };
 
-/** Home page widgets (GET store/v1/widgets), managed in the back office under "Khối trang chủ". */
-export type WidgetZone = 1 | 2 | 3;
-
-type WidgetBase = { id: number; name: string; zoneId: number; displayOrder: number };
+/** Widgets (GET store/v1/widgets), managed in the back office under "Widget"; `zone` is a zone key (see ZONE). */
+type WidgetBase = { id: number; name: string; zone: string; zoneId: number; displayOrder: number };
 
 export type CarouselSlide = { imageUrl: string; caption: string | null; subCaption: string | null; linkText: string | null; targetUrl: string | null };
 
@@ -379,6 +377,9 @@ export type HeroContent = {
   buttons: { text: string; url: string }[];
 };
 
+/** RichTextWidget layout; the title is the widget name, the content its `html`. */
+export type RichTextLayout = { showTitle: boolean; width: "narrow" | "wide"; align: "left" | "center"; highlight: boolean };
+
 export type Widget = WidgetBase &
   (
     | { type: "HeroWidget"; html: null; content: HeroContent }
@@ -387,6 +388,7 @@ export type Widget = WidgetBase &
     | { type: "CategoryWidget"; html: null; content: { category: { id: number; name: string; slug: string; description: string | null; thumbnailUrl: string | null } } }
     | { type: "SpaceBarWidget"; html: null; content: { items: SpaceBarItem[] } }
     | { type: "HtmlWidget"; html: string; content: null }
+    | { type: "RichTextWidget"; html: string; content: RichTextLayout }
     // Types without data for clients (e.g. RecentlyViewedWidget) or added later: rendered as nothing.
     | { type: "RecentlyViewedWidget"; html: null; content: null }
   );

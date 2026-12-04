@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Fraunces } from "next/font/google";
 import { I18nProvider } from "@/components/i18n-provider";
 import { SiteFooter } from "@/components/site-footer";
+import { WidgetSlot } from "@/components/widgets/widget-zone";
+import { ZONE } from "@/lib/widgets";
 import { SiteHeader } from "@/components/site-header";
 import { getStoreInfo } from "@/lib/api";
 import { getT } from "@/lib/server-i18n";
@@ -35,6 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider lang={lang} culture={culture} timeZone={store.timeZone}>
           <SiteHeader />
           <main className="flex-1">{children}</main>
+          <WidgetSlot zone={ZONE.footerTop} />
           <SiteFooter />
         </I18nProvider>
       </body>

@@ -10,12 +10,12 @@ public class StoreWidgetService(IWidgetInstanceService widgetInstanceService, IC
     private readonly IWidgetInstanceService _widgetInstanceService = widgetInstanceService;
     private readonly IContentLocalizationService _contentLocalizationService = contentLocalizationService;
 
-    public IList<StoreWidget> GetPublishedWidgets(long? zoneId = null)
+    public IList<StoreWidget> GetPublishedWidgets(params string[] zoneKeys)
     {
         var query = _widgetInstanceService.GetPublished();
-        if (zoneId.HasValue)
+        if (zoneKeys is { Length: > 0 })
         {
-            query = query.Where(x => x.WidgetZoneId == zoneId.Value);
+            query = query.Where(x => zoneKeys.Contains(x.WidgetZone.Key));
         }
 
         var widgets = query
@@ -27,6 +27,7 @@ public class StoreWidgetService(IWidgetInstanceService widgetInstanceService, IC
                 WidgetId = x.WidgetId,
                 ViewComponentName = x.Widget.ViewComponentName,
                 WidgetZoneId = x.WidgetZoneId,
+                WidgetZoneKey = x.WidgetZone.Key,
                 DisplayOrder = x.DisplayOrder,
                 Data = x.Data,
                 HtmlData = x.HtmlData

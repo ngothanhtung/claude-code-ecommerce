@@ -375,46 +375,112 @@ export function ContactListPage() {
  * Widgets (home page blocks)
  * ===================================================================== */
 
-type WidgetRow = { id: number; name: string; widgetType: string; widgetZone: string; editUrl: string; publishStart: string | null; publishEnd: string | null; displayOrder: number }
+type WidgetRow = { id: number; name: string; widgetType: string; widgetZoneId: number; widgetZone: string; editUrl: string; publishStart: string | null; publishEnd: string | null; displayOrder: number }
+
+/** A place where widgets show (GET /api/widget-zones). Themes declare the zones their views render. */
+type WidgetZone = {
+  id: number
+  key: string
+  /** Default name (English for standard zones, as declared by the theme otherwise). */
+  name: string
+  description: string | null
+  /** Typed by an admin; shown as is. */
+  customName: string | null
+  customDescription: string | null
+  page: string
+  isStandard: boolean
+  widgetCount: number
+  themes: string[]
+  /** null = unknown: the storefront has not published its themes' zones yet (it does at startup). */
+  shownByCurrentTheme: boolean | null
+}
+
+/** Pages with widget zones, in display order. */
+const ZONE_PAGES: Record<string, string> = { Home: t("Trang chủ"), Category: t("Trang danh mục"), Product: t("Trang sản phẩm"), Cart: t("Giỏ hàng"), Checkout: t("Thanh toán"), AllPages: t("Mọi trang") }
+const pageRank = (page: string) => Object.keys(ZONE_PAGES).indexOf(page) + 1 || 99
+const pageLabel = (page: string) => ZONE_PAGES[page] ?? page
+/** Labels of the standard zones, by key, in the admin's language (the database keeps neutral English defaults). */
+const STANDARD_ZONES: Record<string, { label: string; description: string }> = {
+  "home-featured": { label: t("Đầu trang chủ"), description: t("Ngay dưới đầu trang: banner hero, băng ảnh.") },
+  "home-main": { label: t("Giữa trang chủ"), description: t("Phần nội dung chính của trang chủ.") },
+  "home-after-main": { label: t("Cuối trang chủ"), description: t("Sau phần nội dung chính của trang chủ.") },
+  "category-top": { label: t("Đầu trang danh mục"), description: t("Trên danh sách sản phẩm của mọi danh mục.") },
+  "category-bottom": { label: t("Cuối trang danh mục"), description: t("Dưới danh sách sản phẩm của mọi danh mục.") },
+  "product-after-details": { label: t("Dưới chi tiết sản phẩm"), description: t("Sau mô tả và thông số, trước sản phẩm liên quan.") },
+  "cart-top": { label: t("Đầu giỏ hàng"), description: t("Trên danh sách hàng trong giỏ, ví dụ thông báo miễn phí giao hàng.") },
+  "cart-bottom": { label: t("Cuối giỏ hàng"), description: t("Dưới giỏ hàng, ví dụ gợi ý mua thêm.") },
+  "checkout-top": { label: t("Đầu trang thanh toán"), description: t("Trên phần địa chỉ giao hàng và chọn cách thanh toán, ví dụ thời gian giao hàng.") },
+  "checkout-sidebar": { label: t("Cạnh tóm tắt đơn hàng"), description: t("Dưới tóm tắt đơn hàng khi thanh toán, ví dụ chính sách đổi trả, thanh toán an toàn.") },
+  "checkout-success": { label: t("Trang đặt hàng thành công"), description: t("Dưới lời cảm ơn sau khi đặt hàng.") },
+  "footer-top": { label: t("Trên chân trang"), description: t("Trên chân trang của mọi trang.") },
+}
+/** Default label: translated for standard zones, as declared for theme zones. */
+const defaultZoneName = (zone: WidgetZone) => STANDARD_ZONES[zone.key]?.label ?? zone.name
+const defaultZoneDescription = (zone: WidgetZone) => STANDARD_ZONES[zone.key]?.description ?? zone.description ?? ""
+/** What the admin sees: their own name if they set one, else the default. */
+const zoneName = (zone: WidgetZone) => zone.customName || defaultZoneName(zone)
+const zoneDescription = (zone: WidgetZone) => zone.customDescription || defaultZoneDescription(zone)
+/** Page order, then standard zones in page order (STANDARD_ZONES, not their ids: later zones may sit higher up), then theme zones by id. */
+const zoneRank = (zone: WidgetZone) => {
+  const index = Object.keys(STANDARD_ZONES).indexOf(zone.key)
+  return index < 0 ? 1000 + zone.id : index
+}
+const sortZones = (zones: WidgetZone[]) => [...zones].sort((a, b) => pageRank(a.page) - pageRank(b.page) || zoneRank(a) - zoneRank(b))
+const useWidgetZones = () => useQuery({ queryKey: ["widget-zones"], queryFn: () => api<WidgetZone[]>("/api/widget-zones") })
 
 /** Widget type id (from /api/widgets) -> API path and Vietnamese label. */
 const WIDGET_TYPES: Record<string, { api: string; label: string; description: string; legacyEdit: string; multipart?: boolean }> = {
-  HeroWidget: { api: "/api/hero-widgets", label: t("Banner đầu trang (hero)"), description: t("Tiêu đề lớn, mô tả, ảnh và nút ở đầu trang chủ, thay cho hero có sẵn của giao diện."), legacyEdit: "widget-hero-edit", multipart: true },
+  HeroWidget: { api: "/api/hero-widgets", label: t("Banner đầu trang (hero)"), description: t("Tiêu đề lớn, mô tả, ảnh và nút; thay cho hero có sẵn của giao diện. Đặt ở Đầu trang chủ với thứ tự nhỏ nhất để nằm trên cùng."), legacyEdit: "widget-hero-edit", multipart: true },
   CarouselWidget: { api: "/api/carousel-widgets", label: t("Băng ảnh quảng cáo"), description: t("Nhiều ảnh lớn có tiêu đề và nút bấm."), legacyEdit: "widget-carousel-edit", multipart: true },
   ProductWidget: { api: "/api/product-widgets", label: t("Danh sách sản phẩm tự động"), description: t("Sản phẩm mới, bán chạy hoặc đang giảm giá, có thể lọc theo danh mục."), legacyEdit: "widget-product-edit" },
   SimpleProductWidget: { api: "/api/simple-product-widgets", label: t("Sản phẩm chọn tay"), description: t("Danh sách sản phẩm bạn tự chọn."), legacyEdit: "widget-simple-product-edit" },
   CategoryWidget: { api: "/api/category-widgets", label: t("Danh mục nổi bật"), description: t("Ảnh lớn dẫn tới một danh mục."), legacyEdit: "widget-category-edit" },
+  RichTextWidget: { api: "/api/rich-text-widgets", label: t("Nội dung tự do"), description: t("Soạn tự do bằng trình soạn thảo (chữ, ảnh, bảng, liên kết), có tiêu đề, độ rộng và nền nổi bật; hiển thị theo kiểu chữ của giao diện."), legacyEdit: "widget-richtext-edit" },
   HtmlWidget: { api: "/api/html-widgets", label: t("Khối nội dung"), description: t("Nội dung tự soạn bằng trình soạn thảo."), legacyEdit: "widget-html-edit" },
   RecentlyViewedWidget: { api: "/api/recently-viewed-widgets", label: t("Sản phẩm vừa xem"), description: t("Các sản phẩm khách vừa xem."), legacyEdit: "widget-recently-viewed-edit" },
   SpaceBarWidget: { api: "/api/spacebar-widgets", label: t("Dải cam kết"), description: t("Hàng biểu tượng kèm tiêu đề ngắn, ví dụ giao nhanh, đổi trả."), legacyEdit: "widget-spacebar-edit", multipart: true },
 }
 const typeFromEditUrl = (url: string) => Object.entries(WIDGET_TYPES).find(([, t]) => t.legacyEdit === url)?.[0]
 
-const ZONE_LABEL: Record<string, string> = { "Home Featured": t("Đầu trang chủ"), "Home Main Content": t("Giữa trang chủ"), "Home After Main Content": t("Cuối trang chủ") }
 
 export function WidgetListPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [picking, setPicking] = useState(false)
   const query = useQuery({ queryKey: ["widgets"], queryFn: () => api<WidgetRow[]>("/api/widget-instances") })
+  const zones = useWidgetZones()
   const remove = useMutation({
     mutationFn: (w: WidgetRow) => api(`/api/widget-instances/${w.id}`, { method: "DELETE" }),
     onSuccess: (_, w) => {
       toast.success(t("Đã xoá “{0}”", [w.name]))
       queryClient.invalidateQueries({ queryKey: ["widgets"] })
+      queryClient.invalidateQueries({ queryKey: ["widget-zones"] })
     },
   })
-  const zoneRank = (zone: string) => Object.keys(ZONE_LABEL).indexOf(zone) + 1 || 99
-  const rows = useMemo(() => [...(query.data ?? [])].sort((a, b) => zoneRank(a.widgetZone) - zoneRank(b.widgetZone) || a.displayOrder - b.displayOrder), [query.data])
+  const zoneById = useMemo(() => new Map((zones.data ?? []).map((z) => [z.id, z])), [zones.data])
+  const rows = useMemo(() => {
+    const order = new Map(sortZones(zones.data ?? []).map((z, i) => [z.id, i]))
+    const rank = (w: WidgetRow) => order.get(w.widgetZoneId) ?? 999
+    return [...(query.data ?? [])].sort((a, b) => rank(a) - rank(b) || a.displayOrder - b.displayOrder)
+  }, [query.data, zones.data])
+  const zoneCell = (w: WidgetRow) => {
+    const zone = zoneById.get(w.widgetZoneId)
+    return zone ? `${pageLabel(zone.page)} · ${zoneName(zone)}` : t(w.widgetZone)
+  }
   return (
     <>
       <PageHeader
-        title={t("Khối trang chủ (widget)")}
-        description={t("Các khối hiển thị trên trang chủ cửa hàng, sắp theo vị trí và thứ tự.")}
+        title="Widget"
+        description={t("Các khối hiển thị trên cửa hàng (trang chủ, danh mục, sản phẩm, giỏ hàng, chân trang), sắp theo vị trí và thứ tự.")}
         actions={
-          <Button onClick={() => setPicking(true)}>
-            <PlusIcon aria-hidden /> {t("Thêm khối")}
-          </Button>
+          <>
+            <Button variant="outline" render={<Link to="/widget-zones" />}>
+              {t("Vị trí widget")}
+            </Button>
+            <Button onClick={() => setPicking(true)}>
+              <PlusIcon aria-hidden /> {t("Thêm khối")}
+            </Button>
+          </>
         }
       />
       {query.error ? (
@@ -429,7 +495,7 @@ export function WidgetListPage() {
             const type = typeFromEditUrl(w.editUrl)
             return type ? `/widgets/${type}/${w.id}` : undefined
           }}
-          empty={<EmptyState title={t("Trang chủ chưa có khối nào")} action={<Button onClick={() => setPicking(true)}>{t("Thêm khối")}</Button>} />}
+          empty={<EmptyState title={t("Cửa hàng chưa có khối nào")} action={<Button onClick={() => setPicking(true)}>{t("Thêm khối")}</Button>} />}
           columns={[
             {
               key: "name", sortValue: (w) => w.name,
@@ -446,7 +512,7 @@ export function WidgetListPage() {
               },
             },
             { key: "type", sortValue: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType, header: t("Loại"), cell: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType },
-            { key: "zone", sortValue: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone, header: t("Vị trí"), cell: (w) => ZONE_LABEL[w.widgetZone] ?? w.widgetZone },
+            { key: "zone", sortValue: zoneCell, header: t("Vị trí"), cell: zoneCell },
             { key: "order", sortValue: (w) => w.displayOrder, header: t("Thứ tự"), className: "text-right", cell: (w) => w.displayOrder },
             {
               key: "publish",
@@ -492,7 +558,7 @@ export function WidgetListPage() {
         <DialogContent className="sm:max-w-xl">
           <DialogHeader className={dialogHeaderBar}>
             <DialogTitle>{t("Chọn loại khối")}</DialogTitle>
-            <DialogDescription>{t("Mỗi loại hiển thị một kiểu nội dung trên trang chủ.")}</DialogDescription>
+            <DialogDescription>{t("Mỗi loại hiển thị một kiểu nội dung; vị trí đặt chọn trong form.")}</DialogDescription>
           </DialogHeader>
           <ul className="grid gap-2 sm:grid-cols-2">
             {Object.entries(WIDGET_TYPES).map(([id, t]) => (
@@ -541,6 +607,11 @@ type WidgetForm = {
   uploadImage?: File | null
   removeImage?: boolean
   buttons?: HeroButton[]
+  // RichTextWidget (+ htmlContent)
+  showTitle?: boolean
+  width?: "narrow" | "wide"
+  align?: "left" | "center"
+  highlight?: boolean
 }
 
 function defaultsFor(type: string): WidgetForm {
@@ -554,6 +625,8 @@ function defaultsFor(type: string): WidgetForm {
       return { ...base, items: [] }
     case "HtmlWidget":
       return { ...base, htmlContent: "" }
+    case "RichTextWidget":
+      return { ...base, htmlContent: "", showTitle: false, width: "narrow", align: "left", highlight: false }
     case "RecentlyViewedWidget":
       return { ...base, itemCount: 4 }
     case "ProductWidget":
@@ -589,7 +662,7 @@ export function WidgetFormPage() {
   const isNew = !id || id === "new"
   const { close } = useRouteDialog()
   const queryClient = useQueryClient()
-  const zones = useQuery({ queryKey: ["widget-zones"], queryFn: () => api<{ id: number; name: string }[]>("/api/widget-zones") })
+  const zones = useWidgetZones()
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<{ id: number; name: string }[]>("/api/categories"), enabled: type === "ProductWidget" || type === "CategoryWidget" })
   const orderBys = useQuery({ queryKey: ["widget-orderby"], queryFn: () => api<{ id: string; name: string }[]>("/api/product-widgets/available-orderby"), enabled: type === "ProductWidget" })
   const detail = useQuery({ queryKey: ["widgets", type, id], queryFn: () => api<WidgetForm>(`${spec.api}/${id}`), enabled: !!spec && !isNew })
@@ -600,7 +673,10 @@ export function WidgetFormPage() {
     if (detail.data) setForm({ ...defaultsFor(type), ...detail.data })
   }, [detail.data, type])
   useEffect(() => {
-    if (isNew && form.widgetZoneId === null && zones.data?.length) setForm((f) => ({ ...f, widgetZoneId: zones.data![type === "CarouselWidget" || type === "HeroWidget" ? 0 : Math.min(1, zones.data!.length - 1)].id }))
+    if (isNew && form.widgetZoneId === null && zones.data?.length) {
+      const key = type === "CarouselWidget" || type === "HeroWidget" ? "home-featured" : "home-main"
+      setForm((f) => ({ ...f, widgetZoneId: (zones.data!.find((z) => z.key === key) ?? zones.data![0]).id }))
+    }
   }, [zones.data, isNew, form.widgetZoneId, type])
 
   const set = <K extends keyof WidgetForm>(key: K, value: WidgetForm[K]) => setForm((f) => ({ ...f, [key]: value }))
@@ -633,10 +709,29 @@ export function WidgetFormPage() {
       if (!form.title?.trim()) next.title = t("Nhập tiêu đề.")
       if ((form.buttons ?? []).some((b) => !!b.text.trim() !== !!b.url.trim())) next.buttons = t("Mỗi nút cần cả chữ và đường dẫn.")
     }
+    if (type === "RichTextWidget" && !(form.htmlContent ?? "").replace(/<[^>]*>|&nbsp;|\s/g, "") && !/<(img|table|hr)\b/i.test(form.htmlContent ?? ""))
+      next.htmlContent = t("Nhập nội dung.")
     if (type === "CategoryWidget" && !form.settings?.categoryId) next.category = t("Chọn danh mục.")
     setErrors(next)
     if (!Object.keys(next).length) save.mutate()
   }
+
+  const zonesByPage = new Map<string, WidgetZone[]>()
+  for (const z of sortZones(zones.data ?? [])) zonesByPage.set(z.page, [...(zonesByPage.get(z.page) ?? []), z])
+  const zoneGroups = [...zonesByPage].map(([page, list]) => ({
+    label: pageLabel(page),
+    options: list.map((z) => ({
+      value: z.id,
+      label: z.shownByCurrentTheme === false ? t("{0} (giao diện đang dùng không hiển thị)", [zoneName(z)]) : zoneName(z),
+      selectedLabel: `${pageLabel(z.page)} · ${zoneName(z)}`,
+    })),
+  }))
+  const selectedZone = zones.data?.find((z) => z.id === form.widgetZoneId)
+  const zoneHint = selectedZone
+    ? selectedZone.shownByCurrentTheme === false
+      ? t("Giao diện đang dùng không có vị trí này; cửa hàng Next.js vẫn hiển thị các vị trí chuẩn.")
+      : zoneDescription(selectedZone) || undefined
+    : undefined
 
   if (!spec) return <DialogLoading title={t("Không tìm thấy khối")} error={new Error(t("Loại khối không tồn tại."))} />
   if (!isNew && !detail.data) return <DialogLoading title={t("Sửa khối trang chủ")} error={detail.error} />
@@ -770,6 +865,43 @@ export function WidgetFormPage() {
         <RichTextEditor id="w-html" minHeight="16rem" value={form.htmlContent ?? ""} onChange={(v) => set("htmlContent", v)} />
       </Section>
     )
+  } else if (type === "RichTextWidget") {
+    body = (
+      <>
+        <Section title={t("Nội dung")}>
+          <RichTextEditor id="w-rich" minHeight="20rem" value={form.htmlContent ?? ""} onChange={(v) => set("htmlContent", v)} />
+          {errors.htmlContent && <FieldError>{errors.htmlContent}</FieldError>}
+        </Section>
+        <Section title={t("Trình bày")} description={t("Nội dung dùng kiểu chữ của giao diện cửa hàng.")}>
+          <SwitchField id="w-show-title" label={t("Hiện tiêu đề")} description={t("Dùng tên khối làm tiêu đề phía trên nội dung.")} checked={!!form.showTitle} onCheckedChange={(v) => set("showTitle", v)} />
+          <Field label={t("Độ rộng")} htmlFor="w-width">
+            <SelectInput
+              id="w-width"
+              className="w-full"
+              value={form.width ?? "narrow"}
+              onValueChange={(value) => set("width", value === "wide" ? "wide" : "narrow")}
+              options={[
+                { value: "narrow", label: t("Vừa đọc (cột giữa)") },
+                { value: "wide", label: t("Rộng bằng trang") },
+              ]}
+            />
+          </Field>
+          <Field label={t("Căn chữ")} htmlFor="w-align">
+            <SelectInput
+              id="w-align"
+              className="w-full"
+              value={form.align ?? "left"}
+              onValueChange={(value) => set("align", value === "center" ? "center" : "left")}
+              options={[
+                { value: "left", label: t("Trái") },
+                { value: "center", label: t("Giữa") },
+              ]}
+            />
+          </Field>
+          <SwitchField id="w-highlight" label={t("Nền nổi bật")} description={t("Đặt nội dung trong một khung có màu nền của giao diện.")} checked={!!form.highlight} onCheckedChange={(v) => set("highlight", v)} />
+        </Section>
+      </>
+    )
   } else if (type === "RecentlyViewedWidget") {
     body = (
       <Section title={t("Cài đặt")}>
@@ -855,14 +987,14 @@ export function WidgetFormPage() {
           <Field label={t("Tên khối")} htmlFor="w-name" required error={errors.name} hint={t("Hiện làm tiêu đề với khối sản phẩm và danh mục.")}>
             <Input id="w-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
-          <Field label={t("Vị trí")} htmlFor="w-zone" required error={errors.widgetZoneId}>
+          <Field label={t("Vị trí")} htmlFor="w-zone" required error={errors.widgetZoneId} hint={zoneHint}>
             <SelectInput
               id="w-zone"
               className="w-full"
               value={form.widgetZoneId}
               onValueChange={(value) => set("widgetZoneId", value ? Number(value) : null)}
               placeholder={t("— Chọn vị trí —")}
-              options={(zones.data ?? []).map((z) => ({ value: z.id, label: ZONE_LABEL[z.name] ?? z.name }))}
+              groups={zoneGroups}
             />
           </Field>
           <Field label={t("Thứ tự")} htmlFor="w-order-n" hint={t("Số nhỏ hiện trước trong cùng vị trí.")}>
@@ -876,6 +1008,123 @@ export function WidgetFormPage() {
           </Field>
         </Section>
       </div>
+    </DialogForm>
+  )
+}
+
+/* =====================================================================
+ * Widget zones (where widgets show)
+ * ===================================================================== */
+
+export function WidgetZoneListPage() {
+  const zones = useWidgetZones()
+  const rows = useMemo(() => sortZones(zones.data ?? []), [zones.data])
+  return (
+    <>
+      <PageHeader
+        title={t("Vị trí widget")}
+        description={t("Những chỗ trên cửa hàng có thể đặt widget. Giao diện khai báo các vị trí nó hiển thị; cửa hàng Next.js hiển thị mọi vị trí chuẩn. Bạn có thể đặt tên và mô tả riêng.")}
+        actions={
+          <Button variant="outline" render={<Link to="/widgets" />}>
+            {t("Danh sách widget")}
+          </Button>
+        }
+      />
+      {zones.error ? (
+        <ErrorState error={zones.error} />
+      ) : (
+        <DataTable
+          caption={t("Vị trí widget")}
+          rows={rows}
+          isLoading={zones.isLoading}
+          getRowKey={(z) => z.id}
+          rowHref={(z) => `/widget-zones/${z.id}`}
+          empty={<EmptyState title={t("Chưa có vị trí nào")} />}
+          columns={[
+            {
+              key: "name",
+              sortValue: (z) => zoneName(z),
+              header: t("Tên"),
+              cell: (z) => (
+                <div className="grid">
+                  <Link className="font-medium hover:underline" to={`/widget-zones/${z.id}`}>
+                    {zoneName(z)}
+                  </Link>
+                  {zoneDescription(z) ? <span className="text-muted-foreground">{zoneDescription(z)}</span> : null}
+                </div>
+              ),
+            },
+            { key: "page", sortValue: (z) => pageRank(z.page), header: t("Trang"), cell: (z) => pageLabel(z.page) },
+            { key: "key", sortValue: (z) => z.key, header: t("Mã"), cell: (z) => <code className="text-xs">{z.key}</code> },
+            { key: "count", sortValue: (z) => z.widgetCount, header: "Widget", className: "text-right", cell: (z) => z.widgetCount },
+            {
+              key: "current",
+              sortValue: (z) => (z.shownByCurrentTheme ? 0 : z.shownByCurrentTheme === null ? 1 : 2),
+              header: t("Giao diện đang dùng"),
+              cell: (z) =>
+                z.shownByCurrentTheme === null ? (
+                  <StatusDot tone="grey">{t("Chưa rõ (cửa hàng chưa khởi động)")}</StatusDot>
+                ) : z.shownByCurrentTheme ? (
+                  <StatusDot tone="green">{t("Có hiển thị")}</StatusDot>
+                ) : (
+                  <StatusDot tone="amber">{t("Không hiển thị")}</StatusDot>
+                ),
+            },
+            { key: "themes", header: t("Giao diện có vị trí này"), cell: (z) => (z.themes.length ? z.themes.join(", ") : "—") },
+          ]}
+        />
+      )}
+    </>
+  )
+}
+
+export function WidgetZoneFormPage() {
+  const { id } = useParams()
+  const { close } = useRouteDialog()
+  const queryClient = useQueryClient()
+  const zones = useWidgetZones()
+  const zone = zones.data?.find((z) => String(z.id) === id)
+  const [draft, setDraft] = useState<{ customName: string; customDescription: string } | null>(null)
+  const value = draft ?? { customName: zone?.customName ?? "", customDescription: zone?.customDescription ?? "" }
+
+  const save = useMutation({
+    mutationFn: () =>
+      api(`/api/widget-zones/${id}`, { method: "PUT", json: { customName: value.customName.trim() || null, customDescription: value.customDescription.trim() || null } }),
+    onSuccess: () => {
+      toast.success(t("Đã lưu vị trí “{0}”", [value.customName.trim() || (zone ? defaultZoneName(zone) : "")]))
+      queryClient.invalidateQueries({ queryKey: ["widget-zones"] })
+      queryClient.invalidateQueries({ queryKey: ["widgets"] })
+      close()
+    },
+  })
+
+  if (!zone) return <DialogLoading title={t("Sửa vị trí widget")} error={zones.error ?? (zones.data ? new Error(t("Không tìm thấy vị trí.")) : undefined)} />
+
+  return (
+    <DialogForm
+      title={zoneName(zone)}
+      description={t("Mã {0} do giao diện dùng nên không đổi được.", [zone.key])}
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault()
+        save.mutate()
+      }}
+      submitting={save.isPending}
+      submitLabel={t("Lưu thay đổi")}
+    >
+      <Section title={t("Thông tin")}>
+        <Field label={t("Tên riêng")} htmlFor="z-name" hint={t("Để trống để dùng tên mặc định: {0}", [defaultZoneName(zone)])}>
+          <Input id="z-name" placeholder={defaultZoneName(zone)} value={value.customName} onChange={(e) => setDraft({ ...value, customName: e.target.value })} />
+        </Field>
+        <Field label={t("Mô tả riêng")} htmlFor="z-desc" hint={t("Để trống để dùng mô tả mặc định.")}>
+          <Textarea id="z-desc" rows={3} placeholder={defaultZoneDescription(zone)} value={value.customDescription} onChange={(e) => setDraft({ ...value, customDescription: e.target.value })} />
+        </Field>
+        <Field label={t("Trang")}>
+          <span>{pageLabel(zone.page)}</span>
+        </Field>
+        <Field label={t("Giao diện có vị trí này")}>
+          <span>{zone.themes.length ? zone.themes.join(", ") : t("Không có (widget đặt ở đây chỉ hiện trên cửa hàng Next.js nếu là vị trí chuẩn)")}</span>
+        </Field>
+      </Section>
     </DialogForm>
   )
 }

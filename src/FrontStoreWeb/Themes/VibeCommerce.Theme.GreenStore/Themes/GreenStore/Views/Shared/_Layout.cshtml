@@ -87,6 +87,8 @@
         <div class="gs-container tw:py-8 tw:lg:py-12">
             @RenderBody()
         </div>
+
+        @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.FooterTop, containerClass = "gs-container tw:pb-8" })
     </main>
 
     <footer class="tw:mt-12 tw:bg-ink tw:text-cabbage">

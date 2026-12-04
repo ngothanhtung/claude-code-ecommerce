@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,6 +8,7 @@ using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
 using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Services;
 
 namespace VibeCommerce.Module.Core.BackOffice.Services;
 
@@ -51,7 +53,11 @@ public interface IWidgetAdminService
 {
     Task<IList<WidgetTypeItem>> GetWidgetTypes();
 
+    /// <summary>Every widget zone, with its widget count and the installed themes that render it.</summary>
     Task<IList<WidgetZoneItem>> GetZones();
+
+    /// <summary>Sets the admin's own name / description of a zone (empty = default; the key stays: views render zones by key).</summary>
+    Task<Result> UpdateZone(long id, WidgetZoneForm form);
 
     Task<IList<WidgetInstanceListItem>> GetInstances();
 
@@ -63,8 +69,10 @@ public interface IWidgetAdminService
 public class WidgetAdminService(
     IRepositoryWithTypedId<Widget, string> widgetRepository,
     IRepository<WidgetZone> widgetZoneRepository,
-    IRepository<WidgetInstance> widgetInstanceRepository) : IWidgetAdminService
+    IRepository<WidgetInstance> widgetInstanceRepository,
+    IThemeService themeService) : IWidgetAdminService
 {
+    private readonly IThemeService _themeService = themeService;
     private readonly IRepositoryWithTypedId<Widget, string> _widgetRepository = widgetRepository;
     private readonly IRepository<WidgetZone> _widgetZoneRepository = widgetZoneRepository;
     private readonly IRepository<WidgetInstance> _widgetInstanceRepository = widgetInstanceRepository;
@@ -72,12 +80,46 @@ public class WidgetAdminService(
     public async Task<IList<WidgetTypeItem>> GetWidgetTypes() =>
         await _widgetRepository.Query().Select(x => new WidgetTypeItem(x.Id, x.Name, x.CreateUrl)).ToListAsync();
 
-    public async Task<IList<WidgetZoneItem>> GetZones() =>
-        await _widgetZoneRepository.Query().Select(x => new WidgetZoneItem(x.Id, x.Name, x.Description)).ToListAsync();
+    public async Task<IList<WidgetZoneItem>> GetZones()
+    {
+        var zones = await _widgetZoneRepository.Query()
+            .OrderBy(x => x.Id)
+            .Select(x => new { x.Id, x.Key, x.Name, x.Description, x.CustomName, x.CustomDescription, x.Page, x.Themes, WidgetCount = _widgetInstanceRepository.Query().Count(w => w.WidgetZoneId == x.Id) })
+            .ToListAsync();
+        var installed = _themeService.GetInstalledThemes().ToDictionary(t => t.Name, StringComparer.OrdinalIgnoreCase);
+        var standard = WidgetZoneKeys.Standard.Select(x => x.Key).ToHashSet();
+        // Themes is written by the storefront at startup: all empty = not published yet (e.g. right after a migration).
+        var published = zones.Any(x => !string.IsNullOrEmpty(x.Themes));
+
+        return [.. zones.Select(x =>
+        {
+            // Only themes still installed (the storefront rewrites the list at startup).
+            var themes = (x.Themes ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(name => installed.GetValueOrDefault(name))
+                .Where(t => t != null)
+                .ToList();
+            return new WidgetZoneItem(x.Id, x.Key, x.Name, x.Description, x.CustomName, x.CustomDescription, x.Page, standard.Contains(x.Key), x.WidgetCount,
+                [.. themes.Select(t => t.DisplayName)], published ? themes.Any(t => t.IsCurrent) : null);
+        })];
+    }
+
+    public async Task<Result> UpdateZone(long id, WidgetZoneForm form)
+    {
+        var zone = await _widgetZoneRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        if (zone == null)
+        {
+            return Result.Fail(ResultErrors.NotFound);
+        }
+
+        zone.CustomName = string.IsNullOrWhiteSpace(form.CustomName) ? null : form.CustomName.Trim();
+        zone.CustomDescription = string.IsNullOrWhiteSpace(form.CustomDescription) ? null : form.CustomDescription.Trim();
+        await _widgetZoneRepository.SaveChangesAsync();
+        return Result.Ok();
+    }
 
     public async Task<IList<WidgetInstanceListItem>> GetInstances() =>
         await _widgetInstanceRepository.Query()
-            .Select(x => new WidgetInstanceListItem(x.Id, x.Name, x.Widget.Name, x.WidgetZone.Name, x.CreatedOn, x.Widget.EditUrl, x.PublishStart, x.PublishEnd, x.DisplayOrder))
+            .Select(x => new WidgetInstanceListItem(x.Id, x.Name, x.Widget.Name, x.WidgetZoneId, x.WidgetZone.CustomName ?? x.WidgetZone.Name, x.CreatedOn, x.Widget.EditUrl, x.PublishStart, x.PublishEnd, x.DisplayOrder))
             .ToListAsync();
 
     public Task<int> CountInstances() => _widgetInstanceRepository.Query().CountAsync();

@@ -7,7 +7,17 @@
   "theme": {
     "name": "FashionStore",
     "displayName": "Fashion Store",
-    "thumbnail": "thumbnail.png"
+    "thumbnail": "thumbnail.png",
+    "widgetZones": [
+      "home-featured",
+      "home-main",
+      "home-after-main",
+      "category-top",
+      "category-bottom",
+      "product-after-details",
+      "cart-top", "cart-bottom", "checkout-top", "checkout-sidebar", "checkout-success",
+      "footer-top"
+    ]
   },
   "dependsOn": [
     "VibeCommerce.Module.Catalog.FrontStoreWeb",

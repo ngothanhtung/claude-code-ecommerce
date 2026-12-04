@@ -42,11 +42,7 @@ public static class CoreSeedData
             new UserRole { UserId = 10, RoleId = 1 }
         );
 
-        builder.Entity<WidgetZone>().HasData(
-            new WidgetZone(1) { Name = "Home Featured" },
-            new WidgetZone(2) { Name = "Home Main Content" },
-            new WidgetZone(3) { Name = "Home After Main Content" }
-        );
+        builder.Entity<WidgetZone>().HasData(WidgetZoneKeys.Standard);
 
         builder.Entity<Country>().HasData(
             new Country("VN") { Code3 = "VNM", Name = "Việt Nam", IsBillingEnabled = true, IsShippingEnabled = true, IsCityEnabled = false, IsZipCodeEnabled = false, IsDistrictEnabled = true },

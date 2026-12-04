@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text.Json.Serialization;
 
 namespace VibeCommerce.Infrastructure.Modules;
 
@@ -38,6 +39,25 @@ public class ThemeInfo
 
     /// <summary>Root-relative URL of the preview image (/_content/&lt;module id&gt;/thumbnail.png).</summary>
     public string ThumbnailUrl { get; set; }
+    /// <summary>
+    /// Widget zones its views render (module.json "widgetZones"): standard zone keys as strings, or objects with
+    /// key/name/page/description for zones of the theme's own. The storefront writes them to the widget zones
+    /// table at startup; not part of the published theme setting (app setting values are short).
+    /// </summary>
+    [JsonIgnore]
+    public IList<ThemeWidgetZone> WidgetZones { get; set; } = [];
+}
+
+/// <summary>A widget zone rendered by a theme; <see cref="Name"/> is set only for zones the theme declares itself.</summary>
+public class ThemeWidgetZone
+{
+    public string Key { get; set; }
+
+    public string Name { get; set; }
+
+    public string Page { get; set; }
+
+    public string Description { get; set; }
 }
 
 public enum ModuleKind

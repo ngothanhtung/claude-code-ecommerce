@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203233151_HeroWidget";
+    public override string LastMigrationId => "20261204004049_CheckoutZonesRichTextWidget";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2130,6 +2130,16 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     },
                     new
                     {
+                        Id = "RichTextWidget",
+                        CreateUrl = "widget-richtext-create",
+                        CreatedOn = new DateTimeOffset(new DateTime(2026, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        EditUrl = "widget-richtext-edit",
+                        IsPublished = false,
+                        Name = "Rich Text Widget",
+                        ViewComponentName = "RichTextWidget"
+                    },
+                    new
+                    {
                         Id = "RecentlyViewedWidget",
                         CreateUrl = "widget-recently-viewed-create",
                         CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 164, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -2197,15 +2207,37 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<string>("CustomDescription")
+                    .HasColumnType("text");
+
+                b.Property<string>("CustomName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
                 b.Property<string>("Description")
                     .HasColumnType("text");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
 
+                b.Property<string>("Page")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("Themes")
+                    .HasColumnType("text");
+
                 b.HasKey("Id");
+
+                b.HasIndex("Key")
+                    .IsUnique();
 
                 b.ToTable("t_vibecommerce_core_widget_zones");
 
@@ -2213,17 +2245,98 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         Id = 1L,
-                        Name = "Home Featured"
+                        Description = "Right below the header: hero banner, carousel.",
+                        Key = "home-featured",
+                        Name = "Home page top",
+                        Page = "Home"
                     },
                     new
                     {
                         Id = 2L,
-                        Name = "Home Main Content"
+                        Description = "Main content of the home page.",
+                        Key = "home-main",
+                        Name = "Home page middle",
+                        Page = "Home"
                     },
                     new
                     {
                         Id = 3L,
-                        Name = "Home After Main Content"
+                        Description = "After the main content of the home page.",
+                        Key = "home-after-main",
+                        Name = "Home page bottom",
+                        Page = "Home"
+                    },
+                    new
+                    {
+                        Id = 4L,
+                        Description = "Above the product list of every category.",
+                        Key = "category-top",
+                        Name = "Category page top",
+                        Page = "Category"
+                    },
+                    new
+                    {
+                        Id = 5L,
+                        Description = "Below the product list of every category.",
+                        Key = "category-bottom",
+                        Name = "Category page bottom",
+                        Page = "Category"
+                    },
+                    new
+                    {
+                        Id = 6L,
+                        Description = "After the description and specifications, before related products.",
+                        Key = "product-after-details",
+                        Name = "Below product details",
+                        Page = "Product"
+                    },
+                    new
+                    {
+                        Id = 7L,
+                        Description = "Below the cart, e.g. suggestions to add.",
+                        Key = "cart-bottom",
+                        Name = "Cart bottom",
+                        Page = "Cart"
+                    },
+                    new
+                    {
+                        Id = 8L,
+                        Description = "Above the footer of every page.",
+                        Key = "footer-top",
+                        Name = "Above the footer",
+                        Page = "AllPages"
+                    },
+                    new
+                    {
+                        Id = 9L,
+                        Description = "Above the cart items, e.g. a free-shipping notice.",
+                        Key = "cart-top",
+                        Name = "Top of cart",
+                        Page = "Cart"
+                    },
+                    new
+                    {
+                        Id = 10L,
+                        Description = "Above the delivery and payment forms, e.g. delivery times.",
+                        Key = "checkout-top",
+                        Name = "Checkout top",
+                        Page = "Checkout"
+                    },
+                    new
+                    {
+                        Id = 11L,
+                        Description = "Below the order summary while checking out, e.g. return policy, secure payment.",
+                        Key = "checkout-sidebar",
+                        Name = "Checkout sidebar",
+                        Page = "Checkout"
+                    },
+                    new
+                    {
+                        Id = 12L,
+                        Description = "Below the thank-you message after an order is placed.",
+                        Key = "checkout-success",
+                        Name = "Order placed",
+                        Page = "Checkout"
                     });
             });
 

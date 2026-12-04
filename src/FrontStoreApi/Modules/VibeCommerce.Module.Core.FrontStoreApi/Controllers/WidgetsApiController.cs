@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.Core.FrontStore.Services;
 using VibeCommerce.Module.Core.FrontStoreApi.Widgets;
+using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 
@@ -22,15 +24,21 @@ public partial class WidgetsApiController(IStoreWidgetService storeWidgetService
         /// <summary>Title of the widget (product widgets show it above their products).</summary>
         public string Name { get; set; }
 
-        /// <summary>HeroWidget, CarouselWidget, ProductWidget, SimpleProductWidget, CategoryWidget, SpaceBarWidget, HtmlWidget, RecentlyViewedWidget…</summary>
+        /// <summary>HeroWidget, CarouselWidget, ProductWidget, SimpleProductWidget, CategoryWidget, SpaceBarWidget, HtmlWidget, RichTextWidget, RecentlyViewedWidget…</summary>
         public string Type { get; set; }
 
-        /// <summary>1 HomeFeatured (below the hero), 2 HomeMainContent, 3 HomeAfterMainContent.</summary>
+        /// <summary>
+        /// Key of the widget zone: home-featured (top of the home page), home-main, home-after-main, category-top,
+        /// category-bottom, product-after-details, cart-bottom, footer-top (every page), or a zone of a theme.
+        /// </summary>
+        public string Zone { get; set; }
+
+        /// <summary>Numeric id of the zone (1 home-featured, 2 home-main, 3 home-after-main…); prefer <see cref="Zone"/>.</summary>
         public long ZoneId { get; set; }
 
         public int DisplayOrder { get; set; }
 
-        /// <summary>HtmlWidget only: sanitised HTML (media URLs made absolute).</summary>
+        /// <summary>HtmlWidget and RichTextWidget: sanitised HTML (media URLs made absolute).</summary>
         public string Html { get; set; }
 
         /// <summary>
@@ -38,31 +46,37 @@ public partial class WidgetsApiController(IStoreWidgetService storeWidgetService
         /// (a client shows it in place of its own hero), CarouselWidget <c>{ items: [{ imageUrl, caption, subCaption, linkText, targetUrl }] }</c>,
         /// ProductWidget / SimpleProductWidget <c>{ products: ProductSummary[] }</c>, CategoryWidget
         /// <c>{ category: { id, name, slug, description, thumbnailUrl } }</c>, SpaceBarWidget
-        /// <c>{ items: [{ iconHtml, title, description, imageUrl }] }</c>; null for types without data for clients.
+        /// <c>{ items: [{ iconHtml, title, description, imageUrl }] }</c>, RichTextWidget <c>{ showTitle, width: "narrow"|"wide",
+        /// align: "left"|"center", highlight }</c> (title = <c>name</c>, content in <c>html</c>); null for types without data for clients.
         /// </summary>
         public object Content { get; set; }
     }
 
     /// <summary>
-    /// Published home page widgets (managed in the back office under "Khối trang chủ"), by zone then display
-    /// order. Skips widgets whose content is empty (e.g. a product widget with no products).
+    /// Published widgets (managed in the back office under "Widget"), by zone then display order. <c>zone</c>
+    /// takes one or more zone keys separated by commas (e.g. <c>home-featured,home-main</c>); without it, every
+    /// zone. Skips widgets whose content is empty (e.g. a product widget with no products).
     /// </summary>
     [HttpGet]
-    public IEnumerable<WidgetDto> List([FromQuery] long? zone)
+    public IEnumerable<WidgetDto> List([FromQuery] string zone)
     {
+        var keys = (zone ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(ZoneKey)
+            .ToArray();
         var result = new List<WidgetDto>();
-        foreach (var widget in _storeWidgetService.GetPublishedWidgets(zone))
+        foreach (var widget in _storeWidgetService.GetPublishedWidgets(keys))
         {
             var dto = new WidgetDto
             {
                 Id = widget.Id,
                 Name = widget.Name,
                 Type = widget.WidgetId,
+                Zone = widget.WidgetZoneKey,
                 ZoneId = widget.WidgetZoneId,
                 DisplayOrder = widget.DisplayOrder
             };
 
-            if (widget.WidgetId == "HtmlWidget")
+            if (HtmlWidgetTypes.Contains(widget.WidgetId))
             {
                 if (string.IsNullOrWhiteSpace(widget.HtmlData))
                 {
@@ -71,7 +85,8 @@ public partial class WidgetsApiController(IStoreWidgetService storeWidgetService
 
                 dto.Html = AbsoluteMediaUrls(widget.HtmlData);
             }
-            else if (_providers.TryGetValue(widget.WidgetId, out var provider))
+
+            if (_providers.TryGetValue(widget.WidgetId, out var provider))
             {
                 dto.Content = provider.GetContent(widget, AbsoluteUrl);
                 if (dto.Content == null)
@@ -85,6 +100,18 @@ public partial class WidgetsApiController(IStoreWidgetService storeWidgetService
 
         return result;
     }
+
+    /// <summary>Types whose content is HTML from the editor (<see cref="WidgetDto.Html"/>; skipped when empty).</summary>
+    private static readonly HashSet<string> HtmlWidgetTypes = ["HtmlWidget", "RichTextWidget"];
+
+    /// <summary>The first clients used numeric zone ids (1–3, seeded with these keys); keys are lower case.</summary>
+    private static string ZoneKey(string zone) => zone switch
+    {
+        "1" => WidgetZoneKeys.HomeFeatured,
+        "2" => WidgetZoneKeys.HomeMain,
+        "3" => WidgetZoneKeys.HomeAfterMain,
+        _ => zone.ToLowerInvariant()
+    };
 
     /// <summary>Editor HTML links media as "/user-content/…", which a client on another origin cannot load.</summary>
     private string AbsoluteMediaUrls(string html) =>

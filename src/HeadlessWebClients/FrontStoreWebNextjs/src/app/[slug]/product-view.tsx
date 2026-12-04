@@ -4,6 +4,8 @@ import { getCategoryPath } from "@/lib/catalog";
 import { getT } from "@/lib/server-i18n";
 import type { ProductDetail } from "@/lib/types";
 import { ProductPurchase } from "./product-purchase";
+import { WidgetSlot } from "@/components/widgets/widget-zone";
+import { ZONE } from "@/lib/widgets";
 
 export async function ProductView({ product }: { product: ProductDetail }) {
   const { t } = await getT();
@@ -47,6 +49,8 @@ export async function ProductView({ product }: { product: ProductDetail }) {
           </section>
         )}
       </div>
+
+      <WidgetSlot zone={ZONE.productAfterDetails} inset />
 
       {related.length > 0 && (
         <section className="mt-20">

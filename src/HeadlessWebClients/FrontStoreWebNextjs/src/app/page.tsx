@@ -12,32 +12,38 @@ import { getWidgets, ZONE } from "@/lib/widgets";
 /**
  * Home page = hero, then the widgets of the three zones managed in the back office ("Khối trang chủ"), like
  * the theme shop: HomeFeatured under the hero, HomeMainContent, HomeAfterMainContent. A published HeroWidget
- * replaces the built-in hero (the first one goes to the top; place it in HomeFeatured with order 0, where the
- * theme shop shows it). A store without other widgets gets built-in sections instead.
+ * in a home zone replaces the built-in hero and shows where it is placed (HomeFeatured with the lowest order =
+ * the top of the page). A store without other widgets gets built-in sections instead.
  */
 export default async function HomePage() {
   const [{ t }, widgets, newest] = await Promise.all([getT(), getWidgets(), listProducts({ sort: "newest", pageSize: 8 })]);
   const heroImage = newest.items.find((p) => p.thumbnailUrl)?.thumbnailUrl;
-  const all = widgets ?? [];
-  // Widgets come sorted by zone then order: the first HeroWidget takes the built-in hero's place at the top.
+  // A published HeroWidget in a home zone replaces the built-in hero; it shows where the admin placed it.
+  const home: string[] = [ZONE.featured, ZONE.main, ZONE.afterMain];
+  const all = (widgets ?? []).filter((w) => home.includes(w.zone));
   const firstHero = all.find((w) => w.type === "HeroWidget");
-  const rest = all.filter((w) => w !== firstHero);
-  const zone = (id: number) => rest.filter((w) => w.zoneId === id);
+  const zone = (key: string) => all.filter((w) => w.zone === key);
+  const strip = !(widgets ?? []).some((w) => w.type === "SpaceBarWidget") && <FeatureStrip t={t} />;
 
   return (
     <>
-      {firstHero ? <WidgetZone widgets={[firstHero]} firstHeroId={firstHero.id} /> : <Hero t={t} image={heroImage} />}
-      {!all.some((w) => w.type === "SpaceBarWidget") && <FeatureStrip t={t} />}
-      {rest.some((w) => w.type !== "HeroWidget") ? (
+      {!firstHero && <Hero t={t} image={heroImage} />}
+      {!firstHero && strip}
+      {all.some((w) => w.type !== "HeroWidget") ? (
         <>
-          <WidgetZone widgets={zone(ZONE.featured)} />
+          <WidgetZone widgets={zone(ZONE.featured)} firstHeroId={firstHero?.id} />
+          {firstHero && strip}
           <div id="products" className="scroll-mt-24">
-            <WidgetZone widgets={zone(ZONE.main)} />
+            <WidgetZone widgets={zone(ZONE.main)} firstHeroId={firstHero?.id} />
           </div>
-          <WidgetZone widgets={zone(ZONE.afterMain)} />
+          <WidgetZone widgets={zone(ZONE.afterMain)} firstHeroId={firstHero?.id} />
         </>
       ) : (
-        <BuiltInSections t={t} newest={newest.items} />
+        <>
+          {firstHero && <WidgetZone widgets={all} firstHeroId={firstHero.id} />}
+          {firstHero && strip}
+          <BuiltInSections t={t} newest={newest.items} />
+        </>
       )}
     </>
   );

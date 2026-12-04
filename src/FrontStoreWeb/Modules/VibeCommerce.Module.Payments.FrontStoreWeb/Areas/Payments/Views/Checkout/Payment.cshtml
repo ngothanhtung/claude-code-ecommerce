@@ -4,6 +4,8 @@
     ViewBag.Title = "Payment Information";
 }
 
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CheckoutTop, containerClass = "tw:mb-8" })
+
 <div class="tw:flex tw:flex-wrap tw:-mx-3">
     <div class="tw:w-full tw:px-3 tw:md:w-8/12">
         @if (TempData["Error"] != null)
@@ -28,5 +30,6 @@
     </div>
     <div class="tw:w-full tw:px-3 tw:md:w-4/12">
         @await Component.InvokeAsync("OrderSummary", Model.CheckoutId)
+        @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CheckoutSidebar, containerClass = "tw:mt-6" })
     </div>
 </div>

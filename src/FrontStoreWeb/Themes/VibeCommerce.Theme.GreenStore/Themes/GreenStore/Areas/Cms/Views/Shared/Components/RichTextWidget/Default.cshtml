@@ -1,0 +1,16 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.RichTextWidgetViewComponentVm
+
+@* Free content from the back office ("Nội dung tự do"), with the theme's text styles. *@
+@{
+    var box = Model.Highlight ? " tw:rounded-box tw:bg-cabbage/60 tw:px-6 tw:py-8 tw:sm:px-10" : "";
+    var column = (Model.Wide ? "" : "tw:mx-auto tw:max-w-3xl") + (Model.Centered ? " tw:text-center tw:[&_p]:mx-auto" : "");
+}
+<section class="tw:my-10 tw:first:mt-0 tw:last:mb-0@(box)" aria-labelledby="@(Model.Title != null ? $"rich-text-{Model.Id}" : null)">
+    <div class="@column">
+        @if (Model.Title != null)
+        {
+            <h2 id="rich-text-@Model.Id" class="tw:mt-0 tw:mb-4 tw:text-2xl tw:font-bold">@Model.Title</h2>
+        }
+        <div class="gs-prose tw:[&>:last-child]:mb-0">@Html.Raw(Model.Html)</div>
+    </div>
+</section>

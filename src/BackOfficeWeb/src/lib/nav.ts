@@ -20,6 +20,7 @@ import {
   PackageIcon,
   PackagePlusIcon,
   PaletteIcon,
+  PanelsTopLeftIcon,
   PercentIcon,
   ReceiptTextIcon,
   Settings2Icon,
@@ -86,7 +87,8 @@ export const NAV: NavGroup[] = [
     label: t("Nội dung"),
     icon: NewspaperIcon,
     items: [
-      { to: "/widgets", label: t("Khối trang chủ"), icon: BlocksIcon, adminOnly: true },
+      { to: "/widgets", label: "Widget", icon: BlocksIcon, adminOnly: true },
+      { to: "/widget-zones", label: t("Vị trí widget"), icon: PanelsTopLeftIcon, adminOnly: true },
       { to: "/pages", label: t("Trang nội dung"), icon: FileTextIcon, adminOnly: true },
       { to: "/menus", label: "Menu", icon: MenuIcon, adminOnly: true },
       { to: "/news", label: t("Tin tức"), icon: NewspaperIcon, adminOnly: true },

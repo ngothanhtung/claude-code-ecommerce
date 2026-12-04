@@ -10,6 +10,7 @@ using VibeCommerce.Hosting;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Module.Core.Models;
 using Xunit;
 
 namespace VibeCommerce.ArchitectureTests;
@@ -149,6 +150,45 @@ public class LayeringTests
         Assert.Empty(views.Where(v => !v.StartsWith($"/Themes/{themeName}/", StringComparison.Ordinal)));
     }
 
+    [Theory]
+    [MemberData(nameof(ThemeModules))]
+    public void Themes_declare_the_widget_zones_their_views_render(string assemblyName)
+    {
+        // The back office learns from module.json "widgetZones" where a theme shows widgets, so the list must match
+        // the views: the theme's own views plus the shared module views (e.g. the cart), which every theme renders.
+        var manifest = Manifest(Assembly.Load(assemblyName));
+        var themeName = manifest["theme"]?["name"]?.ToString();
+        var standard = typeof(WidgetZoneKeys).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(f => f.IsLiteral && f.FieldType == typeof(string))
+            .ToDictionary(f => (string)f.GetRawConstantValue()!, f => f.Name);
+
+        var declared = new HashSet<string>();
+        foreach (var entry in manifest["theme"]?["widgetZones"]?.AsArray() ?? [])
+        {
+            var key = entry is JsonObject zone ? zone["key"]?.ToString() : entry?.ToString();
+            Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", key ?? "");
+            if (entry is JsonObject custom)
+            {
+                Assert.False(standard.ContainsKey(key!), $"{assemblyName}: {key} is a standard zone, list it as a string");
+                Assert.False(string.IsNullOrWhiteSpace(custom["name"]?.ToString()), $"{assemblyName}: zone {key} needs a name");
+            }
+            else
+            {
+                Assert.True(standard.ContainsKey(key!), $"{assemblyName}: {key} is not a standard zone (WidgetZoneKeys); declare it as {{ key, name, page }}");
+            }
+
+            Assert.True(declared.Add(key!), $"{assemblyName}: zone {key} is listed twice");
+        }
+
+        var themeViews = ViewSources(Path.Combine(RepoRoot, "src", "FrontStoreWeb", "Themes", assemblyName, "Themes", themeName!));
+        var moduleViews = ViewSources(Path.Combine(RepoRoot, "src", "FrontStoreWeb", "Modules"));
+        bool Renders(string views, string key) =>
+            views.Contains($"\"{key}\"") || (standard.TryGetValue(key, out var field) && views.Contains("WidgetZoneKeys." + field));
+
+        Assert.Empty(declared.Where(key => !Renders(themeViews + moduleViews, key)).Select(key => $"{assemblyName} declares {key} but no view renders it"));
+        Assert.Empty(standard.Keys.Where(key => !declared.Contains(key) && Renders(themeViews + moduleViews, key)).Select(key => $"{assemblyName} renders {key} but does not declare it"));
+    }
+
     [Fact]
     public void The_theme_storefront_loads_every_theme()
     {
@@ -223,6 +263,11 @@ public class LayeringTests
             .Select(Path.GetFileName)
             .OrderBy(x => x)
             .Select(name => Assembly.Load(name));
+
+    private static string ViewSources(string folder) =>
+        string.Join('\n', Directory.GetFiles(folder, "*.cshtml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .Select(File.ReadAllText));
 
     private static HashSet<string> ListedModules(string modulesJson) =>
         [.. JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot, modulesJson)))!.AsArray().Select(m => (string)m!["id"])];

@@ -1,0 +1,19 @@
+@model IList<VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.WidgetInstanceViewModel>
+
+@{
+    var containerClass = ViewData["ContainerClass"] as string;
+}
+
+<div class="@containerClass" data-widget-zone="@ViewData["ZoneKey"]">
+    @foreach (var widgetInstance in Model)
+    {
+        if (widgetInstance.WidgetId == "HtmlWidget")
+        {
+            @Html.Raw(widgetInstance.HtmlData)
+        }
+        else
+        {
+            @await Component.InvokeAsync(widgetInstance.ViewComponentName, new { widgetInstance = widgetInstance })
+        }
+    }
+</div>

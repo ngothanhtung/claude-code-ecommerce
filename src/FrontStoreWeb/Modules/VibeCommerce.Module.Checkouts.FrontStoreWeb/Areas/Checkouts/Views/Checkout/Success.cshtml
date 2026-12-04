@@ -7,3 +7,5 @@
 
 <h2>@Localizer["Congratulation!"]</h2>
 <p>@localizedTextParts(0)<a href="~/user/orders/@Model">@localizedTextParts(1)</a>@localizedTextParts(2)</p>
+
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CheckoutSuccess, containerClass = "tw:mt-10" })

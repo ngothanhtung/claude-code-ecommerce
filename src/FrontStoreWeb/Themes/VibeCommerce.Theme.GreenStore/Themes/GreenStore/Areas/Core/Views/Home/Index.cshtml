@@ -1,9 +1,9 @@
 @model VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.HomeViewModel
 
 @{
-    // A published HeroWidget (back office "Khối trang chủ") takes the built-in hero's place; the first one goes to the top.
-    var hero = Model.WidgetInstances.FirstOrDefault(x => x.WidgetId == "HeroWidget");
-    var widgets = Model.WidgetInstances.Where(x => x != hero).ToList();
+    // A published HeroWidget in a home zone replaces the built-in hero; it shows where the admin placed it
+    // (zone + display order), like every widget.
+    var hasHeroWidget = Model.WidgetInstances.Any(x => x.WidgetId == "HeroWidget");
     ViewData["Title"] = Localizer["Seasonal fruit and vegetables"].Value;
 
     // Seasonal produce shown on the hero board, by month (names are UI-string keys, translated in "Dịch giao diện"). Edit freely for your own suppliers.
@@ -27,11 +27,7 @@
 }
 
 @section featured {
-    @if (hero != null)
-    {
-        <partial name="_WidgetInstances" model="new[] { hero }" />
-    }
-    else
+    @if (!hasHeroWidget)
     {
         <section class="tw:overflow-hidden tw:border-b tw:border-line tw:bg-cabbage/60" aria-labelledby="gs-hero-title">
             <div class="gs-container tw:grid tw:items-center tw:gap-12 tw:py-14 tw:lg:grid-cols-[1.15fr_1fr] tw:lg:py-20">
@@ -78,11 +74,11 @@
         </section>
     }
 
-    <partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeFeatured)" />
+    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeFeatured)" />
 }
 
 <div id="gs-products" class="tw:scroll-mt-32">
-    <partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeMainContent)" />
+    <partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeMain)" />
 </div>
 
-<partial name="_WidgetInstances" model="widgets.Where(x => x.WidgetZoneId == WidgetZoneIds.HomeAfterMainContent)" />
+<partial name="_WidgetInstances" model="Model.WidgetInstances.Where(x => x.WidgetZoneKey == WidgetZoneKeys.HomeAfterMain)" />

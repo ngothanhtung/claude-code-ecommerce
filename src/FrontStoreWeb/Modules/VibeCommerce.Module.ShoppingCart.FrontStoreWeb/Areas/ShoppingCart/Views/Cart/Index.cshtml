@@ -2,6 +2,8 @@
     ViewData["Title"] = Localizer["Shopping Cart"];
 }
 
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CartTop, containerClass = "tw:mb-8" })
+
 <div class="tw:flex tw:flex-wrap tw:-mx-3 cart-list" x-data="shoppingCart" data-error="@Localizer["Something went wrong. Please try again."]">
     <div class="tw:w-full tw:px-3 tw:md:w-8/12">
         <table class="ui-table ui-table-striped cart-items" x-bind:aria-busy="busy">
@@ -88,6 +90,8 @@
         </div>
     </div>
 </div>
+
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CartBottom, containerClass = "tw:mt-12" })
 
 @section scripts {
     <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/shopping-cart.js"></script>

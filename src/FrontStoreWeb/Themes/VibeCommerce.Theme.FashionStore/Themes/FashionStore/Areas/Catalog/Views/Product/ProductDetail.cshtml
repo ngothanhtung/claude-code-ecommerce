@@ -207,6 +207,8 @@
     </section>
 }
 
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.ProductAfterDetails, containerClass = "tw:mt-16" })
+
 @if (Model.RelatedProducts.Any())
 {
     <section class="tw:mt-16" aria-labelledby="fs-related-title">
