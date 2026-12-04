@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { locate, visibleItems } from "@/lib/nav"
+import { locate, navLinks, visibleItems } from "@/lib/nav"
 import { useSession } from "@/lib/session"
 import { useUiStore } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
@@ -24,8 +24,9 @@ export function AppLayout() {
   const session = useSession()
   const sidebarOpen = useUiStore((s) => s.sidebarOpen)
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen)
-  const { group, label } = locate(pathname)
-  const groupHome = group ? visibleItems(group.items, session.isAdmin)[0] : undefined
+  const { group, folder, label } = locate(pathname)
+  const groupHome = group ? navLinks(visibleItems(group.items, session.isAdmin))[0] : undefined
+  const folderHome = folder ? visibleItems(folder.items, session.isAdmin)[0] : undefined
 
   return (
     <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
@@ -42,6 +43,14 @@ export function AppLayout() {
                   <>
                     <BreadcrumbItem className="hidden md:block">
                       {groupHome ? <BreadcrumbLink render={<Link to={groupHome.to} />}>{group.label}</BreadcrumbLink> : group.label}
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator className="hidden md:block" />
+                  </>
+                ) : null}
+                {folder ? (
+                  <>
+                    <BreadcrumbItem className="hidden md:block">
+                      {folderHome ? <BreadcrumbLink render={<Link to={folderHome.to} />}>{folder.label}</BreadcrumbLink> : folder.label}
                     </BreadcrumbItem>
                     <BreadcrumbSeparator className="hidden md:block" />
                   </>

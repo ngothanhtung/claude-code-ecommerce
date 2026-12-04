@@ -8,6 +8,7 @@ import {
   FileTextIcon,
   FolderTreeIcon,
   GlobeIcon,
+  HistoryIcon,
   LanguagesIcon,
   LayoutDashboardIcon,
   LayoutTemplateIcon,
@@ -43,10 +44,18 @@ import {
 } from "lucide-react"
 import { t } from "@/lib/i18n"
 
-/* Back-office navigation: the sidebar (sidebar-07 block) and the header breadcrumb read it. */
+/* Back-office navigation: the sidebar (sidebar-07 block) and the header breadcrumb read it. A group holds links and
+   folders (one more level, e.g. Nội dung > Widget > Vị trí widget); a folder's first link is its main page. */
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; adminOnly?: boolean }
-export type NavGroup = { label: string; icon: LucideIcon; items: NavItem[] }
+export type NavFolder = { label: string; icon: LucideIcon; items: NavItem[] }
+export type NavEntry = NavItem | NavFolder
+export type NavGroup = { label: string; icon: LucideIcon; items: NavEntry[] }
+
+export const isFolder = (entry: NavEntry): entry is NavFolder => "items" in entry
+
+/** Every link of a group, folders flattened. */
+export const navLinks = (entries: NavEntry[]): NavItem[] => entries.flatMap((entry) => (isFolder(entry) ? entry.items : [entry]))
 
 export const DASHBOARD: NavItem = { to: "/", label: t("Bảng điều khiển"), icon: LayoutDashboardIcon, end: true }
 
@@ -57,23 +66,42 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/orders", label: t("Đơn hàng"), icon: ShoppingBagIcon },
       { to: "/shipments", label: t("Vận đơn"), icon: TruckIcon },
-      { to: "/customers", label: t("Khách hàng"), icon: UsersIcon, adminOnly: true },
-      { to: "/customer-groups", label: t("Nhóm khách hàng"), icon: UsersRoundIcon, adminOnly: true },
-      { to: "/cart-rules", label: t("Khuyến mãi"), icon: BadgePercentIcon, adminOnly: true },
+      {
+        label: t("Khách hàng"),
+        icon: UsersIcon,
+        items: [
+          { to: "/customers", label: t("Khách hàng"), icon: UsersIcon, adminOnly: true },
+          { to: "/customer-groups", label: t("Nhóm khách hàng"), icon: UsersRoundIcon, adminOnly: true },
+        ],
+      },
+      {
+        label: t("Khuyến mãi"),
+        icon: BadgePercentIcon,
+        items: [
+          { to: "/cart-rules", label: t("Khuyến mãi"), icon: BadgePercentIcon, adminOnly: true },
+          { to: "/cart-rule-usages", label: t("Lịch sử dùng mã"), icon: HistoryIcon, adminOnly: true },
+        ],
+      },
     ],
   },
   {
-    label: t("Sản phẩm"),
+    label: t("Hàng hoá"),
     icon: PackageIcon,
     items: [
-      { to: "/products", label: t("Sản phẩm"), icon: PackageIcon },
+      {
+        label: t("Sản phẩm"),
+        icon: PackageIcon,
+        items: [
+          { to: "/products", label: t("Sản phẩm"), icon: PackageIcon },
+          { to: "/product-attribute-groups", label: t("Nhóm thuộc tính"), icon: ListTreeIcon, adminOnly: true },
+          { to: "/product-attributes", label: t("Thuộc tính"), icon: TagsIcon, adminOnly: true },
+          { to: "/product-options", label: t("Tuỳ chọn (biến thể)"), icon: SlidersHorizontalIcon, adminOnly: true },
+          { to: "/product-templates", label: t("Mẫu sản phẩm"), icon: LayoutTemplateIcon, adminOnly: true },
+        ],
+      },
       { to: "/categories", label: t("Danh mục"), icon: FolderTreeIcon, adminOnly: true },
       { to: "/brands", label: t("Nhà vườn / thương hiệu"), icon: TractorIcon, adminOnly: true },
       { to: "/product-prices", label: t("Cập nhật giá"), icon: TagIcon },
-      { to: "/product-attributes", label: t("Thuộc tính"), icon: TagsIcon, adminOnly: true },
-      { to: "/product-attribute-groups", label: t("Nhóm thuộc tính"), icon: ListTreeIcon, adminOnly: true },
-      { to: "/product-options", label: t("Tuỳ chọn (biến thể)"), icon: SlidersHorizontalIcon, adminOnly: true },
-      { to: "/product-templates", label: t("Mẫu sản phẩm"), icon: LayoutTemplateIcon, adminOnly: true },
     ],
   },
   {
@@ -88,16 +116,42 @@ export const NAV: NavGroup[] = [
     label: t("Nội dung"),
     icon: NewspaperIcon,
     items: [
-      { to: "/widgets", label: "Widget", icon: BlocksIcon, adminOnly: true },
-      { to: "/widget-zones", label: t("Vị trí widget"), icon: PanelsTopLeftIcon, adminOnly: true },
-      { to: "/widget-categories", label: t("Nhóm widget"), icon: FoldersIcon, adminOnly: true },
+      {
+        label: "Widget",
+        icon: BlocksIcon,
+        items: [
+          { to: "/widgets", label: "Widget", icon: BlocksIcon, adminOnly: true },
+          { to: "/widget-zones", label: t("Vị trí widget"), icon: PanelsTopLeftIcon, adminOnly: true },
+          { to: "/widget-categories", label: t("Nhóm widget"), icon: FoldersIcon, adminOnly: true },
+        ],
+      },
       { to: "/pages", label: t("Trang nội dung"), icon: FileTextIcon, adminOnly: true },
       { to: "/menus", label: "Menu", icon: MenuIcon, adminOnly: true },
-      { to: "/news", label: t("Tin tức"), icon: NewspaperIcon, adminOnly: true },
-      { to: "/reviews", label: t("Đánh giá"), icon: StarIcon, adminOnly: true },
-      { to: "/review-replies", label: t("Trả lời đánh giá"), icon: MessagesSquareIcon, adminOnly: true },
-      { to: "/comments", label: t("Hỏi đáp"), icon: MessageCircleQuestionIcon, adminOnly: true },
-      { to: "/contacts", label: t("Liên hệ"), icon: MailIcon, adminOnly: true },
+      {
+        label: t("Tin tức"),
+        icon: NewspaperIcon,
+        items: [
+          { to: "/news", label: t("Tin tức"), icon: NewspaperIcon, adminOnly: true },
+          { to: "/news-categories", label: t("Chuyên mục tin tức"), icon: FoldersIcon, adminOnly: true },
+        ],
+      },
+      {
+        label: t("Đánh giá"),
+        icon: StarIcon,
+        items: [
+          { to: "/reviews", label: t("Đánh giá"), icon: StarIcon, adminOnly: true },
+          { to: "/review-replies", label: t("Trả lời đánh giá"), icon: MessagesSquareIcon, adminOnly: true },
+          { to: "/comments", label: t("Hỏi đáp"), icon: MessageCircleQuestionIcon, adminOnly: true },
+        ],
+      },
+      {
+        label: t("Liên hệ"),
+        icon: MailIcon,
+        items: [
+          { to: "/contacts", label: t("Liên hệ"), icon: MailIcon, adminOnly: true },
+          { to: "/contact-areas", label: t("Chủ đề liên hệ"), icon: ListTreeIcon, adminOnly: true },
+        ],
+      },
     ],
   },
   {
@@ -107,12 +161,24 @@ export const NAV: NavGroup[] = [
       { to: "/themes", label: t("Giao diện cửa hàng"), icon: PaletteIcon, adminOnly: true },
       { to: "/payments", label: t("Thanh toán"), icon: CreditCardIcon, adminOnly: true },
       { to: "/shipping", label: t("Vận chuyển"), icon: TruckIcon, adminOnly: true },
-      { to: "/tax-classes", label: t("Nhóm thuế"), icon: ReceiptTextIcon, adminOnly: true },
-      { to: "/tax-rates", label: t("Thuế suất"), icon: PercentIcon, adminOnly: true },
+      {
+        label: t("Thuế"),
+        icon: ReceiptTextIcon,
+        items: [
+          { to: "/tax-classes", label: t("Nhóm thuế"), icon: ReceiptTextIcon, adminOnly: true },
+          { to: "/tax-rates", label: t("Thuế suất"), icon: PercentIcon, adminOnly: true },
+        ],
+      },
       { to: "/countries", label: t("Quốc gia và tỉnh thành"), icon: MapPinIcon, adminOnly: true },
       { to: "/vendors", label: t("Nhà cung cấp"), icon: StoreIcon, adminOnly: true },
-      { to: "/languages", label: t("Ngôn ngữ"), icon: GlobeIcon, adminOnly: true },
-      { to: "/localization", label: t("Dịch giao diện"), icon: LanguagesIcon, adminOnly: true },
+      {
+        label: t("Ngôn ngữ"),
+        icon: GlobeIcon,
+        items: [
+          { to: "/languages", label: t("Ngôn ngữ"), icon: GlobeIcon, adminOnly: true },
+          { to: "/localization", label: t("Dịch giao diện"), icon: LanguagesIcon, adminOnly: true },
+        ],
+      },
       { to: "/settings", label: t("Cài đặt"), icon: SettingsIcon, adminOnly: true },
       { to: "/sample-data", label: t("Dữ liệu mẫu"), icon: DatabaseIcon, adminOnly: true },
     ],
@@ -128,25 +194,37 @@ export const QUICK_ACTIONS: NavItem[] = [
 
 /** Screens reached from inside another one: [their group, their title] for the breadcrumb. */
 const EXTRA: Record<string, [group: string, label: string]> = {
-  "/translations": [t("Sản phẩm"), t("Bản dịch")],
-  "/news-categories": [t("Nội dung"), t("Chuyên mục tin tức")],
-  "/contact-areas": [t("Nội dung"), t("Chủ đề liên hệ")],
-  "/cart-rule-usages": [t("Bán hàng"), t("Lịch sử dùng mã")],
+  "/translations": [t("Hàng hoá"), t("Bản dịch")],
 }
 
 export function isActiveRoute(pathname: string, item: NavItem) {
   return item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(item.to + "/")
 }
 
-export const visibleItems = (items: NavItem[], isAdmin: boolean) => items.filter((item) => !item.adminOnly || isAdmin)
+/** Entries the user may open; a folder left with one link becomes that link (vendors see "Sản phẩm" only). */
+export function visibleItems<T extends NavEntry>(entries: T[], isAdmin: boolean): T[] {
+  return entries.flatMap((entry) => {
+    if (!isFolder(entry)) return !entry.adminOnly || isAdmin ? [entry] : []
+    const items = entry.items.filter((item) => !item.adminOnly || isAdmin)
+    if (items.length === 0) return []
+    return [(items.length === 1 ? items[0] : { ...entry, items }) as T]
+  })
+}
 
-/** Group and page of the current URL, for the header breadcrumb. */
-export function locate(pathname: string): { group?: NavGroup; label: string } {
+/** Group, folder and page of the current URL, for the header breadcrumb. */
+export function locate(pathname: string): { group?: NavGroup; folder?: NavFolder; label: string } {
   if (pathname === "/") return { label: DASHBOARD.label }
   const root = "/" + pathname.split("/")[1]
   for (const group of NAV) {
-    const item = group.items.find((i) => i.to === root)
-    if (item) return { group, label: item.label }
+    for (const entry of group.items) {
+      if (!isFolder(entry)) {
+        if (entry.to === root) return { group, label: entry.label }
+        continue
+      }
+      const item = entry.items.find((i) => i.to === root)
+      // The folder's main page shows as "Group > Folder"; its other pages as "Group > Folder > Page".
+      if (item) return item === entry.items[0] ? { group, label: entry.label } : { group, folder: entry, label: item.label }
+    }
   }
   const extra = EXTRA[root]
   if (extra) return { group: NAV.find((g) => g.label === extra[0]), label: extra[1] }
