@@ -31,16 +31,16 @@ export default async function HomePage() {
       {!firstHero && strip}
       {all.some((w) => w.type !== "HeroWidget") ? (
         <>
-          <WidgetZone widgets={zone(ZONE.featured)} firstHeroId={firstHero?.id} />
+          <WidgetZone widgets={zone(ZONE.featured)} firstHero={firstHero} />
           {firstHero && strip}
           <div id="products" className="scroll-mt-24">
-            <WidgetZone widgets={zone(ZONE.main)} firstHeroId={firstHero?.id} />
+            <WidgetZone widgets={zone(ZONE.main)} firstHero={firstHero} />
           </div>
-          <WidgetZone widgets={zone(ZONE.afterMain)} firstHeroId={firstHero?.id} />
+          <WidgetZone widgets={zone(ZONE.afterMain)} firstHero={firstHero} />
         </>
       ) : (
         <>
-          {firstHero && <WidgetZone widgets={all} firstHeroId={firstHero.id} />}
+          {firstHero && <WidgetZone widgets={all} firstHero={firstHero} />}
           {firstHero && strip}
           <BuiltInSections t={t} newest={newest.items} />
         </>

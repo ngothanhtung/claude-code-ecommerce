@@ -12,25 +12,26 @@ public class StoreWidgetService(IWidgetInstanceService widgetInstanceService, IC
 
     public IList<StoreWidget> GetPublishedWidgets(params string[] zoneKeys)
     {
-        var query = _widgetInstanceService.GetPublished();
+        // One entry per placement: a widget placed in two zones comes back once for each.
+        var placements = _widgetInstanceService.GetPublished().SelectMany(x => x.Placements);
         if (zoneKeys is { Length: > 0 })
         {
-            query = query.Where(x => zoneKeys.Contains(x.WidgetZone.Key));
+            placements = placements.Where(x => zoneKeys.Contains(x.WidgetZone.Key));
         }
 
-        var widgets = query
-            .OrderBy(x => x.WidgetZoneId).ThenBy(x => x.DisplayOrder).ThenBy(x => x.Id)
+        var widgets = placements
+            .OrderBy(x => x.WidgetZoneId).ThenBy(x => x.DisplayOrder).ThenBy(x => x.WidgetInstanceId)
             .Select(x => new StoreWidget
             {
-                Id = x.Id,
-                Name = x.Name,
-                WidgetId = x.WidgetId,
-                ViewComponentName = x.Widget.ViewComponentName,
+                Id = x.WidgetInstanceId,
+                Name = x.WidgetInstance.Name,
+                WidgetId = x.WidgetInstance.WidgetId,
+                ViewComponentName = x.WidgetInstance.Widget.ViewComponentName,
                 WidgetZoneId = x.WidgetZoneId,
                 WidgetZoneKey = x.WidgetZone.Key,
                 DisplayOrder = x.DisplayOrder,
-                Data = x.Data,
-                HtmlData = x.HtmlData
+                Data = x.WidgetInstance.Data,
+                HtmlData = x.WidgetInstance.HtmlData
             })
             .ToList();
 

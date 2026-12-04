@@ -1210,5 +1210,13 @@
   "Trái": "Left",
   "Giữa": "Centre",
   "Nền nổi bật": "Highlighted background",
-  "Đặt nội dung trong một khung có màu nền của giao diện.": "Put the content in a box with the theme's background colour."
+  "Đặt nội dung trong một khung có màu nền của giao diện.": "Put the content in a box with the theme's background colour.",
+  "Vị trí (thứ tự)": "Zones (order)",
+  "Chọn ít nhất một vị trí.": "Pick at least one zone.",
+  "Vị trí đặt": "Placements",
+  "Một khối có thể hiện ở nhiều vị trí, cùng nội dung. Thứ tự: số nhỏ hiện trước trong cùng vị trí.": "A block can show in several zones with the same content. Order: lower numbers show first within a zone.",
+  "Vị trí {0}": "Zone {0}",
+  "Thứ tự ở vị trí {0}": "Order in zone {0}",
+  "Bỏ vị trí {0}": "Remove zone {0}",
+  "Thêm vị trí": "Add zone"
 }

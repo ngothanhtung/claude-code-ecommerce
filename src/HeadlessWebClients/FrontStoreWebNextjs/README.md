@@ -72,4 +72,5 @@ Trang hiển thị mọi vị trí widget chuẩn (`ZONE` trong `src/lib/widgets
 (trang sản phẩm), `cart-top`, `cart-bottom` (giỏ hàng), `checkout-top`, `checkout-sidebar` (dưới tóm tắt
 đơn hàng), `checkout-success` (thanh toán), `footer-top` (mọi trang). Đặt một vị trí ở trang khác bằng
 `<WidgetSlot zone={ZONE.x} />` (thêm `inset` khi nằm trong `container-page`). Danh sách vị trí và theme nào
-hiển thị chúng xem ở **Nội dung > Vị trí widget** trong back office.
+hiển thị chúng xem ở **Nội dung > Vị trí widget** trong back office. Một widget có thể đặt ở nhiều vị trí: `GET widgets` trả nó
+một lần cho mỗi vị trí (cùng `id`, khác `zone`), nên key của React gồm cả zone và id.

@@ -116,11 +116,12 @@ function SpaceBar({ items, label, wrap }: { items: SpaceBarItem[]; label: string
 }
 
 /**
- * Renders widgets in their display order, like the WidgetZone view component of the theme shop. `inset`: the
+ * Renders widgets in their display order, like the WidgetZone view component of the theme shop. A widget placed in
+ * several zones comes once per zone (same id), so keys include the zone. `inset`: the
  * zone sits inside a page that already has the page container (category, product, cart), so sections don't add
  * their own.
  */
-export async function WidgetZone({ widgets, firstHeroId, inset = false }: { widgets: Widget[]; firstHeroId?: number; inset?: boolean }) {
+export async function WidgetZone({ widgets, firstHero, inset = false }: { widgets: Widget[]; firstHero?: Widget; inset?: boolean }) {
   if (widgets.length === 0) return null;
   const { t } = await getT();
   const labels = { callForPricing: t("Liên hệ"), outOfStock: t("Hết hàng") };
@@ -131,13 +132,13 @@ export async function WidgetZone({ widgets, firstHeroId, inset = false }: { widg
       {widgets.map((widget) => {
         switch (widget.type) {
           case "HeroWidget":
-            return <HeroBanner key={widget.id} hero={widget.content} first={widget.id === firstHeroId} wrap={wrap} />;
+            return <HeroBanner key={`${widget.zone}:${widget.id}`} hero={widget.content} first={widget === firstHero} wrap={wrap} />;
           case "CarouselWidget":
-            return <Carousel key={widget.id} items={widget.content.items} label={widget.name} seeMore={t("Xem bộ sưu tập")} wrap={wrap} />;
+            return <Carousel key={`${widget.zone}:${widget.id}`} items={widget.content.items} label={widget.name} seeMore={t("Xem bộ sưu tập")} wrap={wrap} />;
           case "ProductWidget":
           case "SimpleProductWidget":
             return (
-              <section key={widget.id} className={`${wrap} py-10`}>
+              <section key={`${widget.zone}:${widget.id}`} className={`${wrap} py-10`}>
                 <h2 className="mb-8 text-3xl font-semibold">{widget.name}</h2>
                 <ProductGrid products={widget.content.products} labels={labels} />
               </section>
@@ -145,7 +146,7 @@ export async function WidgetZone({ widgets, firstHeroId, inset = false }: { widg
           case "CategoryWidget": {
             const category = widget.content.category;
             return (
-              <section key={widget.id} className={`${wrap} py-10`}>
+              <section key={`${widget.zone}:${widget.id}`} className={`${wrap} py-10`}>
                 <h2 className="mb-6 text-3xl font-semibold">{widget.name}</h2>
                 <Link href={`/${category.slug}`} className="group relative flex aspect-[16/7] items-end overflow-hidden rounded-2xl bg-brand p-6">
                   {category.thumbnailUrl && (
@@ -159,12 +160,12 @@ export async function WidgetZone({ widgets, firstHeroId, inset = false }: { widg
             );
           }
           case "SpaceBarWidget":
-            return <SpaceBar key={widget.id} items={widget.content.items} label={widget.name} wrap={wrap} />;
+            return <SpaceBar key={`${widget.zone}:${widget.id}`} items={widget.content.items} label={widget.name} wrap={wrap} />;
           case "RichTextWidget": {
             const layout = widget.content;
             const column = `${layout.width === "wide" ? "" : "mx-auto max-w-3xl"} ${layout.align === "center" ? "text-center [&_p]:mx-auto" : ""}`;
             return (
-              <section key={widget.id} className={`${wrap} py-10`} aria-label={layout.showTitle ? undefined : widget.name}>
+              <section key={`${widget.zone}:${widget.id}`} className={`${wrap} py-10`} aria-label={layout.showTitle ? undefined : widget.name}>
                 <div className={layout.highlight ? "rounded-2xl bg-brand-soft px-6 py-8 sm:px-10" : ""}>
                   <div className={column}>
                     {layout.showTitle && <h2 className="mb-4 text-3xl font-semibold">{widget.name}</h2>}
@@ -177,7 +178,7 @@ export async function WidgetZone({ widgets, firstHeroId, inset = false }: { widg
           }
           case "HtmlWidget":
             // HTML is sanitised by the back office on save.
-            return <section key={widget.id} className={`${wrap} rich-text py-10`} dangerouslySetInnerHTML={{ __html: widget.html }} />;
+            return <section key={`${widget.zone}:${widget.id}`} className={`${wrap} rich-text py-10`} dangerouslySetInnerHTML={{ __html: widget.html }} />;
           default:
             return null;
         }

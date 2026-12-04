@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204004049_CheckoutZonesRichTextWidget";
+    public override string LastMigrationId => "20261204010324_WidgetPlacements";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2164,9 +2164,6 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Data")
                     .HasColumnType("text");
 
-                b.Property<int>("DisplayOrder")
-                    .HasColumnType("integer");
-
                 b.Property<string>("HtmlData")
                     .HasColumnType("text");
 
@@ -2187,16 +2184,38 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
 
+                b.HasKey("Id");
+
+                b.HasIndex("WidgetId");
+
+                b.ToTable("t_vibecommerce_core_widget_instances");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetPlacement", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer");
+
+                b.Property<long>("WidgetInstanceId")
+                    .HasColumnType("bigint");
+
                 b.Property<long>("WidgetZoneId")
                     .HasColumnType("bigint");
 
                 b.HasKey("Id");
 
-                b.HasIndex("WidgetId");
+                b.HasIndex("WidgetInstanceId", "WidgetZoneId")
+                    .IsUnique();
 
-                b.HasIndex("WidgetZoneId");
+                b.HasIndex("WidgetZoneId", "DisplayOrder");
 
-                b.ToTable("t_vibecommerce_core_widget_instances");
+                b.ToTable("t_vibecommerce_core_widget_placements");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetZone", b =>
@@ -4214,14 +4233,25 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("WidgetId")
                     .OnDelete(DeleteBehavior.Restrict);
 
+                b.Navigation("Widget");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetPlacement", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.WidgetInstance", "WidgetInstance")
+                    .WithMany("Placements")
+                    .HasForeignKey("WidgetInstanceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("VibeCommerce.Module.Core.Models.WidgetZone", "WidgetZone")
                     .WithMany()
                     .HasForeignKey("WidgetZoneId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
-                    .HasConstraintName("FK_t_vibecommerce_core_widget_instances_t_vibecommerce_core_w~1");
+                    .HasConstraintName("FK_t_vibecommerce_core_widget_placements_t_vibecommerce_core_~1");
 
-                b.Navigation("Widget");
+                b.Navigation("WidgetInstance");
 
                 b.Navigation("WidgetZone");
             });
@@ -4869,6 +4899,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Vendor", b =>
             {
                 b.Navigation("Users");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetInstance", b =>
+            {
+                b.Navigation("Placements");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.News.Models.NewsCategory", b =>

@@ -84,7 +84,7 @@ public class WidgetAdminService(
     {
         var zones = await _widgetZoneRepository.Query()
             .OrderBy(x => x.Id)
-            .Select(x => new { x.Id, x.Key, x.Name, x.Description, x.CustomName, x.CustomDescription, x.Page, x.Themes, WidgetCount = _widgetInstanceRepository.Query().Count(w => w.WidgetZoneId == x.Id) })
+            .Select(x => new { x.Id, x.Key, x.Name, x.Description, x.CustomName, x.CustomDescription, x.Page, x.Themes, WidgetCount = _widgetInstanceRepository.Query().Count(w => w.Placements.Any(p => p.WidgetZoneId == x.Id)) })
             .ToListAsync();
         var installed = _themeService.GetInstalledThemes().ToDictionary(t => t.Name, StringComparer.OrdinalIgnoreCase);
         var standard = WidgetZoneKeys.Standard.Select(x => x.Key).ToHashSet();
@@ -119,7 +119,9 @@ public class WidgetAdminService(
 
     public async Task<IList<WidgetInstanceListItem>> GetInstances() =>
         await _widgetInstanceRepository.Query()
-            .Select(x => new WidgetInstanceListItem(x.Id, x.Name, x.Widget.Name, x.WidgetZoneId, x.WidgetZone.CustomName ?? x.WidgetZone.Name, x.CreatedOn, x.Widget.EditUrl, x.PublishStart, x.PublishEnd, x.DisplayOrder))
+            .Select(x => new WidgetInstanceListItem(x.Id, x.Name, x.Widget.Name,
+                x.Placements.OrderBy(p => p.WidgetZoneId).Select(p => new WidgetPlacementItem(p.WidgetZoneId, p.WidgetZone.CustomName ?? p.WidgetZone.Name, p.DisplayOrder)).ToList(),
+                x.CreatedOn, x.Widget.EditUrl, x.PublishStart, x.PublishEnd))
             .ToListAsync();
 
     public Task<int> CountInstances() => _widgetInstanceRepository.Query().CountAsync();

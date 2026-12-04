@@ -7,7 +7,7 @@ Output: src/Core/Modules/VibeCommerce.Module.SampleData/SampleContent/GreenStore
   CREDITS.md                       Unsplash attribution
   Images/                          copied from ./images (Unsplash License photos)
 
-Run: python3 src/FrontStoreWeb/theme-src/GreenStore/sample-data/build_sample_data.py
+Run: python3 src/FrontStoreWeb/Themes/VibeCommerce.Theme.GreenStore/sample-data/build_sample_data.py
 
 Notes
 - SqlRepository runs every statement through EF Core ExecuteSqlRaw, which treats { } as format
@@ -151,7 +151,7 @@ DELETE_ORDER = [
     "t_vibecommerce_catalog_product_attribute_groups", "t_vibecommerce_catalog_product_media", "t_vibecommerce_catalog_product_categories", "t_vibecommerce_catalog_product_links",
     "t_vibecommerce_catalog_product_price_histories", "t_vibecommerce_catalog_products", "t_vibecommerce_catalog_categories", "t_vibecommerce_news_news_items", "t_vibecommerce_core_media",
     "t_vibecommerce_catalog_brands", "t_vibecommerce_catalog_product_template_product_attributes", "t_vibecommerce_catalog_product_templates", "t_vibecommerce_cms_pages",
-    "t_vibecommerce_core_widget_instances", "t_vibecommerce_reviews_replies", "t_vibecommerce_reviews_reviews",
+    "t_vibecommerce_core_widget_placements", "t_vibecommerce_core_widget_instances", "t_vibecommerce_reviews_replies", "t_vibecommerce_reviews_reviews",
 ]
 
 
@@ -298,16 +298,18 @@ def build_rows():
         menu_id += 1
         add("t_vibecommerce_cms_menu_items", menu_cols, [menu_id, None, 1, page_entity[pid], None, name, order])
 
-    widget_cols = ["Id", "Name", "CreatedOn", "LatestUpdatedOn", "PublishStart", "PublishEnd", "WidgetId",
-                   "WidgetZoneId", "DisplayOrder", "Data", "HtmlData"]
+    widget_cols = ["Id", "Name", "CreatedOn", "LatestUpdatedOn", "PublishStart", "PublishEnd", "WidgetId", "Data", "HtmlData"]
+    placement_cols = ["Id", "WidgetInstanceId", "WidgetZoneId", "DisplayOrder"]  # a widget may sit in several zones
+
+    def widget(wid, name, widget_type, zone, order, data):
+        add("t_vibecommerce_core_widget_instances", widget_cols, [wid, name, Ts(), Ts(), Ts(), None, widget_type, data, None])
+        add("t_vibecommerce_core_widget_placements", placement_cols, [wid, wid, zone, order])
     slides = [{"Image": f"greenstore-{img}.jpg", "ImageUrl": None, "Caption": cap, "SubCaption": sub,
                "LinkText": link, "TargetUrl": url} for img, cap, sub, link, url in CAROUSEL]
-    add("t_vibecommerce_core_widget_instances", widget_cols,
-        [1, "Ưu đãi trang chủ", Ts(), Ts(), Ts(), None, "CarouselWidget", 1, 0, Raw("@@JSON@@" + json_literal(slides)), None])
+    widget(1, "Ưu đãi trang chủ", "CarouselWidget", 1, 0, Raw("@@JSON@@" + json_literal(slides)))
     for order, (wid, name, cat, number, order_by) in enumerate(PRODUCT_WIDGETS):
         data = {"NumberOfProducts": number, "CategoryId": cat, "OrderBy": order_by, "FeaturedOnly": False}
-        add("t_vibecommerce_core_widget_instances", widget_cols,
-            [wid, name, Ts(), Ts(), Ts(), None, "ProductWidget", 2, order, Raw("@@JSON@@" + json_literal(data)), None])
+        widget(wid, name, "ProductWidget", 2, order, Raw("@@JSON@@" + json_literal(data)))
 
     for rid, (pid, rating, title, comment, reviewer) in enumerate(REVIEWS, start=1):
         add("t_vibecommerce_reviews_reviews",
@@ -321,7 +323,7 @@ def build_rows():
 INSERT_ORDER = [
     "t_vibecommerce_core_media", "t_vibecommerce_catalog_categories", "t_vibecommerce_catalog_brands", "t_vibecommerce_core_entities", "t_vibecommerce_catalog_products", "t_vibecommerce_catalog_product_categories",
     "t_vibecommerce_catalog_product_media", "t_vibecommerce_catalog_product_links", "t_vibecommerce_catalog_product_price_histories", "t_vibecommerce_inventory_stocks",
-    "t_vibecommerce_inventory_stock_histories", "t_vibecommerce_cms_pages", "t_vibecommerce_cms_menu_items", "t_vibecommerce_core_widget_instances", "t_vibecommerce_reviews_reviews",
+    "t_vibecommerce_inventory_stock_histories", "t_vibecommerce_cms_pages", "t_vibecommerce_cms_menu_items", "t_vibecommerce_core_widget_instances", "t_vibecommerce_core_widget_placements", "t_vibecommerce_reviews_reviews",
 ]
 
 

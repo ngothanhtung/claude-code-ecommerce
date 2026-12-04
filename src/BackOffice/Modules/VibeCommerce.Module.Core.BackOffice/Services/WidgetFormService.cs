@@ -40,7 +40,7 @@ public abstract class WidgetFormService<TForm>(IRepository<WidgetInstance> widge
 
     public async Task<TForm> Get(long id)
     {
-        var widget = await WidgetInstanceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        var widget = await WidgetInstanceRepository.Query().Include(x => x.Placements).FirstOrDefaultAsync(x => x.Id == id);
         if (widget == null)
         {
             return null;
@@ -50,10 +50,9 @@ public abstract class WidgetFormService<TForm>(IRepository<WidgetInstance> widge
         {
             Id = widget.Id,
             Name = widget.Name,
-            WidgetZoneId = widget.WidgetZoneId,
             PublishStart = widget.PublishStart,
             PublishEnd = widget.PublishEnd,
-            DisplayOrder = widget.DisplayOrder
+            Placements = [.. widget.Placements.OrderBy(x => x.Id).Select(x => new WidgetPlacementForm { WidgetZoneId = x.WidgetZoneId, DisplayOrder = x.DisplayOrder })]
         };
         await ReadData(widget, form);
         return form;
@@ -61,6 +60,12 @@ public abstract class WidgetFormService<TForm>(IRepository<WidgetInstance> widge
 
     public async Task<Result<long>> Create(TForm form)
     {
+        var placements = CheckPlacements(form);
+        if (!placements.Success)
+        {
+            return Result.Fail<long>(placements.Error);
+        }
+
         var widget = new WidgetInstance { WidgetId = WidgetId };
         CopyCommonFields(form, widget);
         var written = await WriteData(form, widget, isNew: true);
@@ -76,10 +81,16 @@ public abstract class WidgetFormService<TForm>(IRepository<WidgetInstance> widge
 
     public async Task<Result> Update(long id, TForm form)
     {
-        var widget = await WidgetInstanceRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        var widget = await WidgetInstanceRepository.Query().Include(x => x.Placements).FirstOrDefaultAsync(x => x.Id == id);
         if (widget == null)
         {
             return Result.Fail(ResultErrors.NotFound);
+        }
+
+        var placements = CheckPlacements(form);
+        if (!placements.Success)
+        {
+            return placements;
         }
 
         CopyCommonFields(form, widget);
@@ -96,9 +107,41 @@ public abstract class WidgetFormService<TForm>(IRepository<WidgetInstance> widge
     private static void CopyCommonFields(TForm form, WidgetInstance widget)
     {
         widget.Name = form.Name;
-        widget.WidgetZoneId = form.WidgetZoneId;
         widget.PublishStart = form.PublishStart;
         widget.PublishEnd = form.PublishEnd;
-        widget.DisplayOrder = form.DisplayOrder;
+
+        // Keep the rows of zones still picked (new order), drop the others, add the new zones.
+        var wanted = form.Placements.ToDictionary(x => x.WidgetZoneId, x => x.DisplayOrder);
+        foreach (var placement in widget.Placements.Where(x => !wanted.ContainsKey(x.WidgetZoneId)).ToList())
+        {
+            widget.Placements.Remove(placement);
+        }
+
+        foreach (var (zoneId, order) in wanted)
+        {
+            var placement = widget.Placements.FirstOrDefault(x => x.WidgetZoneId == zoneId);
+            if (placement == null)
+            {
+                widget.Placements.Add(new WidgetPlacement { WidgetZoneId = zoneId, DisplayOrder = order });
+            }
+            else
+            {
+                placement.DisplayOrder = order;
+            }
+        }
+    }
+
+    /// <summary>At least one zone, each zone once.</summary>
+    private static Result CheckPlacements(TForm form)
+    {
+        form.Placements ??= [];
+        if (form.Placements.Count == 0 || form.Placements.Any(x => x.WidgetZoneId <= 0))
+        {
+            return Result.Fail("Choose at least one zone");
+        }
+
+        return form.Placements.Select(x => x.WidgetZoneId).Distinct().Count() == form.Placements.Count
+            ? Result.Ok()
+            : Result.Fail("A zone can only be picked once");
     }
 }

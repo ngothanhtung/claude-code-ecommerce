@@ -7,6 +7,7 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Cms.BackOffice.ViewModels;
 using VibeCommerce.Module.Cms.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
 namespace VibeCommerce.Module.Cms.BackOfficeApi.Controllers;
 
@@ -34,11 +35,18 @@ public class SpaceBarWidgetApiContorller(IWidgetFormService<SpaceBarWidgetForm> 
         var model = new SpaceBarWidgetForm
         {
             Name = form["name"],
-            WidgetZoneId = long.TryParse(form["widgetZoneId"], out var zoneId) ? zoneId : 0,
-            DisplayOrder = int.TryParse(form["displayOrder"], out var displayOrder) ? displayOrder : 0,
             PublishStart = DateTimeOffset.TryParse(form["publishStart"], out var publishStart) ? publishStart : null,
             PublishEnd = DateTimeOffset.TryParse(form["publishEnd"], out var publishEnd) ? publishEnd : null
         };
+
+        for (var i = 0; long.TryParse(form[$"placements[{i}][widgetZoneId]"], out var zoneId); i++)
+        {
+            model.Placements.Add(new WidgetPlacementForm
+            {
+                WidgetZoneId = zoneId,
+                DisplayOrder = int.TryParse(form[$"placements[{i}][displayOrder]"], out var order) ? order : 0
+            });
+        }
 
         var numberOfItems = int.TryParse(form["numberOfItems"], out var count) ? count : 0;
         for (var i = 0; i < numberOfItems; i++)

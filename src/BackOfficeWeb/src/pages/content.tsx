@@ -375,7 +375,17 @@ export function ContactListPage() {
  * Widgets (home page blocks)
  * ===================================================================== */
 
-type WidgetRow = { id: number; name: string; widgetType: string; widgetZoneId: number; widgetZone: string; editUrl: string; publishStart: string | null; publishEnd: string | null; displayOrder: number }
+/** Where a widget shows: one zone and its order there; a widget may have several. */
+type WidgetPlacement = { widgetZoneId: number; displayOrder: number }
+type WidgetRow = {
+  id: number
+  name: string
+  widgetType: string
+  placements: (WidgetPlacement & { widgetZone: string })[]
+  editUrl: string
+  publishStart: string | null
+  publishEnd: string | null
+}
 
 /** A place where widgets show (GET /api/widget-zones). Themes declare the zones their views render. */
 type WidgetZone = {
@@ -458,15 +468,29 @@ export function WidgetListPage() {
     },
   })
   const zoneById = useMemo(() => new Map((zones.data ?? []).map((z) => [z.id, z])), [zones.data])
+  // Placements in page order; widgets by their first placement, then its order.
   const rows = useMemo(() => {
     const order = new Map(sortZones(zones.data ?? []).map((z, i) => [z.id, i]))
-    const rank = (w: WidgetRow) => order.get(w.widgetZoneId) ?? 999
-    return [...(query.data ?? [])].sort((a, b) => rank(a) - rank(b) || a.displayOrder - b.displayOrder)
+    const rank = (p: WidgetPlacement) => (order.get(p.widgetZoneId) ?? 999) * 100000 + p.displayOrder
+    const first = (w: WidgetRow) => (w.placements.length ? rank(w.placements[0]) : Number.MAX_SAFE_INTEGER)
+    return [...(query.data ?? [])]
+      .map((w) => ({ ...w, placements: [...w.placements].sort((a, b) => rank(a) - rank(b)) }))
+      .sort((a, b) => first(a) - first(b))
   }, [query.data, zones.data])
-  const zoneCell = (w: WidgetRow) => {
-    const zone = zoneById.get(w.widgetZoneId)
-    return zone ? `${pageLabel(zone.page)} · ${zoneName(zone)}` : t(w.widgetZone)
+  const placementLabel = (p: WidgetRow["placements"][number]) => {
+    const zone = zoneById.get(p.widgetZoneId)
+    return zone ? `${pageLabel(zone.page)} · ${zoneName(zone)}` : p.widgetZone
   }
+  const zoneCell = (w: WidgetRow) => (
+    <ul className="grid gap-0.5">
+      {w.placements.map((p) => (
+        <li key={p.widgetZoneId} className="flex gap-2">
+          <span>{placementLabel(p)}</span>
+          <span className="text-muted-foreground tabular-nums">#{p.displayOrder}</span>
+        </li>
+      ))}
+    </ul>
+  )
   return (
     <>
       <PageHeader
@@ -512,8 +536,7 @@ export function WidgetListPage() {
               },
             },
             { key: "type", sortValue: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType, header: t("Loại"), cell: (w) => WIDGET_TYPES[typeFromEditUrl(w.editUrl) ?? ""]?.label ?? w.widgetType },
-            { key: "zone", sortValue: zoneCell, header: t("Vị trí"), cell: zoneCell },
-            { key: "order", sortValue: (w) => w.displayOrder, header: t("Thứ tự"), className: "text-right", cell: (w) => w.displayOrder },
+            { key: "zone", header: t("Vị trí (thứ tự)"), cell: zoneCell },
             {
               key: "publish",
               header: t("Hiển thị"),
@@ -588,10 +611,9 @@ type HeroButton = { text: string; url: string }
 type WidgetForm = {
   id: number
   name: string
-  widgetZoneId: number | null
+  placements: WidgetPlacement[]
   publishStart: string | null
   publishEnd: string | null
-  displayOrder: number
   // per type
   items?: (CarouselItem | SpaceBarItem)[]
   htmlContent?: string
@@ -615,7 +637,7 @@ type WidgetForm = {
 }
 
 function defaultsFor(type: string): WidgetForm {
-  const base: WidgetForm = { id: 0, name: "", widgetZoneId: null, publishStart: new Date().toISOString(), publishEnd: null, displayOrder: 0 }
+  const base: WidgetForm = { id: 0, name: "", placements: [], publishStart: new Date().toISOString(), publishEnd: null }
   switch (type) {
     case "HeroWidget":
       return { ...base, kicker: "", title: "", description: "", image: null, imageUrl: null, removeImage: false, buttons: [{ text: "", url: "" }] }
@@ -673,11 +695,14 @@ export function WidgetFormPage() {
     if (detail.data) setForm({ ...defaultsFor(type), ...detail.data })
   }, [detail.data, type])
   useEffect(() => {
-    if (isNew && form.widgetZoneId === null && zones.data?.length) {
+    // A new form starts in the usual zone of its type; runs when the zones load, so removing every zone afterwards
+    // stays possible (the form then asks for one).
+    if (isNew && zones.data?.length) {
       const key = type === "CarouselWidget" || type === "HeroWidget" ? "home-featured" : "home-main"
-      setForm((f) => ({ ...f, widgetZoneId: (zones.data!.find((z) => z.key === key) ?? zones.data![0]).id }))
+      const zoneId = (zones.data.find((z) => z.key === key) ?? zones.data[0]).id
+      setForm((f) => (f.placements.length ? f : { ...f, placements: [{ widgetZoneId: zoneId, displayOrder: 0 }] }))
     }
-  }, [zones.data, isNew, form.widgetZoneId, type])
+  }, [zones.data, isNew, type])
 
   const set = <K extends keyof WidgetForm>(key: K, value: WidgetForm[K]) => setForm((f) => ({ ...f, [key]: value }))
   const setItem = (index: number, patch: Partial<CarouselItem & SpaceBarItem>) => set("items", (form.items ?? []).map((it, i) => (i === index ? { ...it, ...patch } : it)) as WidgetForm["items"])
@@ -700,7 +725,7 @@ export function WidgetFormPage() {
     e.preventDefault()
     const next: Record<string, string> = {}
     if (!form.name.trim()) next.name = t("Nhập tên khối.")
-    if (!form.widgetZoneId) next.widgetZoneId = t("Chọn vị trí.")
+    if (!form.placements.length || form.placements.some((p) => !p.widgetZoneId)) next.placements = t("Chọn ít nhất một vị trí.")
     if (type === "CarouselWidget") {
       if (!form.items?.length) next.items = t("Thêm ít nhất một ảnh.")
       else if ((form.items as CarouselItem[]).some((it) => !it.image && !it.uploadImage)) next.items = t("Mỗi mục cần có ảnh.")
@@ -726,12 +751,21 @@ export function WidgetFormPage() {
       selectedLabel: `${pageLabel(z.page)} · ${zoneName(z)}`,
     })),
   }))
-  const selectedZone = zones.data?.find((z) => z.id === form.widgetZoneId)
-  const zoneHint = selectedZone
-    ? selectedZone.shownByCurrentTheme === false
+  const zoneHint = (zoneId: number) => {
+    const zone = zones.data?.find((z) => z.id === zoneId)
+    if (!zone) return undefined
+    return zone.shownByCurrentTheme === false
       ? t("Giao diện đang dùng không có vị trí này; cửa hàng Next.js vẫn hiển thị các vị trí chuẩn.")
-      : zoneDescription(selectedZone) || undefined
-    : undefined
+      : zoneDescription(zone) || undefined
+  }
+  const setPlacement = (index: number, patch: Partial<WidgetPlacement>) =>
+    set("placements", form.placements.map((p, i) => (i === index ? { ...p, ...patch } : p)))
+  // Each zone once: a row offers the zones not picked by the other rows.
+  const groupsFor = (index: number) => {
+    const taken = new Set(form.placements.filter((_, i) => i !== index).map((p) => p.widgetZoneId))
+    return zoneGroups.map((g) => ({ ...g, options: g.options.filter((o) => !taken.has(o.value)) })).filter((g) => g.options.length)
+  }
+  const freeZone = sortZones(zones.data ?? []).find((z) => !form.placements.some((p) => p.widgetZoneId === z.id))
 
   if (!spec) return <DialogLoading title={t("Không tìm thấy khối")} error={new Error(t("Loại khối không tồn tại."))} />
   if (!isNew && !detail.data) return <DialogLoading title={t("Sửa khối trang chủ")} error={detail.error} />
@@ -983,22 +1017,10 @@ export function WidgetFormPage() {
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">{body}</div>
+        <div className="grid min-w-0 content-start gap-6">
         <Section title={t("Hiển thị")} className="content-start">
           <Field label={t("Tên khối")} htmlFor="w-name" required error={errors.name} hint={t("Hiện làm tiêu đề với khối sản phẩm và danh mục.")}>
             <Input id="w-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
-          </Field>
-          <Field label={t("Vị trí")} htmlFor="w-zone" required error={errors.widgetZoneId} hint={zoneHint}>
-            <SelectInput
-              id="w-zone"
-              className="w-full"
-              value={form.widgetZoneId}
-              onValueChange={(value) => set("widgetZoneId", value ? Number(value) : null)}
-              placeholder={t("— Chọn vị trí —")}
-              groups={zoneGroups}
-            />
-          </Field>
-          <Field label={t("Thứ tự")} htmlFor="w-order-n" hint={t("Số nhỏ hiện trước trong cùng vị trí.")}>
-            <Input id="w-order-n" type="number" value={form.displayOrder} onChange={(e) => set("displayOrder", Number(e.target.value))} />
           </Field>
           <Field label={t("Bắt đầu hiện")} htmlFor="w-start" hint={t("Để trống để lưu nháp.")}>
             <Input id="w-start" type="datetime-local" value={toLocalInput(form.publishStart)} onChange={(e) => set("publishStart", fromLocalInput(e.target.value))} />
@@ -1007,6 +1029,59 @@ export function WidgetFormPage() {
             <Input id="w-end" type="datetime-local" value={toLocalInput(form.publishEnd)} onChange={(e) => set("publishEnd", fromLocalInput(e.target.value))} />
           </Field>
         </Section>
+        <Section
+          title={t("Vị trí đặt")}
+          description={t("Một khối có thể hiện ở nhiều vị trí, cùng nội dung. Thứ tự: số nhỏ hiện trước trong cùng vị trí.")}
+          className="content-start"
+        >
+          {form.placements.map((p, i) => (
+            <div key={i} className="grid min-w-0 gap-1.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <SelectInput
+                    id={`w-zone-${i}`}
+                    aria-label={t("Vị trí {0}", [i + 1])}
+                    className="w-full"
+                    value={p.widgetZoneId || null}
+                    onValueChange={(value) => setPlacement(i, { widgetZoneId: value ? Number(value) : 0 })}
+                    placeholder={t("— Chọn vị trí —")}
+                    groups={groupsFor(i)}
+                  />
+                </div>
+                <Input
+                  aria-label={t("Thứ tự ở vị trí {0}", [i + 1])}
+                  type="number"
+                  className="w-16 shrink-0"
+                  value={p.displayOrder}
+                  onChange={(e) => setPlacement(i, { displayOrder: Number(e.target.value) })}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("Bỏ vị trí {0}", [i + 1])}
+                  onClick={() => set("placements", form.placements.filter((_, j) => j !== i))}
+                >
+                  <XIcon aria-hidden />
+                </Button>
+              </div>
+              {zoneHint(p.widgetZoneId) && <p className="text-muted-foreground text-xs">{zoneHint(p.widgetZoneId)}</p>}
+            </div>
+          ))}
+          {errors.placements && <FieldError>{errors.placements}</FieldError>}
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!freeZone}
+              onClick={() => set("placements", [...form.placements, { widgetZoneId: freeZone!.id, displayOrder: 0 }])}
+            >
+              <PlusIcon aria-hidden /> {t("Thêm vị trí")}
+            </Button>
+          </div>
+        </Section>
+        </div>
       </div>
     </DialogForm>
   )

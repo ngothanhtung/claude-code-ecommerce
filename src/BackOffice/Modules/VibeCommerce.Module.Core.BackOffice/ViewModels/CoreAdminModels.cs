@@ -16,8 +16,12 @@ public record CustomerGroupListItem(long Id, string Name, string Description, bo
 
 public record WidgetTypeItem(string Id, string Name, string CreateUrl);
 
-public record WidgetInstanceListItem(long Id, string Name, string WidgetType, long WidgetZoneId, string WidgetZone, DateTimeOffset CreatedOn, string EditUrl,
-    DateTimeOffset? PublishStart, DateTimeOffset? PublishEnd, int DisplayOrder);
+/// <summary>A widget instance in the list, with every zone it is placed in.</summary>
+public record WidgetInstanceListItem(long Id, string Name, string WidgetType, IList<WidgetPlacementItem> Placements, DateTimeOffset CreatedOn, string EditUrl,
+    DateTimeOffset? PublishStart, DateTimeOffset? PublishEnd);
+
+/// <summary><c>WidgetZone</c> = the zone's custom name, else its default name.</summary>
+public record WidgetPlacementItem(long WidgetZoneId, string WidgetZone, int DisplayOrder);
 
 /// <summary>
 /// A widget zone for the back office. <see cref="Name"/> / <see cref="Description"/> are the defaults (the admin

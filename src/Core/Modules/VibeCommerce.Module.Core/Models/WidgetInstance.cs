@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Infrastructure.Models;
 
@@ -28,11 +29,8 @@ public class WidgetInstance : EntityBase
 
     public Widget Widget { get; set; }
 
-    public long WidgetZoneId { get; set; }
-
-    public WidgetZone WidgetZone { get; set; }
-
-    public int DisplayOrder { get; set; }
+    /// <summary>The zones it shows in, each with its own display order.</summary>
+    public IList<WidgetPlacement> Placements { get; protected set; } = [];
 
     public string Data { get; set; }
 
