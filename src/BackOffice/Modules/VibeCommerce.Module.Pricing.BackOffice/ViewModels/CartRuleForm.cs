@@ -69,4 +69,7 @@ public class CartRuleItemVm
     public long Id { get; set; }
 
     public string Name { get; set; }
+
+    /// <summary>Read only.</summary>
+    public bool IsPublished { get; set; }
 }

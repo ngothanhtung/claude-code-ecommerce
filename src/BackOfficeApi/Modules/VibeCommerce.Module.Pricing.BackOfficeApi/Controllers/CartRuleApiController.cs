@@ -18,7 +18,11 @@ public class CartRuleApiController(ICartRuleAdminService cartRuleService) : Cont
     [HttpPost("grid")]
     public IActionResult List([FromBody] SmartTableParam param) => Json(_cartRuleService.GetGrid(param));
 
-    [HttpGet("{id}")]
+    /// <summary>Selling prices of the products a product discount lists (<c>?ids=1&amp;ids=2</c>).</summary>
+    [HttpGet("product-prices")]
+    public async Task<IActionResult> ProductPrices([FromQuery] long[] ids) => Json(await _cartRuleService.GetProductPrices(ids ?? []));
+
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> Get(long id) => await _cartRuleService.Get(id) is { } model ? Json(model) : NotFound();
 
     [HttpPost]

@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Catalog.Services;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Pricing.BackOffice.ViewModels;
 using VibeCommerce.Module.Pricing.Models;
 
@@ -29,13 +32,27 @@ public interface ICartRuleAdminService
     Task<Result> Delete(long id);
 
     SmartTableResult<CartRuleUsageListItem> GetUsageGrid(SmartTableParam param);
+
+    /// <summary>
+    /// Selling prices now (special price applied, as in the cart) of products, with their variants' range: what a
+    /// product discount is computed on.
+    /// </summary>
+    Task<IList<CartRuleProductPrice>> GetProductPrices(IReadOnlyCollection<long> productIds);
 }
 
 public class CartRuleAdminService(
     IRepository<CartRule> cartRuleRepository,
     IRepository<CartRuleUsage> cartRuleUsageRepository,
-    IRepository<Coupon> couponRepository) : ICartRuleAdminService
+    IRepository<Coupon> couponRepository,
+    IRepository<Product> productRepository,
+    IRepository<ProductLink> productLinkRepository,
+    IProductPricingService productPricingService,
+    IMediaService mediaService) : ICartRuleAdminService
 {
+    private readonly IRepository<Product> _productRepository = productRepository;
+    private readonly IRepository<ProductLink> _productLinkRepository = productLinkRepository;
+    private readonly IProductPricingService _productPricingService = productPricingService;
+    private readonly IMediaService _mediaService = mediaService;
     private readonly IRepository<CartRule> _cartRuleRepository = cartRuleRepository;
     private readonly IRepository<CartRuleUsage> _cartRuleUsageRepository = cartRuleUsageRepository;
     private readonly IRepository<Coupon> _couponRepository = couponRepository;
@@ -88,7 +105,7 @@ public class CartRuleAdminService(
     {
         var cartRule = await _cartRuleRepository.Query()
             .Include(x => x.Coupons)
-            .Include(x => x.Products).ThenInclude(p => p.Product)
+            .Include(x => x.Products).ThenInclude(p => p.Product).ThenInclude(p => p.ThumbnailImage)
             .Include(x => x.Categories).ThenInclude(c => c.Category)
             .Include(x => x.Brands).ThenInclude(b => b.Brand)
             .Include(x => x.CustomerGroups)
@@ -120,9 +137,17 @@ public class CartRuleAdminService(
             MinOrderSubTotal = cartRule.MinOrderSubTotal,
             IsCouponRequired = cartRule.IsCouponRequired,
             CouponCode = cartRule.IsCouponRequired ? cartRule.Coupons.FirstOrDefault()?.Code : null,
-            Products = [.. cartRule.Products.Select(x => new CartRuleProductVm { Id = x.ProductId, Name = x.Product.Name, IsPublished = x.Product.IsPublished })],
-            Categories = [.. cartRule.Categories.Select(x => new CartRuleItemVm { Id = x.CategoryId, Name = x.Category.Name })],
-            Brands = [.. cartRule.Brands.Select(x => new CartRuleItemVm { Id = x.BrandId, Name = x.Brand.Name })],
+            Products = [.. cartRule.Products.OrderBy(x => x.Product.Name).Select(x => new CartRuleProductVm
+            {
+                Id = x.ProductId,
+                Name = x.Product.Name,
+                IsPublished = x.Product.IsPublished,
+                Sku = x.Product.Sku,
+                Price = x.Product.Price,
+                ThumbnailImageUrl = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage)
+            })],
+            Categories = [.. cartRule.Categories.Select(x => new CartRuleItemVm { Id = x.CategoryId, Name = x.Category.Name, IsPublished = x.Category.IsPublished })],
+            Brands = [.. cartRule.Brands.OrderBy(x => x.Brand.Name).Select(x => new CartRuleItemVm { Id = x.BrandId, Name = x.Brand.Name, IsPublished = x.Brand.IsPublished })],
             CustomerGroupIds = [.. cartRule.CustomerGroups.Select(x => x.CustomerGroupId)],
             UsageCount = await _cartRuleUsageRepository.Query().Where(u => u.CartRuleId == id).Select(u => u.OrderId).Distinct().CountAsync()
         };
@@ -341,4 +366,42 @@ public class CartRuleAdminService(
             current.Add(create(id));
         }
     }
+
+    public async Task<IList<CartRuleProductPrice>> GetProductPrices(IReadOnlyCollection<long> productIds)
+    {
+        var ids = productIds.Distinct().Take(500).ToList();
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var products = await _productRepository.Query()
+            .Where(x => ids.Contains(x.Id))
+            .Select(x => new PriceSource(x.Id, x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd))
+            .ToListAsync();
+        var variants = (await _productLinkRepository.Query()
+            .Where(x => ids.Contains(x.ProductId) && x.LinkType == ProductLinkType.Super && !x.LinkedProduct.IsDeleted)
+            .Select(x => new
+            {
+                x.ProductId,
+                Price = new PriceSource(x.LinkedProductId, x.LinkedProduct.Price, x.LinkedProduct.OldPrice, x.LinkedProduct.SpecialPrice, x.LinkedProduct.SpecialPriceStart, x.LinkedProduct.SpecialPriceEnd)
+            })
+            .ToListAsync())
+            .ToLookup(x => x.ProductId, x => x.Price);
+
+        return [.. products.Select(product =>
+        {
+            // A product with variants is sold through them: the discount applies to each variant's own price.
+            var sources = variants[product.Id].DefaultIfEmpty(product).ToList();
+            var prices = sources.Select(x => (Regular: x.Price, Selling: _productPricingService.CalculateProductPrice(x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd).Price)).ToList();
+            return new CartRuleProductPrice(
+                product.Id,
+                prices.Min(x => x.Selling),
+                prices.Max(x => x.Selling),
+                variants[product.Id].Count(),
+                prices.Any(x => x.Selling < x.Regular));
+        })];
+    }
+
+    private sealed record PriceSource(long Id, decimal Price, decimal? OldPrice, decimal? SpecialPrice, System.DateTimeOffset? SpecialPriceStart, System.DateTimeOffset? SpecialPriceEnd);
 }

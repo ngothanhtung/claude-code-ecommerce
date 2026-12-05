@@ -12,14 +12,15 @@ import { useUrlFilters, type FilterDef } from "@/lib/filters"
 import { ConfirmAction } from "@/components/confirm"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { StatusDot } from "@/components/status"
-import { ProductPicker, type ProductLink } from "@/pages/products/parts"
+import { type ProductLink } from "@/pages/products/parts"
+import { DiscountProductsPanel, TargetsPanel, type TargetOption } from "@/pages/discount-targets"
 import { flattenTree, type Category } from "@/pages/products/model"
 import { DateTimePicker } from "@/components/date-picker"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Textarea } from "@/components/ui/textarea"
-import { Field as UiField, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@/components/ui/field"
+import { Field as UiField, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Combobox,
@@ -309,10 +310,15 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
   const set = <K extends keyof CartRuleForm>(key: K, value: CartRuleForm[K]) => setForm((f) => ({ ...f, [key]: value }))
   const productLevel = isProductLevel(form.discountType)
 
-  const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<Category[]>("/api/categories"), enabled: form.discountType === 5 })
-  const brands = useQuery({ queryKey: ["brands"], queryFn: () => api<Named[]>("/api/brands"), enabled: form.discountType === 6 })
+  const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<(Category & { isPublished: boolean })[]>("/api/categories"), enabled: form.discountType === 5 })
+  const brands = useQuery({ queryKey: ["brands"], queryFn: () => api<TargetOption[]>("/api/brands"), enabled: form.discountType === 6 })
   const groups = useQuery({ queryKey: ["customer-groups", "all"], queryFn: () => api<Named[]>("/api/customergroups") })
-  const categoryOptions = flattenTree(categories.data ?? []).map(({ category }) => ({ id: category.id, name: category.name }))
+  const categoryOptions: TargetOption[] = flattenTree(categories.data ?? []).map(({ category, depth }) => ({
+    id: category.id,
+    name: category.name,
+    isPublished: (category as Category & { isPublished: boolean }).isPublished,
+    depth,
+  }))
 
   const save = useMutation({
     mutationFn: () => (isNew ? api("/api/cart-rules", { method: "POST", json: form }) : api(`/api/cart-rules/${form.id}`, { method: "PUT", json: form })),
@@ -373,30 +379,6 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
                 </FieldLabel>
               ))}
             </RadioGroup>
-            {form.discountType === 2 ? (
-              <Field label={t("Sản phẩm")} required error={errors.targets}>
-                <ProductPicker label={t("Tìm sản phẩm được giảm giá")} value={form.products} onChange={(v) => set("products", v)} />
-              </Field>
-            ) : null}
-            {form.discountType === 5 ? (
-              <>
-                <Field label={t("Danh mục")} required error={errors.targets}>
-                  <NamedPicker label={t("Chọn danh mục")} options={categoryOptions} value={form.categories.map((c) => categoryOptions.find((o) => o.id === c.id) ?? c)} onChange={(v) => set("categories", v)} placeholder={t("Gõ tên danh mục…")} />
-                </Field>
-                <SwitchField
-                  id="cr-subcats"
-                  label={t("Gồm danh mục con")}
-                  description={t("Sản phẩm trong các danh mục con của danh mục đã chọn cũng được giảm.")}
-                  checked={form.appliedToSubCategories}
-                  onCheckedChange={(v) => set("appliedToSubCategories", v)}
-                />
-              </>
-            ) : null}
-            {form.discountType === 6 ? (
-              <Field label={t("Thương hiệu")} required error={errors.targets}>
-                <NamedPicker label={t("Chọn thương hiệu")} options={brands.data ?? []} value={form.brands} onChange={(v) => set("brands", v)} placeholder={t("Gõ tên thương hiệu…")} />
-              </Field>
-            ) : null}
           </Section>
         </div>
 
@@ -494,6 +476,51 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
             </Field>
           </Section>
         </div>
+
+        {form.discountType === 2 ? (
+          <div className="grid gap-2 xl:col-span-2">
+            <DiscountProductsPanel items={form.products} rule={form} onChange={(next) => set("products", next)} />
+            {errors.targets ? <FieldError>{errors.targets}</FieldError> : null}
+          </div>
+        ) : null}
+        {form.discountType === 5 ? (
+          <div className="grid gap-2 xl:col-span-2">
+            <TargetsPanel
+              title={t("Danh mục được giảm giá")}
+              description={t("Sản phẩm thuộc các danh mục này (biến thể theo danh mục của sản phẩm cha).")}
+              column={t("Danh mục")}
+              pickLabel={t("Chọn danh mục")}
+              emptyText={t("Chưa có danh mục nào. Bấm “Chọn danh mục” để thêm.")}
+              options={categoryOptions}
+              items={form.categories}
+              onChange={(next) => set("categories", next)}
+            >
+              <SwitchField
+                id="cr-subcats"
+                label={t("Gồm danh mục con")}
+                description={t("Sản phẩm trong các danh mục con của danh mục đã chọn cũng được giảm.")}
+                checked={form.appliedToSubCategories}
+                onCheckedChange={(v) => set("appliedToSubCategories", v)}
+              />
+            </TargetsPanel>
+            {errors.targets ? <FieldError>{errors.targets}</FieldError> : null}
+          </div>
+        ) : null}
+        {form.discountType === 6 ? (
+          <div className="grid gap-2 xl:col-span-2">
+            <TargetsPanel
+              title={t("Thương hiệu được giảm giá")}
+              description={t("Sản phẩm của các thương hiệu này (biến thể theo thương hiệu của sản phẩm cha).")}
+              column={t("Thương hiệu")}
+              pickLabel={t("Chọn thương hiệu")}
+              emptyText={t("Chưa có thương hiệu nào. Bấm “Chọn thương hiệu” để thêm.")}
+              options={brands.data ?? []}
+              items={form.brands}
+              onChange={(next) => set("brands", next)}
+            />
+            {errors.targets ? <FieldError>{errors.targets}</FieldError> : null}
+          </div>
+        ) : null}
       </div>
     </DialogForm>
   )

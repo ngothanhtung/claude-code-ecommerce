@@ -7,7 +7,10 @@ using Moq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Catalog.Services;
 using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Pricing.BackOffice.Services;
 using VibeCommerce.Module.Pricing.Models;
 using Xunit;
@@ -21,7 +24,7 @@ public class CartRuleUsageGridTests
     {
         // Arrange
         var cartRuleUsageRepositoryMock = new Mock<IRepository<CartRuleUsage>>();
-        var service = new CartRuleAdminService(Mock.Of<IRepository<CartRule>>(), cartRuleUsageRepositoryMock.Object, Mock.Of<IRepository<Coupon>>());
+        var service = new CartRuleAdminService(Mock.Of<IRepository<CartRule>>(), cartRuleUsageRepositoryMock.Object, Mock.Of<IRepository<Coupon>>(), Mock.Of<IRepository<Product>>(), Mock.Of<IRepository<ProductLink>>(), Mock.Of<IProductPricingService>(), Mock.Of<IMediaService>());
         var smartTableParam = new SmartTableParam() { Pagination = new Pagination() { }, Search = new Search() { }, Sort = new Sort() };
 
         // Act
@@ -36,7 +39,7 @@ public class CartRuleUsageGridTests
     {
         // Arrange
         var cartRuleUsageRepositoryMock = new Mock<IRepository<CartRuleUsage>>();
-        var service = new CartRuleAdminService(Mock.Of<IRepository<CartRule>>(), cartRuleUsageRepositoryMock.Object, Mock.Of<IRepository<Coupon>>());
+        var service = new CartRuleAdminService(Mock.Of<IRepository<CartRule>>(), cartRuleUsageRepositoryMock.Object, Mock.Of<IRepository<Coupon>>(), Mock.Of<IRepository<Product>>(), Mock.Of<IRepository<ProductLink>>(), Mock.Of<IProductPricingService>(), Mock.Of<IMediaService>());
 
         var smartTableParam = new SmartTableParam()
         {
