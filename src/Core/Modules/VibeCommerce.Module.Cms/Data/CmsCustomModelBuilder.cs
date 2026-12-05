@@ -10,13 +10,23 @@ public class CmsCustomModelBuilder : ICustomModelBuilder
 {
     public void Build(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Page>(b =>
+        {
+            b.HasOne(x => x.PageCategory).WithMany().HasForeignKey(x => x.PageCategoryId).OnDelete(DeleteBehavior.SetNull);
+            b.HasOne(x => x.PageGroup).WithMany().HasForeignKey(x => x.PageGroupId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<PageCategory>()
+            .HasOne(x => x.Parent).WithMany(x => x.Children).HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<Menu>().HasData(
             new Menu(1) { Name = "Customer Services", IsPublished = true, IsSystem = true },
             new Menu(2) { Name = "Information", IsPublished = true, IsSystem = true }
         );
 
         modelBuilder.Entity<EntityType>().HasData(
-            new EntityType("Page") { AreaName = "Cms", RoutingController = "Page", RoutingAction = "PageDetail", IsMenuable = true }
+            new EntityType("Page") { AreaName = "Cms", RoutingController = "Page", RoutingAction = "PageDetail", IsMenuable = true },
+            new EntityType("PageCategory") { AreaName = "Cms", RoutingController = "PageCategory", RoutingAction = "PageCategoryDetail", IsMenuable = true }
         );
 
         modelBuilder.Entity<Widget>().HasData(

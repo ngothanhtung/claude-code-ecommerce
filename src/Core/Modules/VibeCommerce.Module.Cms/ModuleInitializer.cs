@@ -16,6 +16,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<IDomainEventHandler<EntityDeleting>, EntityDeletingHandler>();
         services.AddTransient<IPageService, PageService>();
+        services.AddTransient<IPageCategoryService, PageCategoryService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

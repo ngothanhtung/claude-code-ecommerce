@@ -438,6 +438,108 @@ export const widgetCategories: ResourceConfig = {
   deleteDescription: t("Các widget trong nhóm vẫn giữ nguyên, chỉ không còn thuộc nhóm nào."),
 }
 
+export const pageCategories: ResourceConfig = {
+  path: "page-categories",
+  title: t("Chuyên mục trang"),
+  description: t("Cây chuyên mục cho trang nội dung (ví dụ Chính sách > Đổi trả, Hướng dẫn > Mua hàng). Mỗi chuyên mục có đường dẫn riêng trên cửa hàng, liệt kê mục con và các trang đã đăng; trang trong chuyên mục có breadcrumb và danh sách trang cùng mục."),
+  singular: t("chuyên mục trang"),
+  list: () => "/api/page-categories",
+  columns: [
+    {
+      key: "name",
+      sortValue: field("path"),
+      header: t("Tên chuyên mục"),
+      cell: (r) => (
+        <span className="font-medium" style={{ paddingLeft: `${Number(r.depth ?? 0) * 1.25}rem` }}>
+          {Number(r.depth) > 0 ? <span className="mr-1.5 text-muted-foreground">└</span> : null}
+          {name(r)}
+        </span>
+      ),
+    },
+    { key: "slug", sortValue: field("slug"), header: t("Đường dẫn"), className: "text-muted-foreground", cell: (r) => `/${r.slug}` },
+    {
+      key: "pages",
+      sortValue: field("pageCount"),
+      header: t("Số trang"),
+      className: "text-right",
+      cell: (r) => (
+        <Link className="hover:underline" to={`/pages?category=${r.id}`}>
+          {String(r.pageCount)}
+        </Link>
+      ),
+    },
+    { key: "order", sortValue: field("displayOrder"), header: t("Thứ tự"), className: "text-right", cell: text("displayOrder") },
+    { key: "pub", sortValue: field("isPublished"), header: t("Trạng thái"), cell: activeBadge("isPublished", t("Đang hiển thị"), t("Đang ẩn")) },
+  ],
+  rowLabel: name,
+  api: { get: (id) => `/api/page-categories/${id}`, create: () => "/api/page-categories", update: (id) => `/api/page-categories/${id}`, remove: (id) => `/api/page-categories/${id}` },
+  groups: [
+    {
+      title: t("Thông tin"),
+      fields: [
+        { name: "name", label: t("Tên chuyên mục"), type: "text", required: true },
+        { name: "slug", label: t("Đường dẫn (slug)"), type: "slug", from: "name", required: true },
+        { name: "parentId", label: t("Chuyên mục cha"), type: "select", numeric: true, load: loaders.list("/api/page-categories", "path"), emptyLabel: t("Không có (cấp gốc)") },
+        { name: "description", label: t("Mô tả"), type: "textarea", hint: t("Hiện dưới tiêu đề của trang chuyên mục.") },
+        { name: "displayOrder", label: t("Thứ tự"), type: "number", hint: t("Số nhỏ đứng trước.") },
+        { name: "isPublished", label: t("Hiển thị trên cửa hàng"), type: "switch" },
+      ],
+    },
+    {
+      title: "SEO",
+      fields: [
+        { name: "metaTitle", label: t("Tiêu đề SEO"), type: "text" },
+        { name: "metaDescription", label: t("Mô tả SEO"), type: "textarea" },
+      ],
+    },
+  ],
+  defaults: () => ({ name: "", slug: "", parentId: "", description: "", displayOrder: 0, isPublished: true, metaTitle: "", metaDescription: "" }),
+  rowActions: (r) => (
+    <Button variant="ghost" size="sm" render={<Link to={`/translations/page-category/${r.id}`} />}>
+      {t("Bản dịch")}
+    </Button>
+  ),
+  deleteDescription: t("Các trang trong chuyên mục vẫn giữ nguyên, chỉ không còn thuộc chuyên mục nào. Không xoá được khi còn chuyên mục con."),
+}
+
+export const pageGroups: ResourceConfig = {
+  path: "page-groups",
+  title: t("Nhóm trang"),
+  description: t("Gom các trang nội dung thành nhóm (ví dụ Pháp lý, Landing page, Hỗ trợ) để dễ tìm và lọc. Nhóm chỉ dùng trong trang quản trị, cửa hàng không hiển thị."),
+  singular: t("nhóm trang"),
+  list: () => "/api/page-groups",
+  columns: [
+    { key: "name", sortValue: name, header: t("Tên nhóm"), cell: (r) => <span className="font-medium">{name(r)}</span> },
+    { key: "description", sortValue: field("description"), header: t("Mô tả"), className: "text-muted-foreground", cell: text("description") },
+    {
+      key: "pages",
+      sortValue: field("pageCount"),
+      header: t("Số trang"),
+      className: "text-right",
+      cell: (r) => (
+        <Link className="hover:underline" to={`/pages?group=${r.id}`}>
+          {String(r.pageCount)}
+        </Link>
+      ),
+    },
+    { key: "order", sortValue: field("displayOrder"), header: t("Thứ tự"), className: "text-right", cell: text("displayOrder") },
+  ],
+  rowLabel: name,
+  api: { get: (id) => `/api/page-groups/${id}`, create: () => "/api/page-groups", update: (id) => `/api/page-groups/${id}`, remove: (id) => `/api/page-groups/${id}` },
+  groups: [
+    {
+      title: t("Thông tin"),
+      fields: [
+        { name: "name", label: t("Tên nhóm"), type: "text", required: true },
+        { name: "description", label: t("Mô tả"), type: "textarea" },
+        { name: "displayOrder", label: t("Thứ tự"), type: "number", hint: t("Số nhỏ đứng trước trong danh sách nhóm.") },
+      ],
+    },
+  ],
+  defaults: () => ({ name: "", description: "", displayOrder: 0 }),
+  deleteDescription: t("Các trang trong nhóm vẫn giữ nguyên, chỉ không còn thuộc nhóm nào."),
+}
+
 export const RESOURCES = [
   productAttributeGroups,
   productAttributes,
@@ -451,4 +553,6 @@ export const RESOURCES = [
   countries,
   warehouses,
   widgetCategories,
+  pageCategories,
+  pageGroups,
 ] as ResourceConfig[]

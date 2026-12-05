@@ -24,8 +24,8 @@ public class NewsCategoryController(IRepository<NewsItem> newsItemRepository,
     public IActionResult NewsCategoryDetail(long id, int page)
     {
         var newsCategoryList = _newsCategoryRepository.Query()
-            .Include(x => x.NewsItems)
-            .Where(x => !x.IsDeleted)
+            .Where(x => !x.IsDeleted && x.IsPublished)
+            .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name)
             .Select(x => new NewsCategoryVm()
             {
                 Id = x.Id,
@@ -34,10 +34,6 @@ public class NewsCategoryController(IRepository<NewsItem> newsItemRepository,
             })
             .ToList();
 
-        if (newsCategoryList == null)
-        {
-            return Redirect("~/Error/FindNotFound");
-        }
 
         var currentNewsCategory = newsCategoryList.Select(x => new NewsCategoryVm()
         {
@@ -46,6 +42,10 @@ public class NewsCategoryController(IRepository<NewsItem> newsItemRepository,
             Slug = x.Slug
         })
         .FirstOrDefault(x => x.Id == id);
+        if (currentNewsCategory == null)
+        {
+            return NotFound();
+        }
 
         var model = new NewsVm()
         {
@@ -69,8 +69,9 @@ public class NewsCategoryController(IRepository<NewsItem> newsItemRepository,
         model.NewsItem = [.. query.Include(x => x.ThumbnailImage).Select( x => new NewsItemThumbnail()
         {
             Id = x.Id,
+            Name = x.Name,
             ShortContent = x.ShortContent,
-            ImageUrl = _mediaService.GetMediaUrl(x.ThumbnailImage),
+            ImageUrl = x.ThumbnailImage == null ? null : _mediaService.GetMediaUrl(x.ThumbnailImage),
             PublishedOn = x.CreatedOn,
             Slug = x.Slug
         })
@@ -97,6 +98,7 @@ public class NewsCategoryController(IRepository<NewsItem> newsItemRepository,
 
         foreach (var item in model.NewsItem ?? Enumerable.Empty<NewsItemThumbnail>())
         {
+            item.Name = _contentLocalizationService.GetLocalizedProperty(nameof(NewsItem), item.Id, nameof(NewsItem.Name), item.Name);
             item.ShortContent = _contentLocalizationService.GetLocalizedProperty(nameof(NewsItem), item.Id, nameof(NewsItem.ShortContent), item.ShortContent);
         }
     }

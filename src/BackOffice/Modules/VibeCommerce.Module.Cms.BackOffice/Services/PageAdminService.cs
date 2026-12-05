@@ -20,7 +20,7 @@ public interface IPageAdminService
 
     Task<PageForm> Get(long id);
 
-    Task<long> Create(PageForm model);
+    Task<Result<long>> Create(PageForm model);
 
     Task<Result> Update(long id, PageForm model);
 
@@ -33,11 +33,15 @@ public interface IPageAdminService
 
 public class PageAdminService(
     IRepository<Page> pageRepository,
+    IRepository<PageCategory> categoryRepository,
+    IRepository<PageGroup> groupRepository,
     IPageService pageService,
     IBackOfficeContext backOffice,
     ITranslationAdminService translations) : IPageAdminService
 {
     private readonly IRepository<Page> _pageRepository = pageRepository;
+    private readonly IRepository<PageCategory> _categoryRepository = categoryRepository;
+    private readonly IRepository<PageGroup> _groupRepository = groupRepository;
     private readonly IPageService _pageService = pageService;
     private readonly IBackOfficeContext _backOffice = backOffice;
     private readonly ITranslationAdminService _translations = translations;
@@ -45,7 +49,12 @@ public class PageAdminService(
     public async Task<IList<PageListItem>> GetPages() =>
         await _pageRepository.Query()
             .Where(x => !x.IsDeleted)
-            .Select(x => new PageListItem(x.Id, x.Name, x.Slug, x.CreatedOn, x.IsPublished))
+            .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name)
+            .Select(x => new PageListItem(
+                x.Id, x.Name, x.Slug, x.CreatedOn, x.IsPublished,
+                x.PageCategoryId, x.PageCategory.Name,
+                x.PageGroupId, x.PageGroup.Name,
+                x.DisplayOrder))
             .ToListAsync();
 
     public Task<PageForm> Get(long id) =>
@@ -58,16 +67,24 @@ public class PageAdminService(
             MetaKeywords = x.MetaKeywords,
             MetaDescription = x.MetaDescription,
             Body = x.Body,
-            IsPublished = x.IsPublished
+            IsPublished = x.IsPublished,
+            PageCategoryId = x.PageCategoryId,
+            PageGroupId = x.PageGroupId,
+            DisplayOrder = x.DisplayOrder
         }).FirstOrDefaultAsync();
 
-    public async Task<long> Create(PageForm model)
+    public async Task<Result<long>> Create(PageForm model)
     {
+        if (await CheckLinks(model) is { } error)
+        {
+            return Result.Fail<long>(error);
+        }
+
         var currentUser = await _backOffice.GetUser();
         var page = new Page { CreatedBy = currentUser, LatestUpdatedBy = currentUser };
         Apply(model, page);
         await _pageService.Create(page);
-        return page.Id;
+        return Result.Ok(page.Id);
     }
 
     public async Task<Result> Update(long id, PageForm model)
@@ -76,6 +93,11 @@ public class PageAdminService(
         if (page == null)
         {
             return Result.Fail(ResultErrors.NotFound);
+        }
+
+        if (await CheckLinks(model) is { } error)
+        {
+            return Result.Fail(error);
         }
 
         Apply(model, page);
@@ -138,5 +160,24 @@ public class PageAdminService(
         page.MetaDescription = model.MetaDescription;
         page.Body = HtmlContent.Sanitize(model.Body);
         page.IsPublished = model.IsPublished;
+        page.PageCategoryId = model.PageCategoryId > 0 ? model.PageCategoryId : null;
+        page.PageGroupId = model.PageGroupId > 0 ? model.PageGroupId : null;
+        page.DisplayOrder = model.DisplayOrder;
+    }
+
+    /// <summary>The picked category and group must exist.</summary>
+    private async Task<string> CheckLinks(PageForm model)
+    {
+        if (model.PageCategoryId > 0 && !await _categoryRepository.Query().AnyAsync(x => x.Id == model.PageCategoryId))
+        {
+            return "Chuyên mục trang không tồn tại.";
+        }
+
+        if (model.PageGroupId > 0 && !await _groupRepository.Query().AnyAsync(x => x.Id == model.PageGroupId))
+        {
+            return "Nhóm trang không tồn tại.";
+        }
+
+        return null;
     }
 }

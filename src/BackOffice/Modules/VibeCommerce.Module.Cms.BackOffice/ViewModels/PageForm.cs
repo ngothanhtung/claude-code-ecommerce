@@ -28,4 +28,12 @@ public class PageForm
     public string Body { get; set; }
 
     public bool IsPublished { get; set; }
+
+    /// <summary>Storefront category (null = none).</summary>
+    public long? PageCategoryId { get; set; }
+
+    /// <summary>Back-office group (null = none).</summary>
+    public long? PageGroupId { get; set; }
+
+    public int DisplayOrder { get; set; }
 }

@@ -1282,7 +1282,7 @@ type MenuItem = { id: number; parentId: number | null; entityId: number | null; 
 type Menu = { id: number; name: string; isPublished: boolean; isSystem?: boolean; items: MenuItem[] }
 type Entity = { id: number; name: string; slug: string; entityTypeId: string }
 
-const ENTITY_LABEL: Record<string, string> = { Category: t("Danh mục"), Page: t("Trang nội dung"), Brand: t("Thương hiệu"), NewsCategory: t("Chuyên mục tin") }
+const ENTITY_LABEL: Record<string, string> = { Category: t("Danh mục"), Page: t("Trang nội dung"), PageCategory: t("Chuyên mục trang"), Brand: t("Thương hiệu"), NewsCategory: t("Chuyên mục tin") }
 
 export function MenuListPage() {
   const queryClient = useQueryClient()

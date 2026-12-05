@@ -14,6 +14,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<IMenuAdminService, MenuAdminService>();
         services.AddTransient<IPageAdminService, PageAdminService>();
+        services.AddTransient<IPageCategoryAdminService, PageCategoryAdminService>();
         services.AddTransient<IWidgetFormService<HtmlWidgetForm>, HtmlWidgetFormService>();
         services.AddTransient<IWidgetFormService<RichTextWidgetForm>, RichTextWidgetFormService>();
         services.AddTransient<IWidgetFormService<CarouselWidgetForm>, CarouselWidgetFormService>();

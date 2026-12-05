@@ -1,43 +1,7 @@
-﻿@model VibeCommerce.Module.News.FrontStoreWeb.ViewModels.NewsVm
+@model VibeCommerce.Module.News.FrontStoreWeb.ViewModels.NewsVm
 
 @{
     ViewData["Title"] = Localizer["News"];
 }
 
-<div class="news tw:flex tw:flex-wrap tw:-mx-3">
-    <div class="categories tw:flex tw:flex-wrap tw:-mx-3">
-        <div class="tw:flex tw:w-full tw:flex-wrap tw:gap-2" role="group" aria-label="...">
-            @foreach (var item in Model.NewsCategory)
-            {
-                <div class="tw:inline-flex tw:flex-wrap tw:gap-2" role="group">
-                    <a type="button" class="ui-btn" href="~/@item.Slug"> @item.Name</a>
-                </div>
-            }
-        </div>
-    </div>
-    @if (Model.NewsItem.Any())
-    {
-        <div class="news-category-detail tw:flex tw:flex-wrap tw:-mx-3">
-            @foreach (var item in Model.NewsItem)
-            {
-                <partial name="_NewsThumbnail" model="item" />
-            }
-        </div>
-    }
-</div>
-
-<div class="tw:flex tw:flex-wrap tw:-mx-3">
-    <div class="tw:w-full tw:px-3 tw:md:w-full tw:text-right">
-        <cs-pager cs-paging-pagesize="@Model.PageSize"
-                  cs-paging-pagenumber="@Model.Page"
-                  cs-paging-totalitems="@Model.TotalItem"
-                  asp-basehref="~/news"
-                  cs-pagenumber-param="page"
-                  cs-pager-li-current-class="page-item active"
-                  cs-pager-li-other-class="page-item"
-                  cs-pager-li-non-active-class="page-item disabled"
-                  cs-pager-link-current-class="page-link"
-                  cs-pager-link-other-class="page-link"></cs-pager>
-    </div>
-</div>
-
+<partial name="_NewsList" model="Model" />

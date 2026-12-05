@@ -113,9 +113,19 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: t("Nội dung"),
-    icon: NewspaperIcon,
+    label: "CMS",
+    icon: LayoutTemplateIcon,
     items: [
+      {
+        label: t("Trang"),
+        icon: FileTextIcon,
+        items: [
+          { to: "/pages", label: t("Trang nội dung"), icon: FileTextIcon, adminOnly: true },
+          { to: "/page-categories", label: t("Chuyên mục trang"), icon: FolderTreeIcon, adminOnly: true },
+          { to: "/page-groups", label: t("Nhóm trang"), icon: FoldersIcon, adminOnly: true },
+        ],
+      },
+      { to: "/menus", label: "Menu", icon: MenuIcon, adminOnly: true },
       {
         label: "Widget",
         icon: BlocksIcon,
@@ -125,8 +135,12 @@ export const NAV: NavGroup[] = [
           { to: "/widget-categories", label: t("Nhóm widget"), icon: FoldersIcon, adminOnly: true },
         ],
       },
-      { to: "/pages", label: t("Trang nội dung"), icon: FileTextIcon, adminOnly: true },
-      { to: "/menus", label: "Menu", icon: MenuIcon, adminOnly: true },
+    ],
+  },
+  {
+    label: t("Nội dung"),
+    icon: NewspaperIcon,
+    items: [
       {
         label: t("Tin tức"),
         icon: NewspaperIcon,

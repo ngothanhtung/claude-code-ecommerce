@@ -414,5 +414,11 @@
   "Please choose your shipping address": "Vui lòng chọn địa chỉ giao hàng",
   "Something went wrong. Please try again.": "Có lỗi xảy ra. Vui lòng thử lại.",
   "Sorry, these items can't be shipped to your selected address": "Rất tiếc, không thể giao các sản phẩm này đến địa chỉ bạn chọn",
-  "Map": "Bản đồ"
+  "Map": "Bản đồ",
+  "Sections": "Mục con",
+  "No pages in this section yet.": "Chuyên mục này chưa có trang nào.",
+  "News categories": "Chuyên mục tin tức",
+  "All": "Tất cả",
+  "No articles yet.": "Chưa có bài viết nào.",
+  "All news": "Tất cả tin tức"
 }

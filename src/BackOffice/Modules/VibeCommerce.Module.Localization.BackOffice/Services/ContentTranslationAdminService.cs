@@ -38,6 +38,7 @@ public class ContentTranslationAdminService(
     {
         ["news-item"] = ("NewsItem", [new("Name", false), new("ShortContent", false), new("FullContent", true)]),
         ["news-category"] = ("NewsCategory", [new("Name", false)]),
+        ["page-category"] = ("PageCategory", [new("Name", false), new("Description", false)]),
         ["brand"] = ("Brand", [new("Name", false)]),
         ["menu-item"] = ("MenuItem", [new("Name", false)]),
         ["widget"] = ("WidgetInstance", [new("Name", false), new("HtmlData", true)]),

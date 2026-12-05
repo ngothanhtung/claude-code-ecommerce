@@ -1,0 +1,65 @@
+@model VibeCommerce.Module.Cms.Services.StorePageCategory
+
+@{
+    ViewBag.Title = Model.MetaTitle ?? Model.Name;
+}
+
+@section additionalMeta {
+    <meta name="title" content="@ViewBag.Title" />
+    <meta name="description" content="@(Model.MetaDescription ?? Model.Description)" />
+}
+
+<nav aria-label="@Localizer["Breadcrumb"]">
+    <ol class="ui-breadcrumb tw:text-sm">
+        <li><a href="~/">@Localizer["Home"]</a></li>
+        @foreach (var item in Model.Parents)
+        {
+            <li><a href="~/@item.Slug">@item.Name</a></li>
+        }
+        <li aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<header class="tw:mb-8 tw:max-w-3xl">
+    <h1 class="tw:m-0">@Model.Name</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="tw:mt-3 tw:mb-0 tw:text-lg tw:whitespace-pre-line tw:text-ink-soft">@Model.Description</p>
+    }
+</header>
+
+@if (Model.Children.Count > 0)
+{
+    <section aria-labelledby="page-category-children" class="tw:mb-10">
+        <h2 id="page-category-children" class="tw:mt-0 tw:mb-4 tw:text-xl">@Localizer["Sections"]</h2>
+        <ul class="tw:m-0 tw:grid tw:list-none tw:gap-3 tw:p-0 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
+            @foreach (var item in Model.Children)
+            {
+                <li>
+                    <a href="~/@item.Slug" class="ui-card tw:flex tw:items-center tw:justify-between tw:gap-3 tw:p-4 tw:font-semibold tw:text-ink tw:hover:border-action">
+                        @item.Name <i data-lucide="chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@if (Model.Pages.Count > 0)
+{
+    <ul class="tw:m-0 tw:grid tw:max-w-3xl tw:list-none tw:border-0 tw:border-t tw:border-solid tw:border-line tw:p-0">
+        @foreach (var item in Model.Pages)
+        {
+            <li class="tw:border-0 tw:border-b tw:border-solid tw:border-line">
+                <a href="~/@item.Slug" class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:py-4 tw:text-ink tw:hover:text-action">
+                    <span class="tw:font-medium">@item.Name</span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                </a>
+            </li>
+        }
+    </ul>
+}
+else if (Model.Children.Count == 0)
+{
+    <p class="tw:text-ink-soft">@Localizer["No pages in this section yet."]</p>
+}

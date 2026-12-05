@@ -27,8 +27,8 @@ public class NewsItemController(IRepository<NewsItem> newsItemRepository,
     public IActionResult NewsHome(int page)
     {
         var newsCategoryList = _newsCategoryRepository.Query()
-            .Include(x => x.NewsItems)
-            .Where(x => !x.IsDeleted)
+            .Where(x => !x.IsDeleted && x.IsPublished)
+            .OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name)
             .Select(x => new NewsCategoryVm()
             {
                 Id = x.Id,
@@ -58,8 +58,9 @@ public class NewsItemController(IRepository<NewsItem> newsItemRepository,
         model.NewsItem = [.. query.Include(x => x.ThumbnailImage).Select(x => new NewsItemThumbnail()
         {
             Id = x.Id,
+            Name = x.Name,
             ShortContent = x.ShortContent,
-            ImageUrl = _mediaService.GetMediaUrl(x.ThumbnailImage),
+            ImageUrl = x.ThumbnailImage == null ? null : _mediaService.GetMediaUrl(x.ThumbnailImage),
             PublishedOn = x.CreatedOn,
             Slug = x.Slug
         })
@@ -76,6 +77,7 @@ public class NewsItemController(IRepository<NewsItem> newsItemRepository,
     {
         var newsItem = _newsItemRepository.Query()
             .Include(x => x.ThumbnailImage)
+            .Include(x => x.Categories).ThenInclude(x => x.Category)
             .FirstOrDefault(x => x.Id == id && x.IsPublished && !x.IsDeleted);
 
         if (newsItem == null)
@@ -85,9 +87,23 @@ public class NewsItemController(IRepository<NewsItem> newsItemRepository,
 
         var model = new NewsItemVm()
         {
+            Id = newsItem.Id,
             Name = _contentLocalizationService.GetLocalizedProperty(newsItem, nameof(newsItem.Name), newsItem.Name),
+            ShortContent = _contentLocalizationService.GetLocalizedProperty(newsItem, nameof(newsItem.ShortContent), newsItem.ShortContent),
             FullContent = _contentLocalizationService.GetLocalizedProperty(newsItem, nameof(newsItem.FullContent), newsItem.FullContent),
-            ThumbnailImageUrl = _mediaService.GetThumbnailUrl(newsItem.ThumbnailImage)
+            ThumbnailImageUrl = newsItem.ThumbnailImage == null ? null : _mediaService.GetMediaUrl(newsItem.ThumbnailImage),
+            PublishedOn = newsItem.CreatedOn,
+            MetaTitle = newsItem.MetaTitle,
+            MetaDescription = newsItem.MetaDescription,
+            Categories = [.. newsItem.Categories
+                .Where(x => x.Category is { IsDeleted: false, IsPublished: true })
+                .OrderBy(x => x.Category.DisplayOrder)
+                .Select(x => new NewsCategoryVm
+                {
+                    Id = x.CategoryId,
+                    Slug = x.Category.Slug,
+                    Name = _contentLocalizationService.GetLocalizedProperty(nameof(NewsCategory), x.CategoryId, nameof(NewsCategory.Name), x.Category.Name)
+                })]
         };
 
         return View(model);
@@ -107,6 +123,7 @@ public class NewsItemController(IRepository<NewsItem> newsItemRepository,
 
         foreach (var item in model.NewsItem ?? Enumerable.Empty<NewsItemThumbnail>())
         {
+            item.Name = _contentLocalizationService.GetLocalizedProperty(nameof(NewsItem), item.Id, nameof(NewsItem.Name), item.Name);
             item.ShortContent = _contentLocalizationService.GetLocalizedProperty(nameof(NewsItem), item.Id, nameof(NewsItem.ShortContent), item.ShortContent);
         }
     }

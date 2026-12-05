@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.RegularExpressions;
 using Ganss.Xss;
 
 namespace VibeCommerce.Infrastructure.Web;
@@ -36,5 +38,22 @@ public static class HtmlContent
     public static string Sanitize(string html)
     {
         return string.IsNullOrEmpty(html) ? html : Sanitizer.Sanitize(html);
+    }
+
+    /// <summary>
+    /// Plain text of editor HTML (summaries for cards and meta descriptions): tags dropped (block ends become
+    /// spaces), entities decoded (&amp;nbsp; included), whitespace collapsed.
+    /// </summary>
+    public static string ToPlainText(string html)
+    {
+        if (string.IsNullOrEmpty(html))
+        {
+            return string.Empty;
+        }
+
+        var text = Regex.Replace(html, @"</(p|div|li|h[1-6])>|<br\s*/?>", " ", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, "<[^>]+>", string.Empty);
+        text = WebUtility.HtmlDecode(text).Replace('\u00a0', ' ');
+        return Regex.Replace(text, @"\s+", " ").Trim();
     }
 }

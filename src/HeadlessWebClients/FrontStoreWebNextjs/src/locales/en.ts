@@ -1,5 +1,7 @@
 // English UI strings, keyed by the Vietnamese text used in t("…"). Missing keys fall back to Vietnamese.
 const en: Record<string, string> = {
+  "Mục con": "Sections",
+  "Chuyên mục này chưa có trang nào.": "No pages in this section yet.",
   "Bạn chưa có đơn hàng nào.": "You have no orders yet.",
   "Bạn chưa lưu sản phẩm nào.": "You have not saved any products yet.",
   "Bạn chưa lưu địa chỉ nào.": "You have not saved any addresses yet.",

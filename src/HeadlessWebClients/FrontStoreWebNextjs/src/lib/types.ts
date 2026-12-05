@@ -111,7 +111,7 @@ export type ProductDetail = {
 
 export type SlugTarget = {
   slug: string;
-  entityType: "Product" | "Category" | "Brand" | "Page" | "NewsItem" | "NewsCategory" | "Vendor";
+  entityType: "Product" | "Category" | "Brand" | "Page" | "PageCategory" | "NewsItem" | "NewsCategory" | "Vendor";
   entityId: number;
   name: string;
 };
@@ -127,7 +127,22 @@ export type MenuItem = {
 
 export type Menu = { id: number; name: string; items: MenuItem[] };
 
-export type CmsPage = { id: number; name: string; slug: string; body: string | null; meta: Meta };
+export type PageLink = { id: number; name: string; slug: string };
+
+/** `categories`: the page's category and its parents, root first; `sectionPages`: published pages of that category. */
+export type CmsPage = { id: number; name: string; slug: string; body: string | null; meta: Meta; categories: PageLink[]; sectionPages: PageLink[] };
+
+export type PageCategory = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  parents: PageLink[];
+  children: PageLink[];
+  pages: PageLink[];
+};
 
 export type NewsSummary = {
   id: number;

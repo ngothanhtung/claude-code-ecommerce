@@ -29,4 +29,13 @@ public class NewsItemVm
     public string ThumbnailImageUrl { get; set; }
 
     public IList<long> NewsCategoryIds { get; set; } = [];
+
+    public System.DateTimeOffset PublishedOn { get; set; }
+
+    public string MetaTitle { get; set; }
+
+    public string MetaDescription { get; set; }
+
+    /// <summary>Published categories of the item (chips under the title).</summary>
+    public IList<NewsCategoryVm> Categories { get; set; } = [];
 }

@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { publicFind } from "@/lib/api";
-import type { Brand, CategoryDetail, CmsPage, NewsItem, ProductDetail, SlugTarget } from "@/lib/types";
+import { htmlToText } from "@/lib/format";
+import type { Brand, CategoryDetail, CmsPage, NewsItem, PageCategory, ProductDetail, SlugTarget } from "@/lib/types";
 import { BrandView } from "./brand-view";
 import { CategoryView } from "./category-view";
 import { CmsPageView } from "./cms-page-view";
 import { NewsCategoryView } from "./news-category-view";
 import { NewsItemView } from "./news-item-view";
+import { PageCategoryView } from "./page-category-view";
 import { ProductView } from "./product-view";
 
 /**
- * Storefront-compatible URLs: every product, category, brand, CMS page and news slug lives at "/{slug}",
+ * Storefront-compatible URLs: every product, category, brand, CMS page / page category and news slug lives at "/{slug}",
  * resolved through GET store/v1/slugs/{slug} like the theme shop does.
  */
 const resolve = cache(async (slug: string) => {
@@ -34,6 +36,10 @@ const resolve = cache(async (slug: string) => {
       const page = await publicFind<CmsPage>(`/pages/${target.entityId}`);
       return page && { type: "Page" as const, page };
     }
+    case "PageCategory": {
+      const category = await publicFind<PageCategory>(`/page-categories/${target.entityId}`);
+      return category && { type: "PageCategory" as const, category };
+    }
     case "NewsItem": {
       const news = await publicFind<NewsItem>(`/news/${target.entityId}`);
       return news && { type: "NewsItem" as const, news };
@@ -51,7 +57,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   if (!entry) return {};
   const pick = (name: string, meta?: { title: string | null; description: string | null } | null, fallback?: string | null) => ({
     title: meta?.title || name,
-    description: meta?.description || fallback?.replace(/<[^>]+>/g, "").slice(0, 160) || undefined,
+    description: meta?.description || htmlToText(fallback).slice(0, 160) || undefined,
   });
   switch (entry.type) {
     case "Product":
@@ -65,6 +71,8 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
       return pick(entry.brand.name, null, entry.brand.description);
     case "Page":
       return pick(entry.page.name, entry.page.meta, entry.page.body);
+    case "PageCategory":
+      return pick(entry.category.name, { title: entry.category.metaTitle, description: entry.category.metaDescription }, entry.category.description);
     case "NewsItem":
       return pick(entry.news.name, entry.news.meta, entry.news.shortContent);
     case "NewsCategory":
@@ -86,6 +94,8 @@ export default async function SlugPage({ params, searchParams }: PageProps<"/[sl
       return <BrandView brand={entry.brand} searchParams={query} />;
     case "Page":
       return <CmsPageView page={entry.page} />;
+    case "PageCategory":
+      return <PageCategoryView category={entry.category} />;
     case "NewsItem":
       return <NewsItemView news={entry.news} />;
     case "NewsCategory":

@@ -28,8 +28,7 @@ public class PageApiController(IPageAdminService pageService) : Controller
             return BadRequest(ModelState);
         }
 
-        var id = await _pageService.Create(model);
-        return CreatedAtAction(nameof(Get), new { id }, null);
+        return this.ToActionResult(await _pageService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, new { id }));
     }
 
     [HttpPut("{id}")]

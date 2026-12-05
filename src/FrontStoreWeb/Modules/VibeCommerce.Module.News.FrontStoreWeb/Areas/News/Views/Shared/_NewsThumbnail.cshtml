@@ -1,17 +1,25 @@
-﻿@model VibeCommerce.Module.News.FrontStoreWeb.ViewModels.NewsItemThumbnail
+@model VibeCommerce.Module.News.FrontStoreWeb.ViewModels.NewsItemThumbnail
 
-<div class="news-item">
-    <div class="tw:w-full tw:px-3 tw:md:w-4/12 thumbnail">
-        <a href="~/@Model.Slug">
-            <div class="thumbnail">
-                <img src="@Model.ImageUrl" alt="" />
-            </div>
-            <div class="news-item-published-on">
-                <h1>@Model.PublishedOn.ToStoreTime().ToString("dd/MM/yyyy")</h1>
-            </div>
-            <div class="news-item-short-description">
-                @Html.Raw(Model.ShortContent)
-            </div>
-        </a>
+@{
+    var excerpt = VibeCommerce.Infrastructure.Web.HtmlContent.ToPlainText(Model.ShortContent);
+    var published = Model.PublishedOn.ToStoreTime();
+}
+
+<article class="tw:group tw:relative">
+    <div class="tw:aspect-video tw:overflow-hidden tw:rounded-box tw:bg-tint">
+        @if (Model.ImageUrl != null)
+        {
+            <img src="@Model.ImageUrl" alt="" loading="lazy"
+                 class="tw:size-full tw:object-cover tw:transition tw:duration-500 tw:group-hover:scale-[1.04] tw:motion-reduce:transition-none tw:motion-reduce:group-hover:scale-100" />
+        }
     </div>
-</div>
+    <time class="tw:mt-4 tw:block tw:text-xs tw:text-ink-soft" datetime="@published.ToString("yyyy-MM-dd")">@published.ToString("d")</time>
+    <h2 class="tw:mt-1 tw:mb-0 tw:text-xl tw:leading-snug">
+        @* The link covers the card (stretched link). *@
+        <a href="~/@Model.Slug" class="tw:text-ink tw:no-underline tw:group-hover:text-action tw:after:absolute tw:after:inset-0 tw:after:content-['']">@Model.Name</a>
+    </h2>
+    @if (excerpt.Length > 0)
+    {
+        <p class="tw:mt-2 tw:mb-0 tw:line-clamp-3 tw:text-sm tw:leading-6 tw:text-ink-soft">@excerpt</p>
+    }
+</article>

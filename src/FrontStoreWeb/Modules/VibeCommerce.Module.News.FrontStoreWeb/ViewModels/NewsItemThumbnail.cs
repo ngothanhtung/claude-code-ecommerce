@@ -6,6 +6,8 @@ public class NewsItemThumbnail
 {
     public long Id { get; set; }
 
+    public string Name { get; set; }
+
     public string ShortContent { get; set; }
     
     public string ImageUrl { get; set; }

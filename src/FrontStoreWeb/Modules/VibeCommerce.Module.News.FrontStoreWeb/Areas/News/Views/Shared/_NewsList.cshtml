@@ -1,0 +1,70 @@
+@model VibeCommerce.Module.News.FrontStoreWeb.ViewModels.NewsVm
+
+@* News home and news category pages: title, category chips, cards, pager. *@
+@{
+    var current = Model.CurrentNewsCategory;
+    var title = current?.Name ?? Localizer["News"].Value;
+    var chip = "tw:inline-flex tw:items-center tw:rounded-full tw:border tw:border-solid tw:px-4 tw:py-1.5 tw:text-sm tw:font-medium tw:no-underline tw:transition-colors";
+    var chipOn = $"{chip} tw:border-ink tw:bg-ink tw:text-page";
+    var chipOff = $"{chip} tw:border-line tw:text-ink tw:hover:border-ink";
+}
+
+<nav aria-label="@Localizer["Breadcrumb"]">
+    <ol class="ui-breadcrumb tw:text-sm">
+        <li><a href="~/">@Localizer["Home"]</a></li>
+        @if (current != null)
+        {
+            <li><a href="~/news">@Localizer["News"]</a></li>
+        }
+        <li aria-current="page">@title</li>
+    </ol>
+</nav>
+
+<h1 class="tw:m-0">@title</h1>
+
+@if (Model.NewsCategory.Count > 0)
+{
+    <nav aria-label="@Localizer["News categories"]" class="tw:mt-6">
+        <ul class="tw:m-0 tw:flex tw:list-none tw:flex-wrap tw:gap-2 tw:p-0">
+            <li><a href="~/news" class="@(current == null ? chipOn : chipOff)" aria-current="@(current == null ? "page" : null)">@Localizer["All"]</a></li>
+            @foreach (var item in Model.NewsCategory)
+            {
+                var on = current?.Id == item.Id;
+                <li><a href="~/@item.Slug" class="@(on ? chipOn : chipOff)" aria-current="@(on ? "page" : null)">@item.Name</a></li>
+            }
+        </ul>
+    </nav>
+}
+
+@if (Model.NewsItem.Any())
+{
+    <ul class="tw:m-0 tw:mt-10 tw:grid tw:list-none tw:gap-x-8 tw:gap-y-12 tw:p-0 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
+        @foreach (var item in Model.NewsItem)
+        {
+            <li><partial name="_NewsThumbnail" model="item" /></li>
+        }
+    </ul>
+}
+else
+{
+    <div class="ui-card tw:mt-10 tw:flex tw:flex-col tw:items-center tw:gap-3 tw:px-6 tw:py-16 tw:text-center tw:text-ink-soft">
+        <i data-lucide="newspaper" class="tw:size-10" aria-hidden="true"></i>
+        <p class="tw:m-0">@Localizer["No articles yet."]</p>
+    </div>
+}
+
+@if (Model.TotalItem > Model.PageSize)
+{
+    <div class="tw:mt-10 tw:flex tw:justify-center">
+        <cs-pager cs-paging-pagesize="@Model.PageSize"
+                  cs-paging-pagenumber="@Model.Page"
+                  cs-paging-totalitems="@Model.TotalItem"
+                  asp-basehref="@(current == null ? Url.Content("~/news") : Url.Content("~/" + current.Slug))"
+                  cs-pagenumber-param="page"
+                  cs-pager-li-current-class="page-item active"
+                  cs-pager-li-other-class="page-item"
+                  cs-pager-li-non-active-class="page-item disabled"
+                  cs-pager-link-current-class="page-link"
+                  cs-pager-link-other-class="page-link"></cs-pager>
+    </div>
+}

@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204015432_WidgetCategories";
+    public override string LastMigrationId => "20261204042542_PageCategoriesAndGroups";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1004,6 +1004,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("CreatedOn")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer");
+
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("boolean");
 
@@ -1032,6 +1035,12 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
 
+                b.Property<long?>("PageCategoryId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("PageGroupId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset?>("PublishedOn")
                     .HasColumnType("timestamp with time zone");
 
@@ -1046,7 +1055,79 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("LatestUpdatedById");
 
+                b.HasIndex("PageCategoryId");
+
+                b.HasIndex("PageGroupId");
+
                 b.ToTable("t_vibecommerce_cms_pages");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Cms.Models.PageCategory", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Description")
+                    .HasColumnType("text");
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsPublished")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("MetaDescription")
+                    .HasColumnType("text");
+
+                b.Property<string>("MetaTitle")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<long?>("ParentId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ParentId");
+
+                b.ToTable("t_vibecommerce_cms_page_categories");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Cms.Models.PageGroup", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Description")
+                    .HasColumnType("text");
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.ToTable("t_vibecommerce_cms_page_groups");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Comments.Models.Comment", b =>
@@ -1617,6 +1698,14 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsMenuable = true,
                         RoutingAction = "PageDetail",
                         RoutingController = "Page"
+                    },
+                    new
+                    {
+                        Id = "PageCategory",
+                        AreaName = "Cms",
+                        IsMenuable = true,
+                        RoutingAction = "PageCategoryDetail",
+                        RoutingController = "PageCategory"
                     },
                     new
                     {
@@ -4083,9 +4172,33 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("VibeCommerce.Module.Cms.Models.PageCategory", "PageCategory")
+                    .WithMany()
+                    .HasForeignKey("PageCategoryId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("VibeCommerce.Module.Cms.Models.PageGroup", "PageGroup")
+                    .WithMany()
+                    .HasForeignKey("PageGroupId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.Navigation("CreatedBy");
 
                 b.Navigation("LatestUpdatedBy");
+
+                b.Navigation("PageCategory");
+
+                b.Navigation("PageGroup");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Cms.Models.PageCategory", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Cms.Models.PageCategory", "Parent")
+                    .WithMany("Children")
+                    .HasForeignKey("ParentId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Parent");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Comments.Models.Comment", b =>
@@ -4895,6 +5008,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Cms.Models.MenuItem", b =>
+            {
+                b.Navigation("Children");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Cms.Models.PageCategory", b =>
             {
                 b.Navigation("Children");
             });

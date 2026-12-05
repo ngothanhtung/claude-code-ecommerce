@@ -26,7 +26,10 @@ export async function NewsItemView({ news }: { news: NewsItem }) {
           <Image src={news.thumbnailUrl} alt="" fill sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
         </div>
       )}
-      {news.shortContent && <p className="mt-8 text-lg leading-8 text-stone-600">{news.shortContent}</p>}
+      {/* The summary is editor HTML, sanitised by the back office on save. */}
+      {news.shortContent && (
+        <div className="rich-text mt-8 text-lg leading-8 text-stone-600 [&>:last-child]:mb-0" dangerouslySetInnerHTML={{ __html: news.shortContent }} />
+      )}
       <article className="rich-text mt-6" dangerouslySetInnerHTML={{ __html: news.fullContent ?? "" }} />
     </div>
   );

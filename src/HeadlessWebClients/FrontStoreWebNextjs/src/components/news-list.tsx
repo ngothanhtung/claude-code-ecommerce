@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Newspaper } from "lucide-react";
 import { getStoreInfo, publicGet } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { formatDate, htmlToText } from "@/lib/format";
 import { getT } from "@/lib/server-i18n";
 import type { NewsCategory, NewsSummary, Paged } from "@/lib/types";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -52,7 +52,7 @@ export async function NewsList({ title, categoryId, basePath, page }: { title: s
                 {formatDate(n.publishedOn, culture, store.timeZone)}
               </time>
               <h2 className="mt-1 text-xl font-semibold group-hover:text-brand">{n.name}</h2>
-              {n.shortContent && <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{n.shortContent}</p>}
+              {n.shortContent && <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{htmlToText(n.shortContent)}</p>}
             </Link>
           ))}
         </div>
