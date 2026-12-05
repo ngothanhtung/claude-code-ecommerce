@@ -117,11 +117,17 @@ public class CheckoutService(
             : orderTaxAndShippingPrice.ShippingPrices.FirstOrDefault(x => x.Name == model.SelectedShippingMethodName);
         if (selectedShippingMethod != null)
         {
-            checkout.ShippingAmount = orderTaxAndShippingPrice.CheckoutVm.ShippingAmount = selectedShippingMethod.Price;
+            checkout.ShippingAmount = selectedShippingMethod.Price;
             checkout.ShippingMethod = orderTaxAndShippingPrice.SelectedShippingMethodName = selectedShippingMethod.Name;
         }
 
         await _checkoutRepository.SaveChangesAsync();
+        if (selectedShippingMethod != null)
+        {
+            // Totals again with the fee (shipping discounts).
+            orderTaxAndShippingPrice.CheckoutVm = await GetCheckoutDetails(checkoutId);
+        }
+
         return orderTaxAndShippingPrice;
     }
 
@@ -186,26 +192,27 @@ public class CheckoutService(
             })];
 
         checkoutVm.SubTotal = checkoutVm.Items.Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice ?? x.ProductPrice));
-        if (!string.IsNullOrWhiteSpace(checkoutVm.CouponCode))
+        // Automatic discounts always count, the coupon's when one was entered; shipping ones once a method is chosen.
+        var discounts = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, new CartInfoForCoupon
         {
-            var cartInfoForCoupon = new CartInfoForCoupon
-            {
-                Items = [.. checkoutVm.Items.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity })]
-            };
-            var couponValidationResult = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, cartInfoForCoupon);
-            if (couponValidationResult.Succeeded)
-            {
-                checkoutVm.Discount = couponValidationResult.DiscountAmount;
-            }
-            else
-            {
-                checkoutVm.CouponValidationErrorMessage = couponValidationResult.ErrorMessage;
-            }
+            Items = [.. checkoutVm.Items.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity, Price = x.CalculatedProductPrice.Price })],
+            ShippingAmount = checkout.ShippingAmount
+        });
+        if (!discounts.Succeeded)
+        {
+            checkoutVm.CouponValidationErrorMessage = discounts.ErrorMessage;
         }
 
-        checkoutVm.Discount += checkoutVm.Items
+        checkoutVm.DiscountNames = discounts.CouponRuleName;
+        checkoutVm.ShippingDiscount = discounts.ShippingDiscountAmount;
+        if (checkoutVm.ShippingAmount.HasValue)
+        {
+            checkoutVm.ShippingAmount -= discounts.ShippingDiscountAmount;
+        }
+
+        checkoutVm.Discount = discounts.DiscountAmount + checkoutVm.Items
             .Where(x => x.CalculatedProductPrice.OldPrice.HasValue)
-            .Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice.Value - x.CalculatedProductPrice.Price)); 
+            .Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice.Value - x.CalculatedProductPrice.Price));
 
         return checkoutVm;
     }

@@ -108,15 +108,13 @@ public class CartController(
     {
         var currentUser = await _workContext.GetCurrentUser();
 
-        var validationResult =  await _cartService.ApplyCoupon(currentUser.Id, model.CouponCode);
-        if (validationResult.Succeeded)
+        var validationResult = await _cartService.ApplyCoupon(currentUser.Id, model.CouponCode);
+        if (!validationResult.Succeeded)
         {
-            var cartVm = await _cartService.GetCartDetails(currentUser.Id);
-            cartVm.Discount = validationResult.DiscountAmount;
-            return Json(cartVm);
+            return Json(validationResult);
         }
 
-        return Json(validationResult);
+        return Json(await _cartService.GetCartDetails(currentUser.Id, model.CouponCode));
     }
 
 

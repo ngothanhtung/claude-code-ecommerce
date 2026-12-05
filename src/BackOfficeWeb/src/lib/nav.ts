@@ -90,8 +90,8 @@ export const NAV: NavGroup[] = [
         label: t("Khuyến mãi"),
         icon: BadgePercentIcon,
         items: [
-          { to: "/cart-rules", label: t("Khuyến mãi"), icon: BadgePercentIcon, adminOnly: true },
-          { to: "/cart-rule-usages", label: t("Lịch sử dùng mã"), icon: HistoryIcon, adminOnly: true },
+          { to: "/cart-rules", label: t("Giảm giá"), icon: BadgePercentIcon, adminOnly: true },
+          { to: "/cart-rule-usages", label: t("Lịch sử sử dụng"), icon: HistoryIcon, adminOnly: true },
         ],
       },
     ],

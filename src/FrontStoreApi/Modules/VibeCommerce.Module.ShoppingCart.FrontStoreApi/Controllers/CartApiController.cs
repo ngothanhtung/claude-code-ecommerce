@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Pricing.Models;
 using VibeCommerce.Module.ShoppingCart.Services;
 using VibeCommerce.Module.ShoppingCart.ViewModels;
 
@@ -32,8 +33,11 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
         /// <summary>Sum of the items before discounts.</summary>
         public decimal SubTotal { get; set; }
 
-        /// <summary>Special-price savings (coupons are applied at checkout).</summary>
+        /// <summary>Special-price savings plus the automatic discounts (products, categories, brands, order subtotal and total). Coupons count at checkout; check one with POST cart/coupon.</summary>
         public decimal Discount { get; set; }
+
+        /// <summary>Names of the automatic discounts applied, comma-separated (null when none).</summary>
+        public string DiscountNames { get; set; }
 
         public decimal SubTotalWithDiscount { get; set; }
 
@@ -170,7 +174,7 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
         return Ok(Map(await _cartService.GetCartDetails(user.Id)));
     }
 
-    /// <summary>Checks a coupon against the cart and returns the discount it would give (pass the code when creating the checkout).</summary>
+    /// <summary>Checks a coupon against the cart and returns the discount on the goods with it (automatic discounts included; pass the code when creating the checkout). <c>appliesToShipping</c>: the coupon discounts the shipping fee, known at checkout.</summary>
     [HttpPost("coupon")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -188,12 +192,15 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
             return Failure("coupon-invalid", result.ErrorMessage);
         }
 
+        // A shipping coupon gives its discount once the shipping fee is known (checkout).
+        var appliesToShipping = result.CouponDiscountType == DiscountType.AssignedToShipping;
         return Ok(new
         {
             result.CouponCode,
             result.CouponRuleName,
             result.DiscountAmount,
-            DiscountText = _currencyService.FormatCurrency(result.DiscountAmount)
+            DiscountText = _currencyService.FormatCurrency(result.DiscountAmount),
+            AppliesToShipping = appliesToShipping
         });
     }
 
@@ -234,6 +241,7 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
             SubTotalWithDiscount = cart.SubTotalWithDiscount,
             SubTotalText = cart.SubTotalString,
             DiscountText = cart.DiscountString,
+            DiscountNames = cart.DiscountNames,
             SubTotalWithDiscountText = cart.SubTotalWithDiscountString,
             IsValid = cart.IsValid
         };

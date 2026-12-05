@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -122,22 +123,52 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
         }
     }
 
-    // TODO separate getting product thumbnail, varation options from here
-    public async Task<CartVm> GetCartDetails(long customerId)
+    public async Task<CartVm> GetCartDetails(long customerId, string couponCode = null)
     {
-        var cartItems = await _cartItemRepository.Query().Where(x => x.CustomerId == customerId).ToListAsync();
-        if (!cartItems.Any())
+        var items = await LoadItems(customerId);
+        if (items.Count == 0)
         {
             return null;
         }
 
-        var cartVm = new CartVm(_currencyService);
+        var cartVm = new CartVm(_currencyService) { Items = items };
+        cartVm.SubTotal = items.Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice ?? x.ProductPrice));
 
-        cartVm.Items = [.. _cartItemRepository
+        // Automatic discounts always count; the coupon only when one is entered. Shipping discounts wait for checkout.
+        var discounts = await _couponService.Validate(customerId, couponCode, ToCouponInfo(items));
+        if (!discounts.Succeeded)
+        {
+            cartVm.CouponValidationErrorMessage = discounts.ErrorMessage;
+        }
+
+        cartVm.CouponCode = discounts.CouponCode;
+        cartVm.DiscountNames = discounts.CouponRuleName;
+        cartVm.Discount = discounts.DiscountAmount + items
+            .Where(x => x.CalculatedProductPrice.OldPrice.HasValue)
+            .Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice.Value - x.CalculatedProductPrice.Price));
+
+        return cartVm;
+    }
+
+    public async Task<CouponValidationResult> ApplyCoupon(long customerId, string couponCode)
+    {
+        var items = await LoadItems(customerId);
+        return await _couponService.Validate(customerId, couponCode, ToCouponInfo(items));
+    }
+
+    private static CartInfoForCoupon ToCouponInfo(IEnumerable<CartItemVm> items) => new()
+    {
+        Items = [.. items.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity, Price = x.CalculatedProductPrice.Price })]
+    };
+
+    // TODO separate getting product thumbnail, varation options from here
+    private async Task<List<CartItemVm>> LoadItems(long customerId) =>
+        [.. (await _cartItemRepository
             .Query()
             .Include(x => x.Product).ThenInclude(p => p.ThumbnailImage)
             .Include(x => x.Product).ThenInclude(p => p.OptionCombinations).ThenInclude(o => o.Option)
-            .Where(x => x.CustomerId == customerId).ToList()
+            .Where(x => x.CustomerId == customerId)
+            .ToListAsync())
             .Select(x => new CartItemVm(_currencyService)
             {
                 Id = x.Id,
@@ -152,44 +183,6 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
                 Quantity = x.Quantity,
                 VariationOptions = CartItemVm.GetVariationOption(x.Product)
             })];
-
-        cartVm.SubTotal = cartVm.Items.Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice ?? x.ProductPrice));
-        if (!string.IsNullOrWhiteSpace(cartVm.CouponCode))
-        {
-            var cartInfoForCoupon = new CartInfoForCoupon
-            {
-                Items = [.. cartVm.Items.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity })]
-            };
-            var couponValidationResult = await _couponService.Validate(customerId, cartVm.CouponCode, cartInfoForCoupon);
-            if (couponValidationResult.Succeeded)
-            {
-                cartVm.Discount = couponValidationResult.DiscountAmount;
-            }
-            else
-            {
-                cartVm.CouponValidationErrorMessage = couponValidationResult.ErrorMessage;
-            }
-        }
-
-        cartVm.Discount += cartVm.Items
-            .Where(x => x.CalculatedProductPrice.OldPrice.HasValue)
-            .Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice.Value - x.CalculatedProductPrice.Price));
-
-        return cartVm;
-    }
-
-    public async Task<CouponValidationResult> ApplyCoupon(long customerId, string couponCode)
-    {
-        var cartItems = await _cartItemRepository.Query().Where(x => x.CustomerId == customerId).ToListAsync();
-
-        var cartInfoForCoupon = new CartInfoForCoupon
-        {
-            Items = [.. cartItems.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity })]
-        };
-        var couponValidationResult = await _couponService.Validate(customerId, couponCode, cartInfoForCoupon);
-
-        return couponValidationResult;
-    }
 
     public async Task MigrateCart(long fromUserId, long toUserId)
     {

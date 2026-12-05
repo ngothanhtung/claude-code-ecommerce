@@ -65,7 +65,7 @@
                     <td x-text="cart.subTotalString"></td>
                 </tr>
                 <tr>
-                    <td>@Localizer["Discount"] <span x-text="cart.couponCode"></span></td>
+                    <td>@Localizer["Discount"] <span x-text="cart.couponCode"></span><small class="tw:block tw:text-xs tw:opacity-70" x-show="cart.discountNames" x-text="cart.discountNames"></small></td>
                     <td x-text="cart.discountString"></td>
                 </tr>
                 <tr>

@@ -29,8 +29,7 @@ public class CartRuleApiController(ICartRuleAdminService cartRuleService) : Cont
             return BadRequest(ModelState);
         }
 
-        var id = await _cartRuleService.Create(model);
-        return CreatedAtAction(nameof(Get), new { id }, null);
+        return this.ToActionResult(await _cartRuleService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, new { id }));
     }
 
     [HttpPut("{id}")]

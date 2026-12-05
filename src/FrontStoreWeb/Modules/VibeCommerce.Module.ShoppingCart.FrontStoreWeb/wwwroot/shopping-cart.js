@@ -40,14 +40,28 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        changeQuantity(item, delta) {
+        async changeQuantity(item, delta) {
             const quantity = item.quantity + delta;
             if (quantity < 1) { return; }
-            this.load(vibeUi.postJson('/cart/update-item-quantity', { cartItemId: item.id, quantity }));
+            await this.load(vibeUi.postJson('/cart/update-item-quantity', { cartItemId: item.id, quantity }));
+            this.reapplyCoupon();
         },
 
-        remove(item) {
-            this.load(vibeUi.postJson('/cart/remove-item', item.id));
+        async remove(item) {
+            await this.load(vibeUi.postJson('/cart/remove-item', item.id));
+            this.reapplyCoupon();
+        },
+
+        // The cart does not store the coupon: recompute its discount after the items change.
+        async reapplyCoupon() {
+            if (!this.appliedCoupon || !this.hasItems) { return; }
+            const result = await vibeUi.postJson('/cart/apply-coupon', { couponCode: this.appliedCoupon });
+            if (result.succeeded === false) {
+                this.couponError = result.errorMessage;
+                this.appliedCoupon = '';
+                return;
+            }
+            this.load(Promise.resolve(result));
         },
 
         async applyCoupon() {

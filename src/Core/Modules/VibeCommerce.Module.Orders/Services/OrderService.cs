@@ -156,12 +156,6 @@ public class OrderService(IRepository<Order> orderRepository,
             return Result.Fail<Order>(CheckoutAlreadyOrdered);
         }
 
-        var checkingDiscountResult = await CheckForDiscountIfAny(checkout);
-        if (!checkingDiscountResult.Succeeded)
-        {
-            return Result.Fail<Order>(checkingDiscountResult.ErrorMessage);
-        }
-
         var validateShippingMethodResult = await ValidateShippingMethod(shippingMethodName, shippingAddress, checkout);
         if (!validateShippingMethodResult.Success)
         {
@@ -169,6 +163,23 @@ public class OrderService(IRepository<Order> orderRepository,
         }
 
         var shippingMethod = validateShippingMethodResult.Value;
+
+        // Discounts at the selling prices and with the chosen shipping fee. An entered coupon that cannot be used
+        // stops the order; one beaten by a better automatic discount does not.
+        var checkingDiscountResult = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, new CartInfoForCoupon
+        {
+            Items = [.. checkout.CheckoutItems.Select(x => new CartItemForCoupon
+            {
+                ProductId = x.ProductId,
+                Quantity = x.Quantity,
+                Price = _productPricingService.CalculateProductPrice(x.Product).Price
+            })],
+            ShippingAmount = shippingMethod.Price
+        });
+        if (!checkingDiscountResult.Succeeded && !checkingDiscountResult.CouponOutranked)
+        {
+            return Result.Fail<Order>(checkingDiscountResult.ErrorMessage);
+        }
 
         var orderBillingAddress = new OrderAddress()
         {
@@ -275,13 +286,14 @@ public class OrderService(IRepository<Order> orderRepository,
         order.OrderStatus = orderStatus;
         order.OrderNote = checkout.OrderNote;
         order.CouponCode = checkingDiscountResult.CouponCode;
-        order.CouponRuleName = checkout.CouponRuleName;
-        order.DiscountAmount = checkingDiscountResult.DiscountAmount + order.OrderItems.Sum(x => x.DiscountAmount);
-        order.ShippingFeeAmount = shippingMethod.Price;
+        order.CouponRuleName = checkingDiscountResult.CouponRuleName;
+        // Item discounts hold the sale savings and the product-level discounts; the order-total discount comes on top.
+        order.DiscountAmount = checkingDiscountResult.OrderDiscountAmount + order.OrderItems.Sum(x => x.DiscountAmount);
+        order.ShippingFeeAmount = shippingMethod.Price - checkingDiscountResult.ShippingDiscountAmount;
         order.ShippingMethod = shippingMethod.Name;
         order.TaxAmount = order.OrderItems.Sum(x => x.TaxAmount);
         order.SubTotal = order.OrderItems.Sum(x => x.ProductPrice * x.Quantity);
-        order.SubTotalWithDiscount = order.SubTotal - checkingDiscountResult.DiscountAmount;
+        order.SubTotalWithDiscount = order.SubTotal - order.DiscountAmount;
         order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount - order.DiscountAmount;
         _orderRepository.Add(order);
 
@@ -394,22 +406,6 @@ public class OrderService(IRepository<Order> orderRepository,
         }
 
         return taxAmount;
-    }
-
-    private async Task<CouponValidationResult> CheckForDiscountIfAny(Checkout checkout)
-    {
-        if (string.IsNullOrWhiteSpace(checkout.CouponCode))
-        {
-            return new CouponValidationResult { Succeeded = true, DiscountAmount = 0 };
-        }
-
-        var cartInfoForCoupon = new CartInfoForCoupon
-        {
-            Items = [.. checkout.CheckoutItems.Select(x => new CartItemForCoupon { ProductId = x.ProductId, Quantity = x.Quantity })]
-        };
-
-        var couponValidationResult = await _couponService.Validate(checkout.CustomerId, checkout.CouponCode, cartInfoForCoupon);
-        return couponValidationResult;
     }
 
     private async Task<Result<ShippingPrice>> ValidateShippingMethod(string shippingMethodName, Address shippingAddress, Checkout checkout)

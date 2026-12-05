@@ -27,6 +27,15 @@ public class PricingCustomModelBuilder : ICustomModelBuilder
             b.HasOne(cp => cp.Product).WithMany().HasForeignKey(x => x.ProductId);
         });
 
+        modelBuilder.Entity<CartRuleBrand>(b =>
+        {
+            b.HasKey(cb => new { cb.CartRuleId, cb.BrandId });
+            b.HasOne(cb => cb.CartRule).WithMany(c => c.Brands).HasForeignKey(x => x.CartRuleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(cb => cb.Brand).WithMany().HasForeignKey(x => x.BrandId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CartRuleUsage>(b => b.HasIndex(x => new { x.CartRuleId, x.UserId }));
+
         modelBuilder.Entity<CartRuleCustomerGroup>(b =>
         {
             b.HasKey(cc => new { cc.CartRuleId, cc.CustomerGroupId });

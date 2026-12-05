@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205071326_ReturnRequests";
+    public override string LastMigrationId => "20261205074737_NopStyleDiscounts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3242,13 +3242,22 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<bool>("AppliedToSubCategories")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("Description")
                     .HasColumnType("text");
 
                 b.Property<decimal>("DiscountAmount")
                     .HasColumnType("numeric");
 
-                b.Property<int?>("DiscountStep")
+                b.Property<int>("DiscountLimitation")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("DiscountPercentage")
+                    .HasColumnType("numeric");
+
+                b.Property<int>("DiscountType")
                     .HasColumnType("integer");
 
                 b.Property<DateTimeOffset?>("EndOn")
@@ -3260,7 +3269,19 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsCouponRequired")
                     .HasColumnType("boolean");
 
+                b.Property<bool>("IsCumulative")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("LimitationTimes")
+                    .HasColumnType("integer");
+
                 b.Property<decimal?>("MaxDiscountAmount")
+                    .HasColumnType("numeric");
+
+                b.Property<int?>("MaxDiscountedQuantity")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("MinOrderSubTotal")
                     .HasColumnType("numeric");
 
                 b.Property<string>("Name")
@@ -3268,22 +3289,30 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
 
-                b.Property<string>("RuleToApply")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)");
-
                 b.Property<DateTimeOffset?>("StartOn")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<int?>("UsageLimitPerCoupon")
-                    .HasColumnType("integer");
-
-                b.Property<int?>("UsageLimitPerCustomer")
-                    .HasColumnType("integer");
+                b.Property<bool>("UsePercentage")
+                    .HasColumnType("boolean");
 
                 b.HasKey("Id");
 
                 b.ToTable("t_vibecommerce_pricing_cart_rules");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleBrand", b =>
+            {
+                b.Property<long>("CartRuleId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("BrandId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("CartRuleId", "BrandId");
+
+                b.HasIndex("BrandId");
+
+                b.ToTable("t_vibecommerce_pricing_cart_rule_brands");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleCategory", b =>
@@ -3356,11 +3385,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CartRuleId");
-
                 b.HasIndex("CouponId");
 
                 b.HasIndex("UserId");
+
+                b.HasIndex("CartRuleId", "UserId");
 
                 b.ToTable("t_vibecommerce_pricing_cart_rule_usages");
             });
@@ -4805,6 +4834,25 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Order");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleBrand", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Catalog.Models.Brand", "Brand")
+                    .WithMany()
+                    .HasForeignKey("BrandId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Pricing.Models.CartRule", "CartRule")
+                    .WithMany("Brands")
+                    .HasForeignKey("CartRuleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Brand");
+
+                b.Navigation("CartRule");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleCategory", b =>
             {
                 b.HasOne("VibeCommerce.Module.Pricing.Models.CartRule", "CartRule")
@@ -5245,6 +5293,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRule", b =>
             {
+                b.Navigation("Brands");
+
                 b.Navigation("Categories");
 
                 b.Navigation("Coupons");

@@ -7,7 +7,11 @@ public class CartVm(ICurrencyService currencyService)
 {
     private readonly ICurrencyService _currencyService = currencyService;
 
+    /// <summary>The entered coupon when it gives a discount.</summary>
     public string CouponCode { get; set; }
+
+    /// <summary>Names of the discounts applied (automatic and coupon), comma-separated.</summary>
+    public string DiscountNames { get; set; }
 
     public decimal SubTotal { get; set; }
 

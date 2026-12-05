@@ -1,14 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { FlagDot } from "@/components/status"
-import { ArrowLeftIcon, MinusIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, UserRoundIcon } from "lucide-react"
-import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { ArrowLeftIcon, MinusIcon, PlusIcon, SearchIcon, UserRoundIcon } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { api, ApiError, fetchGrid } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
-import { ConfirmAction } from "@/components/confirm"
 import { DataTable, useUrlSort } from "@/components/data-table"
-import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
+import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -22,13 +20,6 @@ import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 
 type Named = { id: number; name: string }
-
-function toLocalInput(value: string | null | undefined) {
-  if (!value) return ""
-  const date = new Date(value)
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
-}
-const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : null)
 
 /* =====================================================================
  * Shipments
@@ -640,237 +631,8 @@ export function OrderCreatePage() {
 }
 
 /* =====================================================================
- * Cart rules (discounts / coupons)
+ * Discount usage history (the discounts themselves: pages/discounts.tsx)
  * ===================================================================== */
-
-type CartRuleRow = { id: number; name: string; startOn: string | null; endOn: string | null; isActive: boolean }
-
-export function CartRuleListPage() {
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const [page, setPage] = useState(1)
-  const [sort, setSort] = useUrlSort(undefined, () => setPage(1))
-  const pageSize = usePageSize()
-  const query = useQuery({ queryKey: ["cart-rules", page, pageSize, sort], queryFn: () => fetchGrid<CartRuleRow>("/api/cart-rules/grid", { page, pageSize, sort }), placeholderData: keepPreviousData })
-  const remove = useMutation({
-    mutationFn: (r: CartRuleRow) => api(`/api/cart-rules/${r.id}`, { method: "DELETE" }),
-    onSuccess: (_, r) => {
-      toast.success(t("Đã xoá “{0}”", [r.name]))
-      queryClient.invalidateQueries({ queryKey: ["cart-rules"] })
-    },
-  })
-  return (
-    <>
-      <PageHeader
-        title={t("Khuyến mãi và mã giảm giá")}
-        description={t("Giảm giá theo đơn hàng hoặc theo sản phẩm, có thể yêu cầu nhập mã.")}
-        actions={
-          <>
-            <Button variant="outline" render={<Link to="/cart-rule-usages" />}>
-              {t("Lịch sử dùng mã")}
-            </Button>
-            <Button render={<Link to="/cart-rules/new" />}>
-              <PlusIcon aria-hidden /> {t("Thêm khuyến mãi")}
-            </Button>
-          </>
-        }
-      />
-      {query.error ? (
-        <ErrorState error={query.error} />
-      ) : (
-        <DataTable
-          caption={t("Khuyến mãi")}
-          sort={sort}
-          onSortChange={setSort}
-          rows={query.data?.items}
-          isLoading={query.isLoading}
-          getRowKey={(r) => r.id}
-          rowHref={(r) => `/cart-rules/${r.id}`}
-          empty={<EmptyState title={t("Chưa có khuyến mãi nào")} action={<Button render={<Link to="/cart-rules/new" />}>{t("Thêm khuyến mãi")}</Button>} />}
-          page={page}
-          pageCount={query.data?.numberOfPages}
-          total={query.data?.totalRecord}
-          onPageChange={setPage}
-          columns={[
-            { key: "name", sortKey: "Name", header: t("Tên"), cell: (r) => <Link className="font-medium hover:underline" to={`/cart-rules/${r.id}`}>{r.name}</Link> },
-            { key: "start", sortKey: "StartOn", header: t("Bắt đầu"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.startOn) },
-            { key: "end", sortKey: "EndOn", header: t("Kết thúc"), className: "text-muted-foreground", cell: (r) => formatDateTime(r.endOn) },
-            { key: "active", sortKey: "IsActive", header: t("Trạng thái"), cell: (r) => <FlagDot on={r.isActive} onLabel={t("Đang chạy")} offLabel={t("Tắt")} /> },
-            {
-              key: "actions",
-              header: <span className="sr-only">{t("Thao tác")}</span>,
-              className: "w-24 text-right",
-              cell: (r) => (
-                <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [r.name])} onClick={() => navigate(`/cart-rules/${r.id}`)}>
-                    <PencilIcon />
-                  </Button>
-                  <ConfirmAction
-                    trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [r.name])} className="text-destructive hover:text-destructive">
-                        <Trash2Icon />
-                      </Button>
-                    }
-                    title={t("Xoá “{0}”?", [r.name])}
-                    description={t("Mã giảm giá của khuyến mãi này sẽ không dùng được nữa.")}
-                    confirmLabel={t("Xoá")}
-                    onConfirm={() => remove.mutateAsync(r)}
-                  />
-                </div>
-              ),
-            },
-          ]}
-        />
-      )}
-    </>
-  )
-}
-
-type CartRuleForm = {
-  id: number
-  name: string
-  description: string | null
-  isActive: boolean
-  startOn: string | null
-  endOn: string | null
-  isCouponRequired: boolean
-  couponCode: string | null
-  ruleToApply: string
-  discountAmount: number
-  maxDiscountAmount: number | null
-  discountStep: number | null
-  usageLimitPerCoupon: number | null
-  usageLimitPerCustomer: number | null
-  products: ProductLink[]
-}
-
-const EMPTY_RULE: CartRuleForm = {
-  id: 0,
-  name: "",
-  description: "",
-  isActive: true,
-  startOn: null,
-  endOn: null,
-  isCouponRequired: true,
-  couponCode: "",
-  ruleToApply: "cart_fixed",
-  discountAmount: 0,
-  maxDiscountAmount: null,
-  discountStep: null,
-  usageLimitPerCoupon: null,
-  usageLimitPerCustomer: null,
-  products: [],
-}
-
-const intOrNull = (v: string) => (v === "" ? null : Number(v))
-
-export function CartRuleFormPage() {
-  const { id } = useParams()
-  const isNew = !id || id === "new"
-  const { close } = useRouteDialog()
-  const queryClient = useQueryClient()
-  const detail = useQuery({ queryKey: ["cart-rules", "detail", id], queryFn: () => api<CartRuleForm>(`/api/cart-rules/${id}`), enabled: !isNew })
-  const [form, setForm] = useState<CartRuleForm>(EMPTY_RULE)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  useEffect(() => {
-    if (detail.data) setForm({ ...EMPTY_RULE, ...detail.data })
-  }, [detail.data])
-  const set = <K extends keyof CartRuleForm>(key: K, value: CartRuleForm[K]) => setForm((f) => ({ ...f, [key]: value }))
-
-  const save = useMutation({
-    mutationFn: () => (isNew ? api("/api/cart-rules", { method: "POST", json: form }) : api(`/api/cart-rules/${id}`, { method: "PUT", json: form })),
-    onSuccess: () => {
-      toast.success(isNew ? t("Đã thêm “{0}”", [form.name]) : t("Đã lưu “{0}”", [form.name]))
-      queryClient.invalidateQueries({ queryKey: ["cart-rules"] })
-      close()
-    },
-  })
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const next: Record<string, string> = {}
-    if (!form.name.trim()) next.name = t("Nhập tên khuyến mãi.")
-    if (form.isCouponRequired && !form.couponCode?.trim()) next.couponCode = t("Nhập mã giảm giá.")
-    if (!(form.discountAmount > 0)) next.discountAmount = t("Mức giảm phải lớn hơn 0.")
-    if (form.ruleToApply === "by_percent" && form.discountAmount > 100) next.discountAmount = t("Phần trăm giảm tối đa là 100.")
-    setErrors(next)
-    if (!Object.keys(next).length) save.mutate()
-  }
-  if (!isNew && !detail.data) return <DialogLoading title={t("Sửa khuyến mãi")} error={detail.error} />
-  const percent = form.ruleToApply === "by_percent"
-
-  return (
-    <DialogForm
-      title={isNew ? t("Thêm khuyến mãi") : form.name}
-      onSubmit={submit}
-      submitting={save.isPending}
-      submitLabel={isNew ? t("Thêm") : t("Lưu thay đổi")}
-    >
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Section title={t("Thông tin")}>
-          <Field label={t("Tên khuyến mãi")} htmlFor="cr-name" required error={errors.name}>
-            <Input id="cr-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
-          </Field>
-          <Field label={t("Mô tả")} htmlFor="cr-desc">
-            <Textarea id="cr-desc" rows={2} value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} />
-          </Field>
-          <SwitchField id="cr-active" label={t("Đang chạy")} checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} />
-          <Field label={t("Bắt đầu")} htmlFor="cr-start">
-            <Input id="cr-start" type="datetime-local" value={toLocalInput(form.startOn)} onChange={(e) => set("startOn", fromLocalInput(e.target.value))} />
-          </Field>
-          <Field label={t("Kết thúc")} htmlFor="cr-end">
-            <Input id="cr-end" type="datetime-local" value={toLocalInput(form.endOn)} onChange={(e) => set("endOn", fromLocalInput(e.target.value))} />
-          </Field>
-        </Section>
-        <Section title={t("Mã giảm giá")}>
-          <SwitchField id="cr-coupon" label={t("Yêu cầu nhập mã")} description={t("Tắt để giảm giá tự động cho mọi đơn đủ điều kiện.")} checked={form.isCouponRequired} onCheckedChange={(v) => set("isCouponRequired", v)} />
-          {form.isCouponRequired ? (
-            <>
-              <Field label={t("Mã")} htmlFor="cr-code" required error={errors.couponCode}>
-                <Input id="cr-code" className="font-mono uppercase" value={form.couponCode ?? ""} onChange={(e) => set("couponCode", e.target.value.toUpperCase())} />
-              </Field>
-              <div className="grid gap-4">
-                <Field label={t("Số lần dùng tối đa của mã")} htmlFor="cr-limit" hint={t("Để trống nếu không giới hạn.")}>
-                  <Input id="cr-limit" type="number" min={0} value={form.usageLimitPerCoupon ?? ""} onChange={(e) => set("usageLimitPerCoupon", intOrNull(e.target.value))} />
-                </Field>
-                <Field label={t("Số lần mỗi khách")} htmlFor="cr-limit-c" hint={t("Để trống nếu không giới hạn.")}>
-                  <Input id="cr-limit-c" type="number" min={0} value={form.usageLimitPerCustomer ?? ""} onChange={(e) => set("usageLimitPerCustomer", intOrNull(e.target.value))} />
-                </Field>
-              </div>
-            </>
-          ) : null}
-        </Section>
-        <Section title={t("Mức giảm")} className="xl:col-span-2">
-          <Field label={t("Kiểu giảm giá")} htmlFor="cr-rule">
-            <SelectInput
-              id="cr-rule"
-              className="w-full"
-              value={form.ruleToApply}
-              onValueChange={(value) => set("ruleToApply", value)}
-              options={[
-                { value: "cart_fixed", label: t("Giảm số tiền cố định cho cả đơn") },
-                { value: "by_percent", label: t("Giảm % giá sản phẩm") },
-              ]}
-            />
-          </Field>
-          <Field label={percent ? t("Phần trăm giảm (%)") : t("Số tiền giảm")} htmlFor="cr-amount" required error={errors.discountAmount}>
-            <Input id="cr-amount" type="number" min={0} step="any" value={form.discountAmount} onChange={(e) => set("discountAmount", Number(e.target.value))} />
-          </Field>
-          {percent ? (
-            <Field label={t("Giảm tối đa")} htmlFor="cr-max" hint={t("Để trống nếu không giới hạn.")}>
-              <Input id="cr-max" type="number" min={0} step="any" value={form.maxDiscountAmount ?? ""} onChange={(e) => set("maxDiscountAmount", intOrNull(e.target.value))} />
-            </Field>
-          ) : null}
-          {percent ? (
-            <Field label={t("Áp dụng cho sản phẩm")} hint={t("Để trống để áp dụng cho mọi sản phẩm.")}>
-              <ProductPicker label={t("Tìm sản phẩm áp dụng khuyến mãi")} value={form.products} onChange={(v) => set("products", v)} />
-            </Field>
-          ) : null}
-        </Section>
-      </div>
-    </DialogForm>
-  )
-}
 
 type UsageRow = { id: number; cartRuleId: number; cartRuleName: string; userId: number; fullName: string; couponCode: string | null; orderId: number; createdOn: string }
 
@@ -888,11 +650,11 @@ export function CartRuleUsagePage() {
   return (
     <>
       <PageHeader
-        title={t("Lịch sử dùng mã")}
-        description={t("Mỗi lần khách dùng khuyến mãi khi đặt hàng.")}
+        title={t("Lịch sử sử dụng giảm giá")}
+        description={t("Mỗi giảm giá được áp dụng vào một đơn hàng (tự động hoặc qua mã).")}
         actions={
           <Button variant="outline" render={<Link to="/cart-rules" />}>
-            <ArrowLeftIcon aria-hidden /> {t("Khuyến mãi")}
+            <ArrowLeftIcon aria-hidden /> {t("Giảm giá")}
           </Button>
         }
       />
@@ -914,7 +676,7 @@ export function CartRuleUsagePage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Lịch sử dùng mã")}
+          caption={t("Lịch sử sử dụng giảm giá")}
           sort={sort}
           onSortChange={setSort}
           rows={query.data?.items}
@@ -926,7 +688,7 @@ export function CartRuleUsagePage() {
           total={query.data?.totalRecord}
           onPageChange={setPage}
           columns={[
-            { key: "rule", sortKey: "CartRule.Name", header: t("Khuyến mãi"), cell: (r) => <Link className="hover:underline" to={`/cart-rules/${r.cartRuleId}`}>{r.cartRuleName}</Link> },
+            { key: "rule", sortKey: "CartRule.Name", header: t("Giảm giá"), cell: (r) => <Link className="hover:underline" to={`/cart-rules/${r.cartRuleId}`}>{r.cartRuleName}</Link> },
             { key: "code", sortKey: "Coupon.Code", header: t("Mã"), className: "font-mono", cell: (r) => r.couponCode ?? "—" },
             { key: "user", sortKey: "User.FullName", header: t("Khách hàng"), cell: (r) => <Link className="hover:underline" to={`/customers/${r.userId}`}>{r.fullName}</Link> },
             { key: "order", sortKey: "OrderId", header: t("Đơn hàng"), cell: (r) => <Link className="text-primary hover:underline" to={`/orders/${r.orderId}`}>#{r.orderId}</Link> },

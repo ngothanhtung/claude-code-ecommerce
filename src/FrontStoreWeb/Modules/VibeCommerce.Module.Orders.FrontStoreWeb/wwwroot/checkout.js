@@ -64,6 +64,11 @@
         setText('orderSummaryTax', data.checkoutVm.taxAmountString);
         setText('orderTotal', data.checkoutVm.orderTotalString);
         setText('orderSummaryShipping', data.checkoutVm.shippingAmountString);
+        setText('orderSummaryShippingDiscount', `-${data.checkoutVm.shippingDiscountString}`);
+        const shippingDiscountRow = document.getElementById('orderSummaryShippingDiscountRow');
+        if (shippingDiscountRow) { shippingDiscountRow.hidden = !(data.checkoutVm.shippingDiscount > 0); }
+        setText('orderSummaryDiscount', data.checkoutVm.discountString);
+        setText('orderSummaryDiscountNames', data.checkoutVm.discountNames ?? '');
     }
 
     const repricing = new Set(['NewAddressForm_StateOrProvinceId', 'NewAddressForm_DistrictId', 'NewAddressForm_ZipCode']);

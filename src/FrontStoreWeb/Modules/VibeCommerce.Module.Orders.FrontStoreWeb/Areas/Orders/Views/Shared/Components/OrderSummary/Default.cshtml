@@ -43,6 +43,10 @@
         <td>@Localizer["Shipping"]</td>
         <td colspan="2" id="orderSummaryShipping" class="tw:text-right">@Model.ShippingAmountString</td>
     </tr>
+    <tr id="orderSummaryShippingDiscountRow" hidden="@(Model.ShippingDiscount > 0 ? null : "hidden")">
+        <td>@Localizer["Shipping discount"]</td>
+        <td colspan="2" id="orderSummaryShippingDiscount" class="tw:text-right">-@Model.ShippingDiscountString</td>
+    </tr>
     @if (!Model.IsProductPriceIncludeTax)
     {
         <tr>
@@ -51,8 +55,11 @@
         </tr>
     }
     <tr>
-        <td>@Localizer["Discount"]</td>
-        <td colspan="2" class="tw:text-right">@Model.DiscountString</td>
+        <td>
+            @Localizer["Discount"]
+            <small id="orderSummaryDiscountNames" class="tw:block tw:text-xs tw:opacity-70">@Model.DiscountNames</small>
+        </td>
+        <td colspan="2" id="orderSummaryDiscount" class="tw:text-right">@Model.DiscountString</td>
     </tr>
     <tr>
         <td>

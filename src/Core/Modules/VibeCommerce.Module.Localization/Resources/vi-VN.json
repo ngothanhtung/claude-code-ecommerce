@@ -463,5 +463,15 @@
   "Return request #{0}": "Yêu cầu trả hàng #{0}",
   "Something wrong with your order? Ask to return or exchange it.": "Đơn hàng có vấn đề? Gửi yêu cầu trả hoặc đổi hàng.",
   "Customer comments": "Ghi chú của khách",
-  "Your comments": "Ghi chú của bạn"
+  "Your comments": "Ghi chú của bạn",
+  "The coupon {0} does not exist.": "Mã giảm giá {0} không tồn tại.",
+  "The coupon {0} can be used from {1}.": "Mã giảm giá {0} được dùng từ {1}.",
+  "The coupon {0} has expired.": "Mã giảm giá {0} đã hết hạn.",
+  "The coupon {0} does not apply to the products in your cart.": "Mã giảm giá {0} không áp dụng cho sản phẩm trong giỏ hàng của bạn.",
+  "Your cart already gets a better discount than the coupon {0}.": "Giỏ hàng của bạn đang được giảm nhiều hơn mã {0}.",
+  "The discount {0} has been used up.": "Chương trình giảm giá {0} đã hết lượt sử dụng.",
+  "You can use the discount {0} only {1} time(s).": "Bạn chỉ được dùng chương trình giảm giá {0} {1} lần.",
+  "The discount {0} needs an order of at least {1}.": "Chương trình giảm giá {0} cần đơn hàng tối thiểu {1}.",
+  "The discount {0} is not available for your account.": "Chương trình giảm giá {0} không áp dụng cho tài khoản của bạn.",
+  "Shipping discount": "Giảm phí vận chuyển"
 }

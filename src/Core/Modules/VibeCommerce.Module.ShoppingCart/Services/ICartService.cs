@@ -8,8 +8,10 @@ public interface ICartService
 {
     Task<AddToCartResult> AddToCart(long customerId, long productId, int quantity);
 
-    Task<CartVm> GetCartDetails(long customerId);
+    /// <summary>The cart with its discounts: automatic ones, plus the coupon's when <paramref name="couponCode"/> is given (the cart does not store it).</summary>
+    Task<CartVm> GetCartDetails(long customerId, string couponCode = null);
 
+    /// <summary>The discounts the cart gets with <paramref name="couponCode"/> (Succeeded = false when that code cannot be used).</summary>
     Task<CouponValidationResult> ApplyCoupon(long customerId, string couponCode);
 
     Task MigrateCart(long fromUserId, long toUserId);

@@ -21,7 +21,7 @@ public class CartRuleUsageGridTests
     {
         // Arrange
         var cartRuleUsageRepositoryMock = new Mock<IRepository<CartRuleUsage>>();
-        var service = new CartRuleAdminService(Mock.Of<IRepository<CartRule>>(), cartRuleUsageRepositoryMock.Object);
+        var service = new CartRuleAdminService(Mock.Of<IRepository<CartRule>>(), cartRuleUsageRepositoryMock.Object, Mock.Of<IRepository<Coupon>>());
         var smartTableParam = new SmartTableParam() { Pagination = new Pagination() { }, Search = new Search() { }, Sort = new Sort() };
 
         // Act
@@ -36,7 +36,7 @@ public class CartRuleUsageGridTests
     {
         // Arrange
         var cartRuleUsageRepositoryMock = new Mock<IRepository<CartRuleUsage>>();
-        var service = new CartRuleAdminService(Mock.Of<IRepository<CartRule>>(), cartRuleUsageRepositoryMock.Object);
+        var service = new CartRuleAdminService(Mock.Of<IRepository<CartRule>>(), cartRuleUsageRepositoryMock.Object, Mock.Of<IRepository<Coupon>>());
 
         var smartTableParam = new SmartTableParam()
         {

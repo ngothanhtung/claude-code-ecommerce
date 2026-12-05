@@ -105,13 +105,21 @@ public class CheckoutsApiController(
 
         public decimal SubTotal { get; set; }
 
+        /// <summary>Sale savings plus the product, category, brand, order-subtotal and order-total discounts.</summary>
         public decimal Discount { get; set; }
+
+        /// <summary>Names of the applied discounts, comma-separated (null when none).</summary>
+        public string DiscountNames { get; set; }
 
         public decimal? TaxAmount { get; set; }
 
         public bool IsProductPriceIncludeTax { get; set; }
 
+        /// <summary>Shipping fee to pay, after <see cref="ShippingDiscount"/>.</summary>
         public decimal? ShippingAmount { get; set; }
+
+        /// <summary>Shipping discount already taken off <see cref="ShippingAmount"/>.</summary>
+        public decimal ShippingDiscount { get; set; }
 
         public string ShippingMethod { get; set; }
 
@@ -124,6 +132,8 @@ public class CheckoutsApiController(
         public string TaxAmountText { get; set; }
 
         public string ShippingAmountText { get; set; }
+
+        public string ShippingDiscountText { get; set; }
 
         public string OrderTotalText { get; set; }
 
@@ -371,15 +381,18 @@ public class CheckoutsApiController(
             })],
             SubTotal = vm.SubTotal,
             Discount = vm.Discount,
+            DiscountNames = vm.DiscountNames,
             TaxAmount = vm.TaxAmount,
             IsProductPriceIncludeTax = vm.IsProductPriceIncludeTax,
             ShippingAmount = vm.ShippingAmount,
+            ShippingDiscount = vm.ShippingDiscount,
             ShippingMethod = checkout.ShippingMethod,
             OrderTotal = vm.OrderTotal,
             SubTotalText = vm.SubTotalString,
             DiscountText = vm.DiscountString,
             TaxAmountText = vm.TaxAmount.HasValue ? vm.TaxAmountString : null,
             ShippingAmountText = vm.ShippingAmount.HasValue ? vm.ShippingAmountString : null,
+            ShippingDiscountText = vm.ShippingDiscount > 0 ? vm.ShippingDiscountString : null,
             OrderTotalText = vm.OrderTotalString,
             HasDeliveryInformation = checkout.HasDelivery,
             IsOrdered = checkout.IsOrdered

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -9,37 +10,89 @@ using VibeCommerce.Module.Pricing.Models;
 
 namespace VibeCommerce.Module.Pricing.BackOffice.Services;
 
-/// <summary>Cart rules (discounts, with an optional coupon and product restriction) and their usage history.</summary>
+/// <summary>
+/// Discounts (nopCommerce style: order total, products, categories, brands, shipping), their coupon, limits and
+/// requirements, and their usage history.
+/// </summary>
 public interface ICartRuleAdminService
 {
     SmartTableResult<CartRuleListItem> GetGrid(SmartTableParam param);
 
     Task<CartRuleForm> Get(long id);
 
-    /// <summary>Creates the rule and returns its id.</summary>
-    Task<long> Create(CartRuleForm model);
+    /// <summary>Creates the discount and returns its id.</summary>
+    Task<Result<long>> Create(CartRuleForm model);
 
     Task<Result> Update(long id, CartRuleForm model);
 
-    /// <summary>Fails when the rule has been used by an order.</summary>
+    /// <summary>Fails when the discount has been used by an order.</summary>
     Task<Result> Delete(long id);
 
     SmartTableResult<CartRuleUsageListItem> GetUsageGrid(SmartTableParam param);
 }
 
-public class CartRuleAdminService(IRepository<CartRule> cartRuleRepository, IRepository<CartRuleUsage> cartRuleUsageRepository) : ICartRuleAdminService
+public class CartRuleAdminService(
+    IRepository<CartRule> cartRuleRepository,
+    IRepository<CartRuleUsage> cartRuleUsageRepository,
+    IRepository<Coupon> couponRepository) : ICartRuleAdminService
 {
     private readonly IRepository<CartRule> _cartRuleRepository = cartRuleRepository;
     private readonly IRepository<CartRuleUsage> _cartRuleUsageRepository = cartRuleUsageRepository;
+    private readonly IRepository<Coupon> _couponRepository = couponRepository;
 
-    public SmartTableResult<CartRuleListItem> GetGrid(SmartTableParam param) =>
-        _cartRuleRepository.Query().ToSmartTableResult(param, x => new CartRuleListItem(x.Id, x.Name, x.StartOn, x.EndOn, x.IsActive));
+    public SmartTableResult<CartRuleListItem> GetGrid(SmartTableParam param)
+    {
+        var query = _cartRuleRepository.Query();
+        var filter = param.ReadFilter<CartRuleGridFilter>();
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var term = filter.Search.Trim();
+            var lower = term.ToLower();
+            var byName = query.WhereContainsText(x => x.Name, term).Select(x => x.Id);
+            query = query.Where(x => byName.Contains(x.Id) || x.Coupons.Any(c => c.Code.ToLower().Contains(lower)));
+        }
+
+        if (filter.Types.Count > 0)
+        {
+            var types = filter.Types.Select(x => (DiscountType)x).ToList();
+            query = query.Where(x => types.Contains(x.DiscountType));
+        }
+
+        if (filter.Coupon.Count == 1)
+        {
+            var coupon = filter.Coupon[0] == "coupon";
+            query = query.Where(x => x.IsCouponRequired == coupon);
+        }
+
+        if (filter.Status.Count == 1)
+        {
+            var active = filter.Status[0] == "active";
+            query = query.Where(x => x.IsActive == active);
+        }
+
+        return query.ToSmartTableResult(param, x => new CartRuleListItem(
+            x.Id,
+            x.Name,
+            x.DiscountType,
+            x.UsePercentage,
+            x.DiscountPercentage,
+            x.DiscountAmount,
+            x.IsCouponRequired ? x.Coupons.Select(c => c.Code).FirstOrDefault() : null,
+            x.StartOn,
+            x.EndOn,
+            x.IsActive,
+            _cartRuleUsageRepository.Query().Where(u => u.CartRuleId == x.Id).Select(u => u.OrderId).Distinct().Count()));
+    }
 
     public async Task<CartRuleForm> Get(long id)
     {
         var cartRule = await _cartRuleRepository.Query()
             .Include(x => x.Coupons)
             .Include(x => x.Products).ThenInclude(p => p.Product)
+            .Include(x => x.Categories).ThenInclude(c => c.Category)
+            .Include(x => x.Brands).ThenInclude(b => b.Brand)
+            .Include(x => x.CustomerGroups)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(x => x.Id == id);
         if (cartRule == null)
         {
@@ -54,36 +107,39 @@ public class CartRuleAdminService(IRepository<CartRule> cartRuleRepository, IRep
             IsActive = cartRule.IsActive,
             StartOn = cartRule.StartOn,
             EndOn = cartRule.EndOn,
-            IsCouponRequired = cartRule.IsCouponRequired,
-            RuleToApply = cartRule.RuleToApply,
+            DiscountType = cartRule.DiscountType,
+            UsePercentage = cartRule.UsePercentage,
+            DiscountPercentage = cartRule.DiscountPercentage,
             DiscountAmount = cartRule.DiscountAmount,
-            DiscountStep = cartRule.DiscountStep,
             MaxDiscountAmount = cartRule.MaxDiscountAmount,
-            UsageLimitPerCoupon = cartRule.UsageLimitPerCoupon,
-            UsageLimitPerCustomer = cartRule.UsageLimitPerCustomer,
+            MaxDiscountedQuantity = cartRule.MaxDiscountedQuantity,
+            AppliedToSubCategories = cartRule.AppliedToSubCategories,
+            IsCumulative = cartRule.IsCumulative,
+            DiscountLimitation = cartRule.DiscountLimitation,
+            LimitationTimes = cartRule.LimitationTimes,
+            MinOrderSubTotal = cartRule.MinOrderSubTotal,
+            IsCouponRequired = cartRule.IsCouponRequired,
             CouponCode = cartRule.IsCouponRequired ? cartRule.Coupons.FirstOrDefault()?.Code : null,
-            Products = [.. cartRule.Products.Select(x => new CartRuleProductVm { Id = x.ProductId, Name = x.Product.Name, IsPublished = x.Product.IsPublished })]
+            Products = [.. cartRule.Products.Select(x => new CartRuleProductVm { Id = x.ProductId, Name = x.Product.Name, IsPublished = x.Product.IsPublished })],
+            Categories = [.. cartRule.Categories.Select(x => new CartRuleItemVm { Id = x.CategoryId, Name = x.Category.Name })],
+            Brands = [.. cartRule.Brands.Select(x => new CartRuleItemVm { Id = x.BrandId, Name = x.Brand.Name })],
+            CustomerGroupIds = [.. cartRule.CustomerGroups.Select(x => x.CustomerGroupId)],
+            UsageCount = await _cartRuleUsageRepository.Query().Where(u => u.CartRuleId == id).Select(u => u.OrderId).Distinct().CountAsync()
         };
     }
 
-    public async Task<long> Create(CartRuleForm model)
+    public async Task<Result<long>> Create(CartRuleForm model)
     {
+        if (await Validate(model, null) is { } error)
+        {
+            return Result.Fail<long>(error);
+        }
+
         var cartRule = new CartRule();
         Apply(model, cartRule);
-
-        if (model.IsCouponRequired && !string.IsNullOrWhiteSpace(model.CouponCode))
-        {
-            cartRule.Coupons.Add(new Coupon { CartRule = cartRule, Code = model.CouponCode });
-        }
-
-        foreach (var item in model.Products)
-        {
-            cartRule.Products.Add(new CartRuleProduct { CartRule = cartRule, ProductId = item.Id });
-        }
-
         _cartRuleRepository.Add(cartRule);
         await _cartRuleRepository.SaveChangesAsync();
-        return cartRule.Id;
+        return Result.Ok(cartRule.Id);
     }
 
     public async Task<Result> Update(long id, CartRuleForm model)
@@ -91,39 +147,22 @@ public class CartRuleAdminService(IRepository<CartRule> cartRuleRepository, IRep
         var cartRule = await _cartRuleRepository.Query()
             .Include(x => x.Coupons)
             .Include(x => x.Products)
+            .Include(x => x.Categories)
+            .Include(x => x.Brands)
+            .Include(x => x.CustomerGroups)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(x => x.Id == id);
         if (cartRule == null)
         {
             return Result.Fail(ResultErrors.NotFound);
         }
 
+        if (await Validate(model, id) is { } error)
+        {
+            return Result.Fail(error);
+        }
+
         Apply(model, cartRule);
-
-        if (model.IsCouponRequired && !string.IsNullOrWhiteSpace(model.CouponCode))
-        {
-            var coupon = cartRule.Coupons.FirstOrDefault();
-            if (coupon == null)
-            {
-                cartRule.Coupons.Add(new Coupon { CartRule = cartRule, Code = model.CouponCode });
-            }
-            else
-            {
-                coupon.Code = model.CouponCode;
-            }
-        }
-
-        foreach (var item in model.Products.Where(item => cartRule.Products.All(x => x.ProductId != item.Id)))
-        {
-            cartRule.Products.Add(new CartRuleProduct { CartRule = cartRule, ProductId = item.Id });
-        }
-
-        var keptProductIds = model.Products.Select(x => x.Id).ToHashSet();
-        foreach (var removed in cartRule.Products.Where(x => !keptProductIds.Contains(x.ProductId)).ToList())
-        {
-            removed.CartRule = null;
-            cartRule.Products.Remove(removed);
-        }
-
         await _cartRuleRepository.SaveChangesAsync();
         return Result.Ok();
     }
@@ -136,16 +175,13 @@ public class CartRuleAdminService(IRepository<CartRule> cartRuleRepository, IRep
             return Result.Fail(ResultErrors.NotFound);
         }
 
-        try
+        if (await _cartRuleUsageRepository.Query().AnyAsync(x => x.CartRuleId == id))
         {
-            _cartRuleRepository.Remove(cartRule);
-            await _cartRuleRepository.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            return Result.Fail($"The cart rule {cartRule.Name} can't not be deleted because it has been used");
+            return Result.Fail($"Không thể xoá chương trình giảm giá \"{cartRule.Name}\" vì đã có đơn hàng sử dụng. Hãy tắt nó thay vì xoá.");
         }
 
+        _cartRuleRepository.Remove(cartRule);
+        await _cartRuleRepository.SaveChangesAsync();
         return Result.Ok();
     }
 
@@ -183,19 +219,126 @@ public class CartRuleAdminService(IRepository<CartRule> cartRuleRepository, IRep
             x => new CartRuleUsageListItem(x.Id, x.CartRuleId, x.CartRule.Name, x.UserId, x.User.FullName, x.Coupon.Code, x.OrderId, x.CreatedOn));
     }
 
+    /// <summary>Null when the form is valid, else the message for the admin.</summary>
+    private async Task<string> Validate(CartRuleForm model, long? id)
+    {
+        if (model.UsePercentage && (model.DiscountPercentage <= 0 || model.DiscountPercentage > 100))
+        {
+            return "Phần trăm giảm phải lớn hơn 0 và không quá 100.";
+        }
+
+        if (!model.UsePercentage && model.DiscountAmount <= 0)
+        {
+            return "Số tiền giảm phải lớn hơn 0.";
+        }
+
+        if (model.MaxDiscountAmount is <= 0 || model.MaxDiscountedQuantity is <= 0 || model.MinOrderSubTotal is < 0)
+        {
+            return "Giảm tối đa, số lượng giảm tối đa và giá trị đơn tối thiểu phải lớn hơn 0 (hoặc để trống).";
+        }
+
+        if (model.DiscountLimitation != DiscountLimitation.Unlimited && model.LimitationTimes <= 0)
+        {
+            return "Nhập số lần được dùng (lớn hơn 0).";
+        }
+
+        if (model.StartOn.HasValue && model.EndOn.HasValue && model.EndOn <= model.StartOn)
+        {
+            return "Ngày kết thúc phải sau ngày bắt đầu.";
+        }
+
+        var noTargets = model.DiscountType switch
+        {
+            DiscountType.AssignedToProducts => model.Products.Count == 0,
+            DiscountType.AssignedToCategories => model.Categories.Count == 0,
+            DiscountType.AssignedToBrands => model.Brands.Count == 0,
+            _ => false
+        };
+        if (noTargets)
+        {
+            return model.DiscountType switch
+            {
+                DiscountType.AssignedToProducts => "Chọn ít nhất một sản phẩm được giảm giá.",
+                DiscountType.AssignedToCategories => "Chọn ít nhất một danh mục được giảm giá.",
+                _ => "Chọn ít nhất một thương hiệu được giảm giá."
+            };
+        }
+
+        if (model.IsCouponRequired)
+        {
+            var code = model.CouponCode?.Trim();
+            if (string.IsNullOrEmpty(code))
+            {
+                return "Nhập mã giảm giá.";
+            }
+
+            var lower = code.ToLower();
+            if (await _couponRepository.Query().AnyAsync(x => x.Code.ToLower() == lower && x.CartRuleId != (id ?? 0)))
+            {
+                return $"Mã giảm giá \"{code}\" đã được dùng cho chương trình khác.";
+            }
+        }
+
+        return null;
+    }
+
     private static void Apply(CartRuleForm model, CartRule cartRule)
     {
-        cartRule.Name = model.Name;
+        cartRule.Name = model.Name.Trim();
         cartRule.Description = model.Description;
         cartRule.IsActive = model.IsActive;
         cartRule.StartOn = model.StartOn;
         cartRule.EndOn = model.EndOn;
+        cartRule.DiscountType = model.DiscountType;
+        cartRule.UsePercentage = model.UsePercentage;
+        cartRule.DiscountPercentage = model.UsePercentage ? model.DiscountPercentage : 0;
+        cartRule.DiscountAmount = model.UsePercentage ? 0 : model.DiscountAmount;
+        cartRule.MaxDiscountAmount = model.UsePercentage ? model.MaxDiscountAmount : null;
+        cartRule.MaxDiscountedQuantity = cartRule.IsProductLevel ? model.MaxDiscountedQuantity : null;
+        cartRule.AppliedToSubCategories = model.DiscountType == DiscountType.AssignedToCategories && model.AppliedToSubCategories;
+        cartRule.IsCumulative = model.IsCumulative;
+        cartRule.DiscountLimitation = model.DiscountLimitation;
+        cartRule.LimitationTimes = model.DiscountLimitation == DiscountLimitation.Unlimited ? 0 : model.LimitationTimes;
+        cartRule.MinOrderSubTotal = model.MinOrderSubTotal;
         cartRule.IsCouponRequired = model.IsCouponRequired;
-        cartRule.RuleToApply = model.RuleToApply;
-        cartRule.DiscountAmount = model.DiscountAmount;
-        cartRule.DiscountStep = model.DiscountStep;
-        cartRule.MaxDiscountAmount = model.MaxDiscountAmount;
-        cartRule.UsageLimitPerCoupon = model.UsageLimitPerCoupon;
-        cartRule.UsageLimitPerCustomer = model.UsageLimitPerCustomer;
+
+        // One coupon code per discount; the usages keep pointing at the coupon row when its code changes.
+        var code = model.IsCouponRequired ? model.CouponCode?.Trim() : null;
+        var coupon = cartRule.Coupons.FirstOrDefault();
+        if (!string.IsNullOrEmpty(code))
+        {
+            if (coupon == null)
+            {
+                cartRule.Coupons.Add(new Coupon { CartRule = cartRule, Code = code });
+            }
+            else
+            {
+                coupon.Code = code;
+            }
+        }
+
+        // Targets of the other types are dropped so a changed type leaves no hidden restriction.
+        Sync(cartRule.Products, model.DiscountType == DiscountType.AssignedToProducts ? model.Products.Select(x => x.Id) : [],
+            x => x.ProductId, id => new CartRuleProduct { CartRule = cartRule, ProductId = id });
+        Sync(cartRule.Categories, model.DiscountType == DiscountType.AssignedToCategories ? model.Categories.Select(x => x.Id) : [],
+            x => x.CategoryId, id => new CartRuleCategory { CartRule = cartRule, CategoryId = id });
+        Sync(cartRule.Brands, model.DiscountType == DiscountType.AssignedToBrands ? model.Brands.Select(x => x.Id) : [],
+            x => x.BrandId, id => new CartRuleBrand { CartRule = cartRule, BrandId = id });
+        Sync(cartRule.CustomerGroups, model.CustomerGroupIds,
+            x => x.CustomerGroupId, id => new CartRuleCustomerGroup { CartRule = cartRule, CustomerGroupId = id });
+    }
+
+    private static void Sync<T>(IList<T> current, IEnumerable<long> wanted, System.Func<T, long> key, System.Func<long, T> create)
+    {
+        var ids = wanted.ToHashSet();
+        foreach (var removed in current.Where(x => !ids.Contains(key(x))).ToList())
+        {
+            current.Remove(removed);
+        }
+
+        foreach (var id in ids.Where(id => current.All(x => key(x) != id)))
+        {
+            current.Add(create(id));
+        }
     }
 }

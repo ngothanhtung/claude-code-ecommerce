@@ -41,7 +41,16 @@ public class CheckoutVm(ICurrencyService currencyService)
         }
     }
 
+    /// <summary>Shipping fee to pay: the chosen method's price minus <see cref="ShippingDiscount"/>.</summary>
     public decimal? ShippingAmount { get; set; }
+
+    /// <summary>Discount on the shipping fee (shipping discounts), already taken off <see cref="ShippingAmount"/>.</summary>
+    public decimal ShippingDiscount { get; set; }
+
+    public string ShippingDiscountString { get { return _currencyService.FormatCurrency(ShippingDiscount); } }
+
+    /// <summary>Names of the discounts applied (automatic and coupon), comma-separated.</summary>
+    public string DiscountNames { get; set; }
 
     public string ShippingAmountString
     {
