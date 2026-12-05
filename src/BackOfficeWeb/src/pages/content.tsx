@@ -27,15 +27,9 @@ import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dia
 import { dialogHeaderBar } from "@/lib/dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
+import { DateTimePicker } from "@/components/date-picker"
 
 type Named = { id: number; name: string }
-
-function toLocalInput(value: string | null | undefined) {
-  if (!value) return ""
-  const date = new Date(value)
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
-}
-const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : null)
 
 function SearchBox({ placeholder, onSearch }: { placeholder: string; onSearch: (term: string) => void }) {
   const [term, setTerm] = useState("")
@@ -1092,10 +1086,10 @@ export function WidgetFormPage() {
             />
           </Field>
           <Field label={t("Bắt đầu hiện")} htmlFor="w-start" hint={t("Để trống để lưu nháp.")}>
-            <Input id="w-start" type="datetime-local" value={toLocalInput(form.publishStart)} onChange={(e) => set("publishStart", fromLocalInput(e.target.value))} />
+            <DateTimePicker id="w-start" value={form.publishStart} onChange={(v) => set("publishStart", v)} />
           </Field>
           <Field label={t("Ngừng hiện")} htmlFor="w-end">
-            <Input id="w-end" type="datetime-local" value={toLocalInput(form.publishEnd)} onChange={(e) => set("publishEnd", fromLocalInput(e.target.value))} />
+            <DateTimePicker id="w-end" value={form.publishEnd} defaultTime="23:59" onChange={(v) => set("publishEnd", v)} />
           </Field>
         </Section>
         <Section

@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query"
-import { vi } from "date-fns/locale"
 import { CalendarIcon, ListFilterIcon, SearchIcon, XIcon } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 import type { DateRange } from "react-day-picker"
@@ -8,6 +7,7 @@ import { DATE_PRESETS, splitRange, type FilterDef, type FilterOption, type UrlFi
 import { Button } from "@/components/ui/button"
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group"
 import { Calendar } from "@/components/ui/calendar"
+import { calendarLocale } from "@/lib/calendar"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Field, FieldLabel } from "@/components/ui/field"
@@ -87,7 +87,7 @@ function DateEditor({ raw, onChange }: { raw: string; onChange: (value: string |
         <Calendar
           mode="range"
           numberOfMonths={2}
-          locale={locale.startsWith("vi") ? vi : undefined}
+          {...calendarLocale}
           defaultMonth={range?.from}
           selected={range}
           // react-day-picker reports the first click as a one-day range, so nothing applies until "Áp dụng".

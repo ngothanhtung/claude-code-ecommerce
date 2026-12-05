@@ -12,6 +12,7 @@ import { slugify } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
 import { DataTable, type Column, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
+import { DatePicker, DateTimePicker } from "@/components/date-picker"
 import { cn } from "cn"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { Button } from "@/components/ui/button"
@@ -150,6 +151,12 @@ export function FieldInput({ field, form, setForm, params, errors }: { field: Fi
       break
     case "custom":
       control = field.render({ value, set, form, setForm, params })
+      break
+    case "date":
+      control = <DatePicker id={id} value={(value as string) ?? null} invalid={!!error} clearable={!field.required} onChange={set} />
+      break
+    case "datetime-local":
+      control = <DateTimePicker id={id} value={(value as string) ?? null} invalid={!!error} clearable={!field.required} onChange={set} />
       break
     case "number":
       control = (

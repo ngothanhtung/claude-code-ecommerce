@@ -5,6 +5,7 @@ import { api } from "@/lib/api"
 import { slugify } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { CheckboxField, Field, SelectInput, SwitchField } from "@/components/common"
+import { DateTimePicker } from "@/components/date-picker"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { Button } from "@/components/ui/button"
 import { FieldLegend, FieldSet } from "@/components/ui/field"
@@ -13,9 +14,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import {
   flattenTree,
-  fromLocalInput,
   numberOrNull,
-  toLocalInput,
   type Category,
   type NamedOption,
   type ProductFiles,
@@ -89,10 +88,10 @@ export function PricingFields({ form, set, errors = {} }: Props) {
         <Input id="specialPrice" type="number" min={0} step="any" inputMode="decimal" value={form.specialPrice ?? ""} onChange={(e) => set("specialPrice", numberOrNull(e.target.value))} />
       </Field>
       <Field label={t("Từ ngày")} htmlFor="spStart">
-        <Input id="spStart" type="datetime-local" value={toLocalInput(form.specialPriceStart)} onChange={(e) => set("specialPriceStart", fromLocalInput(e.target.value))} />
+        <DateTimePicker id="spStart" value={form.specialPriceStart} onChange={(v) => set("specialPriceStart", v)} />
       </Field>
       <Field label={t("Đến ngày")} htmlFor="spEnd">
-        <Input id="spEnd" type="datetime-local" value={toLocalInput(form.specialPriceEnd)} onChange={(e) => set("specialPriceEnd", fromLocalInput(e.target.value))} />
+        <DateTimePicker id="spEnd" value={form.specialPriceEnd} defaultTime="23:59" onChange={(v) => set("specialPriceEnd", v)} />
       </Field>
       <SwitchField id="allowOrder" label={t("Cho phép đặt hàng")} checked={form.isAllowToOrder} onCheckedChange={(v) => set("isAllowToOrder", v)} />
       <SwitchField id="callForPricing" label={t("Liên hệ để báo giá")} description={t("Ẩn giá trên cửa hàng.")} checked={form.isCallForPricing} onCheckedChange={(v) => set("isCallForPricing", v)} />

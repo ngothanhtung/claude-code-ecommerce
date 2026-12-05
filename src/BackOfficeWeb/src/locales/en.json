@@ -1375,5 +1375,8 @@
   "Mỗi giảm giá được áp dụng vào một đơn hàng (tự động hoặc qua mã).": "Each discount applied to an order (automatically or with a coupon).",
   "Giảm trên tạm tính đơn hàng": "Assigned to order subtotal",
   "Trừ vào tiền hàng của đơn (sau các giảm giá theo sản phẩm), không gồm phí vận chuyển.": "Taken off the order's goods (after product-level discounts), shipping not included.",
-  "Trừ vào tổng thanh toán: tiền hàng sau giảm giá cộng phí vận chuyển. Ở giỏ hàng, khi chưa có phí vận chuyển, chỉ tính trên tiền hàng.": "Taken off the amount to pay: discounted goods plus shipping. In the cart, before shipping is known, only the goods count."
+  "Trừ vào tổng thanh toán: tiền hàng sau giảm giá cộng phí vận chuyển. Ở giỏ hàng, khi chưa có phí vận chuyển, chỉ tính trên tiền hàng.": "Taken off the amount to pay: discounted goods plus shipping. In the cart, before shipping is known, only the goods count.",
+  "Xoá ngày": "Clear date",
+  "Chọn ngày": "Pick a date",
+  "Giờ": "Time"
 }

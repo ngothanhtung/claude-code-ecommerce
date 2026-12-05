@@ -13,7 +13,8 @@ import { ConfirmAction } from "@/components/confirm"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { StatusDot } from "@/components/status"
 import { ProductPicker, type ProductLink } from "@/pages/products/parts"
-import { flattenTree, fromLocalInput, toLocalInput, type Category } from "@/pages/products/model"
+import { flattenTree, type Category } from "@/pages/products/model"
+import { DateTimePicker } from "@/components/date-picker"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -351,10 +352,10 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
             </Field>
             <SwitchField id="cr-active" label={t("Đang bật")} checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} />
             <Field label={t("Bắt đầu")} htmlFor="cr-start" hint={t("Để trống để áp dụng ngay.")}>
-              <Input id="cr-start" type="datetime-local" value={toLocalInput(form.startOn)} onChange={(e) => set("startOn", fromLocalInput(e.target.value))} />
+              <DateTimePicker id="cr-start" value={form.startOn} onChange={(v) => set("startOn", v)} />
             </Field>
             <Field label={t("Kết thúc")} htmlFor="cr-end" error={errors.endOn} hint={t("Để trống nếu không hết hạn.")}>
-              <Input id="cr-end" type="datetime-local" value={toLocalInput(form.endOn)} onChange={(e) => set("endOn", fromLocalInput(e.target.value))} />
+              <DateTimePicker id="cr-end" value={form.endOn} defaultTime="23:59" invalid={!!errors.endOn} onChange={(v) => set("endOn", v)} />
             </Field>
           </Section>
 
