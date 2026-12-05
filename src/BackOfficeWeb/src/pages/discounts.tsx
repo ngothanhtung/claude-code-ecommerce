@@ -133,6 +133,7 @@ export function CartRuleListPage() {
     onSuccess: (_, r) => {
       toast.success(t("Đã xoá “{0}”", [r.name]))
       queryClient.invalidateQueries({ queryKey: ["cart-rules"] })
+      queryClient.invalidateQueries({ queryKey: ["product-discounts"] })
     },
   })
   const update = (next: Record<string, string | number | undefined>) => {
@@ -325,6 +326,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
     onSuccess: () => {
       toast.success(isNew ? t("Đã thêm “{0}”", [form.name]) : t("Đã lưu “{0}”", [form.name]))
       queryClient.invalidateQueries({ queryKey: ["cart-rules"] })
+      queryClient.invalidateQueries({ queryKey: ["product-discounts"] })
       close()
     },
   })

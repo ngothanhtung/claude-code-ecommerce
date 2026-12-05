@@ -277,49 +277,10 @@ public class CouponService(
     private async Task<Dictionary<long, long?>> LoadCategoryTree() =>
         await _categoryRepository.Query().Select(x => new { x.Id, x.ParentId }).ToDictionaryAsync(x => x.Id, x => x.ParentId);
 
-    private static bool Matches(CartRule rule, Line line, Dictionary<long, long?> tree) => rule.DiscountType switch
-    {
-        DiscountType.AssignedToProducts => rule.Products.Any(x => line.ProductIds.Contains(x.ProductId)),
-        DiscountType.AssignedToBrands => rule.Brands.Any(x => line.BrandIds.Contains(x.BrandId)),
-        DiscountType.AssignedToCategories => rule.Categories.Any(x => line.CategoryIds.Contains(x.CategoryId))
-            || (rule.AppliedToSubCategories && tree != null && line.CategoryIds.Any(id => HasAncestor(id, rule.Categories.Select(c => c.CategoryId).ToHashSet(), tree))),
-        _ => false
-    };
+    private static bool Matches(CartRule rule, Line line, Dictionary<long, long?> tree) =>
+        CartRuleMatching.Matches(rule, line.ProductIds, line.CategoryIds, line.BrandIds, tree);
 
-    private static bool HasAncestor(long categoryId, HashSet<long> ancestors, Dictionary<long, long?> tree)
-    {
-        var seen = new HashSet<long>();
-        var current = tree.GetValueOrDefault(categoryId);
-        while (current is { } id && seen.Add(id))
-        {
-            if (ancestors.Contains(id))
-            {
-                return true;
-            }
-
-            current = tree.GetValueOrDefault(id);
-        }
-
-        return false;
-    }
-
-    /// <summary>Discount of one line: per unit on at most MaxDiscountedQuantity units, a percentage capped per line.</summary>
-    private static decimal ProductDiscount(CartRule rule, Line line)
-    {
-        var units = Math.Min(line.Quantity, rule.MaxDiscountedQuantity ?? line.Quantity);
-        if (units <= 0)
-        {
-            return 0;
-        }
-
-        if (!rule.UsePercentage)
-        {
-            return Math.Min(rule.DiscountAmount, line.UnitPrice) * units;
-        }
-
-        var amount = line.UnitPrice * units * rule.DiscountPercentage / 100;
-        return rule.MaxDiscountAmount is { } max ? Math.Min(amount, max) : amount;
-    }
+    private static decimal ProductDiscount(CartRule rule, Line line) => CartRuleMatching.ProductDiscount(rule, line.UnitPrice, line.Quantity);
 
     /// <summary>Discount of an order-total or shipping rule on <paramref name="baseAmount"/>.</summary>
     private static decimal Amount(CartRule rule, decimal baseAmount)
@@ -338,18 +299,7 @@ public class CouponService(
         return Math.Min(amount, baseAmount);
     }
 
-    /// <summary>The best for the shopper: the largest single discount, or all cumulative ones together.</summary>
-    private static List<Candidate> Best(List<Candidate> candidates)
-    {
-        if (candidates.Count == 0)
-        {
-            return [];
-        }
-
-        var single = candidates.OrderByDescending(x => x.Amount).First();
-        var cumulative = candidates.Where(x => x.Rule.IsCumulative).ToList();
-        return cumulative.Sum(x => x.Amount) > single.Amount ? cumulative : [single];
-    }
+    private static List<Candidate> Best(List<Candidate> candidates) => CartRuleMatching.Best(candidates, x => x.Rule, x => x.Amount);
 
     /// <summary>Shares a capped total among the chosen discounts in proportion (for usage amounts).</summary>
     private static IEnumerable<Candidate> Scale(List<Candidate> chosen, decimal total)

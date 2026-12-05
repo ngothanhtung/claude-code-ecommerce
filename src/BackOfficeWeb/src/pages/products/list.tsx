@@ -17,6 +17,8 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdow
 import { usePageSize } from "@/lib/ui-store"
 import { locale, t } from "@/lib/i18n"
 import { SectionMenu } from "@/components/detail-section"
+import { DiscountSummaryCell } from "./product-discounts"
+import { useProductDiscountSummaries } from "./discount-summaries"
 
 type ProductRow = {
   id: number
@@ -116,6 +118,8 @@ export default function ProductListPage() {
     queryFn: () => fetchGrid<ProductRow>("/api/products/grid", { page, pageSize, search, sort }),
     placeholderData: keepPreviousData,
   })
+  // Discounts reaching the products of this page (admins only): what every shopper gets now.
+  const discounts = useProductDiscountSummaries(query.data?.items.map((p) => p.id) ?? [])
 
   const update = (next: Record<string, string | number | undefined>) => {
     const merged = new URLSearchParams(params)
@@ -241,6 +245,9 @@ export default function ProductListPage() {
               className: "text-right tabular-nums",
               cell: (p) => (p.price !== undefined ? money(p.price) : <span className="text-muted-foreground">—</span>),
             },
+            ...(discounts.enabled
+              ? [{ key: "discount", header: t("Giảm giá"), cell: (p: ProductRow) => <DiscountSummaryCell summary={discounts.byId.get(p.id)} /> }]
+              : []),
             { key: "stock", sortKey: "StockQuantity", header: t("Tồn kho"), className: "text-right tabular-nums", cell: (p) => (p.stockQuantity ?? 0).toLocaleString(locale) },
             {
               key: "status",

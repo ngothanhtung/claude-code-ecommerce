@@ -17,6 +17,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdow
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { ProductVariation } from "./parts"
 import { LinkedProductsPanel } from "./linked-products"
+import { PriceDiscountRows, ProductDiscountsSection } from "./product-discounts"
 import { NO_FILES, fetchProduct, flattenTree, htmlText, productQueryKey, saveProduct, type Category, type NamedOption, type ProductVm } from "./model"
 
 /*
@@ -289,6 +290,8 @@ export default function ProductDetailPage() {
             </DetailSection>
           ) : null}
 
+          <ProductDiscountsSection productId={p.id} />
+
           <DetailSection title={t("Thuộc tính")} menu={<EditItem to="edit/attributes" />}>
             {p.attributes.length ? (
               <DetailList>
@@ -377,6 +380,7 @@ export default function ProductDetailPage() {
                   </>
                 ) : null}
               </DetailRow>
+              <PriceDiscountRows productId={p.id} />
               <DetailRow label={t("Cho phép đặt hàng")}>{yesNo(p.isAllowToOrder)}</DetailRow>
               <DetailRow label={t("Liên hệ để báo giá")}>{yesNo(p.isCallForPricing)}</DetailRow>
             </DetailList>

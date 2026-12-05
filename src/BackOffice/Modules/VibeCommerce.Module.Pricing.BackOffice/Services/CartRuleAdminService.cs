@@ -369,39 +369,7 @@ public class CartRuleAdminService(
 
     public async Task<IList<CartRuleProductPrice>> GetProductPrices(IReadOnlyCollection<long> productIds)
     {
-        var ids = productIds.Distinct().Take(500).ToList();
-        if (ids.Count == 0)
-        {
-            return [];
-        }
-
-        var products = await _productRepository.Query()
-            .Where(x => ids.Contains(x.Id))
-            .Select(x => new PriceSource(x.Id, x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd))
-            .ToListAsync();
-        var variants = (await _productLinkRepository.Query()
-            .Where(x => ids.Contains(x.ProductId) && x.LinkType == ProductLinkType.Super && !x.LinkedProduct.IsDeleted)
-            .Select(x => new
-            {
-                x.ProductId,
-                Price = new PriceSource(x.LinkedProductId, x.LinkedProduct.Price, x.LinkedProduct.OldPrice, x.LinkedProduct.SpecialPrice, x.LinkedProduct.SpecialPriceStart, x.LinkedProduct.SpecialPriceEnd)
-            })
-            .ToListAsync())
-            .ToLookup(x => x.ProductId, x => x.Price);
-
-        return [.. products.Select(product =>
-        {
-            // A product with variants is sold through them: the discount applies to each variant's own price.
-            var sources = variants[product.Id].DefaultIfEmpty(product).ToList();
-            var prices = sources.Select(x => (Regular: x.Price, Selling: _productPricingService.CalculateProductPrice(x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd).Price)).ToList();
-            return new CartRuleProductPrice(
-                product.Id,
-                prices.Min(x => x.Selling),
-                prices.Max(x => x.Selling),
-                variants[product.Id].Count(),
-                prices.Any(x => x.Selling < x.Regular));
-        })];
+        var prices = await new SellingPrices(_productRepository, _productLinkRepository, _productPricingService).Load([.. productIds.Distinct().Take(500)]);
+        return [.. prices.Values.Select(x => new CartRuleProductPrice(x.Id, x.MinPrice, x.MaxPrice, x.VariantCount, x.OnSale))];
     }
-
-    private sealed record PriceSource(long Id, decimal Price, decimal? OldPrice, decimal? SpecialPrice, System.DateTimeOffset? SpecialPriceStart, System.DateTimeOffset? SpecialPriceEnd);
 }

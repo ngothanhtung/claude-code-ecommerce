@@ -61,6 +61,7 @@ function useProductEditor() {
     onSuccess: async (_saved, next) => {
       toast.success(t("Đã lưu “{0}”", [next.name]))
       void queryClient.invalidateQueries({ queryKey: ["products"] })
+      void queryClient.invalidateQueries({ queryKey: ["product-discounts"] })
       await queryClient.invalidateQueries({ queryKey: productQueryKey(id) })
       close()
     },
