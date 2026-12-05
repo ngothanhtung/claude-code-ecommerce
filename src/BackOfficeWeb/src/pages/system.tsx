@@ -16,6 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { DialogForm, DialogLoading, useRouteDialog, DialogView } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 type Named = { id: number; name: string }
 
@@ -199,7 +200,7 @@ export function PaymentConfigPage() {
           if (typeof query.data[key] === "number" || NUMERIC_KEYS.has(key)) {
             return (
               <Field key={key} label={label} htmlFor={id}>
-                <Input id={id} type="number" step="any" value={value === null || value === undefined ? "" : String(value)} onChange={(e) => setValues({ ...values, [key]: e.target.value === "" ? null : Number(e.target.value) })} />
+                <NumberInput id={id} decimals={8} grouping={key !== "merchantId"} value={value === null || value === undefined || value === "" ? null : Number(value)} onValueChange={(v) => setValues({ ...values, [key]: v })} />
               </Field>
             )
           }
@@ -367,10 +368,10 @@ export function TableRatePage() {
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t("Đơn tối thiểu")} htmlFor="tr-min">
-                <Input id="tr-min" type="number" min={0} step="any" value={draft.minOrderSubtotal} onChange={(e) => setDraft({ ...draft, minOrderSubtotal: Number(e.target.value) })} />
+                <NumberInput money id="tr-min" value={draft.minOrderSubtotal} onValueChange={(v) => setDraft({ ...draft, minOrderSubtotal: v ?? 0 })} />
               </Field>
               <Field label={t("Phí vận chuyển")} htmlFor="tr-price">
-                <Input id="tr-price" type="number" min={0} step="any" value={draft.shippingPrice} onChange={(e) => setDraft({ ...draft, shippingPrice: Number(e.target.value) })} />
+                <NumberInput money id="tr-price" value={draft.shippingPrice} onValueChange={(v) => setDraft({ ...draft, shippingPrice: v ?? 0 })} />
               </Field>
             </div>
             <Field label={t("Ghi chú")} htmlFor="tr-note">

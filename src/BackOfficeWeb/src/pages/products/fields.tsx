@@ -21,6 +21,7 @@ import {
   type ProductSetter,
   type ProductVm,
 } from "./model"
+import { NumberInput } from "@/components/number-input"
 
 /*
   Field groups of the product, one per detail section. The create form stacks them all in Sections;
@@ -79,13 +80,13 @@ export function PricingFields({ form, set, errors = {} }: Props) {
   return (
     <>
       <Field label={t("Giá bán")} htmlFor="price" required error={errors.price}>
-        <Input id="price" type="number" min={0} step="any" inputMode="decimal" value={form.price} onChange={(e) => set("price", Number(e.target.value))} />
+        <NumberInput money id="price" value={form.price} onValueChange={(v) => set("price", v ?? 0)} />
       </Field>
       <Field label={t("Giá gốc (gạch ngang)")} htmlFor="oldPrice" hint={t("Để trống nếu không giảm giá.")}>
-        <Input id="oldPrice" type="number" min={0} step="any" inputMode="decimal" value={form.oldPrice ?? ""} onChange={(e) => set("oldPrice", numberOrNull(e.target.value))} />
+        <NumberInput money id="oldPrice" value={form.oldPrice} onValueChange={(v) => set("oldPrice", v)} />
       </Field>
       <Field label={t("Giá khuyến mãi")} htmlFor="specialPrice">
-        <Input id="specialPrice" type="number" min={0} step="any" inputMode="decimal" value={form.specialPrice ?? ""} onChange={(e) => set("specialPrice", numberOrNull(e.target.value))} />
+        <NumberInput money id="specialPrice" value={form.specialPrice} onValueChange={(v) => set("specialPrice", v)} />
       </Field>
       <Field label={t("Từ ngày")} htmlFor="spStart">
         <DateTimePicker id="spStart" value={form.specialPriceStart} onChange={(v) => set("specialPriceStart", v)} />

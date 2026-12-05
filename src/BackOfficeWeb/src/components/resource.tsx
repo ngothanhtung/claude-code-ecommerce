@@ -24,6 +24,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { dialogBody, dialogHeaderBar } from "@/lib/dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 /*
  * Config-driven list + form screens for the many small admin entities (tax classes, vendors,
@@ -36,7 +37,7 @@ export type FormState = Record<string, unknown>
 type BaseField = { name: string; label: string; required?: boolean; hint?: string; hidden?: (form: FormState) => boolean }
 
 export type FieldDef =
-  | (BaseField & { type: "text" | "email" | "url" | "textarea" | "number" | "date" | "datetime-local" | "password"; placeholder?: string; step?: string })
+  | (BaseField & { type: "text" | "email" | "url" | "textarea" | "number" | "date" | "datetime-local" | "password"; placeholder?: string; /** Fraction digits of a "number" field (default 0). */ decimals?: number })
   | (BaseField & { type: "slug"; from: string })
   | (BaseField & { type: "switch"; description?: string })
   | (BaseField & {
@@ -160,15 +161,14 @@ export function FieldInput({ field, form, setForm, params, errors }: { field: Fi
       break
     case "number":
       control = (
-        <Input
+        <NumberInput
           id={id}
-          type="number"
-          inputMode="decimal"
-          step={field.step ?? "any"}
-          value={value === null || value === undefined ? "" : String(value)}
+          decimals={field.decimals ?? 0}
+          allowNegative
+          value={typeof value === "number" ? value : value === null || value === undefined || value === "" ? null : Number(value)}
           aria-invalid={!!error}
           placeholder={field.placeholder}
-          onChange={(e) => set(e.target.value === "" ? null : Number(e.target.value))}
+          onValueChange={set}
         />
       )
       break

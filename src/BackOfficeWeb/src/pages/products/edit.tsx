@@ -22,7 +22,6 @@ import {
   fetchProduct,
   fieldErrors,
   fromServer,
-  numberOrNull,
   productQueryKey,
   saveProduct,
   validateProduct,
@@ -30,6 +29,7 @@ import {
   type ProductSetter,
   type ProductVm,
 } from "./model"
+import { NumberInput } from "@/components/number-input"
 
 /*
   Edit dialogs of the product detail, one per section, nested over /products/:id. Each edits a copy of the
@@ -277,18 +277,10 @@ export function VariantEditPage() {
           <Input id="variant-gtin" value={variant.gtin ?? ""} onChange={(e) => patch({ gtin: e.target.value || null })} />
         </Field>
         <Field label={t("Giá bán")} htmlFor="variant-price" required hint={money(variant.price)}>
-          <Input id="variant-price" type="number" min={0} step="any" inputMode="decimal" value={variant.price} onChange={(e) => patch({ price: Number(e.target.value) })} />
+          <NumberInput money id="variant-price" value={variant.price} onValueChange={(v) => patch({ price: v ?? 0 })} />
         </Field>
         <Field label={t("Giá gốc (gạch ngang)")} htmlFor="variant-old-price" hint={t("Để trống nếu không giảm giá.")}>
-          <Input
-            id="variant-old-price"
-            type="number"
-            min={0}
-            step="any"
-            inputMode="decimal"
-            value={variant.oldPrice ?? ""}
-            onChange={(e) => patch({ oldPrice: numberOrNull(e.target.value) })}
-          />
+          <NumberInput money id="variant-old-price" value={variant.oldPrice} onValueChange={(v) => patch({ oldPrice: v })} />
         </Field>
         {!isNew ? (
           <Field label={t("Tồn kho")} hint={draft.stockTrackingIsEnabled ? t("Nhập/xuất kho theo từng kho ở trang Tồn kho.") : t("Sản phẩm không theo dõi tồn kho.")}>

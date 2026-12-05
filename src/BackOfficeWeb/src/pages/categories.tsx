@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 type CategoryRow = { id: number; name: string; displayOrder: number; includeInMenu: boolean; isPublished: boolean; parentId: number | null }
 type CategoryForm = {
@@ -271,7 +272,7 @@ export function CategoryFormPage() {
             <SwitchField id="published" label={t("Hiển thị trên cửa hàng")} checked={form.isPublished} onCheckedChange={(v) => set("isPublished", v)} />
             <SwitchField id="menu" label={t("Đưa vào menu")} checked={form.includeInMenu} onCheckedChange={(v) => set("includeInMenu", v)} />
             <Field label={t("Thứ tự hiển thị")} htmlFor="order" hint={t("Số lớn hiện trước trên menu.")}>
-              <Input id="order" type="number" value={form.displayOrder} onChange={(e) => set("displayOrder", Number(e.target.value))} />
+              <NumberInput id="order" decimals={0} allowNegative value={form.displayOrder} onValueChange={(v) => set("displayOrder", v ?? 0)} />
             </Field>
           </Section>
           <Section title={t("Ảnh đại diện")}>
@@ -356,14 +357,14 @@ function CategoryProducts({ categoryId }: { categoryId: number }) {
             key: "order", sortKey: "DisplayOrder",
             header: t("Thứ tự"),
             cell: (r) => (
-              <Input
+              <NumberInput
                 className="w-20"
-                type="number"
+                decimals={0}
+                allowNegative
                 aria-label={t("Thứ tự của {0}", [r.productName])}
-                defaultValue={r.displayOrder}
-                onBlur={(e) => {
-                  const value = Number(e.target.value)
-                  if (value !== r.displayOrder) update.mutate({ ...r, displayOrder: value })
+                value={r.displayOrder}
+                onValueCommit={(value) => {
+                  if (value !== null && value !== r.displayOrder) update.mutate({ ...r, displayOrder: value })
                 }}
               />
             ),

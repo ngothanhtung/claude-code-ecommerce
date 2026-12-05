@@ -15,10 +15,10 @@ import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dia
 import { DetailList, DetailRow, DetailSection } from "@/components/detail-section"
 import { StatusChip, StatusDot } from "@/components/status"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 type ReturnRow = {
   id: number
@@ -345,13 +345,13 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
             htmlFor="return-received"
             hint={t("Số lượng hàng đã nhận về ({0} – {1}). Phần tăng thêm được cộng lại vào tồn kho; không thể giảm.", [r.returnedQuantity, r.quantity])}
           >
-            <Input
+            <NumberInput
               id="return-received"
-              type="number"
+              decimals={0}
               min={r.returnedQuantity}
               max={r.quantity}
               value={form.returnedQuantity}
-              onChange={(e) => set("returnedQuantity", Number(e.target.value))}
+              onValueChange={(v) => set("returnedQuantity", v ?? 0)}
             />
           </Field>
           <Field label={t("Lý do")} htmlFor="return-reason">

@@ -7,7 +7,6 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import {
   Field as UiField,
-  FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
@@ -77,7 +76,7 @@ export function Field({
   children: ReactNode
 }) {
   // Horizontal on PCs only (viewport >= lg) and only where the field itself is >= 28rem wide (dialogs come in
-  // several sizes, side columns are narrow): the label takes a 10rem column left of the control. Tablets,
+  // several sizes, side columns are narrow): the label takes a 200px (12.5rem) column left of the control. Tablets,
   // phones and narrow columns stack label above control (like shadcn's orientation="responsive").
   return (
     <div className={cn("@container/field", className)}>
@@ -85,7 +84,7 @@ export function Field({
         data-invalid={error ? true : undefined}
         className="lg:@md/field:flex-row lg:@md/field:items-start lg:@md/field:gap-4 lg:@md/field:*:w-auto"
       >
-        <FieldLabel htmlFor={htmlFor} className="lg:@md/field:min-h-8 lg:@md/field:shrink-0 lg:@md/field:basis-40 lg:@md/field:items-center">
+        <FieldLabel htmlFor={htmlFor} className="lg:@md/field:min-h-8 lg:@md/field:shrink-0 lg:@md/field:basis-50 lg:@md/field:items-center">
           {label}
           {required ? <span className="text-destructive" aria-hidden>*</span> : null}
         </FieldLabel>
@@ -123,7 +122,7 @@ export function CheckboxField({
   )
 }
 
-/** shadcn switch field: label and description on the left, the switch on the right (a plain Section row). */
+/** On/off setting laid out like Field: label in the label column, the switch at the left of the control column, the description below it. */
 export function SwitchField({
   id,
   label,
@@ -137,14 +136,14 @@ export function SwitchField({
   checked: boolean
   onCheckedChange: (checked: boolean) => void
 }) {
+  // Same layout as Field: label in the label column, the switch at the start of the control column (centred on
+  // the label's line), the description below it like a hint.
   return (
-    <UiField orientation="horizontal">
-      <FieldContent>
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        {description ? <FieldDescription>{description}</FieldDescription> : null}
-      </FieldContent>
-      <Switch id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
-    </UiField>
+    <Field label={label} htmlFor={id} hint={description}>
+      <div className="flex items-center lg:@md/field:min-h-8">
+        <Switch id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
+      </div>
+    </Field>
   )
 }
 

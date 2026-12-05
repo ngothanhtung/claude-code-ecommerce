@@ -18,7 +18,7 @@ import { flattenTree, type Category } from "@/pages/products/model"
 import { DateTimePicker } from "@/components/date-picker"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { InputGroup, InputGroupAddon } from "@/components/ui/input-group"
 import { Textarea } from "@/components/ui/textarea"
 import { Field as UiField, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/combobox"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 /*
   Discounts (nopCommerce style): what they apply to (order subtotal, order total, products, categories, brands, shipping), a
@@ -291,7 +292,6 @@ const EMPTY_RULE: CartRuleForm = {
   usageCount: 0,
 }
 
-const numberOrNull = (v: string) => (v === "" ? null : Number(v))
 
 export function CartRuleFormPage() {
   const { id } = useParams()
@@ -395,7 +395,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
               <>
                 <Field label={t("Phần trăm giảm")} htmlFor="cr-pct" required error={errors.discountPercentage}>
                   <InputGroup>
-                    <InputGroupInput id="cr-pct" type="number" min={0} max={100} step="any" value={form.discountPercentage} onChange={(e) => set("discountPercentage", Number(e.target.value))} />
+                    <NumberInput inGroup id="cr-pct" min={0} max={100} value={form.discountPercentage} onValueChange={(v) => set("discountPercentage", v ?? 0)} />
                     <InputGroupAddon align="inline-end">%</InputGroupAddon>
                   </InputGroup>
                 </Field>
@@ -404,7 +404,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
                   htmlFor="cr-max"
                   hint={productLevel ? t("Số tiền giảm tối đa cho mỗi sản phẩm trong giỏ. Để trống nếu không giới hạn.") : t("Để trống nếu không giới hạn.")}
                 >
-                  <Input id="cr-max" type="number" min={0} step="any" value={form.maxDiscountAmount ?? ""} onChange={(e) => set("maxDiscountAmount", numberOrNull(e.target.value))} />
+                  <NumberInput money id="cr-max" value={form.maxDiscountAmount} onValueChange={(v) => set("maxDiscountAmount", v)} />
                 </Field>
               </>
             ) : (
@@ -415,12 +415,12 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
                 error={errors.discountAmount}
                 hint={productLevel ? t("Trừ trên mỗi đơn vị sản phẩm (không quá giá bán).") : undefined}
               >
-                <Input id="cr-amount" type="number" min={0} step="any" value={form.discountAmount} onChange={(e) => set("discountAmount", Number(e.target.value))} />
+                <NumberInput money id="cr-amount" value={form.discountAmount} onValueChange={(v) => set("discountAmount", v ?? 0)} />
               </Field>
             )}
             {productLevel ? (
               <Field label={t("Số lượng được giảm tối đa")} htmlFor="cr-maxqty" hint={t("Số đơn vị của mỗi sản phẩm được giảm, ví dụ 1 = chỉ giảm 1 cái. Để trống để giảm tất cả.")}>
-                <Input id="cr-maxqty" type="number" min={1} step={1} value={form.maxDiscountedQuantity ?? ""} onChange={(e) => set("maxDiscountedQuantity", numberOrNull(e.target.value))} />
+                <NumberInput id="cr-maxqty" decimals={0} min={1} value={form.maxDiscountedQuantity} onValueChange={(v) => set("maxDiscountedQuantity", v)} />
               </Field>
             ) : null}
             <SwitchField
@@ -459,11 +459,11 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
             </Field>
             {form.discountLimitation !== 0 ? (
               <Field label={t("Số lần (N)")} htmlFor="cr-times" required error={errors.limitationTimes}>
-                <Input id="cr-times" type="number" min={1} step={1} value={form.limitationTimes} onChange={(e) => set("limitationTimes", Number(e.target.value))} />
+                <NumberInput id="cr-times" decimals={0} min={1} value={form.limitationTimes} onValueChange={(v) => set("limitationTimes", v ?? 0)} />
               </Field>
             ) : null}
             <Field label={t("Đơn tối thiểu")} htmlFor="cr-min" hint={t("Tổng tiền hàng (theo giá bán) cần đạt. Để trống nếu không yêu cầu.")}>
-              <Input id="cr-min" type="number" min={0} step="any" value={form.minOrderSubTotal ?? ""} onChange={(e) => set("minOrderSubTotal", numberOrNull(e.target.value))} />
+              <NumberInput money id="cr-min" value={form.minOrderSubTotal} onValueChange={(v) => set("minOrderSubTotal", v)} />
             </Field>
             <Field label={t("Nhóm khách hàng")} hint={t("Chỉ khách thuộc các nhóm này được giảm. Để trống để áp dụng cho mọi khách.")}>
               <NamedPicker

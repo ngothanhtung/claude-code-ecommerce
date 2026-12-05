@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 type PageRow = {
   id: number
@@ -334,7 +335,7 @@ export function PageFormPage() {
               />
             </Field>
             <Field label={t("Thứ tự")} htmlFor="displayOrder" hint={t("Thứ tự trong chuyên mục, số nhỏ đứng trước.")}>
-              <Input id="displayOrder" type="number" value={form.displayOrder} onChange={(e) => set("displayOrder", Number(e.target.value) || 0)} />
+              <NumberInput id="displayOrder" decimals={0} allowNegative value={form.displayOrder} onValueChange={(v) => set("displayOrder", v ?? 0)} />
             </Field>
           </Section>
           <Section title={t("Tối ưu tìm kiếm (SEO)")}>

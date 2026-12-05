@@ -137,7 +137,7 @@ export const taxRates: ResourceConfig = {
       title: t("Thông tin"),
       fields: [
         { name: "taxClassId", label: t("Nhóm thuế"), type: "select", numeric: true, required: true, load: loaders.list("/api/tax-classes") },
-        { name: "rate", label: t("Thuế suất (%)"), type: "number", required: true, step: "0.01" },
+        { name: "rate", label: t("Thuế suất (%)"), type: "number", required: true, decimals: 2 },
         { name: "countryId", label: t("Quốc gia"), type: "select", required: true, load: countryOptions },
         { name: "stateOrProvinceId", label: t("Tỉnh / thành"), type: "select", numeric: true, deps: ["countryId"], load: stateOptions, emptyLabel: t("Tất cả") },
         { name: "zipCode", label: t("Mã bưu chính"), type: "text", hint: t("Để trống để áp dụng cho mọi mã.") },

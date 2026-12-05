@@ -28,6 +28,7 @@ import { dialogHeaderBar } from "@/lib/dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 import { DateTimePicker } from "@/components/date-picker"
+import { NumberInput } from "@/components/number-input"
 
 type Named = { id: number; name: string }
 
@@ -993,7 +994,7 @@ export function WidgetFormPage() {
     body = (
       <Section title={t("Cài đặt")}>
         <Field label={t("Số sản phẩm hiển thị")} htmlFor="w-count">
-          <Input id="w-count" type="number" min={1} max={24} className="w-32" value={form.itemCount ?? 4} onChange={(e) => set("itemCount", Number(e.target.value))} />
+          <NumberInput id="w-count" decimals={0} min={1} max={24} className="w-32" value={form.itemCount ?? 4} onValueChange={(v) => set("itemCount", v ?? 4)} />
         </Field>
       </Section>
     )
@@ -1002,7 +1003,7 @@ export function WidgetFormPage() {
     body = (
       <Section title={t("Cách chọn sản phẩm")}>
         <Field label={t("Số sản phẩm")} htmlFor="w-num">
-          <Input id="w-num" type="number" min={1} max={48} value={s.numberOfProducts ?? 8} onChange={(e) => set("setting", { ...s, numberOfProducts: Number(e.target.value) })} />
+          <NumberInput id="w-num" decimals={0} min={1} max={48} value={s.numberOfProducts ?? 8} onValueChange={(v) => set("setting", { ...s, numberOfProducts: v ?? 8 })} />
         </Field>
         <Field label={t("Sắp xếp theo")} htmlFor="w-order">
           <SelectInput
@@ -1111,12 +1112,13 @@ export function WidgetFormPage() {
                     groups={groupsFor(i)}
                   />
                 </div>
-                <Input
+                <NumberInput
                   aria-label={t("Thứ tự ở vị trí {0}", [i + 1])}
-                  type="number"
+                  decimals={0}
+                  allowNegative
                   className="w-16 shrink-0"
                   value={p.displayOrder}
-                  onChange={(e) => setPlacement(i, { displayOrder: Number(e.target.value) })}
+                  onValueChange={(v) => setPlacement(i, { displayOrder: v ?? 0 })}
                 />
                 <Button
                   type="button"
@@ -1433,7 +1435,7 @@ export function MenuFormPage() {
         clearLabel={t("Cấp đầu")}
         options={roots.filter((r) => r.id !== item.id).map((r) => ({ value: r.id, label: `${t("Nằm trong:")} ${r.name}` }))}
       />
-      <Input aria-label={t("Thứ tự")} type="number" value={item.displayOrder} onChange={(e) => updateItem(item.id, { displayOrder: Number(e.target.value) })} />
+      <NumberInput aria-label={t("Thứ tự")} decimals={0} allowNegative value={item.displayOrder} onValueChange={(v) => updateItem(item.id, { displayOrder: v ?? 0 })} />
       {item.entityId === null && item.id > 0 ? (
         // Custom links are translated per menu item; linked items use their page/category translation.
         <Button type="button" variant="ghost" size="icon-sm" aria-label={t("Dịch mục {0}", [item.name])} render={<Link to={`/translations/menu-item/${item.id}?back=${encodeURIComponent(`/menus/${id}`)}`} />}>

@@ -24,6 +24,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Field as UiField, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { t } from "@/lib/i18n"
 import { buildVariation, nextSkuNumber, variantSku } from "./model"
+import { NumberInput } from "@/components/number-input"
 
 /* ---------- Types mirroring the Catalog view models ---------- */
 
@@ -334,26 +335,22 @@ export function VariationsEditor({
                         <Input className="w-32" aria-label={t("SKU của {0}", [v.name])} value={v.sku ?? ""} onChange={(e) => updateVariation(index, { sku: e.target.value || null })} />
                       </TableCell>
                       <TableCell className="px-3 py-2">
-                        <Input
+                        <NumberInput
+                          money
                           className="w-32"
-                          type="number"
-                          min={0}
-                          step="any"
                           aria-label={t("Giá của {0}", [v.name])}
                           value={v.price}
-                          onChange={(e) => updateVariation(index, { price: Number(e.target.value) })}
+                          onValueChange={(value) => updateVariation(index, { price: value ?? 0 })}
                         />
                         <div className="mt-0.5 text-xs text-muted-foreground">{money(v.price)}</div>
                       </TableCell>
                       <TableCell className="px-3 py-2">
-                        <Input
+                        <NumberInput
+                          money
                           className="w-32"
-                          type="number"
-                          min={0}
-                          step="any"
                           aria-label={t("Giá gốc của {0}", [v.name])}
-                          value={v.oldPrice ?? ""}
-                          onChange={(e) => updateVariation(index, { oldPrice: e.target.value === "" ? null : Number(e.target.value) })}
+                          value={v.oldPrice}
+                          onValueChange={(value) => updateVariation(index, { oldPrice: value })}
                         />
                       </TableCell>
                       <TableCell className="px-3 py-2">

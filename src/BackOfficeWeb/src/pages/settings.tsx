@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 type Setting = { key: string; value: string }
 
@@ -107,7 +108,11 @@ export default function SettingsPage() {
                           .map((c) => ({ value: c, label: c === "vi-VN" ? t("Tiếng Việt (vi-VN)") : c === "en-US" ? "English (en-US)" : c }))}
                       />
                     ) : (
-                      <Input id={id} type={meta?.type === "number" ? "number" : "text"} value={value} onChange={(e) => onChange(e.target.value)} />
+                      meta?.type === "number" ? (
+                      <NumberInput id={id} decimals={0} value={value === "" ? null : Number(value)} onValueChange={(v) => onChange(v === null ? "" : String(v))} />
+                    ) : (
+                      <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
+                    )
                     )}
                   </Field>
                 )

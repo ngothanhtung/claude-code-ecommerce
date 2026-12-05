@@ -16,6 +16,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 /* ---------- Clone ---------- */
 
@@ -120,7 +121,6 @@ export function ProductPricesPage() {
   })
 
   const edit = (id: number, patch: PriceEdit) => setEdits((all) => ({ ...all, [id]: { ...all[id], ...patch } }))
-  const num = (v: string) => (v === "" ? undefined : Number(v))
 
   return (
     <>
@@ -185,14 +185,12 @@ export function ProductPricesPage() {
               key: "newPrice",
               header: t("Giá mới"),
               cell: (r) => (
-                <Input
+                <NumberInput
+                  money
                   className="w-36"
-                  type="number"
-                  min={0}
-                  step="any"
                   aria-label={t("Giá mới của {0}", [r.name])}
-                  value={edits[r.id]?.newPrice ?? ""}
-                  onChange={(e) => edit(r.id, { newPrice: num(e.target.value) })}
+                  value={edits[r.id]?.newPrice}
+                  onValueChange={(v) => edit(r.id, { newPrice: v ?? undefined })}
                 />
               ),
             },
@@ -201,14 +199,12 @@ export function ProductPricesPage() {
               key: "newOld",
               header: t("Giá gốc mới"),
               cell: (r) => (
-                <Input
+                <NumberInput
+                  money
                   className="w-36"
-                  type="number"
-                  min={0}
-                  step="any"
                   aria-label={t("Giá gốc mới của {0}", [r.name])}
-                  value={edits[r.id]?.newOldPrice ?? ""}
-                  onChange={(e) => edit(r.id, { newOldPrice: num(e.target.value) })}
+                  value={edits[r.id]?.newOldPrice}
+                  onValueChange={(v) => edit(r.id, { newOldPrice: v ?? undefined })}
                 />
               ),
             },

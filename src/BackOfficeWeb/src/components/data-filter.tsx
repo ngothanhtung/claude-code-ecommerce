@@ -11,9 +11,9 @@ import { calendarLocale } from "@/lib/calendar"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { NumberInput } from "@/components/number-input"
 
 /*
   Filter bar of a list, laid out like the Medusa admin: one chip per active filter ("Trạng thái | là |
@@ -142,11 +142,11 @@ function RangeEditor({ def, raw, onChange }: { def: FilterDef; raw: string; onCh
     >
       <Field>
         <FieldLabel htmlFor={`${def.key}-min`}>{t("Từ")}</FieldLabel>
-        <Input id={`${def.key}-min`} type="number" min={0} step="any" inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} />
+        <NumberInput id={`${def.key}-min`} decimals={4} value={min === "" ? null : Number(min)} onValueChange={(v) => setMin(v === null ? "" : String(v))} />
       </Field>
       <Field>
         <FieldLabel htmlFor={`${def.key}-max`}>{t("Đến")}</FieldLabel>
-        <Input id={`${def.key}-max`} type="number" min={0} step="any" inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} />
+        <NumberInput id={`${def.key}-max`} decimals={4} value={max === "" ? null : Number(max)} onValueChange={(v) => setMax(v === null ? "" : String(v))} />
       </Field>
       <Button type="submit" size="sm">
         {t("Áp dụng")}

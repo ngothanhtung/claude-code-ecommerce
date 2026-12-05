@@ -18,6 +18,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { DialogForm, DialogLoading, useRouteDialog, DialogView } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 type Named = { id: number; name: string }
 
@@ -239,14 +240,14 @@ export function ShipmentCreatePage() {
               key: "qty",
               header: t("Giao lần này"),
               cell: (i) => (
-                <Input
+                <NumberInput
                   className="w-24"
-                  type="number"
+                  decimals={0}
                   min={0}
                   max={Math.min(i.orderedQuantity - i.shippedQuantity, i.availableQuantity)}
                   aria-label={t("Số lượng giao {0}", [i.productName])}
                   value={i.quantityToShip}
-                  onChange={(e) => setItems(items.map((x) => (x.orderItemId === i.orderItemId ? { ...x, quantityToShip: Math.max(0, Number(e.target.value)) } : x)))}
+                  onValueChange={(v) => setItems(items.map((x) => (x.orderItemId === i.orderItemId ? { ...x, quantityToShip: Math.max(0, v ?? 0) } : x)))}
                 />
               ),
             },

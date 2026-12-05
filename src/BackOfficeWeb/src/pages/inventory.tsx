@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { usePageSize } from "@/lib/ui-store"
 import { locale, t } from "@/lib/i18n"
+import { NumberInput } from "@/components/number-input"
 
 type Warehouse = { id: number; name: string }
 type StockRow = { id: number; productId: number; productName: string; productSku: string | null; quantity: number }
@@ -149,14 +150,13 @@ export default function InventoryPage() {
               header: t("Điều chỉnh"),
               className: "w-36",
               cell: (s) => (
-                <Input
-                  type="number"
-                  step={1}
-                  inputMode="numeric"
+                <NumberInput
+                  decimals={0}
+                  allowNegative
                   aria-label={t("Điều chỉnh tồn kho {0}", [s.productName])}
                   placeholder="0"
-                  value={adjustments[s.productId]?.adjustedQuantity ?? ""}
-                  onChange={(e) => setAdjustment(s.productId, { adjustedQuantity: e.target.value })}
+                  value={adjustments[s.productId]?.adjustedQuantity ? Number(adjustments[s.productId]?.adjustedQuantity) : null}
+                  onValueChange={(v) => setAdjustment(s.productId, { adjustedQuantity: v === null ? "" : String(v) })}
                 />
               ),
             },
