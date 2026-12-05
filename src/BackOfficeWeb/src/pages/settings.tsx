@@ -22,9 +22,13 @@ const KNOWN: Record<string, { label: string; hint?: string; type?: "bool" | "num
   "Catalog.IsProductPriceIncludeTax": { label: t("Giá sản phẩm đã gồm thuế"), type: "bool" },
   "Catalog.IsCommentsRequireApproval": { label: t("Bình luận cần duyệt trước khi hiện"), type: "bool" },
   "Catalog.MinimumProductQuantityForHighlighting": { label: t("Ngưỡng cảnh báo sắp hết hàng"), type: "number" },
+  "Orders.ReturnRequestsEnabled": { label: t("Cho phép khách gửi yêu cầu trả hàng"), type: "bool" },
+  "Orders.ReturnRequestDays": { label: t("Số ngày được yêu cầu trả hàng"), hint: t("Tính từ ngày đặt đơn; 0 = không giới hạn. Chỉ đơn đã gửi vận chuyển hoặc hoàn tất mới trả được."), type: "number" },
+  "Orders.ReturnRequestNumberMask": { label: t("Mẫu số yêu cầu trả hàng"), hint: t("Ví dụ TH-{YYYY}{MM}-{ID}. Dùng được {ID}, {YYYY}, {YY}, {MM}, {DD}.") },
+  "Orders.ReturnRequestNotifyEmail": { label: t("Email nhận thông báo trả hàng"), hint: t("Cửa hàng nhận email khi có yêu cầu mới; để trống để tắt.") },
 }
 
-const GROUP_LABEL: Record<string, string> = { Global: "Chung", Catalog: t("Sản phẩm"), Tax: t("Thuế"), ShippingTableRate: t("Vận chuyển"), News: t("Tin tức"), Localization: t("Ngôn ngữ") }
+const GROUP_LABEL: Record<string, string> = { Global: "Chung", Catalog: t("Sản phẩm"), Tax: t("Thuế"), ShippingTableRate: t("Vận chuyển"), News: t("Tin tức"), Localization: t("Ngôn ngữ"), Orders: t("Đơn hàng & trả hàng") }
 
 export default function SettingsPage() {
   const queryClient = useQueryClient()

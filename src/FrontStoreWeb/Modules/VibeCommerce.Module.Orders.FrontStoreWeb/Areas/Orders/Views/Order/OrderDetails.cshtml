@@ -17,6 +17,19 @@
                 @Localizer["Order date"] @Model.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")
             </div>
         </div>
+        @if (TempData["ReturnRequestError"] is string returnError)
+        {
+            <div class="ui-alert ui-alert-warning tw:mt-4" role="alert">@returnError</div>
+        }
+        @if (ViewData["CanRequestReturn"] is true)
+        {
+            <div class="tw:mt-4 tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+                <a href="~/user/orders/@Model.Id/return" class="ui-btn">
+                    <i data-lucide="undo-2" aria-hidden="true"></i> @Localizer["Return items"]
+                </a>
+                <span class="tw:text-sm tw:text-ink-soft">@Localizer["Something wrong with your order? Ask to return or exchange it."]</span>
+            </div>
+        }
         <div class="tw:flex tw:flex-wrap tw:-mx-3 tw:mt-6">
             <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Shipping address"]</strong></div>
             <div class="tw:w-full tw:px-3 tw:md:w-4/12"><strong>@Localizer["Shipping method"]</strong></div>

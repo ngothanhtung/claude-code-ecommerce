@@ -1,4 +1,6 @@
-﻿<div class="ui-card">
+﻿@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+<div class="ui-card">
     <div class="ui-card-header">@Localizer["Your account"]</div>
     <div class="ui-card-body">
         <ul class="tw:list-none tw:pl-0">
@@ -7,6 +9,10 @@
             <li><a href="~/user/settings">@Localizer["My Settings"]</a></li>
             <li><a href="~/user/address">@Localizer["Address Book"]</a></li>
             <li><a href="~/user/orders">@Localizer["Order History"]</a></li>
+            @if (Configuration.GetValue("Orders.ReturnRequestsEnabled", true))
+            {
+                <li><a href="~/user/returns">@Localizer["Return requests"]</a></li>
+            }
             <li><a href="~/user/wishlist">@Localizer["Wish List"]</a></li>
         </ul>
     </div>

@@ -61,6 +61,7 @@ const dialog = (path: string, element: ReactNode, options: { size?: "md" | "lg" 
 
 const content = () => import("@/pages/content")
 const sales = () => import("@/pages/sales")
+const returns = () => import("@/pages/returns")
 const system = () => import("@/pages/system")
 const catalog = () => import("@/pages/catalog-extra")
 const productEditors = () => import("@/pages/products/edit")
@@ -162,6 +163,10 @@ export const routes: RouteObject[] = [
       { path: "shipments", ...withDialogs(named(sales, "ShipmentListPage"), [dialog(":id", named(sales, "ShipmentDetailPage"))]) },
       { path: "cart-rules", ...withDialogs(named(sales, "CartRuleListPage"), [dialog(":id", named(sales, "CartRuleFormPage"), { size: "full" })]) },
       { path: "cart-rule-usages", element: named(sales, "CartRuleUsagePage") },
+      {
+        path: "return-requests",
+        ...withDialogs(named(returns, "ReturnRequestListPage"), [dialog(":id", named(returns, "ReturnRequestDetailPage"), { size: "xl" })]),
+      },
 
       // Content
       { path: "widgets", ...withDialogs(named(content, "WidgetListPage"), [dialog(":type/:id", named(content, "WidgetFormPage"), { size: "full", up: 2 })]) },

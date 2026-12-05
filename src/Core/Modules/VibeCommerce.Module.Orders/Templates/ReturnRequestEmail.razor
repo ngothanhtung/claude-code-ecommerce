@@ -1,0 +1,60 @@
+@* Return request emails: new request (store owner and customer), status changed (customer). Rendered by ITemplateRenderer. *@
+@using System.Collections.Generic
+@using VibeCommerce.Module.Orders.Services
+@inject IStringLocalizer<ReturnRequestEmail> Localizer
+
+<div style="border:1px solid #ebebeb;max-width:620px;padding:16px 24px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#333333">
+    <h1 style="font-size:20px">@Title</h1>
+    @if (!string.IsNullOrEmpty(CustomerName))
+    {
+        <p>@Localizer["Dear"] <strong>@CustomerName</strong>,</p>
+    }
+    <p>@Intro</p>
+    <table border="0" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #e2e2e2">
+        <tbody>
+            <tr style="background:#f4f4f5">
+                <th scope="col" align="left" style="padding:6px 8px">@Localizer["Return request"]</th>
+                <th scope="col" align="left" style="padding:6px 8px">@Localizer["Product"]</th>
+                <th scope="col" align="center" style="padding:6px 8px">@Localizer["Quantity"]</th>
+                <th scope="col" align="left" style="padding:6px 8px">@Localizer["Status"]</th>
+            </tr>
+            @foreach (var request in Requests)
+            {
+                <tr>
+                    <td style="padding:6px 8px;border-top:1px solid #e2e2e2">#@request.CustomNumber</td>
+                    <td style="padding:6px 8px;border-top:1px solid #e2e2e2">@request.OrderItem?.Product?.Name</td>
+                    <td align="center" style="padding:6px 8px;border-top:1px solid #e2e2e2">@request.Quantity</td>
+                    <td style="padding:6px 8px;border-top:1px solid #e2e2e2">@Localizer[ReturnRequestService.StatusKey(request.Status)]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @{
+        var first = Requests.FirstOrDefault();
+    }
+    @if (first != null)
+    {
+        <p style="margin-top:16px">
+            <strong>@Localizer["Order"]:</strong> #@first.OrderId<br />
+            @if (!string.IsNullOrEmpty(first.ReasonForReturn))
+            {
+                <strong>@Localizer["Reason for return"]:</strong> @first.ReasonForReturn<br />
+            }
+            @if (!string.IsNullOrEmpty(first.RequestedAction))
+            {
+                <strong>@Localizer["Requested action"]:</strong> @first.RequestedAction<br />
+            }
+            @if (!string.IsNullOrEmpty(first.CustomerComments))
+            {
+                <strong>@Localizer["Customer comments"]:</strong> @first.CustomerComments
+            }
+        </p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; }
+    [Parameter] public string Intro { get; set; }
+    [Parameter] public string CustomerName { get; set; }
+    [Parameter, EditorRequired] public IList<ReturnRequest> Requests { get; set; }
+}

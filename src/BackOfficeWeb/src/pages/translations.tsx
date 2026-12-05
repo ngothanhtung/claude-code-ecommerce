@@ -63,6 +63,8 @@ const TYPES: Record<string, { title: string; api: string; source: (id: string) =
 const GENERIC: Record<string, { title: string; back: (id: string) => string; labels: Record<string, string> }> = {
   "news-item": { title: t("Bản dịch tin tức"), back: (id) => `/news/${id}`, labels: { Name: t("Tiêu đề"), ShortContent: t("Tóm tắt"), FullContent: t("Nội dung") } },
   "page-category": { title: t("Bản dịch chuyên mục trang"), back: () => "/page-categories", labels: { Name: t("Tên chuyên mục"), Description: t("Mô tả") } },
+  "return-request-reason": { title: t("Bản dịch lý do trả hàng"), back: () => "/return-request-reasons", labels: { Name: t("Lý do") } },
+  "return-request-action": { title: t("Bản dịch hướng xử lý trả hàng"), back: () => "/return-request-actions", labels: { Name: t("Hướng xử lý") } },
   "news-category": { title: t("Bản dịch chuyên mục tin"), back: () => "/news-categories", labels: { Name: t("Tên chuyên mục") } },
   brand: { title: t("Bản dịch nhà vườn / thương hiệu"), back: () => "/brands", labels: { Name: t("Tên") } },
   "menu-item": { title: t("Bản dịch mục menu"), back: () => "/menus", labels: { Name: t("Tên hiển thị") } },

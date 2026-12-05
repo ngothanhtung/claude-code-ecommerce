@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ImageOff } from "lucide-react";
+import { ArrowLeft, ImageOff, Undo2 } from "lucide-react";
 import { OrderStatus } from "@/components/order-status";
 import { getStoreInfo, storeFind } from "@/lib/api";
 import { addressLine, formatDate } from "@/lib/format";
@@ -40,6 +40,14 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
         <OrderStatus status={order.status} t={t} />
       </div>
       <p className="text-sm text-muted">{formatDate(order.createdOn, culture, store.timeZone, true)}</p>
+      {order.canRequestReturn && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/account/orders/${order.id}/return`} className="btn-outline">
+            <Undo2 className="size-4" /> {t("Trả hàng")}
+          </Link>
+          <span className="text-sm text-muted">{t("Đơn hàng có vấn đề? Gửi yêu cầu trả hoặc đổi hàng.")}</span>
+        </div>
+      )}
 
       <div className="card">
         <ul className="divide-y divide-line">

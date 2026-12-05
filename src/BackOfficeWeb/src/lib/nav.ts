@@ -25,6 +25,9 @@ import {
   PanelsTopLeftIcon,
   PercentIcon,
   ReceiptTextIcon,
+  Undo2Icon,
+  ListChecksIcon,
+  MessageSquareWarningIcon,
   Settings2Icon,
   SettingsIcon,
   ShoppingBagIcon,
@@ -66,6 +69,15 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/orders", label: t("Đơn hàng"), icon: ShoppingBagIcon },
       { to: "/shipments", label: t("Vận đơn"), icon: TruckIcon },
+      {
+        label: t("Trả hàng"),
+        icon: Undo2Icon,
+        items: [
+          { to: "/return-requests", label: t("Yêu cầu trả hàng"), icon: Undo2Icon, adminOnly: true },
+          { to: "/return-request-reasons", label: t("Lý do trả hàng"), icon: MessageSquareWarningIcon, adminOnly: true },
+          { to: "/return-request-actions", label: t("Hướng xử lý"), icon: ListChecksIcon, adminOnly: true },
+        ],
+      },
       {
         label: t("Khách hàng"),
         icon: UsersIcon,

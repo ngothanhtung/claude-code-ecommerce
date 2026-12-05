@@ -28,3 +28,14 @@ export const ROLE_LABEL: Record<string, string> = {
   guest: t("Khách vãng lai"),
   vendor: t("Nhà cung cấp"),
 }
+
+/** Return request statuses (ReturnRequestStatus): label and colour of the status dot. */
+export const RETURN_STATUS: Record<string, { label: string; tone: StatusTone }> = {
+  Pending: { label: t("Chờ xử lý"), tone: "amber" },
+  Received: { label: t("Đã nhận hàng trả"), tone: "blue" },
+  ReturnAuthorized: { label: t("Đã chấp nhận trả"), tone: "blue" },
+  ItemsRepaired: { label: t("Đã sửa chữa"), tone: "green" },
+  ItemsRefunded: { label: t("Đã hoàn tiền"), tone: "green" },
+  RequestRejected: { label: t("Từ chối"), tone: "red" },
+  Cancelled: { label: t("Đã huỷ"), tone: "grey" },
+}

@@ -16,6 +16,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IOrderService, OrderService>();
         services.AddTransient<IBestSellingProducts, BestSellingProducts>();
         services.AddTransient<IOrderEmailService, OrderEmailService>();
+        services.AddTransient<IReturnRequestService, ReturnRequestService>();
         if (GlobalConfiguration.RunsBackgroundJobs)
         {
             services.AddHostedService<OrderCancellationBackgroundService>();

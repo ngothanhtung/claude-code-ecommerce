@@ -44,6 +44,8 @@ public class ContentTranslationAdminService(
         ["widget"] = ("WidgetInstance", [new("Name", false), new("HtmlData", true)]),
         ["product-attribute"] = ("ProductAttribute", [new("Name", false)]),
         ["product-option"] = ("ProductOption", [new("Name", false)]),
+        ["return-request-reason"] = ("ReturnRequestReason", [new("Name", false)]),
+        ["return-request-action"] = ("ReturnRequestAction", [new("Name", false)]),
     };
 
     private readonly IRepository<LocalizedContentProperty> _repository = repository;

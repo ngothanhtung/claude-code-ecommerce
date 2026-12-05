@@ -11,14 +11,16 @@ using VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 using VibeCommerce.Module.Core.FrontStoreApi.ViewModels;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Orders.Services;
 
 namespace VibeCommerce.Module.Orders.FrontStoreApi.Controllers;
 
 /// <summary>The signed-in shopper's orders.</summary>
 [Authorize]
 [Route(Prefix + "/orders")]
-public class OrdersApiController(IRepository<Order> orderRepository, IWorkContext workContext, ICurrencyService currencyService, IMediaService mediaService) : StoreApiControllerBase
+public class OrdersApiController(IRepository<Order> orderRepository, IWorkContext workContext, ICurrencyService currencyService, IMediaService mediaService, IReturnRequestService returnRequestService) : StoreApiControllerBase
 {
+    private readonly IReturnRequestService _returnRequestService = returnRequestService;
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IWorkContext _workContext = workContext;
     private readonly ICurrencyService _currencyService = currencyService;
@@ -91,6 +93,7 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
 
         string Money(decimal value) => _currencyService.FormatCurrency(value);
         var address = order.ShippingAddress;
+        var canRequestReturn = await _returnRequestService.CanRequestReturn(order.Id, user.Id);
         return Ok(new
         {
             order.Id,
@@ -100,6 +103,8 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
             order.ShippingMethod,
             order.OrderNote,
             order.CouponCode,
+            // True: GET orders/{id}/return gives the return form.
+            CanRequestReturn = canRequestReturn,
             Totals = new
             {
                 order.SubTotal,

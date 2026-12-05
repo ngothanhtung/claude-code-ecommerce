@@ -50,6 +50,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { usePageSize } from "@/lib/ui-store";
+import { OrderReturnRequests } from "@/pages/returns";
 import { locale, t } from "@/lib/i18n";
 
 type OrderRow = {
@@ -899,6 +900,8 @@ export function OrderDetailPage() {
               </DetailRow>
             </DetailList>
           </DetailSection>
+
+          <OrderReturnRequests orderId={o.id} />
 
           {o.isMasterOrder && o.subOrderIds?.length ? (
             <DetailSection title={t("Đơn con theo nhà bán")}>

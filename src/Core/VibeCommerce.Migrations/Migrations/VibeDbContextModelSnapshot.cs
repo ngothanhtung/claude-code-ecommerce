@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204042542_PageCategoriesAndGroups";
+    public override string LastMigrationId => "20261205071326_ReturnRequests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1461,6 +1461,34 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsVisibleInCommonSettingPage = true,
                         Module = "News",
                         Value = "10"
+                    },
+                    new
+                    {
+                        Id = "Orders.ReturnRequestsEnabled",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Orders",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "Orders.ReturnRequestDays",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Orders",
+                        Value = "30"
+                    },
+                    new
+                    {
+                        Id = "Orders.ReturnRequestNumberMask",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Orders",
+                        Value = "{ID}"
+                    },
+                    new
+                    {
+                        Id = "Orders.ReturnRequestNotifyEmail",
+                        IsVisibleInCommonSettingPage = true,
+                        Module = "Orders",
+                        Value = ""
                     },
                     new
                     {
@@ -2958,6 +2986,115 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ProductId");
 
                 b.ToTable("t_vibecommerce_orders_order_items");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.ReturnRequest", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CustomNumber")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("CustomerComments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<long>("CustomerId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("OrderItemId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ReasonForReturn")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("RequestedAction")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<int>("ReturnedQuantity")
+                    .HasColumnType("integer");
+
+                b.Property<string>("StaffNotes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedOn");
+
+                b.HasIndex("CustomerId");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("OrderItemId");
+
+                b.HasIndex("Status");
+
+                b.ToTable("t_vibecommerce_orders_return_requests");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.ReturnRequestAction", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.ToTable("t_vibecommerce_orders_return_request_actions");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.ReturnRequestReason", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.ToTable("t_vibecommerce_orders_return_request_reasons");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Payments.Models.Payment", b =>
@@ -4627,6 +4764,34 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Order");
 
                 b.Navigation("Product");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.ReturnRequest", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.Order", "Order")
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.OrderItem", "OrderItem")
+                    .WithMany()
+                    .HasForeignKey("OrderItemId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_orders_return_requests_t_vibecommerce_order~1");
+
+                b.Navigation("Customer");
+
+                b.Navigation("Order");
+
+                b.Navigation("OrderItem");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Payments.Models.Payment", b =>

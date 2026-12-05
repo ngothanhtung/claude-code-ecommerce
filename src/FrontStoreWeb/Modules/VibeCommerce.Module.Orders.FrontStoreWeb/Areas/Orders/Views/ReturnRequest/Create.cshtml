@@ -1,0 +1,129 @@
+@model VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels.ReturnRequestFormVm
+
+@{
+    ViewData["Title"] = Localizer["Return items"];
+    var anyAvailable = Model.Items.Any(x => x.AvailableQuantity > 0);
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <a href="~/user/orders/@Model.OrderId" class="tw:inline-flex tw:items-center tw:gap-1 tw:text-sm tw:text-ink-soft tw:hover:text-action">
+            <i data-lucide="arrow-left" aria-hidden="true"></i> @Localizer["Order #{0}", Model.OrderId]
+        </a>
+        <h1 class="tw:mt-3 tw:mb-1">@ViewData["Title"]</h1>
+        <p class="tw:mt-0 tw:mb-6 tw:text-ink-soft">
+            @Localizer["Choose the products and quantities you want to return from order #{0} ({1}).", Model.OrderId, Model.OrderedOn.ToStoreTime().ToString("d")]
+        </p>
+
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="ui-alert ui-alert-danger tw:mb-4" role="alert">@Model.Error</div>
+        }
+
+        <form method="post" action="~/user/orders/@Model.OrderId/return">
+            @Html.AntiForgeryToken()
+            <div class="ui-card tw:mb-6">
+                <table class="ui-table tw:m-0">
+                    <thead>
+                        <tr>
+                            <th>@Localizer["Product"]</th>
+                            <th class="tw:text-right">@Localizer["Price"]</th>
+                            <th class="tw:text-right tw:whitespace-nowrap">@Localizer["Quantity to return"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            var item = Model.Items[i];
+                            var posted = Model.Submission.Items.FirstOrDefault(x => x.OrderItemId == item.OrderItemId)?.Quantity ?? 0;
+                            <tr>
+                                <td>
+                                    <div class="tw:flex tw:items-center tw:gap-3">
+                                        <span class="tw:flex tw:size-14 tw:shrink-0 tw:items-center tw:justify-center tw:overflow-hidden tw:rounded-box tw:bg-tint">
+                                            @if (item.ImageUrl != null)
+                                            {
+                                                <img src="@item.ImageUrl" alt="" class="tw:size-full tw:object-cover" />
+                                            }
+                                        </span>
+                                        <span>
+                                            <span class="tw:block tw:font-medium">@item.ProductName</span>
+                                            @if (!string.IsNullOrEmpty(item.Options))
+                                            {
+                                                <span class="tw:block tw:text-sm tw:text-ink-soft">@item.Options</span>
+                                            }
+                                            <span class="tw:block tw:text-sm tw:text-ink-soft">@Localizer["Bought: {0}", item.OrderedQuantity]</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="tw:text-right tw:whitespace-nowrap">@item.PriceText</td>
+                                <td class="tw:text-right">
+                                    <input type="hidden" name="Items[@i].OrderItemId" value="@item.OrderItemId" />
+                                    @if (item.AvailableQuantity > 0)
+                                    {
+                                        <select name="Items[@i].Quantity" class="ui-input tw:ml-auto tw:w-24" aria-label="@Localizer["Quantity to return"] – @item.ProductName">
+                                            @for (var q = 0; q <= item.AvailableQuantity; q++)
+                                            {
+                                                <option value="@q" selected="@(q == posted)">@q</option>
+                                            }
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        <input type="hidden" name="Items[@i].Quantity" value="0" />
+                                        <span class="tw:text-sm tw:text-ink-soft">@Localizer["Already requested"]</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (anyAvailable)
+            {
+                <div class="tw:grid tw:max-w-xl tw:gap-4">
+                    @if (Model.Reasons.Count > 0)
+                    {
+                        <div>
+                            <label for="ReasonId" class="ui-label">@Localizer["Reason for return"]</label>
+                            <select id="ReasonId" name="ReasonId" class="ui-input" required>
+                                <option value="">@Localizer["Choose a reason"]</option>
+                                @foreach (var reason in Model.Reasons)
+                                {
+                                    <option value="@reason.Id" selected="@(reason.Id == Model.Submission.ReasonId)">@reason.Name</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    @if (Model.Actions.Count > 0)
+                    {
+                        <div>
+                            <label for="ActionId" class="ui-label">@Localizer["Requested action"]</label>
+                            <select id="ActionId" name="ActionId" class="ui-input" required>
+                                <option value="">@Localizer["Choose what you would like us to do"]</option>
+                                @foreach (var action in Model.Actions)
+                                {
+                                    <option value="@action.Id" selected="@(action.Id == Model.Submission.ActionId)">@action.Name</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    <div>
+                        <label for="Comments" class="ui-label">@Localizer["Your comments"]</label>
+                        <textarea id="Comments" name="Comments" rows="4" maxlength="2000" class="ui-input" placeholder="@Localizer["Describe the problem (optional)"]">@Model.Submission.Comments</textarea>
+                    </div>
+                    <div>
+                        <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Submit return request"]</button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="tw:text-ink-soft">@Localizer["Every product of this order already has a return request."] <a href="~/user/returns">@Localizer["Return requests"]</a></p>
+            }
+        </form>
+    </div>
+</div>

@@ -13,6 +13,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IOrderAdminService, OrderAdminService>();
         services.AddTransient<ISalesReportService, SalesReportService>();
         services.AddTransient<IAdminCheckoutService, AdminCheckoutService>();
+        services.AddTransient<IReturnRequestAdminService, ReturnRequestAdminService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

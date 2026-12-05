@@ -1,0 +1,88 @@
+@model IList<VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels.ReturnRequestListItemVm>
+
+@{
+    ViewData["Title"] = Localizer["Return requests"];
+    var sent = TempData["ReturnRequestSent"] as string;
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h1 class="tw:mt-0 tw:mb-6">@ViewData["Title"]</h1>
+
+        @if (!string.IsNullOrEmpty(sent))
+        {
+            <div class="ui-alert ui-alert-success tw:mb-6" role="status">
+                @Localizer["Your return request {0} has been sent. We will email you when its status changes.", sent]
+            </div>
+        }
+
+        @if (Model.Count == 0)
+        {
+            <div class="ui-card tw:flex tw:flex-col tw:items-center tw:gap-2 tw:p-10 tw:text-center">
+                <i data-lucide="undo-2" aria-hidden="true" class="tw:text-ink-soft"></i>
+                <p class="tw:m-0 tw:text-ink-soft">@Localizer["You have not requested any return yet."]</p>
+                <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["To return items, open a delivered order and choose “Return items”."]</p>
+                <a href="~/user/orders" class="ui-btn tw:mt-2">@Localizer["Order History"]</a>
+            </div>
+        }
+        else
+        {
+            <ul class="tw:m-0 tw:grid tw:list-none tw:gap-4 tw:p-0">
+                @foreach (var item in Model)
+                {
+                    <li class="ui-card tw:p-4">
+                        <div class="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-3">
+                            <div>
+                                <p class="tw:m-0 tw:font-semibold">@Localizer["Return request #{0}", item.CustomNumber]</p>
+                                <p class="tw:m-0 tw:text-sm tw:text-ink-soft">
+                                    @item.CreatedOn.ToStoreTime().ToString("d") ·
+                                    <a href="~/user/orders/@item.OrderId">@Localizer["Order #{0}", item.OrderId]</a>
+                                </p>
+                            </div>
+                            <span class="ui-badge @(item.IsClosed ? "" : "ui-badge-accent")">@Localizer[item.StatusKey]</span>
+                        </div>
+                        <div class="tw:mt-4 tw:flex tw:items-center tw:gap-3">
+                            <span class="tw:flex tw:size-14 tw:shrink-0 tw:items-center tw:justify-center tw:overflow-hidden tw:rounded-box tw:bg-tint">
+                                @if (item.ImageUrl != null)
+                                {
+                                    <img src="@item.ImageUrl" alt="" class="tw:size-full tw:object-cover" />
+                                }
+                            </span>
+                            <span>
+                                <span class="tw:block tw:font-medium">@item.ProductName</span>
+                                @if (!string.IsNullOrEmpty(item.Options))
+                                {
+                                    <span class="tw:block tw:text-sm tw:text-ink-soft">@item.Options</span>
+                                }
+                                <span class="tw:block tw:text-sm tw:text-ink-soft">@Localizer["Quantity"]: @item.Quantity</span>
+                            </span>
+                        </div>
+                        @if (item.ReasonForReturn != null || item.RequestedAction != null || item.CustomerComments != null)
+                        {
+                            <dl class="tw:mt-4 tw:mb-0 tw:grid tw:gap-1 tw:text-sm tw:sm:grid-cols-[10rem_minmax(0,1fr)]">
+                                @if (item.ReasonForReturn != null)
+                                {
+                                    <dt class="tw:text-ink-soft">@Localizer["Reason for return"]</dt>
+                                    <dd class="tw:m-0">@item.ReasonForReturn</dd>
+                                }
+                                @if (item.RequestedAction != null)
+                                {
+                                    <dt class="tw:text-ink-soft">@Localizer["Requested action"]</dt>
+                                    <dd class="tw:m-0">@item.RequestedAction</dd>
+                                }
+                                @if (item.CustomerComments != null)
+                                {
+                                    <dt class="tw:text-ink-soft">@Localizer["Your comments"]</dt>
+                                    <dd class="tw:m-0 tw:whitespace-pre-line">@item.CustomerComments</dd>
+                                }
+                            </dl>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

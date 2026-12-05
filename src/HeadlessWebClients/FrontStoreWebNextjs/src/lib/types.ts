@@ -323,6 +323,8 @@ export type OrderDetail = {
   shippingMethod: string | null;
   orderNote: string | null;
   couponCode: string | null;
+  /** True when GET orders/{id}/return gives a return form (returns enabled, order shipped/complete, in time, units left). */
+  canRequestReturn: boolean;
   totals: {
     subTotal: number;
     discountAmount: number;
@@ -407,3 +409,43 @@ export type Widget = WidgetBase &
     // Types without data for clients (e.g. RecentlyViewedWidget) or added later: rendered as nothing.
     | { type: "RecentlyViewedWidget"; html: null; content: null }
   );
+
+/** Return requests (GET store/v1/orders/{id}/return, POST orders/{id}/return-requests, GET return-requests). */
+export type ReturnOption = { id: number; name: string };
+
+export type ReturnForm = {
+  orderId: number;
+  orderedOn: string;
+  items: {
+    orderItemId: number;
+    productId: number;
+    productName: string;
+    imageUrl: string | null;
+    options: { name: string; value: string }[];
+    productPrice: number;
+    productPriceText: string;
+    orderedQuantity: number;
+    availableQuantity: number;
+  }[];
+  /** Empty list: the form does not ask. */
+  reasons: ReturnOption[];
+  actions: ReturnOption[];
+};
+
+export type ReturnRequestInput = { items: { orderItemId: number; quantity: number }[]; reasonId: number | null; actionId: number | null; comments: string };
+
+export type ReturnRequest = {
+  customNumber: string;
+  orderId: number;
+  productId: number;
+  productName: string;
+  imageUrl: string | null;
+  options: { name: string; value: string }[];
+  quantity: number;
+  reasonForReturn: string | null;
+  requestedAction: string | null;
+  customerComments: string | null;
+  /** Pending, Received, ReturnAuthorized, ItemsRepaired, ItemsRefunded, RequestRejected, Cancelled. */
+  status: string;
+  createdOn: string;
+};

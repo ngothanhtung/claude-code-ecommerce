@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Orders.Models;
 
 namespace VibeCommerce.Module.Orders.Data;
@@ -47,5 +48,22 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
             .HasForeignKey(x => x.CreatedById)
             .OnDelete(DeleteBehavior.Restrict);
         });
+
+        modelBuilder.Entity<ReturnRequest>(r =>
+        {
+            r.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+            r.HasOne(x => x.OrderItem).WithMany().HasForeignKey(x => x.OrderItemId).OnDelete(DeleteBehavior.Restrict);
+            r.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+            r.HasIndex(x => x.Status);
+            r.HasIndex(x => x.CreatedOn);
+        });
+
+        // Return requests (Sales > Return requests). Days = 0: no time limit; the mask accepts {ID}, {YYYY}, {YY}, {MM}, {DD}.
+        modelBuilder.Entity<AppSetting>().HasData(
+            new AppSetting("Orders.ReturnRequestsEnabled") { Module = "Orders", IsVisibleInCommonSettingPage = true, Value = "true" },
+            new AppSetting("Orders.ReturnRequestDays") { Module = "Orders", IsVisibleInCommonSettingPage = true, Value = "30" },
+            new AppSetting("Orders.ReturnRequestNumberMask") { Module = "Orders", IsVisibleInCommonSettingPage = true, Value = "{ID}" },
+            new AppSetting("Orders.ReturnRequestNotifyEmail") { Module = "Orders", IsVisibleInCommonSettingPage = true, Value = "" }
+        );
     }
 }

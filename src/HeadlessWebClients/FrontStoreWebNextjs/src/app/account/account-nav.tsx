@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, KeyRound, LogOut, MapPin, Package, UserRound } from "lucide-react";
+import { Heart, KeyRound, LogOut, MapPin, Package, Undo2, UserRound } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { useT } from "@/components/i18n-provider";
 
@@ -12,6 +12,7 @@ export function AccountNav() {
   const links = [
     { href: "/account", label: t("Thông tin cá nhân"), icon: UserRound, exact: true },
     { href: "/account/orders", label: t("Đơn hàng của tôi"), icon: Package },
+    { href: "/account/returns", label: t("Yêu cầu trả hàng"), icon: Undo2 },
     { href: "/account/addresses", label: t("Sổ địa chỉ"), icon: MapPin },
     { href: "/wishlist", label: t("Yêu thích"), icon: Heart },
     { href: "/account/password", label: t("Đổi mật khẩu"), icon: KeyRound },

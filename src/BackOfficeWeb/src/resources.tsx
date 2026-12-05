@@ -540,6 +540,50 @@ export const pageGroups: ResourceConfig = {
   deleteDescription: t("Các trang trong nhóm vẫn giữ nguyên, chỉ không còn thuộc nhóm nào."),
 }
 
+/** The two lists of the shopper's return form (Sales > Return requests): same shape, own endpoint and translations. */
+function returnRequestList(kind: "reason" | "action"): ResourceConfig {
+  const reason = kind === "reason"
+  return {
+    path: `return-request-${kind}s`,
+    title: reason ? t("Lý do trả hàng") : t("Hướng xử lý trả hàng"),
+    description: reason
+      ? t("Các lý do khách chọn khi gửi yêu cầu trả hàng. Để trống danh sách thì biểu mẫu không hỏi lý do.")
+      : t("Khách chọn muốn cửa hàng xử lý thế nào (đổi hàng, sửa chữa, hoàn tiền…). Để trống danh sách thì biểu mẫu không hỏi."),
+    singular: reason ? t("lý do") : t("hướng xử lý"),
+    list: () => `/api/return-request-${kind}s`,
+    columns: [
+      { key: "name", sortValue: name, header: reason ? t("Lý do") : t("Hướng xử lý"), cell: (r) => <span className="font-medium">{name(r)}</span> },
+      { key: "order", sortValue: field("displayOrder"), header: t("Thứ tự"), className: "text-right", cell: text("displayOrder") },
+    ],
+    rowLabel: name,
+    api: {
+      get: (id) => `/api/return-request-${kind}s/${id}`,
+      create: () => `/api/return-request-${kind}s`,
+      update: (id) => `/api/return-request-${kind}s/${id}`,
+      remove: (id) => `/api/return-request-${kind}s/${id}`,
+    },
+    groups: [
+      {
+        title: t("Thông tin"),
+        fields: [
+          { name: "name", label: reason ? t("Lý do") : t("Hướng xử lý"), type: "text", required: true },
+          { name: "displayOrder", label: t("Thứ tự"), type: "number", hint: t("Số nhỏ đứng trước trong danh sách.") },
+        ],
+      },
+    ],
+    defaults: () => ({ name: "", displayOrder: 0 }),
+    deleteDescription: t("Các yêu cầu đã gửi vẫn giữ nguyên nội dung đã chọn."),
+    rowActions: (r) => (
+      <Button variant="ghost" size="sm" render={<Link to={`/translations/return-request-${kind}/${r.id}`} />}>
+        {t("Bản dịch")}
+      </Button>
+    ),
+  }
+}
+
+export const returnRequestReasons = returnRequestList("reason")
+export const returnRequestActions = returnRequestList("action")
+
 export const RESOURCES = [
   productAttributeGroups,
   productAttributes,
@@ -555,4 +599,6 @@ export const RESOURCES = [
   widgetCategories,
   pageCategories,
   pageGroups,
+  returnRequestReasons,
+  returnRequestActions,
 ] as ResourceConfig[]
