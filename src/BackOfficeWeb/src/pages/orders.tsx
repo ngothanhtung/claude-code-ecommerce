@@ -406,6 +406,13 @@ type OrderDetail = {
   shippingAmount: number;
   paymentFeeAmount: number;
   orderTotal: number;
+  redeemedRewardPoints: number;
+  redeemedRewardPointsAmount: number;
+  earnedRewardPoints: number;
+  /** Set while the earned points are not usable yet. */
+  earnedRewardPointsActivatedOn: string | null;
+  earnedRewardPointsReversed: boolean;
+  redeemedRewardPointsReturned: boolean;
   shippingAddress: OrderAddress | null;
   billingAddress: OrderAddress | null;
   orderItems: OrderItem[];
@@ -601,6 +608,14 @@ export function OrderDetailPage() {
           ],
         ] as [string, number][])
       : []),
+    ...(o.redeemedRewardPoints
+      ? ([
+          [
+            t("Điểm thưởng ({0} điểm)", [o.redeemedRewardPoints.toLocaleString(locale)]),
+            -o.redeemedRewardPointsAmount,
+          ],
+        ] as [string, number][])
+      : []),
   ];
 
   return (
@@ -769,6 +784,43 @@ export function OrderDetailPage() {
                 </dd>
               </div>
             </dl>
+            {o.earnedRewardPoints || o.redeemedRewardPointsReturned ? (
+              <dl className="grid gap-2 border-t border-dashed px-4 py-3 text-sm">
+                {o.earnedRewardPoints ? (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">
+                      {t("Điểm thưởng tích luỹ")}
+                    </dt>
+                    <dd className="tabular-nums">
+                      {o.earnedRewardPointsReversed
+                        ? t("{0} điểm (đã thu hồi)", [
+                            o.earnedRewardPoints.toLocaleString(locale),
+                          ])
+                        : o.earnedRewardPointsActivatedOn
+                          ? t("{0} điểm (dùng được từ {1})", [
+                              o.earnedRewardPoints.toLocaleString(locale),
+                              formatDateTime(o.earnedRewardPointsActivatedOn),
+                            ])
+                          : t("{0} điểm", [
+                              o.earnedRewardPoints.toLocaleString(locale),
+                            ])}
+                    </dd>
+                  </div>
+                ) : null}
+                {o.redeemedRewardPointsReturned ? (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">
+                      {t("Điểm thưởng đã dùng")}
+                    </dt>
+                    <dd className="tabular-nums">
+                      {t("Đã hoàn {0} điểm cho khách", [
+                        o.redeemedRewardPoints.toLocaleString(locale),
+                      ])}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
           </DetailSection>
 
           <DetailSection

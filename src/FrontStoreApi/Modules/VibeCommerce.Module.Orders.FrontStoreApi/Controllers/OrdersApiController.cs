@@ -12,15 +12,17 @@ using VibeCommerce.Module.Core.FrontStoreApi.ViewModels;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
+using VibeCommerce.Module.Pricing.Services;
 
 namespace VibeCommerce.Module.Orders.FrontStoreApi.Controllers;
 
 /// <summary>The signed-in shopper's orders.</summary>
 [Authorize]
 [Route(Prefix + "/orders")]
-public class OrdersApiController(IRepository<Order> orderRepository, IWorkContext workContext, ICurrencyService currencyService, IMediaService mediaService, IReturnRequestService returnRequestService) : StoreApiControllerBase
+public class OrdersApiController(IRepository<Order> orderRepository, IWorkContext workContext, ICurrencyService currencyService, IMediaService mediaService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService) : StoreApiControllerBase
 {
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
+    private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IWorkContext _workContext = workContext;
     private readonly ICurrencyService _currencyService = currencyService;
@@ -94,6 +96,7 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
         string Money(decimal value) => _currencyService.FormatCurrency(value);
         var address = order.ShippingAddress;
         var canRequestReturn = await _returnRequestService.CanRequestReturn(order.Id, user.Id);
+        var points = await _rewardPointsService.ForOrder(order.Id);
         return Ok(new
         {
             order.Id,
@@ -112,13 +115,25 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
                 order.ShippingFeeAmount,
                 order.TaxAmount,
                 order.PaymentFeeAmount,
+                // Value of the reward points used, already taken off OrderTotal.
+                order.RedeemedRewardPointsAmount,
                 order.OrderTotal,
                 SubTotalText = Money(order.SubTotal),
                 DiscountAmountText = Money(order.DiscountAmount),
                 ShippingFeeAmountText = Money(order.ShippingFeeAmount),
                 TaxAmountText = Money(order.TaxAmount),
                 PaymentFeeAmountText = Money(order.PaymentFeeAmount),
+                RedeemedRewardPointsAmountText = Money(order.RedeemedRewardPointsAmount),
                 OrderTotalText = Money(order.OrderTotal)
+            },
+            RewardPoints = new
+            {
+                RedeemedPoints = order.RedeemedRewardPoints,
+                // Points earned once the order reached the store's awarded status (0 before).
+                EarnedPoints = points.Earned,
+                // Canceled or refunded: earned points taken back, spent points given back.
+                EarnedReversed = points.EarnedReversed,
+                RedeemedReturned = points.RedeemedReturned
             },
             ShippingAddress = address == null ? null : new
             {

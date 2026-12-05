@@ -8,6 +8,7 @@ import {
   FileTextIcon,
   FolderTreeIcon,
   GlobeIcon,
+  GiftIcon,
   HistoryIcon,
   LanguagesIcon,
   LayoutDashboardIcon,
@@ -92,6 +93,7 @@ export const NAV: NavGroup[] = [
         items: [
           { to: "/cart-rules", label: t("Giảm giá"), icon: BadgePercentIcon, adminOnly: true },
           { to: "/cart-rule-usages", label: t("Lịch sử sử dụng"), icon: HistoryIcon, adminOnly: true },
+          { to: "/reward-points", label: t("Điểm thưởng"), icon: GiftIcon, adminOnly: true },
         ],
       },
     ],

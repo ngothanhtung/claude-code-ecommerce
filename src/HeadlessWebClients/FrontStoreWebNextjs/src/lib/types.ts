@@ -272,6 +272,53 @@ export type Checkout = {
   orderTotalText: string | null;
   hasDeliveryInformation: boolean;
   isOrdered: boolean;
+  /** The shopper's reward points; null when the store has no reward points program. */
+  rewardPoints: CheckoutRewardPoints | null;
+};
+
+/** Reward points at checkout: the redeemed amount is already taken off orderTotal. */
+export type CheckoutRewardPoints = {
+  balance: number;
+  minimumToUse: number;
+  usablePoints: number;
+  usableAmount: number;
+  usableAmountText: string;
+  use: boolean;
+  redeemedPoints: number;
+  redeemedAmount: number;
+  redeemedAmountText: string;
+  /** Points the order will earn, when the store shows it. */
+  pointsToEarn: number | null;
+};
+
+/** GET me/reward-points. */
+export type RewardPoints = {
+  balance: number;
+  balanceAmount: number;
+  balanceAmountText: string;
+  pending: number;
+  expiringPoints: number;
+  nextExpiry: string | null;
+  exchangeRate: number;
+  exchangeRateText: string;
+  minimumPointsToUse: number;
+  items: RewardPointsEntry[];
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export type RewardPointsEntry = {
+  id: number;
+  createdOn: string;
+  points: number;
+  type: "Registration" | "Purchase" | "Redeemed" | "Admin" | "PurchaseReversed" | "RedeemedReturned" | "Expired";
+  message: string | null;
+  orderId: number | null;
+  remainingPoints: number | null;
+  state: "pending" | "active" | "used" | "expired" | null;
+  activatedOn: string;
+  endOn: string | null;
 };
 
 export type ShippingOption = { name: string; description: string | null; price: number; priceText: string | null };
@@ -337,8 +384,11 @@ export type OrderDetail = {
     shippingFeeAmountText: string;
     taxAmountText: string;
     paymentFeeAmountText: string;
+    redeemedRewardPointsAmount: number;
+    redeemedRewardPointsAmountText: string;
     orderTotalText: string;
   };
+  rewardPoints: { redeemedPoints: number; earnedPoints: number; earnedReversed: boolean; redeemedReturned: boolean };
   shippingAddress: {
     contactName: string | null;
     phone: string | null;

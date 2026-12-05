@@ -142,6 +142,44 @@ public class CheckoutsApiController(
 
         /// <summary>An order was placed from this checkout; it can no longer change or be ordered again.</summary>
         public bool IsOrdered { get; set; }
+
+        /// <summary>The shopper's reward points for this checkout; null when the program is off.</summary>
+        public CheckoutRewardPointsDto RewardPoints { get; set; }
+    }
+
+    /// <summary>Reward points at checkout: what can be used, what is used (already taken off OrderTotal), what the order earns.</summary>
+    public class CheckoutRewardPointsDto
+    {
+        /// <summary>Points the shopper can use now.</summary>
+        public int Balance { get; set; }
+
+        /// <summary>Balance needed before points can be used (0 = none).</summary>
+        public int MinimumToUse { get; set; }
+
+        /// <summary>Points this order can use (limits applied) and their value.</summary>
+        public int UsablePoints { get; set; }
+
+        public decimal UsableAmount { get; set; }
+
+        public string UsableAmountText { get; set; }
+
+        /// <summary>The shopper chose to use points (PUT checkouts/{id}/reward-points).</summary>
+        public bool Use { get; set; }
+
+        public int RedeemedPoints { get; set; }
+
+        public decimal RedeemedAmount { get; set; }
+
+        public string RedeemedAmountText { get; set; }
+
+        /// <summary>Points the order will earn, when the store shows it (null otherwise).</summary>
+        public int? PointsToEarn { get; set; }
+    }
+
+    public class RewardPointsRequest
+    {
+        /// <summary>Pay part of the order with reward points.</summary>
+        public bool Use { get; set; }
     }
 
     public class CheckoutItemDto
@@ -246,6 +284,31 @@ public class CheckoutsApiController(
         if (!saved.Success)
         {
             return Failure(saved.Error);
+        }
+
+        return Ok(await Load(id, user.Id));
+    }
+
+    /// <summary>Turns paying with reward points on or off (as many points as the store allows are used).</summary>
+    [HttpPut("{id:guid}/reward-points")]
+    [ProducesResponseType(typeof(CheckoutDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> SetRewardPoints(Guid id, RewardPointsRequest request)
+    {
+        var user = await _workContext.GetCurrentUser();
+        var refused = await RefuseChange(id, user.Id);
+        if (refused != null)
+        {
+            return refused;
+        }
+
+        var result = await _checkoutService.SetUseRewardPoints(id, user.Id, request?.Use ?? false);
+        if (!result.Success)
+        {
+            return result.Error == "reward-points-unavailable"
+                ? Failure(result.Error, "Reward points are not available for this account.")
+                : Failure(result.Error);
         }
 
         return Ok(await Load(id, user.Id));
@@ -395,7 +458,20 @@ public class CheckoutsApiController(
             ShippingDiscountText = vm.ShippingDiscount > 0 ? vm.ShippingDiscountString : null,
             OrderTotalText = vm.OrderTotalString,
             HasDeliveryInformation = checkout.HasDelivery,
-            IsOrdered = checkout.IsOrdered
+            IsOrdered = checkout.IsOrdered,
+            RewardPoints = vm.RewardPointsEnabled ? new CheckoutRewardPointsDto
+            {
+                Balance = vm.RewardPointsBalance,
+                MinimumToUse = vm.RewardPointsMinimumToUse,
+                UsablePoints = vm.RewardPointsUsable,
+                UsableAmount = vm.RewardPointsUsableAmount,
+                UsableAmountText = vm.RewardPointsUsableAmountString,
+                Use = vm.UseRewardPoints,
+                RedeemedPoints = vm.RedeemedRewardPoints,
+                RedeemedAmount = vm.RedeemedRewardPointsAmount,
+                RedeemedAmountText = vm.RedeemedRewardPointsAmountString,
+                PointsToEarn = vm.RewardPointsToEarn
+            } : null
         };
     }
 }

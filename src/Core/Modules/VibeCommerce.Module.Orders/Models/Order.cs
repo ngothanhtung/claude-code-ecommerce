@@ -86,6 +86,11 @@ public class Order : EntityBase
 
     public decimal PaymentFeeAmount { get; set; }
 
+    /// <summary>Reward points the order spent (top-level orders); their value is taken off <see cref="OrderTotal"/>.</summary>
+    public int RedeemedRewardPoints { get; set; }
+
+    public decimal RedeemedRewardPointsAmount { get; set; }
+
     public IList<Order> Children { get; protected set; } = [];
 
     public void AddOrderItem(OrderItem item)

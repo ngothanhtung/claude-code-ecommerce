@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Pricing.Models;
 
 namespace VibeCommerce.Module.Orders.Data;
 
@@ -48,6 +49,10 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
             .HasForeignKey(x => x.CreatedById)
             .OnDelete(DeleteBehavior.Restrict);
         });
+
+        // The reward points ledger lives in Pricing, which cannot see orders: an order deleted keeps its lines.
+        modelBuilder.Entity<RewardPointsHistory>()
+            .HasOne<Order>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<ReturnRequest>(r =>
         {

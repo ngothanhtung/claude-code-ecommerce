@@ -12,6 +12,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<ICartRuleAdminService, CartRuleAdminService>();
         services.AddTransient<IProductDiscountAdminService, ProductDiscountAdminService>();
+        services.AddTransient<IRewardPointsAdminService, RewardPointsAdminService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

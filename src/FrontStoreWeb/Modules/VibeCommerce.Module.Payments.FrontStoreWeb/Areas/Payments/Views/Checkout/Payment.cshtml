@@ -13,6 +13,38 @@
             <div class="ui-alert ui-alert-danger" role="alert">@TempData["Error"]</div>
         }
         <div id="paymentError" class="ui-alert ui-alert-danger tw:hidden" role="alert"></div>
+        @if (Model.Checkout is { RewardPointsEnabled: true } points)
+        {
+            <div class="ui-card tw:mb-6">
+                <div class="ui-card-body">
+                    <h4 class="tw:flex tw:items-center tw:gap-2 tw:mt-0">
+                        <i data-lucide="gift" class="tw:size-5"></i> @Localizer["Reward points"]
+                    </h4>
+                    <p class="tw:mb-2">@Localizer["Your balance: {0} points.", points.RewardPointsBalance.ToString("N0")]</p>
+                    @if (points.RewardPointsUsable > 0)
+                    {
+                        <form method="post" asp-area="Payments" asp-controller="Checkout" asp-action="RewardPoints" asp-route-checkoutId="@Model.CheckoutId"
+                              class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
+                            <input type="hidden" name="use" value="@(points.UseRewardPoints ? "false" : "true")" />
+                            @if (points.UseRewardPoints)
+                            {
+                                <span>@Localizer["{0} points (-{1}) are used for this order.", points.RedeemedRewardPoints.ToString("N0"), points.RedeemedRewardPointsAmountString]</span>
+                                <button type="submit" class="ui-btn ui-btn-sm">@Localizer["Don't use points"]</button>
+                            }
+                            else
+                            {
+                                <span>@Localizer["Use {0} points to take {1} off this order.", points.RewardPointsUsable.ToString("N0"), points.RewardPointsUsableAmountString]</span>
+                                <button type="submit" class="ui-btn ui-btn-primary ui-btn-sm">@Localizer["Use reward points"]</button>
+                            }
+                        </form>
+                    }
+                    else if (points.RewardPointsMinimumToUse > 0 && points.RewardPointsBalance < points.RewardPointsMinimumToUse)
+                    {
+                        <p class="tw:mb-0 tw:text-sm tw:opacity-70">@Localizer["You need at least {0} points to use them.", points.RewardPointsMinimumToUse.ToString("N0")]</p>
+                    }
+                </div>
+            </div>
+        }
         <h3>@Localizer["Choose a payment methods"]</h3>
         <div class="tw:flex tw:flex-wrap tw:-mx-3">
             @foreach (var paymentProvider in Model.PaymentProviders)

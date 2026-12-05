@@ -12,15 +12,17 @@ using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
+using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.Orders.ViewModels;
 
 namespace VibeCommerce.Module.Orders.FrontStoreWeb.Controllers;
 
 [Area("Orders")]
 [Authorize]
-public class OrderController(IRepository<Order> orderRepository, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService, IReturnRequestService returnRequestService) : Controller
+public class OrderController(IRepository<Order> orderRepository, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService) : Controller
 {
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
+    private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
     private readonly IMediaService _mediaService = mediaService;
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IWorkContext _workContext = workContext;
@@ -138,6 +140,12 @@ public class OrderController(IRepository<Order> orderRepository, IWorkContext wo
         {
             item.ProductImage = _mediaService.GetMediaUrl(item.ProductImage);
         }
+
+        var points = await _rewardPointsService.ForOrder(order.Id);
+        model.RedeemedRewardPoints = order.RedeemedRewardPoints;
+        model.RedeemedRewardPointsAmount = order.RedeemedRewardPointsAmount;
+        model.EarnedRewardPoints = points.Earned;
+        model.EarnedRewardPointsReversed = points.EarnedReversed;
 
         ViewData["CanRequestReturn"] = await _returnRequestService.CanRequestReturn(order.Id, user.Id);
         return View(model);

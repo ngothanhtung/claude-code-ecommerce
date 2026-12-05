@@ -7,24 +7,27 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Events;
 using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Module.Checkouts.Models;
 using VibeCommerce.Module.Checkouts.Services;
 using VibeCommerce.Module.Checkouts.ViewModels;
+using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
 using VibeCommerce.Module.Payments.Models;
 
 namespace VibeCommerce.Module.Payments.FrontStore.Services;
 
-/// <summary>Repositories and services every gateway needs (one constructor argument instead of six).</summary>
+/// <summary>Repositories and services every gateway needs (one constructor argument instead of seven).</summary>
 public class PaymentGatewayServices(
     IRepositoryWithTypedId<PaymentProvider, string> providers,
     IRepositoryWithTypedId<Checkout, Guid> checkouts,
     ICheckoutService checkoutService,
     IOrderService orderService,
     IRepository<Order> orders,
-    IRepository<Payment> payments)
+    IRepository<Payment> payments,
+    IDomainEventPublisher events)
 {
     public IRepositoryWithTypedId<PaymentProvider, string> Providers { get; } = providers;
 
@@ -37,6 +40,8 @@ public class PaymentGatewayServices(
     public IRepository<Order> Orders { get; } = orders;
 
     public IRepository<Payment> Payments { get; } = payments;
+
+    public IDomainEventPublisher Events { get; } = events;
 }
 
 /// <summary>Checks and bookkeeping shared by the gateways.</summary>
@@ -153,6 +158,16 @@ public abstract class PaymentGatewayBase(PaymentGatewayServices services) : IPay
             CreatedOn = now
         });
         await Services.Payments.SaveChangesAsync();
+        // Order history, reward points (an order may earn its points once paid).
+        await Services.Events.Publish(new OrderChanged
+        {
+            OrderId = order.Id,
+            Order = order,
+            OldStatus = OrderStatus.PendingPayment,
+            NewStatus = status,
+            UserId = order.CustomerId,
+            Note = succeeded ? null : failureMessage
+        });
         return new PaymentOutcome { Order = order, Status = succeeded ? PaymentOutcomeStatus.Paid : PaymentOutcomeStatus.Failed, Message = succeeded ? null : failureMessage };
     }
 

@@ -1,0 +1,133 @@
+@model VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels.RewardPointsPageVm
+@using VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels
+
+@{
+    ViewData["Title"] = Localizer["Reward points"];
+    var balance = Model.Balance;
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h1 class="tw:mt-0 tw:mb-6">@ViewData["Title"]</h1>
+
+        <div class="tw:mb-6 tw:grid tw:gap-4 tw:sm:grid-cols-3">
+            <div class="ui-card tw:p-4">
+                <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Points you can use"]</p>
+                <p class="tw:m-0 tw:text-2xl tw:font-semibold">@balance.Balance.ToString("N0")</p>
+                <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Worth {0}", Model.BalanceAmountString]</p>
+            </div>
+            <div class="ui-card tw:p-4">
+                <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Waiting for activation"]</p>
+                <p class="tw:m-0 tw:text-2xl tw:font-semibold">@balance.Pending.ToString("N0")</p>
+            </div>
+            <div class="ui-card tw:p-4">
+                <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Expiring next"]</p>
+                <p class="tw:m-0 tw:text-2xl tw:font-semibold">@balance.ExpiringPoints.ToString("N0")</p>
+                @if (balance.NextExpiry.HasValue)
+                {
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["On {0}", balance.NextExpiry.Value.ToStoreTime().ToString("d")]</p>
+                }
+            </div>
+        </div>
+
+        <p class="tw:mb-6 tw:text-sm tw:text-ink-soft">
+            @Localizer["1 point = {0}. Use your points in the payment step of the checkout.", Model.ExchangeRateString]
+            @if (Model.MinimumPointsToUse > 0)
+            {
+                <text>@Localizer["You need at least {0} points to use them.", Model.MinimumPointsToUse.ToString("N0")]</text>
+            }
+        </p>
+
+        @if (Model.History.TotalCount == 0)
+        {
+            <div class="ui-card tw:flex tw:flex-col tw:items-center tw:gap-2 tw:p-10 tw:text-center">
+                <i data-lucide="gift" aria-hidden="true" class="tw:text-ink-soft"></i>
+                <p class="tw:m-0 tw:text-ink-soft">@Localizer["You have no reward points yet. Your orders earn reward points."]</p>
+            </div>
+        }
+        else
+        {
+            <div class="tw:overflow-x-auto">
+                <table class="ui-table">
+                    <thead>
+                        <tr>
+                            <th>@Localizer["Date"]</th>
+                            <th>@Localizer["Description"]</th>
+                            <th class="tw:text-right">@Localizer["Points"]</th>
+                            <th>@Localizer["Status"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.History.Items)
+                        {
+                            <tr>
+                                <td class="tw:whitespace-nowrap">@item.CreatedOn.ToStoreTime().ToString("g")</td>
+                                <td>
+                                    @Localizer[RewardPointsPageVm.TypeKey(item.Type)]
+                                    @if (item.OrderId.HasValue)
+                                    {
+                                        <a href="~/user/orders/@item.OrderId">@Localizer["Order #{0}", item.OrderId]</a>
+                                    }
+                                    @if (!string.IsNullOrEmpty(item.Message))
+                                    {
+                                        <small class="tw:block tw:text-ink-soft">@item.Message</small>
+                                    }
+                                </td>
+                                <td class="tw:text-right tw:whitespace-nowrap tw:font-medium">@(item.Points > 0 ? "+" : "")@item.Points.ToString("N0")</td>
+                                <td class="tw:text-sm">
+                                    @switch (item.State)
+                                    {
+                                        case "pending":
+                                            <text>@Localizer["Usable from {0}", item.ActivatedOn.ToStoreTime().ToString("d")]</text>
+                                            break;
+                                        case "active":
+                                            if (item.EndOn.HasValue)
+                                            {
+                                                <text>@Localizer["{0} left, expires {1}", item.RemainingPoints?.ToString("N0"), item.EndOn.Value.ToStoreTime().ToString("d")]</text>
+                                            }
+                                            else
+                                            {
+                                                <text>@Localizer["{0} left", item.RemainingPoints?.ToString("N0")]</text>
+                                            }
+                                            break;
+                                        case "used":
+                                            <text>@Localizer["Used"]</text>
+                                            break;
+                                        case "expired":
+                                            <text>@Localizer["Expired"]</text>
+                                            break;
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="tw:mt-4 tw:flex tw:items-center tw:justify-between tw:gap-3" aria-label="@Localizer["Pages"]">
+                    @if (Model.History.Page > 1)
+                    {
+                        <a class="ui-btn ui-btn-sm" href="~/user/reward-points?page=@(Model.History.Page - 1)">@Localizer["Previous"]</a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                    <span class="tw:text-sm tw:text-ink-soft">@Localizer["Page {0} of {1}", Model.History.Page, Model.TotalPages]</span>
+                    @if (Model.History.Page < Model.TotalPages)
+                    {
+                        <a class="ui-btn ui-btn-sm" href="~/user/reward-points?page=@(Model.History.Page + 1)">@Localizer["Next"]</a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                </nav>
+            }
+        }
+    </div>
+</div>

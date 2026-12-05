@@ -28,7 +28,8 @@ public class CheckoutService(
     IMediaService mediaService,
     ICouponService couponService,
     IConfiguration config,
-    IProductPricingService productPriceService) : ICheckoutService
+    IProductPricingService productPriceService,
+    IRewardPointsService rewardPointsService) : ICheckoutService
 {
     private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
@@ -40,6 +41,7 @@ public class CheckoutService(
     private readonly ICouponService _couponService = couponService;
     private readonly bool _isProductPriceIncludeTax = config.GetValue<bool>("Catalog.IsProductPriceIncludeTax");
     private readonly IProductPricingService _productPriceService = productPriceService;
+    private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
 
     public async Task<Checkout> Create(long customerId, long createdById, IList<CartItemToCheckoutVm> cartItems, string couponCode)
     {
@@ -107,7 +109,7 @@ public class CheckoutService(
 
         var request = new GetShippingPriceRequest
         {
-            OrderAmount = orderTaxAndShippingPrice.CheckoutVm.OrderTotal,
+            OrderAmount = orderTaxAndShippingPrice.CheckoutVm.OrderTotalBeforeRewardPoints,
             ShippingAddress = address
         };
 
@@ -167,7 +169,8 @@ public class CheckoutService(
             IsProductPriceIncludeTax = checkout.IsProductPriceIncludeTax,
             TaxAmount = checkout.TaxAmount,
             ShippingAmount = checkout.ShippingAmount,
-            OrderNote = checkout.OrderNote
+            OrderNote = checkout.OrderNote,
+            UseRewardPoints = checkout.UseRewardPoints
         };
 
         var items = await _checkoutItemRepository
@@ -214,7 +217,60 @@ public class CheckoutService(
             .Where(x => x.CalculatedProductPrice.OldPrice.HasValue)
             .Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice.Value - x.CalculatedProductPrice.Price));
 
+        await ApplyRewardPoints(checkoutVm, checkout.CustomerId);
         return checkoutVm;
+    }
+
+    /// <summary>What the shopper can use (and uses when chosen) and what the order will earn.</summary>
+    private async Task ApplyRewardPoints(CheckoutVm checkoutVm, long customerId)
+    {
+        var settings = _rewardPointsService.Settings;
+        if (!settings.Enabled || !await _rewardPointsService.IsRegistered(customerId))
+        {
+            return;
+        }
+
+        checkoutVm.RewardPointsEnabled = true;
+        checkoutVm.RewardPointsMinimumToUse = settings.MinimumPointsToUse;
+        checkoutVm.RewardPointsBalance = (await _rewardPointsService.GetBalance(customerId)).Balance;
+        var usable = settings.Redemption(checkoutVm.RewardPointsBalance, checkoutVm.OrderTotalBeforeRewardPoints);
+        checkoutVm.RewardPointsUsable = usable.Points;
+        checkoutVm.RewardPointsUsableAmount = usable.Amount;
+        if (checkoutVm.UseRewardPoints)
+        {
+            checkoutVm.RedeemedRewardPoints = usable.Points;
+            checkoutVm.RedeemedRewardPointsAmount = usable.Amount;
+        }
+
+        if (settings.DisplayHowMuchWillBeEarned)
+        {
+            // Earned on what is paid with money, shipping excluded (as the order will be).
+            checkoutVm.RewardPointsToEarn = settings.PointsForPurchase(checkoutVm.OrderTotal - (checkoutVm.ShippingAmount ?? 0));
+        }
+    }
+
+    public async Task<Result> SetUseRewardPoints(Guid checkoutId, long customerId, bool use)
+    {
+        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
+        if (checkout == null || checkout.CustomerId != customerId)
+        {
+            return Result.Fail("checkout-not-found");
+        }
+
+        if (checkout.OrderedOn.HasValue)
+        {
+            return Result.Fail("checkout-already-ordered");
+        }
+
+        if (use && (!_rewardPointsService.Settings.Enabled || !await _rewardPointsService.IsRegistered(customerId)))
+        {
+            return Result.Fail("reward-points-unavailable");
+        }
+
+        checkout.UseRewardPoints = use;
+        checkout.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        await _checkoutRepository.SaveChangesAsync();
+        return Result.Ok();
     }
 
     public async Task<bool> OwnsAddress(long customerId, long userAddressId) =>

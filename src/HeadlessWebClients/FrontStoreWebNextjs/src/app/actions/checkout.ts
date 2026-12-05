@@ -13,6 +13,11 @@ export async function quoteShipping(
   return action(() => storeApi<ShippingQuote>(`/checkouts/${checkoutId}/shipping-quote`, { method: "POST", body: request }));
 }
 
+/** Turns paying with reward points on or off; the checkout comes back with the new totals. */
+export async function setRewardPoints(checkoutId: string, use: boolean): Promise<ActionResult<Checkout>> {
+  return action(() => storeApi<Checkout>(`/checkouts/${checkoutId}/reward-points`, { method: "PUT", body: { use } }));
+}
+
 /**
  * Saves the delivery step then places the order with the chosen payment method. Redirect gateways answer with
  * a URL to send the shopper to; they come back to /checkout/return/{method}.

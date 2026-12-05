@@ -9,6 +9,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Events;
+using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 
@@ -52,6 +54,9 @@ public interface ICustomerAccountService
     /// <summary>Creates a customer account (role "customer"); the Identity errors on failure.</summary>
     Task<(IdentityResult Result, User User)> Register(string email, string password, string fullName, string phoneNumber = null);
 
+    /// <summary>Creates a customer account without password (external login); the caller links the login.</summary>
+    Task<(IdentityResult Result, User User)> RegisterExternal(string email, string fullName);
+
     /// <summary>
     /// Emails a password reset link built by <paramref name="resetLink"/> (email, code). Says nothing when the
     /// email is unknown or belongs to a guest account, so callers must not reveal it either.
@@ -83,6 +88,7 @@ public class CustomerAccountService(
     IRepositoryWithTypedId<Country, string> countryRepository,
     IRepository<StateOrProvince> stateRepository,
     IRepository<District> districtRepository,
+    IDomainEventPublisher events,
     ILogger<CustomerAccountService> logger) : ICustomerAccountService
 {
     private readonly UserManager<User> _userManager = userManager;
@@ -92,6 +98,7 @@ public class CustomerAccountService(
     private readonly IRepositoryWithTypedId<Country, string> _countryRepository = countryRepository;
     private readonly IRepository<StateOrProvince> _stateRepository = stateRepository;
     private readonly IRepository<District> _districtRepository = districtRepository;
+    private readonly IDomainEventPublisher _events = events;
     private readonly ILogger<CustomerAccountService> _logger = logger;
 
     public async Task<(IdentityResult Result, User User)> Register(string email, string password, string fullName, string phoneNumber = null)
@@ -110,6 +117,21 @@ public class CustomerAccountService(
         }
 
         await _userManager.AddToRoleAsync(user, "customer");
+        await _events.Publish(new CustomerRegistered { UserId = user.Id });
+        return (result, user);
+    }
+
+    public async Task<(IdentityResult Result, User User)> RegisterExternal(string email, string fullName)
+    {
+        var user = new User { UserName = email, Email = email, FullName = fullName };
+        var result = await _userManager.CreateAsync(user);
+        if (!result.Succeeded)
+        {
+            return (result, null);
+        }
+
+        await _userManager.AddToRoleAsync(user, "customer");
+        await _events.Publish(new CustomerRegistered { UserId = user.Id });
         return (result, user);
     }
 

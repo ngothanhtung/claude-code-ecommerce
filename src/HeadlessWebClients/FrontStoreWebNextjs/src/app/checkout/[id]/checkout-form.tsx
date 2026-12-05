@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Banknote, CreditCard, ImageOff, Loader2, Lock, MapPin, Plus, Truck } from "lucide-react";
+import { Banknote, CreditCard, Gift, ImageOff, Loader2, Lock, MapPin, Plus, Truck } from "lucide-react";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { placeOrder, quoteShipping } from "@/app/actions/checkout";
+import { placeOrder, quoteShipping, setRewardPoints } from "@/app/actions/checkout";
 import { AddressFields, emptyAddress, isAddressComplete, type AddressDraft } from "@/components/address-fields";
-import { useT } from "@/components/i18n-provider";
+import { useI18n, useT } from "@/components/i18n-provider";
 import { addressLine } from "@/lib/format";
 import type { Checkout, Country, DeliveryRequest, PaymentMethod, SavedAddress, ShippingQuote } from "@/lib/types";
 
@@ -40,6 +40,7 @@ export function CheckoutForm({
   sidebar?: React.ReactNode;
 }) {
   const t = useT();
+  const { culture } = useI18n();
   const router = useRouter();
   const defaultAddress = addresses.find((a) => a.isDefaultShipping) ?? addresses[0];
   const [addressId, setAddressId] = useState<number | "new">(defaultAddress?.id ?? "new");
@@ -53,6 +54,10 @@ export function CheckoutForm({
   const [payment, setPayment] = useState(usable[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
   const [placing, startPlacing] = useTransition();
+  const [pointsCheckout, setPointsCheckout] = useState<Checkout | null>(null);
+  const [togglingPoints, startTogglingPoints] = useTransition();
+  // The box follows the click right away; the server's answer settles it.
+  const [pendingUse, setPendingUse] = useState<boolean | null>(null);
 
   const draftComplete = isAddressComplete(draft, countries);
   const address = useMemo(
@@ -61,7 +66,25 @@ export function CheckoutForm({
   );
   const addressKey = JSON.stringify(address);
   const quote = address ? lastQuote : null;
-  const checkout = quote?.checkout ?? initial;
+  const checkout = quote?.checkout ?? pointsCheckout ?? initial;
+  const points = checkout.rewardPoints;
+
+  // The answer holds every total (the checkout keeps the quoted shipping fee), so it replaces the quote's copy.
+  const toggleRewardPoints = (use: boolean) => {
+    // Outside the transition, so the box shows the new state at once.
+    setPendingUse(use);
+    startTogglingPoints(async () => {
+      setError(null);
+      const result = await setRewardPoints(initial.id, use);
+      setPendingUse(null);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setPointsCheckout(result.data);
+      setQuote((q) => (q ? { ...q, checkout: result.data } : q));
+    });
+  };
 
   // Quote shipping whenever the address or the method changes (typed addresses wait for a pause).
   useEffect(() => {
@@ -91,7 +114,7 @@ export function CheckoutForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- addressKey stands for `address`.
   }, [addressKey, shippingMethod, initial.id]);
 
-  const canPlace = Boolean(address && quote && shippingMethod && payment) && !quoting && !placing;
+  const canPlace = Boolean(address && quote && shippingMethod && payment) && !quoting && !placing && !togglingPoints;
 
   const submit = () =>
     startPlacing(async () => {
@@ -216,6 +239,30 @@ export function CheckoutForm({
               </li>
             ))}
           </ul>
+          {points && (
+            <div className="mt-6 rounded-xl border border-line p-4 text-sm">
+              <label className={`flex items-start gap-3 ${points.usablePoints > 0 || points.use ? "cursor-pointer" : "opacity-60"}`}>
+                <input
+                  type="checkbox"
+                  className="mt-0.5 accent-brand"
+                  checked={pendingUse ?? points.use}
+                  disabled={togglingPoints || (points.usablePoints === 0 && !points.use)}
+                  onChange={(e) => toggleRewardPoints(e.target.checked)}
+                />
+                <span className="flex-1">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Gift className="size-4 text-brand" />
+                    {points.usablePoints > 0 ? t("Dùng {0} điểm thưởng (−{1})", points.usablePoints.toLocaleString(culture), points.usableAmountText) : t("Dùng điểm thưởng")}
+                    {togglingPoints && <Loader2 className="size-3.5 animate-spin" />}
+                  </span>
+                  <span className="mt-0.5 block text-muted">{t("Số dư: {0} điểm", points.balance.toLocaleString(culture))}</span>
+                  {points.minimumToUse > 0 && points.balance < points.minimumToUse && (
+                    <span className="mt-0.5 block text-muted">{t("Cần tối thiểu {0} điểm mới dùng được.", points.minimumToUse.toLocaleString(culture))}</span>
+                  )}
+                </span>
+              </label>
+            </div>
+          )}
           <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">{t("Tạm tính")}</dt>
@@ -239,11 +286,22 @@ export function CheckoutForm({
                 <dd>{checkout.taxAmountText}</dd>
               </div>
             )}
+            {points && points.redeemedPoints > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <dt>{t("Điểm thưởng ({0} điểm)", points.redeemedPoints.toLocaleString(culture))}</dt>
+                <dd>−{points.redeemedAmountText}</dd>
+              </div>
+            )}
             <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">
               <dt>{t("Tổng cộng")}</dt>
               <dd>{checkout.orderTotalText}</dd>
             </div>
           </dl>
+          {points?.pointsToEarn ? (
+            <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+              <Gift className="size-4" /> {t("Bạn sẽ nhận {0} điểm thưởng với đơn hàng này.", points.pointsToEarn.toLocaleString(culture))}
+            </p>
+          ) : null}
           {checkout.couponError && <p className="mt-3 text-sm text-danger">{checkout.couponError}</p>}
           {error && <p className="alert-error mt-4">{error}</p>}
           <button type="button" className="btn-primary mt-6 w-full py-3" disabled={!canPlace} onClick={submit}>

@@ -61,6 +61,13 @@
         </td>
         <td colspan="2" id="orderSummaryDiscount" class="tw:text-right">@Model.DiscountString</td>
     </tr>
+    <tr id="orderSummaryRewardPointsRow" hidden="@(Model.RedeemedRewardPoints > 0 ? null : "hidden")">
+        <td>
+            @Localizer["Reward points"]
+            <small class="tw:block tw:text-xs tw:opacity-70">@Localizer["{0} points used", Model.RedeemedRewardPoints.ToString("N0")]</small>
+        </td>
+        <td colspan="2" id="orderSummaryRewardPoints" class="tw:text-right">-@Model.RedeemedRewardPointsAmountString</td>
+    </tr>
     <tr>
         <td>
             <strong>@Localizer["Order Total"]</strong>
@@ -72,3 +79,10 @@
         <td colspan="2" class="tw:text-right"><strong id="orderTotal">@Model.OrderTotalString</strong></td>
     </tr>
 </table>
+@if (Model.RewardPointsToEarn > 0)
+{
+    <p class="tw:mt-3 tw:text-sm">
+        <i data-lucide="gift" class="tw:inline tw:size-4 tw:align-[-2px]"></i>
+        @Localizer["You will earn {0} reward points with this order.", Model.RewardPointsToEarn.Value.ToString("N0")]
+    </p>
+}

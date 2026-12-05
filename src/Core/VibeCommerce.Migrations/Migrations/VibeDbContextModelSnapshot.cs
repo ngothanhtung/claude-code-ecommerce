@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205074737_NopStyleDiscounts";
+    public override string LastMigrationId => "20261205094615_RewardPoints";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -867,6 +867,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal?>("TaxAmount")
                     .HasColumnType("numeric");
 
+                b.Property<bool>("UseRewardPoints")
+                    .HasColumnType("boolean");
+
                 b.Property<long?>("VendorId")
                     .HasColumnType("bigint");
 
@@ -1489,6 +1492,118 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsVisibleInCommonSettingPage = true,
                         Module = "Orders",
                         Value = ""
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.Enabled",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.ExchangeRate",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "1000"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.MinimumPointsToUse",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "0"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.MaximumPointsPerOrder",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "0"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.MaximumRedeemedPercent",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "0"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.PointsForPurchasesAmount",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "100000"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.PointsForPurchasesPoints",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "10"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.PurchasesPointsValidityDays",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "45"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.MinimumOrderTotal",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "0"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.PointsForRegistration",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "0"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.RegistrationPointsValidityDays",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "30"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.ActivationDelay",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "0"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.ActivationDelayPeriod",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "Days"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.DisplayHowMuchWillBeEarned",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.AwardedOrderStatus",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "70"
+                    },
+                    new
+                    {
+                        Id = "RewardPoints.PageSize",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "10"
                     },
                     new
                     {
@@ -2819,6 +2934,12 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
 
+                b.Property<int>("RedeemedRewardPoints")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("RedeemedRewardPointsAmount")
+                    .HasColumnType("numeric");
+
                 b.Property<long>("ShippingAddressId")
                     .HasColumnType("bigint");
 
@@ -3473,6 +3594,60 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CartRuleId");
 
                 b.ToTable("t_vibecommerce_pricing_coupons");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.RewardPointsHistory", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("ActivatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long?>("CreatedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("CustomerId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("EndOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<long?>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Points")
+                    .HasColumnType("integer");
+
+                b.Property<int>("RemainingPoints")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("UsedAmount")
+                    .HasColumnType("numeric");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("CustomerId", "CreatedOn");
+
+                b.ToTable("t_vibecommerce_pricing_reward_points_histories");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.ProductComparison.Models.ComparingProduct", b =>
@@ -4968,6 +5143,31 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("CartRule");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.RewardPointsHistory", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "CreatedBy")
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_pricing_reward_points_histories_t_vibecomme~1");
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.Order", null)
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .HasConstraintName("FK_t_vibecommerce_pricing_reward_points_histories_t_vibecomme~2");
+
+                b.Navigation("CreatedBy");
+
+                b.Navigation("Customer");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.ProductComparison.Models.ComparingProduct", b =>

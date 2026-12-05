@@ -78,7 +78,8 @@ public class CheckoutVm(ICurrencyService currencyService)
         }
     }
 
-    public decimal OrderTotal
+    /// <summary>Total to pay before reward points (goods after discounts, tax, shipping).</summary>
+    public decimal OrderTotalBeforeRewardPoints
     {
         get
         {
@@ -90,6 +91,38 @@ public class CheckoutVm(ICurrencyService currencyService)
             return SubTotal + (TaxAmount ?? 0) + (ShippingAmount ?? 0) - Discount;
         }
     }
+
+    /// <summary>Total to pay: <see cref="OrderTotalBeforeRewardPoints"/> minus the reward points used.</summary>
+    public decimal OrderTotal => OrderTotalBeforeRewardPoints - RedeemedRewardPointsAmount;
+
+    /// <summary>The program is on and the shopper has an account (guests neither earn nor spend points).</summary>
+    public bool RewardPointsEnabled { get; set; }
+
+    /// <summary>Points the shopper can use now.</summary>
+    public int RewardPointsBalance { get; set; }
+
+    /// <summary>Balance needed before points can be used (setting); the shopper's balance may be lower.</summary>
+    public int RewardPointsMinimumToUse { get; set; }
+
+    /// <summary>Points this order can use (limits applied) and their value, whether or not they are used.</summary>
+    public int RewardPointsUsable { get; set; }
+
+    public decimal RewardPointsUsableAmount { get; set; }
+
+    public string RewardPointsUsableAmountString { get { return _currencyService.FormatCurrency(RewardPointsUsableAmount); } }
+
+    /// <summary>The shopper chose to use points.</summary>
+    public bool UseRewardPoints { get; set; }
+
+    /// <summary>Points used on the order (0 unless <see cref="UseRewardPoints"/>).</summary>
+    public int RedeemedRewardPoints { get; set; }
+
+    public decimal RedeemedRewardPointsAmount { get; set; }
+
+    public string RedeemedRewardPointsAmountString { get { return _currencyService.FormatCurrency(RedeemedRewardPointsAmount); } }
+
+    /// <summary>Points the order will earn, when the store shows it (null otherwise).</summary>
+    public int? RewardPointsToEarn { get; set; }
 
     public string OrderTotalString { get { return _currencyService.FormatCurrency(OrderTotal); } }
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ImageOff, Undo2 } from "lucide-react";
+import { ArrowLeft, Gift, ImageOff, Undo2 } from "lucide-react";
 import { OrderStatus } from "@/components/order-status";
 import { getStoreInfo, storeFind } from "@/lib/api";
 import { addressLine, formatDate } from "@/lib/format";
@@ -27,6 +27,9 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
     [t("Phí vận chuyển"), totals.shippingFeeAmountText],
     ...(totals.taxAmount > 0 ? [[t("Thuế"), totals.taxAmountText] as [string, string]] : []),
     ...(totals.paymentFeeAmount > 0 ? [[t("Phí thanh toán"), totals.paymentFeeAmountText] as [string, string]] : []),
+    ...(order.rewardPoints.redeemedPoints > 0
+      ? [[t("Điểm thưởng ({0} điểm)", order.rewardPoints.redeemedPoints.toLocaleString(culture)), `−${totals.redeemedRewardPointsAmountText}`] as [string, string]]
+      : []),
     [t("Tổng cộng"), totals.orderTotalText, true],
   ];
 
@@ -75,6 +78,14 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
             </div>
           ))}
         </dl>
+        {order.rewardPoints.earnedPoints > 0 && (
+          <p className="flex items-center gap-1.5 border-t border-line px-5 py-3 text-sm text-muted">
+            <Gift className="size-4" />
+            {order.rewardPoints.earnedReversed
+              ? t("{0} điểm thưởng của đơn hàng này đã bị thu hồi.", order.rewardPoints.earnedPoints.toLocaleString(culture))
+              : t("Đơn hàng này giúp bạn tích {0} điểm thưởng.", order.rewardPoints.earnedPoints.toLocaleString(culture))}
+          </p>
+        )}
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">

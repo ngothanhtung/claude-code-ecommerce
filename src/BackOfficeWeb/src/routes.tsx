@@ -63,6 +63,7 @@ const content = () => import("@/pages/content")
 const sales = () => import("@/pages/sales")
 const returns = () => import("@/pages/returns")
 const discounts = () => import("@/pages/discounts")
+const rewardPoints = () => import("@/pages/reward-points")
 const system = () => import("@/pages/system")
 const catalog = () => import("@/pages/catalog-extra")
 const productEditors = () => import("@/pages/products/edit")
@@ -164,6 +165,7 @@ export const routes: RouteObject[] = [
       { path: "shipments", ...withDialogs(named(sales, "ShipmentListPage"), [dialog(":id", named(sales, "ShipmentDetailPage"))]) },
       { path: "cart-rules", ...withDialogs(named(discounts, "CartRuleListPage"), [dialog(":id", named(discounts, "CartRuleFormPage"), { size: "full" })]) },
       { path: "cart-rule-usages", element: named(sales, "CartRuleUsagePage") },
+      { path: "reward-points", element: named(rewardPoints, "RewardPointsSettingsPage") },
       {
         path: "return-requests",
         ...withDialogs(named(returns, "ReturnRequestListPage"), [dialog(":id", named(returns, "ReturnRequestDetailPage"), { size: "xl" })]),

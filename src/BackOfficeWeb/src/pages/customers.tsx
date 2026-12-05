@@ -19,6 +19,7 @@ import { Field as UiField, FieldContent, FieldLabel, FieldTitle, FieldError, Fie
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { CustomerRewardPointsSection } from "@/pages/reward-points"
 import { t } from "@/lib/i18n"
 
 type UserRow = { id: number; email: string; fullName: string; createdOn: string; roles: string[]; customerGroups: string[] }
@@ -299,6 +300,11 @@ export function CustomerFormPage() {
           </Field>
         </Section>
       </div>
+      {!isNew ? (
+        <div className="mt-6">
+          <CustomerRewardPointsSection customerId={form.id} />
+        </div>
+      ) : null}
     </DialogForm>
   )
 }

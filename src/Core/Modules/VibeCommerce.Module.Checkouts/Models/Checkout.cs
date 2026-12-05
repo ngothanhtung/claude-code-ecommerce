@@ -54,6 +54,9 @@ public class Checkout : EntityBaseWithTypedId<Guid>
     [StringLength(1000)]
     public string OrderNote { get; set; }
 
+    /// <summary>The shopper chose to pay part of the order with reward points (how many: CheckoutService, at most the settings allow).</summary>
+    public bool UseRewardPoints { get; set; }
+
     /// <summary>
     /// Set when an order is placed from this checkout (claimed atomically by OrderService.CreateOrder);
     /// a checkout yields at most one order.

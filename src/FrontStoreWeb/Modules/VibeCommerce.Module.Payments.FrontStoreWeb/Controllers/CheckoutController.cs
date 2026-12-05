@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Checkouts.Models;
+using VibeCommerce.Module.Checkouts.Services;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 using VibeCommerce.Module.Orders.Services;
@@ -21,11 +22,13 @@ namespace VibeCommerce.Module.Payments.FrontStoreWeb.Controllers;
 public class CheckoutController(IRepositoryWithTypedId<PaymentProvider, string> paymentProviderRepository,
     IRepositoryWithTypedId<Checkout, Guid> checkoutRepository,
     IOrderService orderService,
+    ICheckoutService checkoutService,
     IWorkContext workContext) : Controller
 {
     private readonly IRepositoryWithTypedId<PaymentProvider, string> _paymentProviderRepository = paymentProviderRepository;
     private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
     private readonly IOrderService _orderService = orderService;
+    private readonly ICheckoutService _checkoutService = checkoutService;
     private readonly IWorkContext _workContext = workContext;
 
     [HttpGet("{checkoutId}/payment")]
@@ -60,6 +63,27 @@ public class CheckoutController(IRepositoryWithTypedId<PaymentProvider, string> 
             }).ToListAsync();
 
         checkoutPaymentForm.CheckoutId = checkoutId;
+        checkoutPaymentForm.Checkout = await _checkoutService.GetCheckoutDetails(checkoutId);
         return View(checkoutPaymentForm);
+    }
+
+    /// <summary>Turns paying with reward points on or off, then back to the payment step.</summary>
+    [HttpPost("{checkoutId}/reward-points")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RewardPoints(Guid checkoutId, bool use)
+    {
+        var currentUser = await _workContext.GetCurrentUser();
+        var result = await _checkoutService.SetUseRewardPoints(checkoutId, currentUser.Id, use);
+        if (!result.Success)
+        {
+            if (result.Error == "checkout-already-ordered")
+            {
+                return Redirect("~/user/orders");
+            }
+
+            return result.Error == "checkout-not-found" ? NotFound() : RedirectToAction(nameof(Payment), new { checkoutId });
+        }
+
+        return RedirectToAction(nameof(Payment), new { checkoutId });
     }
 }

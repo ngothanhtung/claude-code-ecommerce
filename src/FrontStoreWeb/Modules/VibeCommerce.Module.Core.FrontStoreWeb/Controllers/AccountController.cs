@@ -203,12 +203,9 @@ public class AccountController(
             {
                 return View("ExternalLoginFailure");
             }
-            var user = new User { UserName = model.Email, Email = model.Email, FullName = model.FullName };
-            var result = await _userManager.CreateAsync(user);
+            var (result, user) = await _customerAccountService.RegisterExternal(model.Email, model.FullName);
             if (result.Succeeded)
             {
-                await _userManager.AddToRoleAsync(user, "customer");
-
                 result = await _userManager.AddLoginAsync(user, info);
                 if (result.Succeeded)
                 {

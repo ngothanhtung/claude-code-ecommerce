@@ -25,6 +25,7 @@ using VibeCommerce.Module.Orders.Services;
 using VibeCommerce.Module.Orders.Templates;
 using VibeCommerce.Module.Orders.ViewModels;
 using VibeCommerce.Module.Payments.Models;
+using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.Shipments.Models;
 
 namespace VibeCommerce.Module.Orders.BackOffice.Services;
@@ -70,7 +71,8 @@ public class OrderAdminService(
     ICurrencyService currencyService,
     IMediaService mediaService,
     ITemplateRenderer templateRenderer,
-    IPdfConverter pdfConverter) : IOrderAdminService
+    IPdfConverter pdfConverter,
+    IRewardPointsService rewardPointsService) : IOrderAdminService
 {
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
@@ -83,6 +85,7 @@ public class OrderAdminService(
     private readonly IMediaService _mediaService = mediaService;
     private readonly ITemplateRenderer _templateRenderer = templateRenderer;
     private readonly IPdfConverter _pdfConverter = pdfConverter;
+    private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
 
     public async Task<IList<RecentOrder>> GetRecent(int status, int count)
     {
@@ -200,6 +203,14 @@ public class OrderAdminService(
                 VariationOptions = OrderItemVm.GetVariationOption(x.Product)
             })]
         };
+
+        var points = await _rewardPointsService.ForOrder(order.Id);
+        model.RedeemedRewardPoints = order.RedeemedRewardPoints;
+        model.RedeemedRewardPointsAmount = order.RedeemedRewardPointsAmount;
+        model.EarnedRewardPoints = points.Earned;
+        model.EarnedRewardPointsActivatedOn = points.EarnedActivatedOn > DateTimeOffset.UtcNow ? points.EarnedActivatedOn : null;
+        model.EarnedRewardPointsReversed = points.EarnedReversed;
+        model.RedeemedRewardPointsReturned = points.RedeemedReturned;
 
         if (order.IsMasterOrder)
         {

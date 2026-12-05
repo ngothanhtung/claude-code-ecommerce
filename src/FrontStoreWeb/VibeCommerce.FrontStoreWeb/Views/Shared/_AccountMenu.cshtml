@@ -13,6 +13,10 @@
             {
                 <li><a href="~/user/returns">@Localizer["Return requests"]</a></li>
             }
+            @if (Configuration.GetValue("RewardPoints.Enabled", true))
+            {
+                <li><a href="~/user/reward-points">@Localizer["Reward points"]</a></li>
+            }
             <li><a href="~/user/wishlist">@Localizer["Wish List"]</a></li>
         </ul>
     </div>

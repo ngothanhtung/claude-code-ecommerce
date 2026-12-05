@@ -1,6 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Linq;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Pricing.Models;
+using VibeCommerce.Module.Pricing.Services;
 
 namespace VibeCommerce.Module.Pricing.Data;
 
@@ -42,6 +45,19 @@ public class PricingCustomModelBuilder : ICustomModelBuilder
             b.HasOne(cc => cc.CartRule).WithMany(c => c.CustomerGroups).HasForeignKey(x => x.CartRuleId).OnDelete(DeleteBehavior.Cascade);
             b.HasOne(cc => cc.CustomerGroup).WithMany().HasForeignKey(x => x.CustomerGroupId);
         });
+
+        modelBuilder.Entity<RewardPointsHistory>(b =>
+        {
+            b.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.SetNull);
+            b.HasIndex(x => new { x.CustomerId, x.CreatedOn });
+            b.HasIndex(x => x.OrderId);
+        });
+
+        // Edited on the back-office reward points page, not the common settings page.
+        modelBuilder.Entity<AppSetting>().HasData(RewardPointsSettings.Defaults().ToAppSettings()
+            .Select(x => new AppSetting(x.Key) { Module = "Pricing", IsVisibleInCommonSettingPage = false, Value = x.Value })
+            .ToArray());
 
         modelBuilder.Entity<CatalogRuleCustomerGroup>(b =>
         {

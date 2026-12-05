@@ -20,6 +20,12 @@ public interface ICheckoutService
     /// </summary>
     Task<Result> SaveDeliveryInformation(Guid checkoutId, long customerId, DeliveryInformationVm model);
 
+    /// <summary>
+    /// Turns paying with reward points on or off for the customer's own checkout. Errors: checkout-not-found,
+    /// checkout-already-ordered, reward-points-unavailable (program off or guest account).
+    /// </summary>
+    Task<Result> SetUseRewardPoints(Guid checkoutId, long customerId, bool use);
+
     /// <summary>True when the saved address belongs to the customer.</summary>
     Task<bool> OwnsAddress(long customerId, long userAddressId);
 }

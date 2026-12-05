@@ -6,6 +6,7 @@
         <ProjectReference Include="..\VibeCommerce.Module.Catalog\VibeCommerce.Module.Catalog.csproj" />
         <ProjectReference Include="..\VibeCommerce.Module.ShippingPrices\VibeCommerce.Module.ShippingPrices.csproj" />
         <ProjectReference Include="..\VibeCommerce.Module.ShoppingCart\VibeCommerce.Module.ShoppingCart.csproj" />
+        <ProjectReference Include="..\VibeCommerce.Module.Pricing\VibeCommerce.Module.Pricing.csproj" />
     </ItemGroup>
 
 </Project>

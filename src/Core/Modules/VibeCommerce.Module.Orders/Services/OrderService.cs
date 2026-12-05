@@ -32,7 +32,8 @@ public class OrderService(IRepository<Order> orderRepository,
     IShippingPriceService shippingPriceService,
     IRepository<UserAddress> userAddressRepository,
     IDomainEventPublisher events,
-    IProductPricingService productPricingService) : IOrderService
+    IProductPricingService productPricingService,
+    IRewardPointsService rewardPointsService) : IOrderService
 {
     /// <summary>Error of CreateOrder when the checkout already produced an order.</summary>
     public const string CheckoutAlreadyOrdered = "checkout-already-ordered";
@@ -48,6 +49,7 @@ public class OrderService(IRepository<Order> orderRepository,
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
     private readonly IDomainEventPublisher _events = events;
     private readonly IProductPricingService _productPricingService = productPricingService;
+    private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
 
     public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, OrderStatus orderStatus = OrderStatus.New)
     {
@@ -294,7 +296,11 @@ public class OrderService(IRepository<Order> orderRepository,
         order.TaxAmount = order.OrderItems.Sum(x => x.TaxAmount);
         order.SubTotal = order.OrderItems.Sum(x => x.ProductPrice * x.Quantity);
         order.SubTotalWithDiscount = order.SubTotal - order.DiscountAmount;
-        order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount - order.DiscountAmount;
+        // Reward points pay part of the total before the payment fee, as the checkout showed it (CheckoutVm.OrderTotal).
+        var redemption = await GetRewardPointsRedemption(checkout, order.SubTotal + order.TaxAmount + order.ShippingFeeAmount - order.DiscountAmount);
+        order.RedeemedRewardPoints = redemption.Points;
+        order.RedeemedRewardPointsAmount = redemption.Amount;
+        order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount - order.DiscountAmount - order.RedeemedRewardPointsAmount;
         _orderRepository.Add(order);
 
         var vendorIds = checkout.CheckoutItems.Where(x => x.Product.VendorId.HasValue).Select(x => x.Product.VendorId.Value).Distinct();
@@ -353,6 +359,16 @@ public class OrderService(IRepository<Order> orderRepository,
         }
 
         await _orderRepository.SaveChangesAsync();
+        if (redemption.Points > 0)
+        {
+            var redeemed = await _rewardPointsService.Redeem(checkout.CustomerId, redemption.Points, redemption.Amount, order.Id);
+            if (!redeemed.Success)
+            {
+                // Rolled back with the transaction.
+                return Result.Fail<Order>(redeemed.Error);
+            }
+        }
+
         await _events.Publish(new OrderCreated(order));
         foreach (var subOrder in subOrders)
         {
@@ -366,6 +382,23 @@ public class OrderService(IRepository<Order> orderRepository,
         await _events.Publish(new AfterOrderCreated(order));
 
         return Result.Ok(order);
+    }
+
+    private async Task<RewardPointsRedemption> GetRewardPointsRedemption(Checkout checkout, decimal totalBeforePoints)
+    {
+        if (!checkout.UseRewardPoints)
+        {
+            return RewardPointsRedemption.None;
+        }
+
+        var settings = _rewardPointsService.Settings;
+        if (!settings.Enabled || !await _rewardPointsService.IsRegistered(checkout.CustomerId))
+        {
+            return RewardPointsRedemption.None;
+        }
+
+        var balance = await _rewardPointsService.GetBalance(checkout.CustomerId);
+        return settings.Redemption(balance.Balance, totalBeforePoints);
     }
 
     public void CancelOrder(Order order)

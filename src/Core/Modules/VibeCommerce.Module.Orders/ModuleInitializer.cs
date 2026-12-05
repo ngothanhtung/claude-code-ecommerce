@@ -24,6 +24,8 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderChangedCreateOrderHistoryHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedCreateOrderHistoryHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedClearCartHandler>();
+        services.AddTransient<IDomainEventHandler<OrderCreated>, OrderRewardPointsHandler>();
+        services.AddTransient<IDomainEventHandler<OrderChanged>, OrderRewardPointsHandler>();
         //services.AddTransient<IDomainEventHandler<AfterOrderCreated>, AfterOrderCreatedSendEmailHanlder>();
     }
 

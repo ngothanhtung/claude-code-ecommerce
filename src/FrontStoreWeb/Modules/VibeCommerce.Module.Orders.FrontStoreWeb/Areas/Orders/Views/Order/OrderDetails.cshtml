@@ -103,11 +103,35 @@
                         <td>@Localizer["Payment Fee"]</td>
                         <td class="tw:text-right tw:pr-0">@Model.PaymentFeeAmountString</td>
                     </tr>
+                    @if (Model.RedeemedRewardPoints > 0)
+                    {
+                        <tr>
+                            <td>
+                                @Localizer["Reward points"]
+                                <small class="tw:block tw:text-xs tw:opacity-70">@Localizer["{0} points used", Model.RedeemedRewardPoints.ToString("N0")]</small>
+                            </td>
+                            <td class="tw:text-right tw:pr-0">-@Model.RedeemedRewardPointsAmountString</td>
+                        </tr>
+                    }
                     <tr>
                         <td><strong>@Localizer["Order Total"]</strong></td>
                         <td class="tw:text-right tw:pr-0"><strong>@Model.OrderTotalString</strong></td>
                     </tr>
                 </table>
+                @if (Model.EarnedRewardPoints > 0)
+                {
+                    <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-right">
+                        <i data-lucide="gift" class="tw:inline tw:size-4 tw:align-[-2px]"></i>
+                        @if (Model.EarnedRewardPointsReversed)
+                        {
+                            <text>@Localizer["The {0} reward points of this order were taken back.", Model.EarnedRewardPoints.ToString("N0")]</text>
+                        }
+                        else
+                        {
+                            <text>@Localizer["This order earned you {0} reward points.", Model.EarnedRewardPoints.ToString("N0")]</text>
+                        }
+                    </p>
+                }
             </div>
         </div>
     </div>

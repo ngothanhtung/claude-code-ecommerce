@@ -69,6 +69,9 @@
         if (shippingDiscountRow) { shippingDiscountRow.hidden = !(data.checkoutVm.shippingDiscount > 0); }
         setText('orderSummaryDiscount', data.checkoutVm.discountString);
         setText('orderSummaryDiscountNames', data.checkoutVm.discountNames ?? '');
+        setText('orderSummaryRewardPoints', `-${data.checkoutVm.redeemedRewardPointsAmountString}`);
+        const rewardPointsRow = document.getElementById('orderSummaryRewardPointsRow');
+        if (rewardPointsRow) { rewardPointsRow.hidden = !(data.checkoutVm.redeemedRewardPoints > 0); }
     }
 
     const repricing = new Set(['NewAddressForm_StateOrProvinceId', 'NewAddressForm_DistrictId', 'NewAddressForm_ZipCode']);

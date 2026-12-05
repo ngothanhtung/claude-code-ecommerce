@@ -70,4 +70,23 @@ public class OrderDetailVm(ICurrencyService currencyService)
     public bool IsMasterOrder { get; set; }
 
     public string OrderNote { get; set; }
+
+    /// <summary>Reward points the order spent and their value (taken off <see cref="OrderTotal"/>).</summary>
+    public int RedeemedRewardPoints { get; set; }
+
+    public decimal RedeemedRewardPointsAmount { get; set; }
+
+    public string RedeemedRewardPointsAmountString { get { return _currencyService.FormatCurrency(RedeemedRewardPointsAmount); } }
+
+    /// <summary>Points the order earned (0 until it reaches the awarded status).</summary>
+    public int EarnedRewardPoints { get; set; }
+
+    /// <summary>When the earned points become usable, while they are not yet (activation delay); null once usable.</summary>
+    public DateTimeOffset? EarnedRewardPointsActivatedOn { get; set; }
+
+    /// <summary>The earned points were taken back (order canceled or refunded).</summary>
+    public bool EarnedRewardPointsReversed { get; set; }
+
+    /// <summary>The spent points were given back (order canceled or refunded).</summary>
+    public bool RedeemedRewardPointsReturned { get; set; }
 }
