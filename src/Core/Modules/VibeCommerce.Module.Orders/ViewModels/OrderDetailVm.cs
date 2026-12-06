@@ -90,12 +90,17 @@ public class OrderDetailVm(ICurrencyService currencyService)
     /// <summary>The spent points were given back (order canceled or refunded).</summary>
     public bool RedeemedRewardPointsReturned { get; set; }
 
-    /// <summary>Paid with gift cards (taken off <see cref="OrderTotal"/>).</summary>
     /// <summary>The affiliate who referred the customer (back office).</summary>
     public long? AffiliateId { get; set; }
 
     public string AffiliateName { get; set; }
 
+    /// <summary>The affiliate's commission on the order and its AffiliateCommissionStatus (back office).</summary>
+    public decimal? AffiliateCommissionAmount { get; set; }
+
+    public int? AffiliateCommissionStatus { get; set; }
+
+    /// <summary>Paid with gift cards (taken off <see cref="OrderTotal"/>).</summary>
     public decimal GiftCardAmount { get; set; }
 
     public string GiftCardAmountString { get { return _currencyService.FormatCurrency(GiftCardAmount); } }

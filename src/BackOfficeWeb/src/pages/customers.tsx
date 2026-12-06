@@ -20,7 +20,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { CustomerRewardPointsSection } from "@/pages/reward-points"
-import { useAffiliateOptions } from "@/lib/affiliates"
+import { affiliateOptionLabel, useAffiliateOptions } from "@/lib/affiliates"
 import { t } from "@/lib/i18n"
 
 type UserRow = { id: number; email: string; fullName: string; createdOn: string; roles: string[]; customerGroups: string[] }
@@ -320,7 +320,7 @@ export function CustomerFormPage() {
               value={form.affiliateId}
               onValueChange={(value) => set("affiliateId", value ? Number(value) : null)}
               clearLabel={t("Không có")}
-              options={(affiliates.data ?? []).map((a) => ({ value: a.id, label: a.isActive ? a.name : t("{0} (tạm dừng)", [a.name]) }))}
+              options={(affiliates.data ?? []).map((a) => ({ value: a.id, label: affiliateOptionLabel(a) }))}
             />
           </Field>
         </Section>

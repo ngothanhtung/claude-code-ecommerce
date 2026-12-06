@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206032357_StaffNotesRichText";
+    public override string LastMigrationId => "20261206130956_AccountTypesAndRoleScopes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1331,6 +1331,17 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("AdminComment")
                     .HasColumnType("text");
 
+                b.Property<DateTimeOffset?>("ApprovedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Channels")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<decimal?>("CommissionRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
                 b.Property<string>("Company")
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
@@ -1346,14 +1357,42 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
 
-                b.Property<bool>("IsActive")
+                b.Property<bool>("IsDeleted")
                     .HasColumnType("boolean");
 
-                b.Property<bool>("IsDeleted")
+                b.Property<bool>("IsTierLocked")
                     .HasColumnType("boolean");
 
                 b.Property<DateTimeOffset>("LatestUpdatedOn")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("PayoutAccountHolder")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("PayoutAccountNumber")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("PayoutBankName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<string>("StatusReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("TermsAcceptedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long?>("TierId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("UserId")
+                    .HasColumnType("bigint");
 
                 b.HasKey("Id");
 
@@ -1362,7 +1401,130 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("FriendlyUrlName")
                     .IsUnique();
 
+                b.HasIndex("Status");
+
+                b.HasIndex("TierId");
+
+                b.HasIndex("UserId")
+                    .IsUnique();
+
                 b.ToTable("t_vibecommerce_core_affiliates");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.AffiliateClickStat", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("AffiliateId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Clicks")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly>("Day")
+                    .HasColumnType("date");
+
+                b.Property<string>("Source")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Day");
+
+                b.HasIndex("AffiliateId", "Day", "Source")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_core_affiliate_click_stats");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.AffiliateShortLink", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("AffiliateId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Clicks")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("LastClickedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Path")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("Source")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AffiliateId");
+
+                b.HasIndex("Code")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_core_affiliate_short_links");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.AffiliateTier", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("MinSales")
+                    .HasColumnType("numeric");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<decimal>("Rate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MinSales");
+
+                b.ToTable("t_vibecommerce_core_affiliate_tiers");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.AppSetting", b =>
@@ -1481,6 +1643,76 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     {
                         Id = "Analytics.GoogleMeasurementId",
                         IsVisibleInCommonSettingPage = true,
+                        Module = "Core",
+                        Value = ""
+                    },
+                    new
+                    {
+                        Id = "Affiliates.Enabled",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.AutoApprove",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "false"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.DefaultCommissionRate",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "5"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.AttributionDays",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "30"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.FirstOrderOnly",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "false"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.HoldDays",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "14"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.MinimumPayout",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "200000"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.TierPeriodDays",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "0"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.ClawbackAfterPayout",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Core",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "Affiliates.Terms",
+                        IsVisibleInCommonSettingPage = false,
                         Module = "Core",
                         Value = ""
                     },
@@ -2011,6 +2243,13 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsConcurrencyToken()
                     .HasColumnType("text");
 
+                b.Property<string>("Description")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<bool>("IsSystem")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("Name")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
@@ -2018,6 +2257,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("NormalizedName")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
+
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -2032,29 +2274,41 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     {
                         Id = 1L,
                         ConcurrencyStamp = "4776a1b2-dbe4-4056-82ec-8bed211d1454",
+                        Description = "Full access to the back office.",
+                        IsSystem = true,
                         Name = "admin",
-                        NormalizedName = "ADMIN"
+                        NormalizedName = "ADMIN",
+                        Scope = 2
                     },
                     new
                     {
                         Id = 2L,
                         ConcurrencyStamp = "00d172be-03a0-4856-8b12-26d63fcf4374",
+                        Description = "Registered shopper.",
+                        IsSystem = true,
                         Name = "customer",
-                        NormalizedName = "CUSTOMER"
+                        NormalizedName = "CUSTOMER",
+                        Scope = 1
                     },
                     new
                     {
                         Id = 3L,
                         ConcurrencyStamp = "d4754388-8355-4018-b728-218018836817",
+                        Description = "Anonymous shopper (cart without an account).",
+                        IsSystem = true,
                         Name = "guest",
-                        NormalizedName = "GUEST"
+                        NormalizedName = "GUEST",
+                        Scope = 1
                     },
                     new
                     {
                         Id = 4L,
                         ConcurrencyStamp = "71f10604-8c4d-4a7d-ac4a-ffefb11cefeb",
+                        Description = "Vendor user (vendor portal).",
+                        IsSystem = true,
                         Name = "vendor",
-                        NormalizedName = "VENDOR"
+                        NormalizedName = "VENDOR",
+                        Scope = 3
                     });
             });
 
@@ -2118,6 +2372,12 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("AccessFailedCount")
                     .HasColumnType("integer");
 
+                b.Property<int>("AccountType")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("AffiliateAssignedOn")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<long?>("AffiliateId")
                     .HasColumnType("bigint");
 
@@ -2152,6 +2412,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("boolean");
@@ -2204,6 +2467,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("AccountType");
+
                 b.HasIndex("AffiliateId");
 
                 b.HasIndex("DefaultBillingAddressId");
@@ -2226,11 +2491,13 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     {
                         Id = 2L,
                         AccessFailedCount = 0,
+                        AccountType = 2,
                         ConcurrencyStamp = "101cd6ae-a8ef-4a37-97fd-04ac2dd630e4",
                         CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 189, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                         Email = "system@vibecommerce.com",
                         EmailConfirmed = false,
                         FullName = "System User",
+                        IsActive = true,
                         IsDeleted = true,
                         LatestUpdatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 189, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                         LockoutEnabled = false,
@@ -2247,11 +2514,13 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     {
                         Id = 10L,
                         AccessFailedCount = 0,
+                        AccountType = 2,
                         ConcurrencyStamp = "c83afcbc-312c-4589-bad7-8686bd4754c0",
                         CreatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 190, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                         Email = "admin@vibecommerce.com",
                         EmailConfirmed = false,
                         FullName = "Shop Admin",
+                        IsActive = true,
                         IsDeleted = false,
                         LatestUpdatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 190, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                         LockoutEnabled = false,
@@ -2973,6 +3242,219 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("NewsItemId");
 
                 b.ToTable("t_vibecommerce_news_news_item_categories");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliateCommission", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("AffiliateId")
+                    .HasColumnType("bigint");
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("numeric");
+
+                b.Property<DateTimeOffset?>("ApprovedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("BaseAmount")
+                    .HasColumnType("numeric");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("CustomerId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("EligibleOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsAmountAdjusted")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsRejectedByStore")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<long>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("PayoutId")
+                    .HasColumnType("bigint");
+
+                b.Property<decimal>("Rate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CustomerId");
+
+                b.HasIndex("OrderId")
+                    .IsUnique()
+                    .HasFilter("\"Kind\" = 0");
+
+                b.HasIndex("PayoutId");
+
+                b.HasIndex("AffiliateId", "Status");
+
+                b.HasIndex("OrderId", "Kind");
+
+                b.HasIndex("Status", "EligibleOn");
+
+                b.ToTable("t_vibecommerce_orders_affiliate_commissions");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliateCommissionItem", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("numeric");
+
+                b.Property<decimal>("BaseAmount")
+                    .HasColumnType("numeric");
+
+                b.Property<long>("CommissionId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("OrderItemId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("ProductId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("ProductName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Rate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.Property<int>("RateSource")
+                    .HasColumnType("integer");
+
+                b.Property<string>("RateSourceName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CommissionId");
+
+                b.ToTable("t_vibecommerce_orders_affiliate_commission_items");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliateCommissionRule", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("Rate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.Property<long>("TargetId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("TargetType")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TargetType", "TargetId")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_orders_affiliate_commission_rules");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliatePayout", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("AccountHolder")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("AccountNumber")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<long>("AffiliateId")
+                    .HasColumnType("bigint");
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("numeric");
+
+                b.Property<string>("BankName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<bool>("CreatedByStore")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("PaidOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<string>("TransactionReference")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AffiliateId", "Status");
+
+                b.ToTable("t_vibecommerce_orders_affiliate_payouts");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Orders.Models.Order", b =>
@@ -4823,7 +5305,43 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("VibeCommerce.Module.Core.Models.AffiliateTier", "Tier")
+                    .WithMany()
+                    .HasForeignKey("TierId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.Navigation("Address");
+
+                b.Navigation("Tier");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.AffiliateClickStat", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.Affiliate", "Affiliate")
+                    .WithMany()
+                    .HasForeignKey("AffiliateId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Affiliate");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.AffiliateShortLink", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.Affiliate", "Affiliate")
+                    .WithMany()
+                    .HasForeignKey("AffiliateId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Affiliate");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.CustomerGroupUser", b =>
@@ -5089,6 +5607,63 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Category");
 
                 b.Navigation("NewsItem");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliateCommission", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.Affiliate", "Affiliate")
+                    .WithMany()
+                    .HasForeignKey("AffiliateId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", null)
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_orders_affiliate_commissions_t_vibecommerce~1");
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.Order", "Order")
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_orders_affiliate_commissions_t_vibecommerce~2");
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.AffiliatePayout", "Payout")
+                    .WithMany("Commissions")
+                    .HasForeignKey("PayoutId")
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .HasConstraintName("FK_t_vibecommerce_orders_affiliate_commissions_t_vibecommerce~3");
+
+                b.Navigation("Affiliate");
+
+                b.Navigation("Order");
+
+                b.Navigation("Payout");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliateCommissionItem", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Orders.Models.AffiliateCommission", "Commission")
+                    .WithMany("Items")
+                    .HasForeignKey("CommissionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Commission");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliatePayout", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.Affiliate", "Affiliate")
+                    .WithMany()
+                    .HasForeignKey("AffiliateId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Affiliate");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Orders.Models.Order", b =>
@@ -5754,6 +6329,16 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("VibeCommerce.Module.News.Models.NewsItem", b =>
             {
                 b.Navigation("Categories");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliateCommission", b =>
+            {
+                b.Navigation("Items");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Orders.Models.AffiliatePayout", b =>
+            {
+                b.Navigation("Commissions");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Orders.Models.Order", b =>

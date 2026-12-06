@@ -8,6 +8,7 @@ using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Inventory.BackOffice.ViewModels;
 using VibeCommerce.Module.Inventory.Models;
 using VibeCommerce.Module.Inventory.Services;
@@ -24,7 +25,7 @@ public interface IInventoryAdminService
     Task<Result<WarehouseVm>> GetWarehouse(long id);
 
     /// <summary>Creates the warehouse (owned by the vendor of a vendor user) and returns its id.</summary>
-    Task<long> CreateWarehouse(WarehouseVm model);
+    Task<Result<long>> CreateWarehouse(WarehouseVm model);
 
     Task<Result> UpdateWarehouse(long id, WarehouseVm model);
 
@@ -55,8 +56,10 @@ public class InventoryAdminService(
     IRepository<StockHistory> stockHistoryRepository,
     IRepository<Product> productRepository,
     IStockService stockService,
-    IBackOfficeContext backOffice) : IInventoryAdminService
+    IBackOfficeContext backOffice,
+    ILocationValidator locations) : IInventoryAdminService
 {
+    private readonly ILocationValidator _locations = locations;
     public const string NoPermission = "You don't have permission to manage this warehouse";
 
     private readonly IRepository<Warehouse> _warehouseRepository = warehouseRepository;
@@ -109,8 +112,19 @@ public class InventoryAdminService(
         });
     }
 
-    public async Task<long> CreateWarehouse(WarehouseVm model)
+    /// <summary>Message when the country / state / district of the warehouse do not exist or do not fit together.</summary>
+    private async Task<string> CheckLocation(WarehouseVm model) =>
+        await _locations.Check(model.CountryId, model.StateOrProvinceId, model.DistrictId, shipping: false) == null
+            ? null
+            : "Chọn quốc gia, tỉnh / thành và phường / xã của kho cho khớp nhau.";
+
+    public async Task<Result<long>> CreateWarehouse(WarehouseVm model)
     {
+        if (await CheckLocation(model) is { } problem)
+        {
+            return Result.Fail<long>(problem);
+        }
+
         var warehouse = new Warehouse
         {
             Name = model.Name,
@@ -131,7 +145,7 @@ public class InventoryAdminService(
 
         _warehouseRepository.Add(warehouse);
         await _warehouseRepository.SaveChangesAsync();
-        return warehouse.Id;
+        return Result.Ok(warehouse.Id);
     }
 
     public async Task<Result> UpdateWarehouse(long id, WarehouseVm model)
@@ -141,6 +155,11 @@ public class InventoryAdminService(
         if (!access.Success)
         {
             return access;
+        }
+
+        if (await CheckLocation(model) is { } problem)
+        {
+            return Result.Fail(problem);
         }
 
         warehouse.Name = model.Name;

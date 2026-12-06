@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Events;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using VibeCommerce.Module.Core.Events;
+using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Core.Extensions;
 
@@ -21,6 +23,17 @@ public class VibeSignInManager<TUser>(UserManager<TUser> userManager,
     IDomainEventPublisher events) : SignInManager<TUser>(userManager, contextAccessor, claimsFactory, optionsAccessor, logger, schemes, confirmation) where TUser : class
 {
     private readonly IDomainEventPublisher _events = events;
+
+    /// <summary>
+    /// Every sign-in path (password, external login, refresh) goes through here: the account must be active, not deleted
+    /// and of the account type this host serves (staff in the back office, customers in the storefronts).
+    /// </summary>
+    public override async Task<bool> CanSignInAsync(TUser user) =>
+        (user is not User account || AccountTypes.CanSignIn(account, GlobalConfiguration.HostKind)) && await base.CanSignInAsync(user);
+
+    /// <summary>Cookie and refresh-token validation: a disabled account or one of another type loses its session too.</summary>
+    public override async Task<bool> ValidateSecurityStampAsync(TUser user, string securityStamp) =>
+        (user is not User account || AccountTypes.CanSignIn(account, GlobalConfiguration.HostKind)) && await base.ValidateSecurityStampAsync(user, securityStamp);
 
     public override async Task SignInWithClaimsAsync(TUser user, AuthenticationProperties authenticationProperties, IEnumerable<Claim> additionalClaims)
     {

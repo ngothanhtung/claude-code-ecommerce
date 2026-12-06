@@ -17,6 +17,10 @@
             {
                 <li><a href="~/user/reward-points">@Localizer["Reward points"]</a></li>
             }
+            @if (Configuration.GetValue("Affiliates.Enabled", true))
+            {
+                <li><a href="~/user/affiliate">@Localizer["Affiliate program"]</a></li>
+            }
             @if (Configuration.GetValue("GiftCards.AllowCheckBalance", true))
             {
                 <li><a href="~/gift-card-balance">@Localizer["Gift card balance"]</a></li>

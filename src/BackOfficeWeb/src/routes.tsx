@@ -66,6 +66,8 @@ const discounts = () => import("@/pages/discounts")
 const rewardPoints = () => import("@/pages/reward-points")
 const giftCards = () => import("@/pages/gift-cards")
 const affiliates = () => import("@/pages/affiliates")
+const affiliateProgram = () => import("@/pages/affiliate-program")
+const affiliateRates = () => import("@/pages/affiliate-rates")
 const system = () => import("@/pages/system")
 const catalog = () => import("@/pages/catalog-extra")
 const productEditors = () => import("@/pages/products/edit")
@@ -169,6 +171,18 @@ export const routes: RouteObject[] = [
       { path: "cart-rule-usages", element: named(sales, "CartRuleUsagePage") },
       { path: "reward-points", element: named(rewardPoints, "RewardPointsSettingsPage") },
       { path: "affiliates", ...withDialogs(named(affiliates, "AffiliateListPage"), [dialog(":id", named(affiliates, "AffiliateFormPage"), { size: "full" })]) },
+      { path: "affiliate-overview", element: named(affiliateProgram, "AffiliateOverviewPage") },
+      { path: "affiliate-commissions", element: named(affiliateProgram, "AffiliateCommissionListPage") },
+      {
+        path: "affiliate-payouts",
+        ...withDialogs(named(affiliateProgram, "AffiliatePayoutListPage"), [dialog(":id", named(affiliateProgram, "AffiliatePayoutPage"), { size: "xl" })]),
+      },
+      {
+        path: "affiliate-tiers",
+        ...withDialogs(named(affiliateRates, "AffiliateTierListPage"), [dialog(":id", named(affiliateRates, "AffiliateTierPage"), { size: "md" })]),
+      },
+      { path: "affiliate-rules", element: named(affiliateRates, "AffiliateRuleListPage") },
+      { path: "affiliate-settings", element: named(affiliateProgram, "AffiliateSettingsPage") },
       {
         path: "gift-cards",
         ...withDialogs(named(giftCards, "GiftCardListPage"), [

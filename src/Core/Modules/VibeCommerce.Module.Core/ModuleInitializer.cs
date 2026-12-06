@@ -33,6 +33,7 @@ public class ModuleInitializer : IModuleInitializer
         serviceCollection.AddScoped<ISettingService, SettingService>();
         serviceCollection.AddScoped<ICurrencyService, CurrencyService>();
         serviceCollection.AddTransient<IAffiliateService, AffiliateService>();
+        serviceCollection.AddTransient<ILocationValidator, LocationValidator>();
         serviceCollection.AddTransient<IDomainEventHandler<UserSignedIn>, UserSignedInAffiliateHandler>();
     }
 

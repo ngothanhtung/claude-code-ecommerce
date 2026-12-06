@@ -335,7 +335,9 @@ public class CheckoutsApiController(
         var saved = await _checkoutService.SaveDeliveryInformation(id, user.Id, model);
         if (!saved.Success)
         {
-            return Failure(saved.Error);
+            var error = saved.Error;
+            var message = LocationErrors.Message(error.StartsWith("billing-") ? error["billing-".Length..] : error);
+            return Failure(error, message is null ? null : error.StartsWith("billing-") ? $"Billing address: {message}" : message);
         }
 
         return Ok(await Load(id, user.Id));
@@ -460,6 +462,11 @@ public class CheckoutsApiController(
             if (!TryValidateModel(request.ShippingAddress, nameof(request.ShippingAddress)))
             {
                 return (null, ValidationProblem(ModelState));
+            }
+
+            if (await _checkoutService.CheckLocation(ToForm(request.ShippingAddress), shipping: true) is { } location)
+            {
+                return (null, Failure(location, LocationErrors.Message(location)));
             }
         }
 

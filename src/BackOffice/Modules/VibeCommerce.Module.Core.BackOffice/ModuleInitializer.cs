@@ -19,7 +19,8 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IAppSettingAdminService, AppSettingAdminService>();
         services.AddTransient<IWidgetAdminService, WidgetAdminService>();
         services.AddTransient<ILookupAdminService, LookupAdminService>();
-        services.AddTransient<IUserAdminService, UserAdminService>();
+        services.AddTransient<ICustomerAdminService, CustomerAdminService>();
+        services.AddTransient<IStaffAdminService, StaffAdminService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

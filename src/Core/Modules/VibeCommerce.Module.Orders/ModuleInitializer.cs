@@ -18,9 +18,15 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IOrderEmailService, OrderEmailService>();
         services.AddTransient<IReturnRequestService, ReturnRequestService>();
         services.AddTransient<IGiftCardEmailService, GiftCardEmailService>();
+        services.AddTransient<IAffiliateEmailService, AffiliateEmailService>();
+        services.AddTransient<IAffiliateRateResolver, AffiliateRateResolver>();
+        services.AddTransient<IAffiliateTierService, AffiliateTierService>();
+        services.AddTransient<IAffiliateCommissionService, AffiliateCommissionService>();
+        services.AddTransient<IAffiliateProgramService, AffiliateProgramService>();
         if (GlobalConfiguration.RunsBackgroundJobs)
         {
             services.AddHostedService<OrderCancellationBackgroundService>();
+            services.AddHostedService<AffiliateMaintenanceBackgroundService>();
         }
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderChangedCreateOrderHistoryHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedCreateOrderHistoryHandler>();
@@ -29,6 +35,8 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderRewardPointsHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderGiftCardHandler>();
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderGiftCardHandler>();
+        services.AddTransient<IDomainEventHandler<OrderCreated>, AffiliateCommissionHandler>();
+        services.AddTransient<IDomainEventHandler<OrderChanged>, AffiliateCommissionHandler>();
         //services.AddTransient<IDomainEventHandler<AfterOrderCreated>, AfterOrderCreatedSendEmailHanlder>();
     }
 

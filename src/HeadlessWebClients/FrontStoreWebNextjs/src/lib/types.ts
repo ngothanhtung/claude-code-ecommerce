@@ -529,3 +529,134 @@ export type ReturnRequest = {
   status: string;
   createdOn: string;
 };
+
+/** Amount + formatted text (affiliate API). */
+export type MoneyText = { amount: number; text: string };
+
+export type AffiliateStatus = "Pending" | "Active" | "Suspended" | "Rejected";
+
+export type AffiliatePayout = {
+  id: number;
+  createdOn: string;
+  amount: MoneyText;
+  status: "Requested" | "Processing" | "Paid" | "Rejected";
+  bankName: string | null;
+  /** Masked ("•••• 6789"). */
+  accountNumber: string | null;
+  transactionReference: string | null;
+  note: string | null;
+  paidOn: string | null;
+  commissionCount: number;
+};
+
+/** GET me/affiliate: affiliate is null until the customer applies. */
+export type AffiliateAccount = {
+  program: { enabled: boolean; termsHtml: string | null; defaultCommissionRate: number; attributionDays: number; holdDays: number; minimumPayout: MoneyText };
+  isRegistered: boolean;
+  canApply: boolean;
+  canRequestPayout: boolean;
+  affiliate: {
+    id: number;
+    status: AffiliateStatus;
+    statusReason: string | null;
+    fullName: string;
+    email: string | null;
+    phone: string | null;
+    countryId: string;
+    stateOrProvinceId: number;
+    friendlyUrlName: string | null;
+    channels: string | null;
+    payoutBankName: string | null;
+    payoutAccountNumber: string | null;
+    payoutAccountHolder: string | null;
+    commissionRate: number;
+    createdOn: string;
+    approvedOn: string | null;
+    /** Links are any store URL plus linkParameter=linkValue. */
+    linkParameter: string;
+    linkValue: string;
+  } | null;
+  balance: { pending: MoneyText; available: MoneyText; inPayout: MoneyText; paid: MoneyText } | null;
+  openPayout: AffiliatePayout | null;
+  /** Tier progress (null before approval). */
+  tier: AffiliateTierStatus | null;
+  /** Base rate and the category / brand / product rules that beat it (null before approval). */
+  rates: AffiliateRates | null;
+};
+
+export type AffiliateTier = { id: number; name: string; rate: number; minSales: MoneyText; description: string | null };
+
+export type AffiliateTierStatus = {
+  current: AffiliateTier | null;
+  /** Null at the top tier or when the store fixed the tier. */
+  next: AffiliateTier | null;
+  sales: MoneyText;
+  remaining: MoneyText | null;
+  /** Sales of the last N days; 0 = all time. */
+  periodDays: number;
+  isLocked: boolean;
+  tiers: AffiliateTier[];
+};
+
+export type AffiliateRateSource = "Default" | "Tier" | "Affiliate" | "Brand" | "Category" | "Product";
+
+export type AffiliateRates = {
+  base: { rate: number; source: AffiliateRateSource; sourceName: string | null };
+  rules: { targetType: "Category" | "Brand" | "Product"; targetId: number; name: string; slug: string | null; rate: number }[];
+};
+
+/** A short link /go/{code} of the affiliate (path = root-relative store page). */
+export type AffiliateShortLink = {
+  id: number;
+  code: string;
+  path: string;
+  name: string | null;
+  source: string | null;
+  clicks: number;
+  lastClickedOn: string | null;
+  createdOn: string;
+};
+
+/** GET me/affiliate/dashboard. */
+export type AffiliateDashboard = {
+  days: number;
+  clicks: number;
+  orders: number;
+  conversionRate: number;
+  sales: MoneyText;
+  commission: MoneyText;
+  series: { day: string; clicks: number; orders: number; commission: number }[];
+  sources: { source: string; clicks: number }[];
+};
+
+export type AffiliateCommission = {
+  id: number;
+  /** Adjustment = taken back (negative) or added after the order's commission was paid. */
+  kind: "Commission" | "Adjustment";
+  orderId: number;
+  orderedOn: string;
+  /** Masked name ("N*** V*** A***"). */
+  customer: string;
+  baseAmount: MoneyText;
+  rate: number;
+  amount: MoneyText;
+  status: "Pending" | "Approved" | "Paid" | "Canceled";
+  eligibleOn: string | null;
+  note: string | null;
+  payoutId: number | null;
+};
+
+export type AffiliateApplicationInput = {
+  fullName: string;
+  phone: string;
+  countryId: string;
+  stateOrProvinceId: number | null;
+  friendlyUrlName: string;
+  channels: string;
+  payoutBankName: string;
+  payoutAccountNumber: string;
+  payoutAccountHolder: string;
+  acceptTerms: boolean;
+};
+
+export type AffiliateProfileInput = Pick<AffiliateApplicationInput, "phone" | "friendlyUrlName" | "channels" | "payoutBankName" | "payoutAccountNumber" | "payoutAccountHolder">;

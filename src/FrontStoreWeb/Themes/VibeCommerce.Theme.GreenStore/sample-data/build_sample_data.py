@@ -44,6 +44,16 @@ CATEGORIES = [
     (7, "Trái cây nhập khẩu", "trai-cay-nhap-khau", 3, 0),
 ]
 
+# Category thumbnails: a copy of one product photo per category, saved as greenstore-category-<slug>.jpg with its own
+# media row (the back office renames a category's media row when its image is replaced, and deleting a product image
+# deletes the file, so neither may be shared with a product).
+CATEGORY_IMAGES = {1: "kale", 2: "carrots", 3: "mango", 4: "shiitake-mushrooms", 5: "red-chili-peppers", 6: "dragon-fruit", 7: "grapes"}
+
+
+def category_image_files():
+    """Category id -> (thumbnail file name, source photo in ./images)."""
+    return {cid: (f"greenstore-category-{slug}.jpg", f"greenstore-{CATEGORY_IMAGES[cid]}.jpg") for cid, _name, slug, *_ in CATEGORIES}
+
 BRANDS = [  # shown as "Nhà vườn" in the Green Store theme filters
     (1, "Nông trại Đà Lạt", "nong-trai-da-lat"),
     (2, "HTX Mộc Châu", "htx-moc-chau"),
@@ -145,7 +155,7 @@ DELETE_ORDER = [
     "t_vibecommerce_inventory_product_back_in_stock_subscriptions", "t_vibecommerce_cms_menu_items", "t_vibecommerce_core_entities", "t_vibecommerce_shopping_cart_cart_items",
     "t_vibecommerce_checkouts_checkout_items", "t_vibecommerce_checkouts_checkouts", "t_vibecommerce_wish_list_wish_list_items", "t_vibecommerce_wish_list_wish_lists",
     "t_vibecommerce_payments_payments", "t_vibecommerce_shipments_shipment_items", "t_vibecommerce_shipments_shipments", "t_vibecommerce_pricing_cart_rule_usages",
-    "t_vibecommerce_pricing_cart_rules", "t_vibecommerce_orders_order_histories", "t_vibecommerce_orders_order_items", "t_vibecommerce_orders_orders", "t_vibecommerce_inventory_stock_histories",
+    "t_vibecommerce_pricing_cart_rules", "t_vibecommerce_orders_order_histories", "t_vibecommerce_orders_return_requests", "t_vibecommerce_orders_order_items", "t_vibecommerce_orders_orders", "t_vibecommerce_inventory_stock_histories",
     "t_vibecommerce_inventory_stocks", "t_vibecommerce_product_comparison_comparing_products", "t_vibecommerce_catalog_product_attribute_values",
     "t_vibecommerce_catalog_product_option_combinations", "t_vibecommerce_catalog_product_option_values", "t_vibecommerce_catalog_product_attributes",
     "t_vibecommerce_catalog_product_attribute_groups", "t_vibecommerce_catalog_product_media", "t_vibecommerce_catalog_product_categories", "t_vibecommerce_catalog_product_links",
@@ -207,6 +217,11 @@ def build_rows():
         media_ids[key] = i
         add("t_vibecommerce_core_media", ["Id", "Caption", "FileSize", "FileName", "MediaType"], [i, None, 0, key, 1])  # 1 = MediaType.Image
 
+    category_media = {}
+    for cid, (file, _source) in category_image_files().items():
+        category_media[cid] = media_ids[file] = len(media_ids) + 1
+        add("t_vibecommerce_core_media", ["Id", "Caption", "FileSize", "FileName", "MediaType"], [media_ids[file], None, 0, file, 1])
+
     def media(key):
         return media_ids[f"greenstore-{key}.jpg"]
 
@@ -216,7 +231,7 @@ def build_rows():
         add("t_vibecommerce_catalog_categories",
             ["Id", "Name", "Slug", "MetaTitle", "MetaKeywords", "MetaDescription", "Description", "DisplayOrder",
              "IsPublished", "IncludeInMenu", "IsDeleted", "ParentId", "ThumbnailImageId"],
-            [cid, name, slug, None, None, None, None, order, Bool(True), Bool(True), Bool(False), parent, None])
+            [cid, name, slug, None, None, None, None, order, Bool(True), Bool(True), Bool(False), parent, category_media[cid]])
         entity_id += 1
         entity_for_category[cid] = entity_id
         add("t_vibecommerce_core_entities", ["Id", "Slug", "Name", "EntityId", "EntityTypeId"], [entity_id, slug, name, cid, "Category"])
@@ -374,6 +389,8 @@ def main():
     if images_out.exists():
         shutil.rmtree(images_out)
     shutil.copytree(IMAGES_SRC, images_out)
+    for file, source in category_image_files().values():
+        shutil.copyfile(IMAGES_SRC / source, images_out / file)
 
     lines = ["# Green Store sample images", "",
              "All photos are from [Unsplash](https://unsplash.com) and used under the "
@@ -382,8 +399,11 @@ def main():
              "| File | Photographer | Source |", "|---|---|---|"]
     for file, c in sorted(CREDITS.items()):
         lines.append(f"| {file} | {c['photographer']} | {c['url']} |")
+    for file, source in sorted(category_image_files().values()):
+        c = CREDITS[source]
+        lines.append(f"| {file} (copy of {source}) | {c['photographer']} | {c['url']} |")
     (OUT / "CREDITS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {OUT.relative_to(REPO)} ({len(PRODUCTS)} products, {len(CREDITS)} images)")
+    print(f"wrote {OUT.relative_to(REPO)} ({len(PRODUCTS)} products, {len(CREDITS) + len(CATEGORY_IMAGES)} images)")
 
 
 if __name__ == "__main__":

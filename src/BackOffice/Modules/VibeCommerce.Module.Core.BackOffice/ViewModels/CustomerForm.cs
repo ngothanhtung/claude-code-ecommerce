@@ -1,17 +1,15 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using VibeCommerce.Module.Core.ViewModels;
 
 namespace VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-public class UserForm
+/// <summary>A customer account in the back office (roles are not edited here: new accounts get the "customer" role).</summary>
+public class CustomerForm
 {
     public long Id { get; set; }
 
     [Required(ErrorMessage = "The {0} field is required.")]
     public string FullName { get; set; }
-
-    public long? VendorId { get; set; }
 
     /// <summary>The affiliate who referred the customer (tags their next orders).</summary>
     public long? AffiliateId { get; set; }
@@ -22,8 +20,11 @@ public class UserForm
 
     public string PhoneNumber { get; set; }
 
+    /// <summary>Required for a new account; on update, empty = keep the current password.</summary>
     public string Password { get; set; }
 
-    public IList<long> RoleIds { get; set; } = [];
+    /// <summary>Read only: a guest account (anonymous cart) rather than a registered customer.</summary>
+    public bool IsGuest { get; set; }
+
     public IList<long> CustomerGroupIds { get; set; } = [];
 }

@@ -57,6 +57,38 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
             o.HasIndex(x => x.AffiliateId);
         });
 
+        // One commission per order (plus its adjustments); deleting an order (sample data reset) removes them.
+        modelBuilder.Entity<AffiliateCommission>(c =>
+        {
+            c.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+            c.HasIndex(x => x.OrderId).IsUnique().HasFilter("\"Kind\" = 0");
+            c.HasIndex(x => new { x.OrderId, x.Kind });
+            c.HasOne(x => x.Affiliate).WithMany().HasForeignKey(x => x.AffiliateId).OnDelete(DeleteBehavior.Restrict);
+            c.HasOne<VibeCommerce.Module.Core.Models.User>().WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+            c.HasOne(x => x.Payout).WithMany(x => x.Commissions).HasForeignKey(x => x.PayoutId).OnDelete(DeleteBehavior.SetNull);
+            c.Property(x => x.Rate).HasPrecision(5, 2);
+            c.HasIndex(x => new { x.AffiliateId, x.Status });
+            c.HasIndex(x => new { x.Status, x.EligibleOn });
+        });
+
+        modelBuilder.Entity<AffiliateCommissionItem>(i =>
+        {
+            i.HasOne(x => x.Commission).WithMany(x => x.Items).HasForeignKey(x => x.CommissionId).OnDelete(DeleteBehavior.Cascade);
+            i.Property(x => x.Rate).HasPrecision(5, 2);
+        });
+
+        modelBuilder.Entity<AffiliateCommissionRule>(r =>
+        {
+            r.HasIndex(x => new { x.TargetType, x.TargetId }).IsUnique();
+            r.Property(x => x.Rate).HasPrecision(5, 2);
+        });
+
+        modelBuilder.Entity<AffiliatePayout>(p =>
+        {
+            p.HasOne(x => x.Affiliate).WithMany().HasForeignKey(x => x.AffiliateId).OnDelete(DeleteBehavior.Restrict);
+            p.HasIndex(x => new { x.AffiliateId, x.Status });
+        });
+
         // The reward points ledger lives in Pricing, which cannot see orders: an order deleted keeps its lines.
         modelBuilder.Entity<RewardPointsHistory>()
             .HasOne<Order>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.SetNull);

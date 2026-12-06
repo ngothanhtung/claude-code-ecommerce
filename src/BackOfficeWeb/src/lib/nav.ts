@@ -1,6 +1,9 @@
 import {
+  AwardIcon,
   BadgePercentIcon,
   BlocksIcon,
+  ChartLineIcon,
+  CoinsIcon,
   FoldersIcon,
   BuildingIcon,
   CreditCardIcon,
@@ -45,6 +48,7 @@ import {
   TruckIcon,
   UsersIcon,
   UsersRoundIcon,
+  WalletIcon,
   WarehouseIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -97,7 +101,19 @@ export const NAV: NavGroup[] = [
           { to: "/cart-rules", label: t("Giảm giá"), icon: BadgePercentIcon, adminOnly: true },
           { to: "/cart-rule-usages", label: t("Lịch sử sử dụng"), icon: HistoryIcon, adminOnly: true },
           { to: "/reward-points", label: t("Điểm thưởng"), icon: GiftIcon, adminOnly: true },
-          { to: "/affiliates", label: t("Cộng tác viên"), icon: HandshakeIcon, adminOnly: true },
+        ],
+      },
+      {
+        label: t("Cộng tác viên"),
+        icon: HandshakeIcon,
+        items: [
+          { to: "/affiliate-overview", label: t("Tổng quan"), icon: ChartLineIcon, adminOnly: true },
+          { to: "/affiliates", label: t("Danh sách"), icon: HandshakeIcon, adminOnly: true },
+          { to: "/affiliate-commissions", label: t("Hoa hồng"), icon: CoinsIcon, adminOnly: true },
+          { to: "/affiliate-payouts", label: t("Chi trả"), icon: WalletIcon, adminOnly: true },
+          { to: "/affiliate-tiers", label: t("Hạng"), icon: AwardIcon, adminOnly: true },
+          { to: "/affiliate-rules", label: t("Quy tắc hoa hồng"), icon: PercentIcon, adminOnly: true },
+          { to: "/affiliate-settings", label: t("Cài đặt"), icon: Settings2Icon, adminOnly: true },
         ],
       },
     ],

@@ -60,7 +60,9 @@ public record EntityLookupItem(long Id, string Name, string Slug, string EntityT
 
 public record UserQuickSearchItem(long Id, string FullName, string Email, string PhoneNumber);
 
-public record UserListItem(long Id, string Email, string FullName, DateTimeOffset CreatedOn, IEnumerable<string> Roles, IEnumerable<string> CustomerGroups);
+public record CustomerListItem(long Id, string Email, string FullName, DateTimeOffset CreatedOn, IEnumerable<string> Roles, IEnumerable<string> CustomerGroups);
+
+public record StaffListItem(long Id, string Email, string FullName, DateTimeOffset CreatedOn, IEnumerable<string> Roles, bool IsActive, bool IsCurrentUser);
 
 /// <summary>Filter values of the name-searchable grids (countries, states/provinces).</summary>
 public sealed class NameGridSearch

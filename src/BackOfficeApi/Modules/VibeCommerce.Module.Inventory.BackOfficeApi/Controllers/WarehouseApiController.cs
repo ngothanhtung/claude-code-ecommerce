@@ -32,8 +32,7 @@ public class WarehouseApiController(IInventoryAdminService inventoryService) : C
             return BadRequest(ModelState);
         }
 
-        var id = await _inventoryService.CreateWarehouse(model);
-        return CreatedAtAction(nameof(Get), new { id }, null);
+        return this.ToActionResult(await _inventoryService.CreateWarehouse(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
     [HttpPut("{id}")]

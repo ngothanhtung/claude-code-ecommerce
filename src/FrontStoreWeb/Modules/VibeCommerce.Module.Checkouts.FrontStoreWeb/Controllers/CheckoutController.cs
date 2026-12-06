@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Checkouts.FrontStoreWeb.ViewModels;
 using VibeCommerce.Module.Checkouts.Models;
@@ -13,6 +14,7 @@ using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.ShoppingCart.Models;
 using VibeCommerce.Module.ShoppingCart.Services;
 
@@ -29,8 +31,10 @@ public class CheckoutController(
     ICheckoutService checkout,
     IRepository<CartItem> cartItemRepository,
     IWorkContext workContext,
-    IRepositoryWithTypedId<Checkout, Guid> checkoutRepository) : Controller
+    IRepositoryWithTypedId<Checkout, Guid> checkoutRepository,
+    IStringLocalizerFactory stringLocalizerFactory) : Controller
 {
+    private readonly IStringLocalizer _localizer = stringLocalizerFactory.Create(null);
     private readonly IRepositoryWithTypedId<Country, string> _countryRepository = countryRepository;
     private readonly IRepository<StateOrProvince> _stateOrProvinceRepository = stateOrProvinceRepository;
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
@@ -121,6 +125,7 @@ public class CheckoutController(
         var saved = await _checkoutService.SaveDeliveryInformation(checkoutId, currentUser.Id, model);
         if (!saved.Success)
         {
+            ModelState.AddModelError(string.Empty, _localizer[DeliveryError(saved.Error)]);
             PopulateShippingForm(model, currentUser);
             return View(model);
         }
@@ -214,4 +219,13 @@ public class CheckoutController(
             })];
         }
     }
+
+    /// <summary>UI string key of a SaveDeliveryInformation error.</summary>
+    private static string DeliveryError(string code) => code switch
+    {
+        _ when LocationErrors.Message(code) is { } message => message,
+        _ when code.StartsWith("billing-") && LocationErrors.Message(code["billing-".Length..]) is not null => "Check the country, state or province and ward / district of the billing address.",
+        "shipping-address-not-found" or "billing-address-not-found" => "The selected address was not found.",
+        _ => "Please check the delivery information."
+    };
 }

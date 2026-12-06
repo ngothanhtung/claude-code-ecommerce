@@ -12,8 +12,10 @@ export const COOKIE = {
   guest: "vibe_guest",
   /** Content and UI language (one of the store's cultures, e.g. vi-VN). */
   culture: "vibe_culture",
-  /** Affiliate link not sent to the API yet ("id:12" or "name:blog-me-bim"), waiting for a shopper (src/proxy.ts). */
+  /** Affiliate link not sent to the API yet ("id:12" or "name:blog-me-bim", then "@" + when it was followed in Unix ms), waiting for a shopper (src/proxy.ts). */
   affiliate: "vibe_aff",
+  /** Affiliate link visit already counted today ("id:12@20261206"), so a visitor counts once a day (src/proxy.ts). */
+  affiliateClick: "vibe_aff_click",
 } as const;
 
 /** Identity's bearer refresh tokens live 14 days. */

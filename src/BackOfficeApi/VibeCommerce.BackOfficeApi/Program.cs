@@ -28,6 +28,9 @@ services.ConfigureApplicationCookie(options =>
     options.Events.OnRedirectToLogin = context => Status(context.HttpContext, HttpStatusCode.Unauthorized);
     options.Events.OnRedirectToAccessDenied = context => Status(context.HttpContext, HttpStatusCode.Forbidden);
 });
+// Re-check the staff account every minute: disabling it, changing its roles or "sign out everywhere" (new security
+// stamp) ends its sessions quickly instead of after the default 30 minutes.
+services.Configure<Microsoft.AspNetCore.Identity.SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
 services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-XSRF-Token";

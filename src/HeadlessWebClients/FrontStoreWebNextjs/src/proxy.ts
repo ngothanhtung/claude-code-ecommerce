@@ -7,6 +7,7 @@ const REFRESH_MARGIN_MS = 60_000;
 
 export async function proxy(request: NextRequest) {
   const response = await refreshSession(request);
+  await countAffiliateVisit(request, response);
   return trackAffiliate(request, response);
 }
 
@@ -60,7 +61,7 @@ async function refreshSession(request: NextRequest) {
   return response;
 }
 
-type AffiliateLink = { affiliateId?: number; affiliate?: string };
+type AffiliateLink = { affiliateId?: number; affiliate?: string; followedOn?: string };
 
 /** ?affiliateid=12 or ?affiliate=name (parameter names in any case), as the storefront reads them. */
 function readAffiliateLink(params: URLSearchParams): AffiliateLink | null {
@@ -74,10 +75,52 @@ function readAffiliateLink(params: URLSearchParams): AffiliateLink | null {
 
 const formatAffiliate = (link: AffiliateLink) => (link.affiliateId ? `id:${link.affiliateId}` : `name:${link.affiliate}`);
 
+/** "id:12@1733450000000": the link and when it was followed (older cookies have no time). */
 function parseAffiliate(value: string | undefined): AffiliateLink | null {
-  if (value?.startsWith("id:") && /^\d+$/.test(value.slice(3))) return { affiliateId: Number(value.slice(3)) };
-  if (value?.startsWith("name:") && value.length > 5) return { affiliate: value.slice(5) };
+  if (!value) return null;
+  const at = value.lastIndexOf("@");
+  const time = at > 0 ? Number(value.slice(at + 1)) : NaN;
+  const raw = at > 0 && Number.isFinite(time) ? value.slice(0, at) : value;
+  const followedOn = Number.isFinite(time) ? new Date(time).toISOString() : undefined;
+  if (raw.startsWith("id:") && /^\d+$/.test(raw.slice(3))) return { affiliateId: Number(raw.slice(3)), followedOn };
+  if (raw.startsWith("name:") && raw.length > 5) return { affiliate: raw.slice(5), followedOn };
   return null;
+}
+
+/** A page view (not a prefetch, a Server Action or a data request), where an affiliate link counts as a visit. */
+const isPageView = (request: NextRequest) =>
+  request.method === "GET" && !request.headers.has("next-router-prefetch") && request.headers.get("purpose") !== "prefetch" && !request.headers.has("rsc");
+
+/**
+ * Counts a visit through an affiliate link (POST affiliates/clicks, once a day per visitor and affiliate) with the
+ * referring site or utm_source, for the affiliate's traffic sources. Needs no shopper.
+ */
+async function countAffiliateVisit(request: NextRequest, response: NextResponse) {
+  const link = isPageView(request) ? readAffiliateLink(request.nextUrl.searchParams) : null;
+  if (!link) return;
+  const today = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  const mark = `${formatAffiliate(link)}@${today}`;
+  if (request.cookies.get(COOKIE.affiliateClick)?.value === mark) return;
+
+  // A link followed inside this site is not a traffic source.
+  let referrer = request.headers.get("referer") ?? "";
+  try {
+    if (referrer && new URL(referrer).host === request.nextUrl.host) referrer = "";
+  } catch {
+    referrer = "";
+  }
+  const utmSource = [...request.nextUrl.searchParams].find(([key]) => key.toLowerCase() === "utm_source")?.[1];
+  try {
+    const res = await fetch(`${STORE_API_BASE}/affiliates/clicks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ ...link, referrer, utmSource }),
+      cache: "no-store",
+    });
+    if (res.ok || res.status === 422) response.cookies.set(COOKIE.affiliateClick, mark, cookieOptions(24 * 60 * 60));
+  } catch {
+    // Not counted; the page still renders.
+  }
 }
 
 /**
@@ -94,8 +137,9 @@ async function trackAffiliate(request: NextRequest, response: NextResponse) {
     return response;
   }
 
+  if (fromUrl) link.followedOn = new Date().toISOString();
   const keep = () => {
-    if (fromUrl) response.cookies.set(COOKIE.affiliate, formatAffiliate(fromUrl), cookieOptions(AFFILIATE_MAX_AGE));
+    if (fromUrl) response.cookies.set(COOKIE.affiliate, `${formatAffiliate(fromUrl)}@${Date.now()}`, cookieOptions(AFFILIATE_MAX_AGE));
     return response;
   };
   // refreshSession wrote a renewed access token into the request cookies.

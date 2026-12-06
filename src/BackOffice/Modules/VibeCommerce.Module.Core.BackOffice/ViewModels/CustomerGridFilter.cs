@@ -2,8 +2,8 @@ using System.Collections.Generic;
 
 namespace VibeCommerce.Module.Core.BackOffice.ViewModels;
 
-/// <summary>Search object of POST api/users/grid.</summary>
-public class UserGridFilter
+/// <summary>Search object of POST api/customers/grid.</summary>
+public class CustomerGridFilter
 {
     public string Email { get; set; }
 
@@ -12,6 +12,7 @@ public class UserGridFilter
     /// <summary>Full name or email (the list's search box).</summary>
     public string Search { get; set; }
 
+    /// <summary>A customer role: 2 = registered customers, 3 = guests; null = both.</summary>
     public long? RoleId { get; set; }
 
     public long? CustomerGroupId { get; set; }

@@ -30,7 +30,8 @@ function loadRegions(path: string) {
   return cache.get(path)!;
 }
 
-function useRegions(path: string | null) {
+/** Regions of a location path (countries/VN/states-provinces), loaded through /api/locations. */
+export function useRegions(path: string | null) {
   const [state, setState] = useState<{ path: string | null; regions: Region[] }>({ path: null, regions: [] });
   useEffect(() => {
     if (!path) return;

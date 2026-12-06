@@ -31,3 +31,10 @@ All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplas
 | greenstore-tropical-fruits.jpg | Alex Faulkner | https://unsplash.com/photos/a-large-display-of-various-fruits-and-vegetables-hubWG22IEq8 |
 | greenstore-vegetable-harvest-basket.jpg | Zoe Richardson | https://unsplash.com/photos/harvest-basket-with-tomatoes-and-vegetables-hmoDcZnB7uw |
 | greenstore-vegetable-market-stall.jpg | Rohingya Creative Production | https://unsplash.com/photos/people-browse-fresh-produce-at-an-outdoor-market-stall-UzRjbJCb6ds |
+| greenstore-category-gia-vi-tuoi.jpg (copy of greenstore-red-chili-peppers.jpg) | Chetan Kolte | https://unsplash.com/photos/red-chili-peppers-on-white-ceramic-plate-AFZQfsKbvCc |
+| greenstore-category-nam.jpg (copy of greenstore-shiitake-mushrooms.jpg) | Kier in Sight Archives | https://unsplash.com/photos/brown-and-white-mushrooms-on-brown-wooden-surface-0Mn__AjRHCo |
+| greenstore-category-rau-an-la.jpg (copy of greenstore-kale.jpg) | Laura Johnston | https://unsplash.com/photos/green-leaf-vegetable-_zV74zUnwmc |
+| greenstore-category-rau-cu.jpg (copy of greenstore-carrots.jpg) | Nick Fewings | https://unsplash.com/photos/a-pile-of-carrots-with-green-tops-and-leaves-IZq1FV87qpM |
+| greenstore-category-trai-cay-nhap-khau.jpg (copy of greenstore-grapes.jpg) | Andrey Haimin | https://unsplash.com/photos/bunch-of-dark-purple-grapes-qtwlKiu6VHg |
+| greenstore-category-trai-cay-viet.jpg (copy of greenstore-dragon-fruit.jpg) | 大侠 郭 | https://unsplash.com/photos/three-vibrant-red-dragon-fruits-one-cut-on-white-background-M43pIrRSlPs |
+| greenstore-category-trai-cay.jpg (copy of greenstore-mango.jpg) | Alexander Schimmeck | https://unsplash.com/photos/yellow-and-red-fruit-lot-vTXtQ8ZBzvY |

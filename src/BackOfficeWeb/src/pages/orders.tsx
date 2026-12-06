@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { api, download, fetchGrid } from "@/lib/api";
 import { formatDate, formatDateTime, useMoney } from "@/lib/format";
 import { ORDER_STATUS } from "@/lib/labels";
+import { COMMISSION_STATUS } from "@/lib/affiliates";
 import { DataTable, formatSort, parseSort } from "@/components/data-table";
 import {
   EmptyState,
@@ -402,6 +403,10 @@ type OrderDetail = {
   /** Affiliate who referred the customer (nopCommerce affiliates). */
   affiliateId: number | null;
   affiliateName: string | null;
+  /** Commission of the affiliate on this order (admins only). */
+  affiliateCommissionAmount: number | null;
+  /** AffiliateCommissionStatus value. */
+  affiliateCommissionStatus: number | null;
   couponCode: string | null;
   shippingMethod: string | null;
   paymentMethod: string | null;
@@ -1023,6 +1028,18 @@ export function OrderDetailPage() {
                   <Link to={`/affiliates/${o.affiliateId}`} className="hover:underline">
                     {o.affiliateName}
                   </Link>
+                </DetailRow>
+              ) : null}
+              {o.affiliateId && o.affiliateCommissionAmount !== null && o.affiliateCommissionStatus !== null ? (
+                <DetailRow label={t("Hoa hồng cộng tác viên")}>
+                  <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                    <Link to={`/affiliate-commissions?q=${o.id}`} className="tabular-nums hover:underline">
+                      {money(o.affiliateCommissionAmount)}
+                    </Link>
+                    <StatusDot tone={COMMISSION_STATUS[o.affiliateCommissionStatus]?.tone ?? "grey"}>
+                      {COMMISSION_STATUS[o.affiliateCommissionStatus]?.label ?? o.affiliateCommissionStatus}
+                    </StatusDot>
+                  </span>
                 </DetailRow>
               ) : null}
               <DetailRow label={t("Liên hệ")}>

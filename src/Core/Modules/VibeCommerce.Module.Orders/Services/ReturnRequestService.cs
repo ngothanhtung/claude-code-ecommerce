@@ -25,6 +25,7 @@ public class ReturnRequestService(
     IStringLocalizerFactory localizerFactory,
     IEmailSender emailSender,
     ITemplateRenderer templateRenderer,
+    IAffiliateCommissionService affiliateCommissions,
     ILogger<ReturnRequestService> logger) : IReturnRequestService
 {
     /// <summary>Requests in these statuses no longer hold units of the order line.</summary>
@@ -39,6 +40,7 @@ public class ReturnRequestService(
     private readonly IStringLocalizer _localizer = localizerFactory.Create(null);
     private readonly IEmailSender _emailSender = emailSender;
     private readonly ITemplateRenderer _templateRenderer = templateRenderer;
+    private readonly IAffiliateCommissionService _affiliateCommissions = affiliateCommissions;
     private readonly ILogger _logger = logger;
 
     /// <summary>UI-string key (English) of a status; vi-VN.json translates it.</summary>
@@ -207,6 +209,8 @@ public class ReturnRequestService(
             transaction.Commit();
         }
 
+        // Returned items no longer earn the affiliate a commission.
+        await _affiliateCommissions.SyncOrder(order.Id);
         await NotifyCreated(order, requests);
         return Result.Ok<IList<ReturnRequest>>(requests);
     }

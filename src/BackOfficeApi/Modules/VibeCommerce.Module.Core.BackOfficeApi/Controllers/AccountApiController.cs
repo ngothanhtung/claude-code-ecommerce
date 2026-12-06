@@ -14,7 +14,8 @@ namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 /// <summary>
 /// Sign-in for the back office. The frontend proxy keeps API requests same-origin. The app uses the
 /// .Vibe.BackOffice cookie and echoes the XSRF-TOKEN cookie in the X-XSRF-Token header.
-/// Only users in the admin or vendor role can sign in.
+/// Only staff accounts (<see cref="AccountType.Staff"/>, active) can sign in: <see cref="VibeSignInManager{TUser}"/> refuses the others
+/// with the same answer as a wrong password, so the form does not reveal which emails belong to customers.
 /// </summary>
 [ApiController]
 [Route("api/account")]
@@ -57,12 +58,6 @@ public class AccountApiController(SignInManager<User> signInManager, UserManager
         if (user == null)
         {
             return Unauthorized(new { error = "Email hoặc mật khẩu không đúng." });
-        }
-
-        var roles = await _userManager.GetRolesAsync(user);
-        if (!roles.Contains("admin") && !roles.Contains("vendor"))
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { error = "Tài khoản này không có quyền vào trang quản trị." });
         }
 
         var result = await _signInManager.PasswordSignInAsync(user, request.Password, request.RememberMe, lockoutOnFailure: true);

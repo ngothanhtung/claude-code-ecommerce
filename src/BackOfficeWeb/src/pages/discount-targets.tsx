@@ -31,7 +31,7 @@ const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, 
 const status = (published: boolean | undefined) =>
   published === undefined ? <span className="text-muted-foreground">—</span> : <FlagDot on={published} onLabel={t("Đang hiện")} offLabel={t("Đang ẩn")} />
 
-function TargetPickerDialog({
+export function TargetPickerDialog({
   open,
   onOpenChange,
   title,

@@ -21,8 +21,11 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
             placement.HasIndex(x => new { x.WidgetZoneId, x.DisplayOrder });
         });
 
-        modelBuilder.Entity<User>()
-            .ToTable("core_users");
+        modelBuilder.Entity<User>(u =>
+        {
+            u.ToTable("core_users");
+            u.HasIndex(x => x.AccountType);
+        });
 
         modelBuilder.Entity<Role>()
             .ToTable("core_roles");
@@ -92,6 +95,33 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
         {
             a.HasOne(x => x.Address).WithMany().HasForeignKey(x => x.AddressId).OnDelete(DeleteBehavior.Restrict);
             a.HasIndex(x => x.FriendlyUrlName).IsUnique();
+            // One affiliate per customer account (a deleted affiliate frees the account).
+            a.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            a.HasIndex(x => x.UserId).IsUnique();
+            a.Property(x => x.CommissionRate).HasPrecision(5, 2);
+            a.HasIndex(x => x.Status);
+            // Deleting a tier leaves its affiliates without one (they are placed again from their sales).
+            a.HasOne(x => x.Tier).WithMany().HasForeignKey(x => x.TierId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AffiliateTier>(t =>
+        {
+            t.Property(x => x.Rate).HasPrecision(5, 2);
+            t.HasIndex(x => x.MinSales);
+        });
+
+        modelBuilder.Entity<AffiliateShortLink>(l =>
+        {
+            l.HasOne(x => x.Affiliate).WithMany().HasForeignKey(x => x.AffiliateId).OnDelete(DeleteBehavior.Cascade);
+            l.HasIndex(x => x.Code).IsUnique();
+            l.HasIndex(x => x.AffiliateId);
+        });
+
+        modelBuilder.Entity<AffiliateClickStat>(c =>
+        {
+            c.HasOne(x => x.Affiliate).WithMany().HasForeignKey(x => x.AffiliateId).OnDelete(DeleteBehavior.Restrict);
+            c.HasIndex(x => new { x.AffiliateId, x.Day, x.Source }).IsUnique();
+            c.HasIndex(x => x.Day);
         });
 
         modelBuilder.Entity<UserAddress>()

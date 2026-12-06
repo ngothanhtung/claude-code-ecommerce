@@ -61,7 +61,7 @@ public class AddressesApiController(IRepository<UserAddress> userAddressReposito
     {
         var user = await _workContext.GetCurrentUser();
         var saved = await _customerAccountService.SaveAddress(user, null, request);
-        return saved.Success ? Created($"/{Prefix}/me/addresses", new { saved.Value.Id }) : Failure(saved.Error);
+        return saved.Success ? Created($"/{Prefix}/me/addresses", new { saved.Value.Id }) : Failure(saved.Error, LocationErrors.Message(saved.Error));
     }
 
     [HttpPut("{id:long}")]
@@ -72,7 +72,7 @@ public class AddressesApiController(IRepository<UserAddress> userAddressReposito
     {
         var user = await _workContext.GetCurrentUser();
         var saved = await _customerAccountService.SaveAddress(user, id, request);
-        return saved.Success ? NoContent() : saved.Error == "address-not-found" ? NotFound() : Failure(saved.Error);
+        return saved.Success ? NoContent() : saved.Error == "address-not-found" ? NotFound() : Failure(saved.Error, LocationErrors.Message(saved.Error));
     }
 
     /// <summary>Makes it the default shipping address (preselected at checkout).</summary>

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Module.Checkouts.Models;
 using VibeCommerce.Module.Checkouts.ViewModels;
+using VibeCommerce.Module.Core.Services;
 
 namespace VibeCommerce.Module.Checkouts.Services;
 
@@ -16,9 +17,15 @@ public interface ICheckoutService
 
     /// <summary>
     /// Saves the delivery step of the customer's own checkout: saved addresses must belong to the customer,
-    /// new addresses must be complete. The order is created from this data later (see IOrderService.CreateOrder).
+    /// new addresses must be complete with a country / state / district that exist and fit together. The order is
+    /// created from this data later (see IOrderService.CreateOrder). Errors: checkout-not-found, checkout-already-ordered, shipping-address-not-found,
+    /// shipping-address-invalid, billing-address-not-found, billing-address-invalid, a <see cref="LocationErrors"/> code for a new
+    /// shipping address, or "billing-" + such a code for a new billing address.
     /// </summary>
     Task<Result> SaveDeliveryInformation(Guid checkoutId, long customerId, DeliveryInformationVm model);
+
+    /// <summary>Null when the country / state / district of a new address exist and fit together, else a <see cref="LocationErrors"/> code.</summary>
+    Task<string> CheckLocation(AddressFormVm form, bool shipping);
 
     /// <summary>
     /// Turns paying with reward points on or off for the customer's own checkout. Errors: checkout-not-found,

@@ -31,3 +31,12 @@ All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplas
 | fashionstore-white-sneakers.jpg | Maria Fernanda Pissioli | https://unsplash.com/photos/person-wearing-white-nike-sneakers-hhyAlXfmlag |
 | fashionstore-white-tshirt.jpg | Haryo Setyadi | https://unsplash.com/photos/white-crew-neck-t-shirt-acn5ERAeSb4 |
 | fashionstore-women-blazer.jpg | Laura Chouette | https://unsplash.com/photos/woman-in-gray-blazer-and-black-pants-D381E7Lg2J4 |
+| fashionstore-category-ao-nam.jpg (copy of fashionstore-polo-shirt.jpg) | TuanAnh Blue | https://unsplash.com/photos/a-black-polo-shirt-with-five-different-colors-of-polo-shirts-O2T2CPLHUek |
+| fashionstore-category-ao-nu.jpg (copy of fashionstore-white-blouse.jpg) | Richard Stachmann | https://unsplash.com/photos/a-woman-sitting-in-a-chair-talking-on-a-cell-phone-4YLs_OiONBk |
+| fashionstore-category-chan-vay.jpg (copy of fashionstore-pleated-skirt.jpg) | Zulfugar Karimov | https://unsplash.com/photos/woman-in-black-top-and-white-skirt-by-the-water-6nf5xPLamY4 |
+| fashionstore-category-giay-dep.jpg (copy of fashionstore-white-sneakers.jpg) | Maria Fernanda Pissioli | https://unsplash.com/photos/person-wearing-white-nike-sneakers-hhyAlXfmlag |
+| fashionstore-category-quan-nam.jpg (copy of fashionstore-chinos.jpg) | Redd Francisco | https://unsplash.com/photos/man-wearing-brown-fitted-jeans-and-sneakers-standing-on-road-at-daytime-jC7nVH_Sw8k |
+| fashionstore-category-thoi-trang-nam.jpg (copy of fashionstore-denim-jacket.jpg) | Caio Coelho | https://unsplash.com/photos/blue-denim-button-up-jacket-QRN47la37gw |
+| fashionstore-category-thoi-trang-nu.jpg (copy of fashionstore-women-blazer.jpg) | Laura Chouette | https://unsplash.com/photos/woman-in-gray-blazer-and-black-pants-D381E7Lg2J4 |
+| fashionstore-category-tui-phu-kien.jpg (copy of fashionstore-leather-crossbody.jpg) | Aurélia Dubois | https://unsplash.com/photos/brown-leather-sling-bag-on-white-background-xzrJCS4grC4 |
+| fashionstore-category-vay-dam.jpg (copy of fashionstore-floral-dress.jpg) | Oleg Ivanov | https://unsplash.com/photos/woman-standing-in-front-of-white-wall-sg_gRhbYXhc |

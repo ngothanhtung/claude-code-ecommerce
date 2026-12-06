@@ -20,7 +20,7 @@ public class UserSignedInAffiliateHandler(IWorkContext workContext, IAffiliateSe
         var guest = await _workContext.FindGuestUser();
         if (guest?.AffiliateId != null && guest.Id != domainEvent.UserId)
         {
-            await _affiliateService.AssignToCustomer(domainEvent.UserId, guest.AffiliateId.Value);
+            await _affiliateService.AssignToCustomer(domainEvent.UserId, guest.AffiliateId.Value, guest.AffiliateAssignedOn);
         }
     }
 }

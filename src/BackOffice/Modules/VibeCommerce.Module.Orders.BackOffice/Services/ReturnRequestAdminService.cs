@@ -63,8 +63,10 @@ public class ReturnRequestAdminService(
     IRepository<Product> productRepository,
     IReturnRequestService returnRequestService,
     ICurrencyService currencyService,
-    IMediaService mediaService) : IReturnRequestAdminService
+    IMediaService mediaService,
+    IAffiliateCommissionService affiliateCommissions) : IReturnRequestAdminService
 {
+    private readonly IAffiliateCommissionService _affiliateCommissions = affiliateCommissions;
     private readonly IRepository<ReturnRequest> _returnRequestRepository = returnRequestRepository;
     private readonly IRepository<ReturnRequestReason> _reasonRepository = reasonRepository;
     private readonly IRepository<ReturnRequestAction> _actionRepository = actionRepository;
@@ -195,6 +197,7 @@ public class ReturnRequestAdminService(
         request.StaffNotes = HtmlContent.SanitizeOrNull(form.StaffNotes);
         request.LatestUpdatedOn = DateTimeOffset.UtcNow;
         await _returnRequestRepository.SaveChangesAsync();
+        await _affiliateCommissions.SyncOrder(request.OrderId);
 
         if (statusChanged && form.NotifyCustomer)
         {
@@ -231,6 +234,7 @@ public class ReturnRequestAdminService(
 
         _returnRequestRepository.Remove(request);
         await _returnRequestRepository.SaveChangesAsync();
+        await _affiliateCommissions.SyncOrder(request.OrderId);
         return Result.Ok();
     }
 

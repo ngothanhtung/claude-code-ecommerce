@@ -30,7 +30,8 @@ public class CheckoutService(
     IConfiguration config,
     IProductPricingService productPriceService,
     IRewardPointsService rewardPointsService,
-    IGiftCardService giftCardService) : ICheckoutService
+    IGiftCardService giftCardService,
+    ILocationValidator locations) : ICheckoutService
 {
     private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
@@ -44,6 +45,7 @@ public class CheckoutService(
     private readonly IProductPricingService _productPriceService = productPriceService;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
     private readonly IGiftCardService _giftCardService = giftCardService;
+    private readonly ILocationValidator _locations = locations;
 
     public async Task<Checkout> Create(long customerId, long createdById, IList<CartItemToCheckoutVm> cartItems, string couponCode)
     {
@@ -390,6 +392,10 @@ public class CheckoutService(
         {
             return Result.Fail("shipping-address-invalid");
         }
+        else if (await CheckLocation(model.NewAddressForm, shipping: true) is { } problem)
+        {
+            return Result.Fail(problem);
+        }
 
         if (!model.UseShippingAddressAsBillingAddress)
         {
@@ -404,6 +410,10 @@ public class CheckoutService(
             {
                 return Result.Fail("billing-address-invalid");
             }
+            else if (await CheckLocation(model.NewBillingAddressForm, shipping: false) is { } problem)
+            {
+                return Result.Fail("billing-" + problem);
+            }
         }
 
         model.CheckoutId = checkoutId;
@@ -416,4 +426,7 @@ public class CheckoutService(
         await _checkoutRepository.SaveChangesAsync();
         return Result.Ok();
     }
+
+    /// <summary>Country / state / district of a new address (the order would otherwise fail on a foreign key); billing addresses need no shipping country.</summary>
+    public Task<string> CheckLocation(AddressFormVm form, bool shipping) => _locations.Check(form.CountryId, form.StateOrProvinceId, form.DistrictId, shipping);
 }

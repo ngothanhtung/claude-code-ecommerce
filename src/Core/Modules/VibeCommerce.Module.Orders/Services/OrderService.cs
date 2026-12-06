@@ -225,8 +225,8 @@ public class OrderService(IRepository<Order> orderRepository,
             ShippingAddress = orderShippingAddress,
             PaymentMethod = paymentMethod,
             PaymentFeeAmount = paymentFeeAmount,
-            // Every order of a referred customer is the affiliate's, while the affiliate is active.
-            AffiliateId = await _affiliateService.ActiveAffiliateId(checkout.Customer.AffiliateId)
+            // Orders of a referred customer inside the attribution window are the affiliate's, while it is active.
+            AffiliateId = await _affiliateService.AffiliateForOrder(checkout.Customer)
         };
         foreach (var checkoutItem in checkout.CheckoutItems)
         {

@@ -73,8 +73,10 @@ public class OrderAdminService(
     ITemplateRenderer templateRenderer,
     IPdfConverter pdfConverter,
     IRewardPointsService rewardPointsService,
-    IGiftCardService giftCardService) : IOrderAdminService
+    IGiftCardService giftCardService,
+    IRepository<AffiliateCommission> commissionRepository) : IOrderAdminService
 {
+    private readonly IRepository<AffiliateCommission> _commissionRepository = commissionRepository;
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
     private readonly IRepository<OrderHistory> _orderHistoryRepository = orderHistoryRepository;
@@ -168,9 +170,14 @@ public class OrderAdminService(
             return Result.Fail<OrderDetailVm>(access.Error);
         }
 
+        var commission = _backOffice.IsAdmin
+            ? await _commissionRepository.Query().Where(x => x.OrderId == order.Id).Select(x => new { x.Amount, x.Status }).FirstOrDefaultAsync()
+            : null;
         var model = new OrderDetailVm(_currencyService)
         {
             Id = order.Id,
+            AffiliateCommissionAmount = commission?.Amount,
+            AffiliateCommissionStatus = commission == null ? null : (int)commission.Status,
             IsMasterOrder = order.IsMasterOrder,
             CreatedOn = order.CreatedOn,
             OrderStatus = (int)order.OrderStatus,
@@ -434,9 +441,14 @@ public class OrderAdminService(
             return Result.Fail<byte[]>(access.Error);
         }
 
+        var commission = _backOffice.IsAdmin
+            ? await _commissionRepository.Query().Where(x => x.OrderId == order.Id).Select(x => new { x.Amount, x.Status }).FirstOrDefaultAsync()
+            : null;
         var model = new OrderDetailVm(_currencyService)
         {
             Id = order.Id,
+            AffiliateCommissionAmount = commission?.Amount,
+            AffiliateCommissionStatus = commission == null ? null : (int)commission.Status,
             CreatedOn = order.CreatedOn,
             OrderStatus = (int)order.OrderStatus,
             OrderStatusString = order.OrderStatus.ToString(),

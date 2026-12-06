@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.BackOffice.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
 
@@ -19,7 +20,7 @@ public class AffiliateApiController(IAffiliateAdminService service) : Controller
     [HttpPost("grid")]
     public async Task<IActionResult> Grid([FromBody] SmartTableParam param) => Json(await _service.GetGrid(param));
 
-    /// <summary>Affiliates not deleted ({ id, name, isActive }), for pickers.</summary>
+    /// <summary>Affiliates not deleted ({ id, name, status }), for pickers.</summary>
     [HttpGet("options")]
     public async Task<IActionResult> Options() => Json(await _service.GetOptions());
 
@@ -43,4 +44,29 @@ public class AffiliateApiController(IAffiliateAdminService service) : Controller
     /// <summary>Top-level orders tagged with the affiliate.</summary>
     [HttpPost("{id:long}/orders/grid")]
     public async Task<IActionResult> Orders(long id, [FromBody] SmartTableParam param) => this.ToActionResult(await _service.GetOrders(id, param), model => Json(model));
+
+    /// <summary>Activates a pending, refused or suspended affiliate (emails a storefront applicant).</summary>
+    [HttpPost("{id:long}/approve")]
+    public async Task<IActionResult> Approve(long id) => this.ToActionResult(await _service.Approve(id), NoContent);
+
+    /// <summary>Refuses a pending application { reason } (emails the applicant).</summary>
+    [HttpPost("{id:long}/reject")]
+    public async Task<IActionResult> Reject(long id, [FromBody] AffiliateDecisionForm model) => this.ToActionResult(await _service.Reject(id, model?.Reason), NoContent);
+
+    [HttpGet("settings")]
+    public IActionResult GetSettings() => Json(_service.GetSettings());
+
+    [HttpPut("settings")]
+    public async Task<IActionResult> PutSettings([FromBody] AffiliateSettings model) => this.ToActionResult(await _service.SaveSettings(model), Accepted);
+
+    /// <summary>Short links of the affiliate (with their storefront URL and opens).</summary>
+    [HttpGet("{id:long}/short-links")]
+    public async Task<IActionResult> ShortLinks(long id) => this.ToActionResult(await _service.GetShortLinks(id), model => Json(model));
+
+    [HttpDelete("{id:long}/short-links/{linkId:long}")]
+    public async Task<IActionResult> DeleteShortLink(long id, long linkId) => this.ToActionResult(await _service.DeleteShortLink(id, linkId), NoContent);
+
+    /// <summary>Program overview of the last <paramref name="days"/> store-local days against the days before.</summary>
+    [HttpGet("dashboard")]
+    public async Task<IActionResult> Dashboard(int days = 30) => Json(await _service.GetDashboard(days));
 }

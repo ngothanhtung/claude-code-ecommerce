@@ -68,7 +68,8 @@ public interface ICustomerAccountService
 
     /// <summary>
     /// Adds (<paramref name="id"/> null) or edits one of the shopper's shipping addresses. Errors:
-    /// address-not-found, address-invalid, country-not-shippable, state-not-in-country, district-not-in-state.
+    /// address-not-found, address-invalid and the <see cref="LocationErrors"/> codes (country-not-found, country-not-shippable,
+    /// state-not-in-country, district-not-in-state).
     /// The first address becomes the default shipping address.
     /// </summary>
     Task<Result<UserAddress>> SaveAddress(User user, long? id, AddressInput input);
@@ -85,9 +86,7 @@ public class CustomerAccountService(
     IEmailSender emailSender,
     IStringLocalizerFactory stringLocalizerFactory,
     IRepository<UserAddress> userAddressRepository,
-    IRepositoryWithTypedId<Country, string> countryRepository,
-    IRepository<StateOrProvince> stateRepository,
-    IRepository<District> districtRepository,
+    ILocationValidator locations,
     IDomainEventPublisher events,
     ILogger<CustomerAccountService> logger) : ICustomerAccountService
 {
@@ -95,9 +94,7 @@ public class CustomerAccountService(
     private readonly IEmailSender _emailSender = emailSender;
     private readonly IStringLocalizer _localizer = stringLocalizerFactory.Create(null);
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
-    private readonly IRepositoryWithTypedId<Country, string> _countryRepository = countryRepository;
-    private readonly IRepository<StateOrProvince> _stateRepository = stateRepository;
-    private readonly IRepository<District> _districtRepository = districtRepository;
+    private readonly ILocationValidator _locations = locations;
     private readonly IDomainEventPublisher _events = events;
     private readonly ILogger<CustomerAccountService> _logger = logger;
 
@@ -250,25 +247,7 @@ public class CustomerAccountService(
         return Result.Ok();
     }
 
-    private async Task<string> CheckLocation(AddressInput input)
-    {
-        if (!await _countryRepository.Query().AnyAsync(x => x.Id == input.CountryId && x.IsShippingEnabled))
-        {
-            return "country-not-shippable";
-        }
-
-        if (!await _stateRepository.Query().AnyAsync(x => x.Id == input.StateOrProvinceId && x.CountryId == input.CountryId))
-        {
-            return "state-not-in-country";
-        }
-
-        if (input.DistrictId.HasValue && !await _districtRepository.Query().AnyAsync(x => x.Id == input.DistrictId.Value && x.StateOrProvinceId == input.StateOrProvinceId))
-        {
-            return "district-not-in-state";
-        }
-
-        return null;
-    }
+    private Task<string> CheckLocation(AddressInput input) => _locations.Check(input.CountryId, input.StateOrProvinceId, input.DistrictId);
 
     /// <summary>A registered (non-guest) account by email, or null.</summary>
     private async Task<User> FindCustomer(string email)

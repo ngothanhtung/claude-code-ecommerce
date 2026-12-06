@@ -10,6 +10,15 @@
     <div class="tw:w-full tw:px-3 tw:md:w-8/12">
         <form asp-area="Checkouts" asp-controller="Checkout" asp-action="Shipping" method="POST" id="checkout-delivery-address">
             <input type="hidden" value="@Model.CheckoutId" name="CheckoutId" id="checkoutId" />
+            @if (ViewData.ModelState[string.Empty]?.Errors is { Count: > 0 } formErrors)
+            {
+                <div class="ui-alert ui-alert-danger tw:mb-4" role="alert">
+                    @foreach (var error in formErrors)
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
             <h3>@Localizer["Shipping address"]</h3>
             @foreach (var address in Model.ExistingShippingAddresses)
             {

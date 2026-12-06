@@ -1,0 +1,604 @@
+@model VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels.AffiliatePageVm
+@using VibeCommerce.Module.Core.Models
+@using VibeCommerce.Module.Orders.Models
+@using VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels
+@inject VibeCommerce.Module.Core.Services.ICurrencyService Currency
+
+@{
+    ViewData["Title"] = Localizer["Affiliate program"];
+    var account = Model.Account;
+    var program = account.Program;
+    var affiliate = account.Affiliate;
+    var isAffiliate = affiliate is { Status: AffiliateStatus.Active or AffiliateStatus.Suspended };
+    string Money(decimal value) => Currency.FormatCurrency(value);
+    string Rate(decimal value) => value.ToString("0.##") + "%";
+}
+
+<div class="tw:flex tw:flex-wrap tw:-mx-3">
+    <div class="tw:w-full tw:px-3 tw:md:w-3/12">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full tw:px-3 tw:md:w-9/12">
+        <h1 class="tw:mt-0 tw:mb-2">@ViewData["Title"]</h1>
+
+        @if (TempData["AffiliateMessage"] as string == "saved")
+        {
+            <div class="ui-alert ui-alert-success" role="status">@Localizer["Your affiliate details were saved."]</div>
+        }
+        else if (TempData["AffiliateMessage"] as string == "link")
+        {
+            <div class="ui-alert ui-alert-success" role="status">@Localizer["Your short link is ready: copy it or download its QR code below."]</div>
+        }
+        else if (TempData["AffiliateMessage"] as string == "payout")
+        {
+            <div class="ui-alert ui-alert-success" role="status">@Localizer["We received your payout request. We will let you know by email when it is paid."]</div>
+        }
+
+        @if (affiliate == null || affiliate.Status == AffiliateStatus.Rejected)
+        {
+            <p class="tw:mb-6 tw:text-ink-soft">
+                @Localizer["Share links to our store and earn {0} of the goods of every order placed by the customers you bring.", Rate(program.DefaultCommissionRate)]
+                @if (program.AttributionDays > 0)
+                {
+                    <text> @Localizer["A customer counts for you for {0} days after following your link.", program.AttributionDays]</text>
+                }
+            </p>
+
+            @if (affiliate?.Status == AffiliateStatus.Rejected)
+            {
+                <div class="ui-alert ui-alert-warning" role="status">
+                    @Localizer["Your previous application was not approved."]
+                    @if (!string.IsNullOrEmpty(affiliate.StatusReason))
+                    {
+                        <text>@Localizer["Reason: {0}", affiliate.StatusReason]</text>
+                    }
+                </div>
+            }
+
+            @if (!account.CanApply)
+            {
+                <div class="ui-card tw:p-6 tw:text-ink-soft">
+                    @(account.IsRegistered ? Localizer["The affiliate program is not open at the moment."] : Localizer["Sign in with a registered account to join the affiliate program."])
+                </div>
+            }
+            else
+            {
+                <form method="post" asp-area="Orders" asp-controller="Affiliate" asp-action="Apply" class="ui-card">
+                    <div class="ui-card-header">@Localizer["Apply to become an affiliate"]</div>
+                    <div class="ui-card-body" data-address-form>
+                        @if (Model.ErrorForm == "apply")
+                        {
+                            <div class="ui-alert ui-alert-danger" role="alert">@Model.Error</div>
+                        }
+                        <div class="tw:grid tw:gap-4 tw:sm:grid-cols-2">
+                            <div>
+                                <label class="ui-label" for="aff-name">@Localizer["Full name"]</label>
+                                <input id="aff-name" name="FullName" value="@Model.Application.FullName" class="ui-input" required maxlength="450" />
+                            </div>
+                            <div>
+                                <label class="ui-label" for="aff-phone">@Localizer["Phone"]</label>
+                                <input id="aff-phone" name="Phone" value="@Model.Application.Phone" class="ui-input" required maxlength="450" type="tel" />
+                            </div>
+                            <div>
+                                <label class="ui-label" for="aff-country">@Localizer["Country"]</label>
+                                <select id="aff-country" name="CountryId" class="ui-input" data-address-country asp-items="@(new SelectList(Model.Countries, "Value", "Text", Model.Application.CountryId))"></select>
+                            </div>
+                            <div>
+                                <label class="ui-label" for="aff-state">@Localizer["State or Province"]</label>
+                                <select id="aff-state" name="StateOrProvinceId" class="ui-input" data-address-state required asp-items="@(new SelectList(Model.StatesOrProvinces, "Value", "Text", Model.Application.StateOrProvinceId?.ToString()))">
+                                    <option value="">@Localizer["Choose one"]</option>
+                                </select>
+                            </div>
+                            <div class="tw:sm:col-span-2">
+                                <label class="ui-label" for="aff-channels">@Localizer["Where will you share our store?"]</label>
+                                <textarea id="aff-channels" name="Channels" class="ui-input" rows="3" maxlength="2000" placeholder="@Localizer["For example: Facebook page, TikTok channel, blog address…"]">@Model.Application.Channels</textarea>
+                            </div>
+                            <div class="tw:sm:col-span-2">
+                                <label class="ui-label" for="aff-link">@Localizer["Name in your links (optional)"]</label>
+                                <input id="aff-link" name="FriendlyUrlName" value="@Model.Application.FriendlyUrlName" class="ui-input" maxlength="200" placeholder="blog-me-bim" />
+                                <small class="tw:text-ink-soft">@Localizer["Lower-case letters, digits and dashes. Without one, your links use your affiliate number."]</small>
+                            </div>
+                        </div>
+
+                        <h2 class="tw:mt-6 tw:mb-3 tw:text-base">@Localizer["Where we pay your commissions"]</h2>
+                        <div class="tw:grid tw:gap-4 tw:sm:grid-cols-3">
+                            <div>
+                                <label class="ui-label" for="aff-bank">@Localizer["Bank"]</label>
+                                <input id="aff-bank" name="PayoutBankName" value="@Model.Application.PayoutBankName" class="ui-input" maxlength="450" />
+                            </div>
+                            <div>
+                                <label class="ui-label" for="aff-account">@Localizer["Account number"]</label>
+                                <input id="aff-account" name="PayoutAccountNumber" value="@Model.Application.PayoutAccountNumber" class="ui-input" maxlength="450" />
+                            </div>
+                            <div>
+                                <label class="ui-label" for="aff-holder">@Localizer["Account holder"]</label>
+                                <input id="aff-holder" name="PayoutAccountHolder" value="@Model.Application.PayoutAccountHolder" class="ui-input" maxlength="450" />
+                            </div>
+                        </div>
+                        <small class="tw:text-ink-soft">@Localizer["You can add these later, they are needed before your first payout."]</small>
+
+                        @if (!string.IsNullOrWhiteSpace(program.Terms))
+                        {
+                            <h2 class="tw:mt-6 tw:mb-3 tw:text-base">@Localizer["Program terms"]</h2>
+                            <div class="ui-card tw:max-h-60 tw:overflow-y-auto tw:p-4 tw:text-sm">@Html.Raw(program.Terms)</div>
+                            <label class="tw:mt-3 tw:flex tw:items-center tw:gap-2">
+                                <input type="checkbox" name="AcceptTerms" value="true" class="ui-checkbox" required />
+                                @Localizer["I accept the affiliate program terms"]
+                            </label>
+                        }
+                    </div>
+                    <div class="ui-card-footer">
+                        <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Send my application"]</button>
+                    </div>
+                </form>
+            }
+        }
+        else if (affiliate.Status == AffiliateStatus.Pending)
+        {
+            <div class="ui-card tw:flex tw:flex-col tw:items-center tw:gap-2 tw:p-10 tw:text-center">
+                <i data-lucide="hourglass" aria-hidden="true" class="tw:text-ink-soft"></i>
+                <p class="tw:m-0 tw:font-semibold">@Localizer["Your application is waiting for approval"]</p>
+                <p class="tw:m-0 tw:text-ink-soft">@Localizer["We will email you once the store has looked at it."]</p>
+            </div>
+        }
+        else if (isAffiliate)
+        {
+            var dashboard = Model.Dashboard;
+            var balance = account.Balance;
+            <p class="tw:mb-6 tw:text-ink-soft">
+                <span class="ui-badge @(affiliate.Status == AffiliateStatus.Active ? "ui-badge-accent" : "ui-badge-danger")">@Localizer[AffiliatePageVm.StatusKey(affiliate.Status)]</span>
+                @Localizer["You earn {0} of the goods of the orders of the customers you bring.", Rate(affiliate.CommissionRate)]
+                @if (account.Rates?.Rules.Count > 0)
+                {
+                    <text> @Localizer["Some products have their own rate (see below)."]</text>
+                }
+                @if (program.AttributionDays > 0)
+                {
+                    <text> @Localizer["A customer counts for you for {0} days after following your link.", program.AttributionDays]</text>
+                }
+            </p>
+            @if (affiliate.Status == AffiliateStatus.Suspended)
+            {
+                <div class="ui-alert ui-alert-warning" role="status">
+                    @Localizer["Your affiliate account is paused: your links bring no new commissions for now."]
+                    @if (!string.IsNullOrEmpty(affiliate.StatusReason))
+                    {
+                        <text>@Localizer["Reason: {0}", affiliate.StatusReason]</text>
+                    }
+                </div>
+            }
+
+            @if (account.Tier is { } tier)
+            {
+                <div class="ui-card tw:mb-6 tw:p-4">
+                    <div class="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-3">
+                        <div>
+                            <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Your tier"]</p>
+                            <p class="tw:m-0 tw:flex tw:items-center tw:gap-2 tw:text-xl tw:font-semibold">
+                                <i data-lucide="award" aria-hidden="true"></i>
+                                @(tier.Current?.Name ?? Localizer["No tier yet"].Value)
+                                @if (tier.Current != null)
+                                {
+                                    <span class="ui-badge ui-badge-accent">@Rate(tier.Current.Rate)</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="tw:text-right">
+                            <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@(tier.PeriodDays > 0 ? Localizer["Approved sales in the last {0} days", tier.PeriodDays] : Localizer["Approved sales"])</p>
+                            <p class="tw:m-0 tw:font-semibold tw:whitespace-nowrap">@Money(tier.Sales)</p>
+                        </div>
+                    </div>
+                    @if (tier.Next != null)
+                    {
+                        var progress = tier.Next.MinSales <= 0 ? 100 : (int)Math.Min(100, tier.Sales * 100 / tier.Next.MinSales);
+                        <div class="tw:mt-3 tw:h-2 tw:overflow-hidden tw:rounded-full tw:bg-tint" role="progressbar" aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100">
+                            <div class="tw:h-full tw:rounded-full tw:bg-action" style="width:@progress%"></div>
+                        </div>
+                        <p class="tw:mt-2 tw:mb-0 tw:text-sm">@Localizer["{0} more approved sales to reach {1} ({2}).", Money(tier.Remaining ?? 0), tier.Next.Name, Rate(tier.Next.Rate)]</p>
+                    }
+                    else if (tier.Current != null && !tier.IsLocked)
+                    {
+                        <p class="tw:mt-2 tw:mb-0 tw:text-sm">@Localizer["You are at the top tier. Thank you!"]</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(tier.Current?.Description))
+                    {
+                        <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-ink-soft">@tier.Current.Description</p>
+                    }
+                    @if (tier.Tiers.Count > 1)
+                    {
+                        <ul class="tw:mt-3 tw:mb-0 tw:flex tw:list-none tw:flex-wrap tw:gap-2 tw:p-0 tw:text-xs">
+                            @foreach (var level in tier.Tiers)
+                            {
+                                <li class="ui-badge @(level.Id == tier.Current?.Id ? "ui-badge-accent" : "")">@level.Name · @Rate(level.Rate) · @(level.MinSales > 0 ? "≥ " + Money(level.MinSales) : Localizer["from the start"].Value)</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+
+            @if (account.Rates is { Rules.Count: > 0 } rates)
+            {
+                <div class="ui-card tw:mb-6">
+                    <div class="ui-card-header">@Localizer["Commission rates"]</div>
+                    <div class="ui-card-body">
+                        <p class="tw:mt-0 tw:text-sm">@Localizer["{0} on most products ({1}). These earn their own rate:", Rate(rates.Base.Rate), Localizer[AffiliatePageVm.RateSourceKey(rates.Base.Source)]]</p>
+                        <div class="tw:overflow-x-auto">
+                            <table class="ui-table">
+                                <tbody>
+                                    @foreach (var rule in rates.Rules)
+                                    {
+                                        <tr>
+                                            <td class="tw:text-sm tw:text-ink-soft tw:whitespace-nowrap">@Localizer[AffiliatePageVm.TargetKey(rule.TargetType)]</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(rule.Slug))
+                                                {
+                                                    <a href="@Url.Content("~/" + rule.Slug)">@rule.Name</a>
+                                                }
+                                                else
+                                                {
+                                                    @rule.Name
+                                                }
+                                            </td>
+                                            <td class="tw:text-right tw:font-medium tw:whitespace-nowrap">@(rule.Rate == 0 ? Localizer["No commission"].Value : Rate(rule.Rate))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <h2 class="tw:mb-3 tw:text-base">@Localizer["Last {0} days", dashboard.Days]</h2>
+            <div class="tw:mb-6 tw:grid tw:gap-4 tw:grid-cols-2 tw:lg:grid-cols-4">
+                <div class="ui-card tw:p-4">
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Visits"]</p>
+                    <p class="tw:m-0 tw:text-xl tw:font-semibold">@dashboard.Clicks.ToString("N0")</p>
+                </div>
+                <div class="ui-card tw:p-4">
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Orders"]</p>
+                    <p class="tw:m-0 tw:text-xl tw:font-semibold">@dashboard.Orders.ToString("N0")</p>
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Conversion {0}", Rate(dashboard.ConversionRate)]</p>
+                </div>
+                <div class="ui-card tw:p-4">
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Sales"]</p>
+                    <p class="tw:m-0 tw:text-xl tw:font-semibold tw:whitespace-nowrap">@Money(dashboard.Sales)</p>
+                </div>
+                <div class="ui-card tw:p-4">
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Commission"]</p>
+                    <p class="tw:m-0 tw:text-xl tw:font-semibold tw:whitespace-nowrap">@Money(dashboard.Commission)</p>
+                </div>
+            </div>
+
+            var maxClicks = Math.Max(1, dashboard.Series.Count == 0 ? 0 : dashboard.Series.Max(x => x.Clicks));
+            <div class="ui-card tw:mb-6 tw:p-4">
+                <p class="tw:mt-0 tw:mb-3 tw:text-sm tw:text-ink-soft">@Localizer["Visits per day"] · @Localizer["dots = days with orders"]</p>
+                <div class="tw:flex tw:h-28 tw:items-end tw:gap-0.5" role="img" aria-label="@Localizer["Visits per day"]">
+                    @foreach (var day in dashboard.Series)
+                    {
+                        <div class="tw:flex tw:h-full tw:flex-1 tw:flex-col tw:items-center tw:justify-end tw:gap-1" title="@day.Day.ToString("d"): @day.Clicks · @day.Orders">
+                            @if (day.Orders > 0)
+                            {
+                                <span class="tw:size-1.5 tw:rounded-full tw:bg-action"></span>
+                            }
+                            <div class="tw:w-full tw:rounded-t-sm tw:bg-accent" style="height:@(Math.Max(2, day.Clicks * 100 / maxClicks))%"></div>
+                        </div>
+                    }
+                </div>
+                @if (dashboard.Sources.Count > 0)
+                {
+                    <p class="tw:mt-4 tw:mb-2 tw:text-sm tw:text-ink-soft">@Localizer["Where visits came from"]</p>
+                    <ul class="tw:m-0 tw:grid tw:list-none tw:gap-x-10 tw:gap-y-1 tw:p-0 tw:text-sm tw:sm:grid-cols-2">
+                        @foreach (var source in dashboard.Sources.Take(6))
+                        {
+                            <li class="tw:flex tw:justify-between tw:gap-3"><span>@(source.Source == "direct" ? Localizer["Direct"].Value : source.Source)</span><span class="tw:font-medium">@source.Clicks.ToString("N0")</span></li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="ui-card tw:mb-6" data-affiliate-links data-param="@affiliate.LinkParameter" data-value="@affiliate.LinkValue" data-copied="@Localizer["Link copied"]">
+                <div class="ui-card-header">@Localizer["Your affiliate links"]</div>
+                <div class="ui-card-body">
+                    <label class="ui-label" for="aff-home">@Localizer["Home page"]</label>
+                    <div class="tw:mb-4 tw:flex tw:gap-2">
+                        <input id="aff-home" class="ui-input" readonly value="@Model.HomeUrl" data-affiliate-home />
+                        <button type="button" class="ui-btn" data-copy-target="#aff-home"><i data-lucide="copy" aria-hidden="true"></i> @Localizer["Copy"]</button>
+                        @* Popover (top layer): not clipped by scrolling containers, closes on Escape / outside click. *@
+                        <button type="button" class="ui-btn" popovertarget="qr-home" title="@Localizer["QR code"]"><i data-lucide="qr-code" aria-hidden="true"></i><span class="tw:sr-only">@Localizer["QR code"]</span></button>
+                        <div id="qr-home" popover class="ui-card tw:m-auto tw:w-64 tw:p-4 tw:text-center">
+                            <img src="@Model.HomeQr" alt="@Localizer["QR code"]" class="tw:mx-auto tw:block tw:size-56" />
+                            <a class="ui-btn ui-btn-sm tw:mt-3" href="@Model.HomeQr" download="qr-@(affiliate.LinkValue).png"><i data-lucide="download" aria-hidden="true"></i> @Localizer["Download"]</a>
+                        </div>
+                    </div>
+                    <form data-affiliate-builder>
+                        <label class="ui-label" for="aff-url">@Localizer["Link to any page of our store"]</label>
+                        <div class="tw:flex tw:gap-2">
+                            <input id="aff-url" name="url" class="ui-input" placeholder="@Localizer["Paste the address of a product or category page"]" />
+                            <button type="submit" class="ui-btn">@Localizer["Create link"]</button>
+                        </div>
+                        <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-danger" data-affiliate-error hidden>@Localizer["Use the address of a page of this store."]</p>
+                        <div class="tw:mt-3 tw:flex tw:gap-2" data-affiliate-output hidden>
+                            <input id="aff-result" class="ui-input" readonly data-affiliate-result />
+                            <button type="button" class="ui-btn ui-btn-primary" data-copy-target="#aff-result"><i data-lucide="copy" aria-hidden="true"></i> @Localizer["Copy"]</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="ui-card tw:mb-6" id="short-links">
+                <div class="ui-card-header">@Localizer["Short links and QR codes"]</div>
+                <div class="ui-card-body">
+                    <p class="tw:mt-0 tw:text-sm tw:text-ink-soft">@Localizer["Short links are easy to share in posts, videos and on print. Give each post its own link to see which one brings visits."]</p>
+                    @if (Model.ErrorForm == "link")
+                    {
+                        <div class="ui-alert ui-alert-danger" role="alert">@Model.Error</div>
+                    }
+                    @if (affiliate.Status == AffiliateStatus.Active)
+                    {
+                        <form method="post" asp-area="Orders" asp-controller="Affiliate" asp-action="CreateLink" class="tw:grid tw:items-end tw:gap-3 tw:sm:grid-cols-2 tw:lg:grid-cols-[2fr_1fr_1fr_auto]">
+                            <div>
+                                <label class="ui-label" for="sl-url">@Localizer["Store page"]</label>
+                                <input id="sl-url" name="Url" value="@Model.LinkForm.Url" class="ui-input" required maxlength="2000" placeholder="@Localizer["Paste the address of a product or category page"]" />
+                            </div>
+                            <div>
+                                <label class="ui-label" for="sl-name">@Localizer["Name (optional)"]</label>
+                                <input id="sl-name" name="Name" value="@Model.LinkForm.Name" class="ui-input" maxlength="200" placeholder="@Localizer["Facebook post 12/12"]" />
+                            </div>
+                            <div>
+                                <label class="ui-label" for="sl-source">@Localizer["Source (optional)"]</label>
+                                <input id="sl-source" name="Source" value="@Model.LinkForm.Source" class="ui-input" maxlength="100" placeholder="facebook" />
+                            </div>
+                            <button type="submit" class="ui-btn ui-btn-primary"><i data-lucide="link" aria-hidden="true"></i> @Localizer["Create short link"]</button>
+                        </form>
+                    }
+                    @if (Model.ShortLinks.Count > 0)
+                    {
+                        var newCode = TempData["AffiliateLink"] as string;
+                        <div class="tw:mt-4 tw:overflow-x-auto">
+                            <table class="ui-table">
+                                <thead>
+                                    <tr>
+                                        <th>@Localizer["Link"]</th>
+                                        <th>@Localizer["Short link"]</th>
+                                        <th class="tw:text-right">@Localizer["Opens"]</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.ShortLinks)
+                                    {
+                                        var link = item.Link;
+                                        <tr class="@(newCode == link.Code ? "tw:bg-tint" : "")">
+                                            <td class="tw:max-w-64">
+                                                <span class="tw:block tw:font-medium">@(link.Name ?? link.Path)</span>
+                                                <small class="tw:block tw:truncate tw:text-ink-soft" title="@link.Path">@(link.Name != null ? link.Path : "")@(link.Source != null ? " · " + link.Source : "")</small>
+                                            </td>
+                                            <td>
+                                                <div class="tw:flex tw:gap-2">
+                                                    <input id="sl-@link.Id" class="ui-input ui-input-sm tw:min-w-48" readonly value="@item.Url" />
+                                                    <button type="button" class="ui-btn ui-btn-sm" data-copy-target="#sl-@link.Id" title="@Localizer["Copy"]"><i data-lucide="copy" aria-hidden="true"></i><span class="tw:sr-only">@Localizer["Copy"]</span></button>
+                                                </div>
+                                            </td>
+                                            <td class="tw:text-right tw:whitespace-nowrap">@link.Clicks.ToString("N0")</td>
+                                            <td class="tw:whitespace-nowrap tw:text-right">
+                                                <button type="button" class="ui-btn ui-btn-sm" popovertarget="qr-@link.Id" title="@Localizer["QR code"]"><i data-lucide="qr-code" aria-hidden="true"></i><span class="tw:sr-only">@Localizer["QR code"]</span></button>
+                                                <div id="qr-@link.Id" popover class="ui-card tw:m-auto tw:w-64 tw:p-4 tw:text-center">
+                                                    <img src="@item.Qr" alt="@Localizer["QR code"]" class="tw:mx-auto tw:block tw:size-56" />
+                                                    <a class="ui-btn ui-btn-sm tw:mt-3" href="@item.Qr" download="qr-@(link.Code).png"><i data-lucide="download" aria-hidden="true"></i> @Localizer["Download"]</a>
+                                                </div>
+                                                <form method="post" asp-area="Orders" asp-controller="Affiliate" asp-action="DeleteLink" asp-route-id="@link.Id" class="tw:inline">
+                                                    <button type="submit" class="ui-btn ui-btn-sm" title="@Localizer["Delete"]"><i data-lucide="trash-2" aria-hidden="true"></i><span class="tw:sr-only">@Localizer["Delete"]</span></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <h2 class="tw:mb-3 tw:text-base">@Localizer["Commissions"]</h2>
+            <div class="tw:mb-4 tw:grid tw:gap-4 tw:grid-cols-2 tw:lg:grid-cols-4">
+                <div class="ui-card tw:p-4">
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Pending"]</p>
+                    <p class="tw:m-0 tw:text-xl tw:font-semibold tw:whitespace-nowrap">@Money(balance.Pending)</p>
+                    <p class="tw:m-0 tw:text-xs tw:text-ink-soft">@Localizer["Approved {0} days after the order is completed", program.HoldDays]</p>
+                </div>
+                <div class="ui-card tw:p-4">
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Available"]</p>
+                    <p class="tw:m-0 tw:text-xl tw:font-semibold tw:whitespace-nowrap">@Money(balance.Available)</p>
+                </div>
+                <div class="ui-card tw:p-4">
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Being paid"]</p>
+                    <p class="tw:m-0 tw:text-xl tw:font-semibold tw:whitespace-nowrap">@Money(balance.InPayout)</p>
+                </div>
+                <div class="ui-card tw:p-4">
+                    <p class="tw:m-0 tw:text-sm tw:text-ink-soft">@Localizer["Paid"]</p>
+                    <p class="tw:m-0 tw:text-xl tw:font-semibold tw:whitespace-nowrap">@Money(balance.Paid)</p>
+                </div>
+            </div>
+
+            <div class="ui-card tw:mb-6 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:p-4">
+                @if (Model.ErrorForm == "payout")
+                {
+                    <div class="ui-alert ui-alert-danger tw:w-full tw:mb-0" role="alert">@Model.Error</div>
+                }
+                <p class="tw:m-0 tw:text-sm">
+                    @if (account.OpenPayout != null)
+                    {
+                        @Localizer["Payout #{0} of {1} is being processed.", account.OpenPayout.Id, Money(account.OpenPayout.Amount)]
+                    }
+                    else
+                    {
+                        @Localizer["Minimum payout: {0}.", Money(program.MinimumPayout)]
+                    }
+                </p>
+                <form method="post" asp-area="Orders" asp-controller="Affiliate" asp-action="Payout">
+                    <button type="submit" class="ui-btn ui-btn-primary" disabled="@(!account.CanRequestPayout)">@(balance.Available > 0 ? Localizer["Request a payout of {0}", Money(balance.Available)] : Localizer["Request a payout"])</button>
+                </form>
+            </div>
+
+            @if (Model.Commissions.Total == 0)
+            {
+                <div class="ui-card tw:mb-6 tw:flex tw:flex-col tw:items-center tw:gap-2 tw:p-10 tw:text-center">
+                    <i data-lucide="link" aria-hidden="true" class="tw:text-ink-soft"></i>
+                    <p class="tw:m-0 tw:text-ink-soft">@Localizer["No orders yet. Share your links: orders of the customers you bring show up here."]</p>
+                </div>
+            }
+            else
+            {
+                <div class="tw:mb-6 tw:overflow-x-auto">
+                    <table class="ui-table">
+                        <thead>
+                            <tr>
+                                <th>@Localizer["Order"]</th>
+                                <th>@Localizer["Customer"]</th>
+                                <th class="tw:text-right">@Localizer["Goods"]</th>
+                                <th class="tw:text-right">@Localizer["Commission"]</th>
+                                <th>@Localizer["Status"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Commissions.Items)
+                            {
+                                var isAdjustment = item.Kind == AffiliateCommissionKind.Adjustment;
+                                <tr>
+                                    <td class="tw:whitespace-nowrap">#@item.OrderId<small class="tw:block tw:text-ink-soft">@item.OrderedOn.ToStoreTime().ToString("d")</small></td>
+                                    <td>
+                                        @item.Customer
+                                        @if (isAdjustment)
+                                        {
+                                            <small class="tw:block tw:text-ink-soft">@Localizer[item.Amount < 0 ? "Taken back after payout (order canceled or returned)" : "Added back after payout"]</small>
+                                        }
+                                    </td>
+                                    <td class="tw:text-right tw:whitespace-nowrap">@Money(item.BaseAmount)</td>
+                                    <td class="tw:text-right tw:whitespace-nowrap tw:font-medium @(item.Amount < 0 ? "tw:text-danger" : "")">@Money(item.Amount)@if (!isAdjustment)
+                                        {
+                                            <small class="tw:block tw:font-normal tw:text-ink-soft">@Rate(item.Rate)</small>
+                                        }</td>
+                                    <td class="tw:text-sm">
+                                        @Localizer[AffiliatePageVm.CommissionStatusKey(item.Status)]
+                                        @if (item.Status == AffiliateCommissionStatus.Pending && item.EligibleOn.HasValue)
+                                        {
+                                            <small class="tw:block tw:text-ink-soft">@Localizer["Approved on {0}", item.EligibleOn.Value.ToStoreTime().ToString("d")]</small>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.Note))
+                                        {
+                                            <small class="tw:block tw:text-ink-soft">@item.Note</small>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="tw:mb-6 tw:flex tw:items-center tw:justify-between tw:gap-3" aria-label="@Localizer["Pages"]">
+                        @if (Model.Commissions.Page > 1)
+                        {
+                            <a class="ui-btn ui-btn-sm" href="~/user/affiliate?page=@(Model.Commissions.Page - 1)">@Localizer["Previous"]</a>
+                        }
+                        else
+                        {
+                            <span></span>
+                        }
+                        <span class="tw:text-sm tw:text-ink-soft">@Localizer["Page {0} of {1}", Model.Commissions.Page, Model.TotalPages]</span>
+                        @if (Model.Commissions.Page < Model.TotalPages)
+                        {
+                            <a class="ui-btn ui-btn-sm" href="~/user/affiliate?page=@(Model.Commissions.Page + 1)">@Localizer["Next"]</a>
+                        }
+                        else
+                        {
+                            <span></span>
+                        }
+                    </nav>
+                }
+            }
+
+            @if (Model.Payouts.Count > 0)
+            {
+                <h2 class="tw:mb-3 tw:text-base">@Localizer["Payouts"]</h2>
+                <div class="tw:mb-6 tw:overflow-x-auto">
+                    <table class="ui-table">
+                        <thead>
+                            <tr>
+                                <th>@Localizer["Payout"]</th>
+                                <th class="tw:text-right">@Localizer["Amount"]</th>
+                                <th>@Localizer["Bank account"]</th>
+                                <th>@Localizer["Status"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var payout in Model.Payouts)
+                            {
+                                <tr>
+                                    <td class="tw:whitespace-nowrap">#@payout.Id<small class="tw:block tw:text-ink-soft">@payout.CreatedOn.ToStoreTime().ToString("d")</small></td>
+                                    <td class="tw:text-right tw:whitespace-nowrap tw:font-medium">@Money(payout.Amount)</td>
+                                    <td>@payout.BankName · @payout.AccountNumber</td>
+                                    <td class="tw:text-sm">
+                                        @Localizer[AffiliatePageVm.PayoutStatusKey(payout.Status)]
+                                        @if (payout.PaidOn.HasValue)
+                                        {
+                                            <small class="tw:block tw:text-ink-soft">@payout.PaidOn.Value.ToStoreTime().ToString("d") @payout.TransactionReference</small>
+                                        }
+                                        @if (!string.IsNullOrEmpty(payout.Note))
+                                        {
+                                            <small class="tw:block tw:text-ink-soft">@payout.Note</small>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <details class="ui-card" open="@(Model.ErrorForm == "profile" ? "open" : null)">
+                <summary class="ui-card-header tw:cursor-pointer">@Localizer["Affiliate details and bank account"]</summary>
+                <form method="post" asp-area="Orders" asp-controller="Affiliate" asp-action="Profile" class="ui-card-body">
+                    @if (Model.ErrorForm == "profile")
+                    {
+                        <div class="ui-alert ui-alert-danger" role="alert">@Model.Error</div>
+                    }
+                    <div class="tw:grid tw:gap-4 tw:sm:grid-cols-2">
+                        <div>
+                            <label class="ui-label" for="pf-phone">@Localizer["Phone"]</label>
+                            <input id="pf-phone" name="Phone" value="@Model.Profile.Phone" class="ui-input" required maxlength="450" type="tel" />
+                        </div>
+                        <div>
+                            <label class="ui-label" for="pf-link">@Localizer["Name in your links (optional)"]</label>
+                            <input id="pf-link" name="FriendlyUrlName" value="@Model.Profile.FriendlyUrlName" class="ui-input" maxlength="200" />
+                            <small class="tw:text-ink-soft">@Localizer["Changing it breaks the links you already shared with the old name."]</small>
+                        </div>
+                        <div class="tw:sm:col-span-2">
+                            <label class="ui-label" for="pf-channels">@Localizer["Where will you share our store?"]</label>
+                            <textarea id="pf-channels" name="Channels" class="ui-input" rows="2" maxlength="2000">@Model.Profile.Channels</textarea>
+                        </div>
+                        <div>
+                            <label class="ui-label" for="pf-bank">@Localizer["Bank"]</label>
+                            <input id="pf-bank" name="PayoutBankName" value="@Model.Profile.PayoutBankName" class="ui-input" maxlength="450" />
+                        </div>
+                        <div>
+                            <label class="ui-label" for="pf-account">@Localizer["Account number"]</label>
+                            <input id="pf-account" name="PayoutAccountNumber" value="@Model.Profile.PayoutAccountNumber" class="ui-input" maxlength="450" />
+                        </div>
+                        <div>
+                            <label class="ui-label" for="pf-holder">@Localizer["Account holder"]</label>
+                            <input id="pf-holder" name="PayoutAccountHolder" value="@Model.Profile.PayoutAccountHolder" class="ui-input" maxlength="450" />
+                        </div>
+                    </div>
+                    <button type="submit" class="ui-btn ui-btn-primary tw:mt-4">@Localizer["Save"]</button>
+                </form>
+            </details>
+        }
+    </div>
+</div>
+
+@section scripts {
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/address-form.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Orders.FrontStoreWeb/affiliate.js"></script>
+}
