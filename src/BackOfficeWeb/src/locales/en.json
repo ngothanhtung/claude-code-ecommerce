@@ -1657,5 +1657,11 @@
   "Cộng tác viên giới thiệu": "Referring affiliate",
   "Tài khoản đã mở liên kết của cộng tác viên (liên kết mở sau cùng được tính).": "Accounts that opened the affiliate's link (the last link opened counts).",
   "Khách chưa đăng ký": "Unregistered visitors",
-  "Đã mở liên kết nhưng chưa tạo tài khoản; khi đăng ký hoặc đăng nhập sẽ thành khách hàng được giới thiệu.": "Opened the link without an account yet; they become referred customers when they register or sign in."
+  "Đã mở liên kết nhưng chưa tạo tài khoản; khi đăng ký hoặc đăng nhập sẽ thành khách hàng được giới thiệu.": "Opened the link without an account yet; they become referred customers when they register or sign in.",
+  "Chào mừng trở lại": "Welcome back",
+  "Đăng nhập vào trang quản trị VibeCommerce": "Sign in to the VibeCommerce admin",
+  "Đơn hàng, vận đơn và trả hàng": "Orders, shipments and returns",
+  "Sản phẩm, danh mục và tồn kho": "Products, categories and stock",
+  "Giảm giá, điểm thưởng và thẻ quà tặng": "Discounts, reward points and gift cards",
+  "Mọi thứ của cửa hàng ở một nơi.": "Everything about your store in one place."
 }
