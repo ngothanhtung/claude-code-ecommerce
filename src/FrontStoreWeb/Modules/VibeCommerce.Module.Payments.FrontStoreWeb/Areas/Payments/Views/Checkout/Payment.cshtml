@@ -1,4 +1,6 @@
 ﻿@model VibeCommerce.Module.Payments.FrontStoreWeb.ViewModels.CheckoutPaymentForm
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
 
 @{
     ViewBag.Title = "Payment Information";
@@ -45,20 +47,71 @@
                 </div>
             </div>
         }
-        <h3>@Localizer["Choose a payment methods"]</h3>
-        <div class="tw:flex tw:flex-wrap tw:-mx-3">
-            @foreach (var paymentProvider in Model.PaymentProviders)
-            {
-                <div class="tw:w-full tw:px-3 tw:sm:w-full tw:md:w-6/12">
-                    <div class="payment-method paymentProvider-@paymentProvider.Id">
-                        @if (!string.IsNullOrWhiteSpace(paymentProvider.LandingViewComponentName))
-                        {
-                            @await Component.InvokeAsync(paymentProvider.LandingViewComponentName, Model.CheckoutId)
-                        }
-                    </div>
+        @if (Model.Checkout is { GiftCardBoxEnabled: true } || Model.Checkout?.AppliedGiftCards.Count > 0)
+        {
+            <div class="ui-card tw:mb-6 gift-card-box">
+                <div class="ui-card-body">
+                    <h4 class="tw:flex tw:items-center tw:gap-2 tw:mt-0">
+                        <i data-lucide="ticket" class="tw:size-5"></i> @Localizer["Gift cards"]
+                    </h4>
+                    @if (TempData["GiftCardError"] != null)
+                    {
+                        <div class="ui-alert ui-alert-danger" role="alert">@TempData["GiftCardError"]</div>
+                    }
+                    @foreach (var card in Model.Checkout.AppliedGiftCards)
+                    {
+                        <form method="post" asp-area="Payments" asp-controller="Checkout" asp-action="RemoveGiftCard" asp-route-checkoutId="@Model.CheckoutId"
+                              class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:mb-2">
+                            <input type="hidden" name="code" value="@card.Code" />
+                            <span>
+                                <code>@card.Code</code>: -@card.AmountString
+                                <small class="tw:block tw:opacity-70">@Localizer["Balance after this order: {0}", card.RemainingAfterString]</small>
+                            </span>
+                            <button type="submit" class="ui-btn ui-btn-sm">@Localizer["Remove"]</button>
+                        </form>
+                    }
+                    @if (Model.Checkout.GiftCardBoxEnabled)
+                    {
+                        <form method="post" asp-area="Payments" asp-controller="Checkout" asp-action="ApplyGiftCard" asp-route-checkoutId="@Model.CheckoutId" class="tw:flex tw:gap-2">
+                            <input type="text" class="ui-input" name="code" required maxlength="64" autocomplete="off" aria-label="@Localizer["Gift card code"]" placeholder="@Localizer["Enter gift card code"]" />
+                            <button type="submit" class="ui-btn">@Localizer["Apply"]</button>
+                        </form>
+                    }
+                    @if (Configuration.GetValue("GiftCards.AllowCheckBalance", true))
+                    {
+                        <p class="tw:mt-2 tw:mb-0 tw:text-sm"><a href="~/gift-card-balance" target="_blank">@Localizer["Check a gift card balance"]</a></p>
+                    }
                 </div>
-            }
-        </div>
+            </div>
+        }
+        @if (Model.Checkout is { PaymentRequired: false })
+        {
+            <div class="ui-card tw:mb-6">
+                <div class="ui-card-body">
+                    <p>@Localizer["Your gift cards and reward points cover this order. No payment is needed."]</p>
+                    <form method="post" asp-area="Payments" asp-controller="Checkout" asp-action="PlaceOrderWithoutPayment" asp-route-checkoutId="@Model.CheckoutId">
+                        <button type="submit" class="ui-btn ui-btn-primary btn-order">@Localizer["Place order"]</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else
+        {
+            <h3>@Localizer["Choose a payment methods"]</h3>
+            <div class="tw:flex tw:flex-wrap tw:-mx-3">
+                @foreach (var paymentProvider in Model.PaymentProviders)
+                {
+                    <div class="tw:w-full tw:px-3 tw:sm:w-full tw:md:w-6/12">
+                        <div class="payment-method paymentProvider-@paymentProvider.Id">
+                            @if (!string.IsNullOrWhiteSpace(paymentProvider.LandingViewComponentName))
+                            {
+                                @await Component.InvokeAsync(paymentProvider.LandingViewComponentName, Model.CheckoutId)
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
     </div>
     <div class="tw:w-full tw:px-3 tw:md:w-4/12">
         @await Component.InvokeAsync("OrderSummary", Model.CheckoutId)

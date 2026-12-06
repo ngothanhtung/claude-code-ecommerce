@@ -72,7 +72,8 @@ public class OrderAdminService(
     IMediaService mediaService,
     ITemplateRenderer templateRenderer,
     IPdfConverter pdfConverter,
-    IRewardPointsService rewardPointsService) : IOrderAdminService
+    IRewardPointsService rewardPointsService,
+    IGiftCardService giftCardService) : IOrderAdminService
 {
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
@@ -86,6 +87,7 @@ public class OrderAdminService(
     private readonly ITemplateRenderer _templateRenderer = templateRenderer;
     private readonly IPdfConverter _pdfConverter = pdfConverter;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
+    private readonly IGiftCardService _giftCardService = giftCardService;
 
     public async Task<IList<RecentOrder>> GetRecent(int status, int count)
     {
@@ -157,6 +159,7 @@ public class OrderAdminService(
             .Include(x => x.OrderItems).ThenInclude(x => x.Product).ThenInclude(x => x.ThumbnailImage)
             .Include(x => x.OrderItems).ThenInclude(x => x.Product).ThenInclude(x => x.OptionCombinations).ThenInclude(x => x.Option)
             .Include(x => x.Customer)
+            .Include(x => x.Affiliate).ThenInclude(x => x.Address)
             .FirstOrDefaultAsync(x => x.Id == id);
 
         var access = await CheckAccess(order);
@@ -176,6 +179,8 @@ public class OrderAdminService(
             CustomerName = order.Customer.FullName,
             CustomerEmail = order.Customer.Email,
             CustomerPhone = order.Customer.PhoneNumber,
+            AffiliateId = order.AffiliateId,
+            AffiliateName = order.Affiliate?.Address?.ContactName,
             CouponCode = order.CouponCode,
             ShippingMethod = order.ShippingMethod,
             PaymentMethod = order.PaymentMethod,
@@ -200,9 +205,17 @@ public class OrderAdminService(
                 DiscountAmount = x.DiscountAmount,
                 TaxAmount = x.TaxAmount,
                 TaxPercent = x.TaxPercent,
+                GiftCard = GiftCardInfo.Parse(x.GiftCardInfo),
                 VariationOptions = OrderItemVm.GetVariationOption(x.Product)
             })]
         };
+
+        model.GiftCardAmount = order.GiftCardAmount;
+        model.UsedGiftCards = [.. (await _giftCardService.ForOrder(order.Id))
+            .Select(x => new OrderGiftCardUsageVm(x.GiftCardId, x.Code, x.UsedAmount, _currencyService.FormatCurrency(x.UsedAmount), x.Returned))];
+        model.PurchasedGiftCards = [.. (await _giftCardService.PurchasedWithOrder(order.Id))
+            .Select(x => new OrderPurchasedGiftCardVm(x.Id, x.Type, x.Code, x.Amount, _currencyService.FormatCurrency(x.Amount), x.RemainingAmount,
+                x.IsActivated, x.RecipientName, x.RecipientEmail, x.IsRecipientNotified))];
 
         var points = await _rewardPointsService.ForOrder(order.Id);
         model.RedeemedRewardPoints = order.RedeemedRewardPoints;

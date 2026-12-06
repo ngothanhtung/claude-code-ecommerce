@@ -1,0 +1,39 @@
+@model VibeCommerce.Module.Orders.FrontStoreWeb.ViewModels.GiftCardBalanceVm
+
+@{
+    ViewData["Title"] = Localizer["Gift card balance"];
+}
+
+<div class="tw:mx-auto tw:max-w-lg">
+    <h1 class="tw:mt-0 tw:mb-6 tw:flex tw:items-center tw:gap-2"><i data-lucide="ticket" aria-hidden="true"></i> @ViewData["Title"]</h1>
+    <div class="ui-card">
+        <div class="ui-card-body">
+            <form method="post" asp-area="Orders" asp-controller="GiftCard" asp-action="Balance" class="tw:flex tw:gap-2">
+                <input type="text" class="ui-input" name="Code" value="@Model.Code" required maxlength="64" autocomplete="off"
+                       aria-label="@Localizer["Gift card code"]" placeholder="@Localizer["Enter gift card code"]" />
+                <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Check"]</button>
+            </form>
+            @if (!string.IsNullOrEmpty(Model.Error))
+            {
+                <div class="ui-alert ui-alert-danger tw:mt-4 tw:mb-0" role="alert">@Model.Error</div>
+            }
+            @if (Model.RemainingAmountString != null)
+            {
+                <table class="ui-table tw:mt-4 tw:mb-0">
+                    <tr>
+                        <td>@Localizer["Gift card code"]</td>
+                        <td class="tw:text-right"><code>@Model.Code</code></td>
+                    </tr>
+                    <tr>
+                        <td>@Localizer["Gift card value"]</td>
+                        <td class="tw:text-right">@Model.AmountString</td>
+                    </tr>
+                    <tr>
+                        <td><strong>@Localizer["Remaining balance"]</strong></td>
+                        <td class="tw:text-right"><strong>@Model.RemainingAmountString</strong></td>
+                    </tr>
+                </table>
+            }
+        </div>
+    </div>
+</div>

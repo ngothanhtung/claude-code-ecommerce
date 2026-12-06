@@ -14,6 +14,8 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<ISalesReportService, SalesReportService>();
         services.AddTransient<IAdminCheckoutService, AdminCheckoutService>();
         services.AddTransient<IReturnRequestAdminService, ReturnRequestAdminService>();
+        services.AddTransient<IGiftCardAdminService, GiftCardAdminService>();
+        services.AddTransient<IAffiliateAdminService, AffiliateAdminService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

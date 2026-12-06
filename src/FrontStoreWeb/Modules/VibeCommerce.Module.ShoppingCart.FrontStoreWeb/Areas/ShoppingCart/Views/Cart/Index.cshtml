@@ -26,6 +26,24 @@
                                     <li><span x-text="option.optionName + ':'"></span> <span x-text="option.value"></span></li>
                                 </template>
                             </ul>
+                            <template x-if="item.isGiftCard">
+                                <details class="gift-card-info tw:mt-2 tw:text-sm">
+                                    <summary class="tw:cursor-pointer">
+                                        <i data-lucide="gift" aria-hidden="true"></i>
+                                        <span x-show="item.giftCardType === 0">@Localizer["E-gift card"]</span><span x-show="item.giftCardType !== 0">@Localizer["Physical gift card"]</span>:
+                                        <span x-show="item.giftCard?.recipientName || item.giftCard?.recipientEmail" x-text="item.giftCard?.recipientName || item.giftCard?.recipientEmail"></span><span x-show="!item.giftCard?.recipientName && !item.giftCard?.recipientEmail">@Localizer["For me"]</span>
+                                    </summary>
+                                    <form class="tw:mt-2 tw:grid tw:gap-2" x-on:submit.prevent="saveGiftCard(item, $event.target)">
+                                        <input type="text" class="ui-input" name="recipientName" maxlength="450" x-bind:value="item.giftCard?.recipientName" placeholder="@Localizer["Recipient's name"]" aria-label="@Localizer["Recipient's name"]" />
+                                        <input type="email" class="ui-input" name="recipientEmail" maxlength="450" x-show="item.giftCardType === 0" x-bind:value="item.giftCard?.recipientEmail" placeholder="@Localizer["Recipient's email"]" aria-label="@Localizer["Recipient's email"]" />
+                                        <input type="text" class="ui-input" name="senderName" maxlength="450" x-bind:value="item.giftCard?.senderName" placeholder="@Localizer["Your name"]" aria-label="@Localizer["Your name"]" />
+                                        <input type="email" class="ui-input" name="senderEmail" maxlength="450" x-show="item.giftCardType === 0" x-bind:value="item.giftCard?.senderEmail" placeholder="@Localizer["Your email"]" aria-label="@Localizer["Your email"]" />
+                                        <textarea class="ui-input" name="message" rows="2" maxlength="2000" x-bind:value="item.giftCard?.message" placeholder="@Localizer["Gift message"]" aria-label="@Localizer["Gift message"]"></textarea>
+                                        <small class="tw:opacity-70">@Localizer["Left empty, the gift card is for you. Each unit is one gift card."]</small>
+                                        <button type="submit" class="ui-btn ui-btn-sm tw:justify-self-start" x-bind:disabled="busy">@Localizer["Save"]</button>
+                                    </form>
+                                </details>
+                            </template>
                             <span x-show="!item.isProductAvailabeToOrder" class="ui-badge ui-badge-danger">@Localizer["Not availabe any more"]</span>
                             <span x-show="item.productStockTrackingIsEnabled && item.productStockQuantity < item.quantity" class="ui-badge ui-badge-danger">
                                 @Localizer["Not enough stock. Available:"] <span x-text="item.productStockQuantity"></span>

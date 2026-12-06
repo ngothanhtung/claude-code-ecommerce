@@ -12,12 +12,15 @@ export const COOKIE = {
   guest: "vibe_guest",
   /** Content and UI language (one of the store's cultures, e.g. vi-VN). */
   culture: "vibe_culture",
+  /** Affiliate link not sent to the API yet ("id:12" or "name:blog-me-bim"), waiting for a shopper (src/proxy.ts). */
+  affiliate: "vibe_aff",
 } as const;
 
 /** Identity's bearer refresh tokens live 14 days. */
 export const REFRESH_MAX_AGE = 14 * 24 * 60 * 60;
 export const GUEST_MAX_AGE = 30 * 24 * 60 * 60;
 export const CULTURE_MAX_AGE = 365 * 24 * 60 * 60;
+export const AFFILIATE_MAX_AGE = 30 * 24 * 60 * 60;
 
 export function cookieOptions(maxAge: number, httpOnly = true) {
   return {

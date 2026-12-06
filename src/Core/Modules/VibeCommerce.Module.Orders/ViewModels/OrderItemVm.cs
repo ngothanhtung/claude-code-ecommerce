@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.ShoppingCart.ViewModels;
 
 namespace VibeCommerce.Module.Orders.ViewModels;
@@ -21,6 +22,9 @@ public class OrderItemVm(ICurrencyService currencyService)
     public decimal ProductPrice { get; set; }
 
     public int Quantity { get; set; }
+
+    /// <summary>Recipient of a gift card line.</summary>
+    public GiftCardInfo GiftCard { get; set; }
 
     public int ShippedQuantity { get; set; }
 

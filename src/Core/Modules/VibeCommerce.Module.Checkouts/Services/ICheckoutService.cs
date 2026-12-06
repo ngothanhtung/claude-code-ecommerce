@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using VibeCommerce.Infrastructure;
@@ -25,6 +25,16 @@ public interface ICheckoutService
     /// checkout-already-ordered, reward-points-unavailable (program off or guest account).
     /// </summary>
     Task<Result> SetUseRewardPoints(Guid checkoutId, long customerId, bool use);
+
+    /// <summary>
+    /// Adds a gift card code to the customer's own checkout. Errors: checkout-not-found, checkout-already-ordered,
+    /// gift-cards-unavailable, gift-card-not-found, gift-card-inactive, gift-card-empty, gift-card-already-applied, gift-card-limit,
+    /// gift-card-not-needed (the order is already paid in full).
+    /// </summary>
+    Task<Result> ApplyGiftCard(Guid checkoutId, long customerId, string code);
+
+    /// <summary>Removes a gift card code. Errors: checkout-not-found, checkout-already-ordered.</summary>
+    Task<Result> RemoveGiftCard(Guid checkoutId, long customerId, string code);
 
     /// <summary>True when the saved address belongs to the customer.</summary>
     Task<bool> OwnsAddress(long customerId, long userAddressId);

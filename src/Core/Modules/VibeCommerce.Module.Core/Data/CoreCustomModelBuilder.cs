@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
@@ -79,6 +79,19 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
                 .WithMany()
                 .HasForeignKey(x => x.DefaultBillingAddressId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Affiliates are only soft-deleted, so the link stays.
+            u.HasOne<Affiliate>()
+                .WithMany()
+                .HasForeignKey(x => x.AffiliateId)
+                .OnDelete(DeleteBehavior.Restrict);
+            u.HasIndex(x => x.AffiliateId);
+        });
+
+        modelBuilder.Entity<Affiliate>(a =>
+        {
+            a.HasOne(x => x.Address).WithMany().HasForeignKey(x => x.AddressId).OnDelete(DeleteBehavior.Restrict);
+            a.HasIndex(x => x.FriendlyUrlName).IsUnique();
         });
 
         modelBuilder.Entity<UserAddress>()

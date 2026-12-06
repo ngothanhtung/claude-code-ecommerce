@@ -1,12 +1,70 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, ImageOff, Loader2, Minus, Plus, Tag, Trash2 } from "lucide-react";
+import { ArrowRight, Gift, ImageOff, Loader2, Minus, Plus, Tag, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
-import { checkCoupon, removeCartItem, startCheckout, updateCartItem } from "@/app/actions/cart";
+import { checkCoupon, removeCartItem, setCartGiftCard, startCheckout, updateCartItem } from "@/app/actions/cart";
 import { useT } from "@/components/i18n-provider";
 import { formatMoney } from "@/lib/format";
 import type { Cart, CartItem, CouponResult } from "@/lib/types";
+
+/** Who the gift cards of a gift card line are for (emails only for e-gift cards). */
+function GiftCardRecipient({ item, onError }: { item: CartItem; onError: (message: string | null) => void }) {
+  const t = useT();
+  const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
+  const info = item.giftCard;
+  const isVirtual = item.giftCardType === "virtual";
+  const recipient = info?.recipientName || info?.recipientEmail;
+
+  const save = (form: FormData) =>
+    start(async () => {
+      const value = (name: string) => String(form.get(name) ?? "").trim() || null;
+      const result = await setCartGiftCard(item.id, {
+        recipientName: value("recipientName"),
+        recipientEmail: isVirtual ? value("recipientEmail") : null,
+        senderName: value("senderName"),
+        senderEmail: isVirtual ? value("senderEmail") : null,
+        message: value("message"),
+      });
+      onError(result.ok ? null : result.error);
+      if (result.ok) setOpen(false);
+    });
+
+  return (
+    <div className="mt-2 text-sm">
+      <button type="button" className="flex items-center gap-1.5 text-left hover:underline" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <Gift className="size-4" />
+        {isVirtual ? t("Thẻ quà tặng điện tử") : t("Thẻ quà tặng vật lý")}: {recipient || t("Tặng chính tôi")}
+      </button>
+      {open && (
+        <form
+          className="mt-3 grid gap-2 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save(new FormData(e.currentTarget));
+          }}
+        >
+          <input name="recipientName" className="input" maxLength={450} placeholder={t("Tên người nhận")} aria-label={t("Tên người nhận")} defaultValue={info?.recipientName ?? ""} />
+          {isVirtual && (
+            <input name="recipientEmail" type="email" className="input" maxLength={450} placeholder={t("Email người nhận")} aria-label={t("Email người nhận")} defaultValue={info?.recipientEmail ?? ""} />
+          )}
+          <input name="senderName" className="input" maxLength={450} placeholder={t("Tên của bạn")} aria-label={t("Tên của bạn")} defaultValue={info?.senderName ?? ""} />
+          {isVirtual && (
+            <input name="senderEmail" type="email" className="input" maxLength={450} placeholder={t("Email của bạn")} aria-label={t("Email của bạn")} defaultValue={info?.senderEmail ?? ""} />
+          )}
+          <textarea name="message" rows={2} className="input sm:col-span-2" maxLength={2000} placeholder={t("Lời nhắn")} aria-label={t("Lời nhắn")} defaultValue={info?.message ?? ""} />
+          <p className="text-xs text-muted sm:col-span-2">{t("Để trống thì thẻ là của bạn. Mỗi sản phẩm là một thẻ.")}</p>
+          <div className="sm:col-span-2">
+            <button type="submit" className="btn-outline" disabled={pending}>
+              {pending ? <Loader2 className="size-4 animate-spin" /> : t("Lưu")}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
 
 function CartLine({ item, onError }: { item: CartItem; onError: (message: string | null) => void }) {
   const t = useT();
@@ -34,6 +92,7 @@ function CartLine({ item, onError }: { item: CartItem; onError: (message: string
             {item.options.length > 0 && <p className="mt-1 text-sm text-muted">{item.options.map((o) => `${o.name}: ${o.value}`).join(" · ")}</p>}
             <p className="mt-1 text-sm">{item.priceText}</p>
             {!item.isAvailable && <p className="mt-1 text-sm text-danger">{t("Sản phẩm không còn đủ hàng.")}</p>}
+            {item.isGiftCard && <GiftCardRecipient item={item} onError={onError} />}
           </div>
           <p className="font-semibold">{item.lineTotalText}</p>
         </div>

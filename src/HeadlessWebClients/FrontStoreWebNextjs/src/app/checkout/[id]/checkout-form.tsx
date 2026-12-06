@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Banknote, CreditCard, Gift, ImageOff, Loader2, Lock, MapPin, Plus, Truck } from "lucide-react";
+import { Banknote, CreditCard, Gift, ImageOff, Loader2, Lock, MapPin, Plus, Ticket, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { placeOrder, quoteShipping, setRewardPoints } from "@/app/actions/checkout";
+import { applyGiftCard, placeOrder, quoteShipping, removeGiftCard, setRewardPoints } from "@/app/actions/checkout";
 import { AddressFields, emptyAddress, isAddressComplete, type AddressDraft } from "@/components/address-fields";
 import { useI18n, useT } from "@/components/i18n-provider";
 import { addressLine } from "@/lib/format";
-import type { Checkout, Country, DeliveryRequest, PaymentMethod, SavedAddress, ShippingQuote } from "@/lib/types";
+import type { ActionResult, Checkout, Country, DeliveryRequest, PaymentMethod, SavedAddress, ShippingQuote } from "@/lib/types";
 
 /** Payment flows this web client can complete: cash on delivery and redirect gateways (MoMo, Ngân Lượng). */
 const SUPPORTED_FLOWS = ["offline", "redirect"];
@@ -54,7 +54,10 @@ export function CheckoutForm({
   const [payment, setPayment] = useState(usable[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
   const [placing, startPlacing] = useTransition();
+  // The checkout as last returned by a reward points / gift card change.
   const [pointsCheckout, setPointsCheckout] = useState<Checkout | null>(null);
+  const [giftCardError, setGiftCardError] = useState<string | null>(null);
+  const [changingGiftCards, startChangingGiftCards] = useTransition();
   const [togglingPoints, startTogglingPoints] = useTransition();
   // The box follows the click right away; the server's answer settles it.
   const [pendingUse, setPendingUse] = useState<boolean | null>(null);
@@ -86,6 +89,19 @@ export function CheckoutForm({
     });
   };
 
+  const changeGiftCards = (change: () => Promise<ActionResult<Checkout>>, form?: HTMLFormElement) =>
+    startChangingGiftCards(async () => {
+      setGiftCardError(null);
+      const result = await change();
+      if (!result.ok) {
+        setGiftCardError(result.error);
+        return;
+      }
+      form?.reset();
+      setPointsCheckout(result.data);
+      setQuote((q) => (q ? { ...q, checkout: result.data } : q));
+    });
+
   // Quote shipping whenever the address or the method changes (typed addresses wait for a pause).
   useEffect(() => {
     if (!address) return;
@@ -114,7 +130,10 @@ export function CheckoutForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- addressKey stands for `address`.
   }, [addressKey, shippingMethod, initial.id]);
 
-  const canPlace = Boolean(address && quote && shippingMethod && payment) && !quoting && !placing && !togglingPoints;
+  // Reward points and gift cards cover the order (known once shipping is quoted): placed without a payment method.
+  const noPayment = Boolean(quote) && !checkout.paymentRequired;
+  const method = noPayment ? "NoPayment" : payment;
+  const canPlace = Boolean(address && quote && shippingMethod && method) && !quoting && !placing && !togglingPoints && !changingGiftCards;
 
   const submit = () =>
     startPlacing(async () => {
@@ -126,7 +145,7 @@ export function CheckoutForm({
         useShippingAddressAsBillingAddress: true,
         orderNote: note.trim() || null,
       };
-      const result = await placeOrder(initial.id, delivery, payment);
+      const result = await placeOrder(initial.id, delivery, method);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -200,7 +219,11 @@ export function CheckoutForm({
         </Step>
 
         <Step n={3} title={t("Phương thức thanh toán")}>
-          {usable.length === 0 ? (
+          {noPayment ? (
+            <p className="flex items-center gap-2 rounded-xl border border-line p-4 text-sm">
+              <Ticket className="size-5 text-brand" /> {t("Thẻ quà tặng và điểm thưởng đã trả toàn bộ đơn hàng, không cần thanh toán thêm.")}
+            </p>
+          ) : usable.length === 0 ? (
             <p className="alert-error">{t("Chưa có phương thức thanh toán nào dùng được.")}</p>
           ) : (
             <div className="space-y-3">
@@ -233,6 +256,12 @@ export function CheckoutForm({
                 </div>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{item.productName}</p>
+                  {item.giftCardType && (
+                    <p className="text-muted">
+                      {item.giftCardType === "virtual" ? t("Thẻ quà tặng điện tử") : t("Thẻ quà tặng vật lý")}
+                      {item.giftCardRecipient ? `: ${item.giftCardRecipient}` : ""}
+                    </p>
+                  )}
                   {item.options.length > 0 && <p className="text-muted">{item.options.map((o) => `${o.key}: ${o.value}`).join(" · ")}</p>}
                 </div>
                 <p className="text-sm">{item.priceText}</p>
@@ -263,6 +292,48 @@ export function CheckoutForm({
               </label>
             </div>
           )}
+          {(checkout.giftCards.enabled || checkout.giftCards.applied.length > 0) && (
+            <div className="mt-4 rounded-xl border border-line p-4 text-sm">
+              <p className="flex items-center gap-1.5 font-medium">
+                <Ticket className="size-4 text-brand" /> {t("Thẻ quà tặng")}
+                {changingGiftCards && <Loader2 className="size-3.5 animate-spin" />}
+              </p>
+              {checkout.giftCards.applied.map((card) => (
+                <div key={card.code} className="mt-2 flex items-start justify-between gap-3">
+                  <span>
+                    <span className="font-mono">{card.code}</span>: −{card.amountText}
+                    <span className="block text-muted">{t("Số dư sau đơn này: {0}", card.remainingAfterText)}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="text-muted hover:text-danger"
+                    disabled={changingGiftCards}
+                    onClick={() => changeGiftCards(() => removeGiftCard(initial.id, card.code))}
+                    aria-label={t("Bỏ thẻ {0}", card.code)}
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+              ))}
+              {checkout.giftCards.enabled && (
+                <form
+                  className="mt-3 flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const form = e.currentTarget;
+                    const code = String(new FormData(form).get("giftCardCode") ?? "").trim();
+                    if (code) changeGiftCards(() => applyGiftCard(initial.id, code), form);
+                  }}
+                >
+                  <input name="giftCardCode" className="input" maxLength={64} autoComplete="off" placeholder={t("Nhập mã thẻ quà tặng")} aria-label={t("Mã thẻ quà tặng")} />
+                  <button type="submit" className="btn-outline shrink-0" disabled={changingGiftCards}>
+                    {t("Áp dụng")}
+                  </button>
+                </form>
+              )}
+              {giftCardError && <p className="mt-2 text-danger">{giftCardError}</p>}
+            </div>
+          )}
           <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">{t("Tạm tính")}</dt>
@@ -290,6 +361,12 @@ export function CheckoutForm({
               <div className="flex justify-between text-emerald-700">
                 <dt>{t("Điểm thưởng ({0} điểm)", points.redeemedPoints.toLocaleString(culture))}</dt>
                 <dd>−{points.redeemedAmountText}</dd>
+              </div>
+            )}
+            {checkout.giftCards.amount > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <dt>{t("Thẻ quà tặng")}</dt>
+                <dd>−{checkout.giftCards.amountText}</dd>
               </div>
             )}
             <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">

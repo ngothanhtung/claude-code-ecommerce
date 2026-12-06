@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Infrastructure.Models;
@@ -56,6 +56,10 @@ public class Checkout : EntityBaseWithTypedId<Guid>
 
     /// <summary>The shopper chose to pay part of the order with reward points (how many: CheckoutService, at most the settings allow).</summary>
     public bool UseRewardPoints { get; set; }
+
+    /// <summary>Gift card codes the shopper entered, comma-separated (GiftCardCodes); what they pay is computed by CheckoutService.</summary>
+    [StringLength(1000)]
+    public string GiftCardCodes { get; set; }
 
     /// <summary>
     /// Set when an order is placed from this checkout (claimed atomically by OrderService.CreateOrder);

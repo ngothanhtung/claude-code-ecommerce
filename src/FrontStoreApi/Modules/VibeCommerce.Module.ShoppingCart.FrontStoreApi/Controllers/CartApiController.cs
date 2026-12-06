@@ -8,6 +8,7 @@ using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Pricing.Models;
+using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.ShoppingCart.Services;
 using VibeCommerce.Module.ShoppingCart.ViewModels;
 
@@ -79,6 +80,32 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
         public int? StockQuantity { get; set; }
 
         public IList<OptionValueDto> Options { get; set; } = [];
+
+        /// <summary>The product is a gift card: one card per unit, for the recipient in <see cref="GiftCard"/> (the buyer when empty).</summary>
+        public bool IsGiftCard { get; set; }
+
+        /// <summary>virtual (emailed) | physical (shipped); null for other products.</summary>
+        public string GiftCardType { get; set; }
+
+        public GiftCardInfoDto GiftCard { get; set; }
+    }
+
+    public class GiftCardInfoDto
+    {
+        [StringLength(450)]
+        public string RecipientName { get; set; }
+
+        [StringLength(450)]
+        public string RecipientEmail { get; set; }
+
+        [StringLength(450)]
+        public string SenderName { get; set; }
+
+        [StringLength(450)]
+        public string SenderEmail { get; set; }
+
+        [StringLength(2000)]
+        public string Message { get; set; }
     }
 
     public class OptionValueDto
@@ -160,6 +187,43 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
         return Ok(Map(await _cartService.GetCartDetails(user.Id)));
     }
 
+    /// <summary>
+    /// Who the gift cards of a gift card line are for (all fields optional; emails only matter for virtual cards).
+    /// 404 when the line is not the shopper's or not a gift card; 422 codes: gift-card-recipient-email-invalid, gift-card-sender-email-invalid.
+    /// </summary>
+    [HttpPut("items/{id:long}/gift-card")]
+    [ProducesResponseType(typeof(CartDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> SetGiftCard(long id, GiftCardInfoDto request)
+    {
+        var user = await _workContext.FindCurrentUser();
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        var result = await _cartService.SetGiftCardInfo(user.Id, id, request == null ? null : new GiftCardInfo
+        {
+            RecipientName = request.RecipientName,
+            RecipientEmail = request.RecipientEmail,
+            SenderName = request.SenderName,
+            SenderEmail = request.SenderEmail,
+            Message = request.Message
+        });
+        if (!result.Success)
+        {
+            return result.Error switch
+            {
+                "not-found" or "not-gift-card" => NotFound(),
+                "gift-card-sender-email-invalid" => Failure(result.Error, "The sender's email is not valid."),
+                _ => Failure(result.Error, "The recipient's email is not valid.")
+            };
+        }
+
+        return Ok(Map(await _cartService.GetCartDetails(user.Id)));
+    }
+
     [HttpDelete("items/{id:long}")]
     [ProducesResponseType(typeof(CartDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -233,7 +297,17 @@ public class CartApiController(ICartService cartService, IWorkContext workContex
                 LineTotalText = _currencyService.FormatCurrency(x.Quantity * x.CalculatedProductPrice.Price),
                 IsAvailable = x.IsProductAvailabeToOrder,
                 StockQuantity = x.ProductStockTrackingIsEnabled ? x.ProductStockQuantity : null,
-                Options = [.. (x.VariationOptions ?? []).Select(o => new OptionValueDto { Name = o.OptionName, Value = o.Value })]
+                Options = [.. (x.VariationOptions ?? []).Select(o => new OptionValueDto { Name = o.OptionName, Value = o.Value })],
+                IsGiftCard = x.IsGiftCard,
+                GiftCardType = x.IsGiftCard ? (x.GiftCardType == Catalog.Models.GiftCardType.Virtual ? "virtual" : "physical") : null,
+                GiftCard = x.GiftCard == null ? null : new GiftCardInfoDto
+                {
+                    RecipientName = x.GiftCard.RecipientName,
+                    RecipientEmail = x.GiftCard.RecipientEmail,
+                    SenderName = x.GiftCard.SenderName,
+                    SenderEmail = x.GiftCard.SenderEmail,
+                    Message = x.GiftCard.Message
+                }
             })],
             ItemCount = cart.Items.Sum(x => x.Quantity),
             SubTotal = cart.SubTotal,

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
@@ -54,8 +54,21 @@ public class PricingCustomModelBuilder : ICustomModelBuilder
             b.HasIndex(x => x.OrderId);
         });
 
-        // Edited on the back-office reward points page, not the common settings page.
+        modelBuilder.Entity<GiftCard>(b =>
+        {
+            b.HasIndex(x => x.Code).IsUnique();
+            b.HasIndex(x => x.PurchasedWithOrderId);
+        });
+
+        modelBuilder.Entity<GiftCardUsage>(b =>
+        {
+            b.HasOne(x => x.GiftCard).WithMany(x => x.Usages).HasForeignKey(x => x.GiftCardId).OnDelete(DeleteBehavior.Cascade);
+            b.HasIndex(x => x.OrderId);
+        });
+
+        // Edited on the back-office reward points / gift cards pages, not the common settings page.
         modelBuilder.Entity<AppSetting>().HasData(RewardPointsSettings.Defaults().ToAppSettings()
+            .Concat(GiftCardSettings.Defaults().ToAppSettings())
             .Select(x => new AppSetting(x.Key) { Module = "Pricing", IsVisibleInCommonSettingPage = false, Value = x.Value })
             .ToArray());
 

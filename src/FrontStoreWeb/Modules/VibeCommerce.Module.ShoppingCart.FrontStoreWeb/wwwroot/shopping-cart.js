@@ -1,6 +1,6 @@
 /*
-  Cart page (Alpine component "shoppingCart"): loads /cart/list and changes quantities, removes items and
-  applies a coupon; every change answers with the whole cart.
+  Cart page (Alpine component "shoppingCart"): loads /cart/list and changes quantities, removes items, saves the
+  recipient of gift card lines and applies a coupon; every change answers with the whole cart.
 */
 document.addEventListener('alpine:init', () => {
     'use strict';
@@ -44,6 +44,13 @@ document.addEventListener('alpine:init', () => {
             const quantity = item.quantity + delta;
             if (quantity < 1) { return; }
             await this.load(vibeUi.postJson('/cart/update-item-quantity', { cartItemId: item.id, quantity }));
+            this.reapplyCoupon();
+        },
+
+        // Who the gift cards of a gift card line are for.
+        async saveGiftCard(item, form) {
+            const data = Object.fromEntries(new FormData(form));
+            await this.load(vibeUi.postJson(`/cart/items/${item.id}/gift-card`, data));
             this.reapplyCoupon();
         },
 

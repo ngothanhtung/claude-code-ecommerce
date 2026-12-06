@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
+using VibeCommerce.Infrastructure;
 using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.ShoppingCart.ViewModels;
 
@@ -18,6 +19,12 @@ public interface ICartService
 
     /// <summary>Sets the quantity of one of the customer's cart items (more than in stock is refused; less is always allowed).</summary>
     Task<AddToCartResult> UpdateQuantity(long customerId, long cartItemId, int quantity);
+
+    /// <summary>
+    /// Sets who the gift cards of a gift card line are for (null clears it). Errors: not-found, not-gift-card,
+    /// gift-card-recipient-email-invalid, gift-card-sender-email-invalid.
+    /// </summary>
+    Task<Result> SetGiftCardInfo(long customerId, long cartItemId, GiftCardInfo info);
 
     /// <summary>Removes one of the customer's cart items; false when it is not theirs or does not exist.</summary>
     Task<bool> RemoveItem(long customerId, long cartItemId);

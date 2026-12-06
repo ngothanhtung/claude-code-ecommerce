@@ -1,4 +1,4 @@
-﻿using VibeCommerce.Infrastructure.Json;
+using VibeCommerce.Infrastructure.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,7 +29,8 @@ public class CheckoutService(
     ICouponService couponService,
     IConfiguration config,
     IProductPricingService productPriceService,
-    IRewardPointsService rewardPointsService) : ICheckoutService
+    IRewardPointsService rewardPointsService,
+    IGiftCardService giftCardService) : ICheckoutService
 {
     private readonly IRepositoryWithTypedId<Checkout, Guid> _checkoutRepository = checkoutRepository;
     private readonly IRepository<UserAddress> _userAddressRepository = userAddressRepository;
@@ -42,6 +43,7 @@ public class CheckoutService(
     private readonly bool _isProductPriceIncludeTax = config.GetValue<bool>("Catalog.IsProductPriceIncludeTax");
     private readonly IProductPricingService _productPriceService = productPriceService;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
+    private readonly IGiftCardService _giftCardService = giftCardService;
 
     public async Task<Checkout> Create(long customerId, long createdById, IList<CartItemToCheckoutVm> cartItems, string couponCode)
     {
@@ -60,6 +62,7 @@ public class CheckoutService(
                 Checkout = checkout,
                 ProductId = cartItem.ProductId,
                 Quantity = cartItem.Quantity,
+                GiftCardInfo = cartItem.GiftCardInfo,
                 CreatedOn = DateTimeOffset.UtcNow
             };
 
@@ -191,6 +194,9 @@ public class CheckoutService(
                 IsProductAvailabeToOrder = x.Product.IsAllowToOrder && x.Product.IsPublished && !x.Product.IsDeleted,
                 ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
                 Quantity = x.Quantity,
+                IsGiftCard = x.Product.IsGiftCard,
+                GiftCardType = x.Product.GiftCardType,
+                GiftCard = x.Product.IsGiftCard ? GiftCardInfo.Parse(x.GiftCardInfo) : null,
                 VariationOptions = CheckoutItemVm.GetVariationOption(x.Product)
             })];
 
@@ -218,7 +224,97 @@ public class CheckoutService(
             .Sum(x => x.Quantity * (x.CalculatedProductPrice.OldPrice.Value - x.CalculatedProductPrice.Price));
 
         await ApplyRewardPoints(checkoutVm, checkout.CustomerId);
+        await ApplyGiftCards(checkoutVm, checkout.GiftCardCodes);
+        if (checkoutVm.RewardPointsEnabled && _rewardPointsService.Settings.DisplayHowMuchWillBeEarned)
+        {
+            // Earned on what is paid with money, shipping excluded (as the order will be).
+            checkoutVm.RewardPointsToEarn = _rewardPointsService.Settings.PointsForPurchase(checkoutVm.OrderTotal - (checkoutVm.ShippingAmount ?? 0));
+        }
+
         return checkoutVm;
+    }
+
+    /// <summary>The entered gift cards pay what is left after the reward points, in the order entered.</summary>
+    private async Task ApplyGiftCards(CheckoutVm checkoutVm, string codes)
+    {
+        checkoutVm.GiftCardBoxEnabled = _giftCardService.Settings.ShowGiftCardBox;
+        var entered = GiftCardCodes.Parse(codes);
+        if (entered.Count == 0)
+        {
+            return;
+        }
+
+        var applied = await _giftCardService.Apply(entered, checkoutVm.OrderTotalBeforeRewardPoints - checkoutVm.RedeemedRewardPointsAmount);
+        checkoutVm.AppliedGiftCards = [.. applied.Select(x => new CheckoutGiftCardVm(_currencyService) { Code = x.Code, Amount = x.Amount, RemainingAfter = x.RemainingAfter })];
+        checkoutVm.GiftCardAmount = applied.Sum(x => x.Amount);
+    }
+
+    public async Task<Result> ApplyGiftCard(Guid checkoutId, long customerId, string code)
+    {
+        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
+        if (checkout == null || checkout.CustomerId != customerId)
+        {
+            return Result.Fail("checkout-not-found");
+        }
+
+        if (checkout.OrderedOn.HasValue)
+        {
+            return Result.Fail("checkout-already-ordered");
+        }
+
+        if (!_giftCardService.Settings.ShowGiftCardBox)
+        {
+            return Result.Fail("gift-cards-unavailable");
+        }
+
+        var card = await _giftCardService.ValidateForUse(code);
+        if (!card.Success)
+        {
+            return card;
+        }
+
+        var codes = GiftCardCodes.Parse(checkout.GiftCardCodes);
+        if (codes.Contains(card.Value.Code))
+        {
+            return Result.Fail("gift-card-already-applied");
+        }
+
+        if (codes.Count >= GiftCardCodes.MaxPerCheckout)
+        {
+            return Result.Fail("gift-card-limit");
+        }
+
+        // Another card would pay nothing: keep it for a later order.
+        if (!(await GetCheckoutDetails(checkout.Id)).PaymentRequired)
+        {
+            return Result.Fail("gift-card-not-needed");
+        }
+
+        codes.Add(card.Value.Code);
+        checkout.GiftCardCodes = GiftCardCodes.Join(codes);
+        checkout.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        await _checkoutRepository.SaveChangesAsync();
+        return Result.Ok();
+    }
+
+    public async Task<Result> RemoveGiftCard(Guid checkoutId, long customerId, string code)
+    {
+        var checkout = await _checkoutRepository.Query().FirstOrDefaultAsync(x => x.Id == checkoutId);
+        if (checkout == null || checkout.CustomerId != customerId)
+        {
+            return Result.Fail("checkout-not-found");
+        }
+
+        if (checkout.OrderedOn.HasValue)
+        {
+            return Result.Fail("checkout-already-ordered");
+        }
+
+        var normalized = GiftCardCodes.Normalize(code);
+        checkout.GiftCardCodes = GiftCardCodes.Join(GiftCardCodes.Parse(checkout.GiftCardCodes).Where(x => x != normalized));
+        checkout.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        await _checkoutRepository.SaveChangesAsync();
+        return Result.Ok();
     }
 
     /// <summary>What the shopper can use (and uses when chosen) and what the order will earn.</summary>
@@ -240,12 +336,6 @@ public class CheckoutService(
         {
             checkoutVm.RedeemedRewardPoints = usable.Points;
             checkoutVm.RedeemedRewardPointsAmount = usable.Amount;
-        }
-
-        if (settings.DisplayHowMuchWillBeEarned)
-        {
-            // Earned on what is paid with money, shipping excluded (as the order will be).
-            checkoutVm.RewardPointsToEarn = settings.PointsForPurchase(checkoutVm.OrderTotal - (checkoutVm.ShippingAmount ?? 0));
         }
     }
 

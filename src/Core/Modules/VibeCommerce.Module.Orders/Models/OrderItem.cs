@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Catalog.Models;
 
@@ -23,4 +23,7 @@ public class OrderItem : EntityBase
     public decimal TaxAmount { get; set; }
 
     public decimal TaxPercent { get; set; }
+
+    /// <summary>Recipient of the gift cards of a gift card product line (JSON of GiftCardInfo).</summary>
+    public string GiftCardInfo { get; set; }
 }

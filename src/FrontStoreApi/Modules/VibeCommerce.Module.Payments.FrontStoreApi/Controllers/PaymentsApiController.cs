@@ -30,6 +30,8 @@ namespace VibeCommerce.Module.Payments.FrontStoreApi.Controllers;
 /// checkouts/{id}/orders: Stripe <c>paymentIntentId</c> (after stripe.confirmPayment), Braintree <c>nonce</c>, PayPal
 /// <c>paypalOrderId</c> (after the buyer approved), Cashfree PAYMENT_RESPONSE.</item>
 /// </list>
+/// When the checkout's <c>paymentRequired</c> is false (reward points and gift cards cover it), place the order with
+/// paymentMethod <c>NoPayment</c> (not listed in payment-methods); the other methods answer payment-not-required.
 /// Business failures are 422 with a <c>code</c>. Once an order exists the response is 201 and
 /// <c>payment.status</c> says placed / paid / redirect / failed / pending.
 /// </summary>
@@ -164,7 +166,7 @@ public class PaymentsApiController(
     /// Places the order of a checkout whose delivery step is saved, with the chosen payment method.
     /// 422 codes: payment-method-not-supported, payment-method-unavailable, delivery-information-missing,
     /// checkout-already-ordered, order-value-not-eligible, payment-data-missing, payment-data-mismatch,
-    /// payment-not-approved, payment-not-completed, currency-not-supported, payment-gateway-error, payment-signature-invalid,
+    /// payment-not-approved, payment-not-completed, currency-not-supported, payment-not-required, payment-required, gift-card-changed, payment-gateway-error, payment-signature-invalid,
     /// return-url-required, return-url-not-allowed, or an order error. The cart is emptied once the order exists.
     /// </summary>
     [Authorize]

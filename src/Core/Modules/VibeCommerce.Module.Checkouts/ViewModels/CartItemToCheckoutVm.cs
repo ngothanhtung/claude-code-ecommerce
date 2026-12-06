@@ -1,4 +1,4 @@
-﻿namespace VibeCommerce.Module.Checkouts.ViewModels;
+namespace VibeCommerce.Module.Checkouts.ViewModels;
 
 public class CartItemToCheckoutVm
 {
@@ -7,4 +7,7 @@ public class CartItemToCheckoutVm
     public decimal ProductPrice { get; set; }
 
     public int Quantity { get; set; }
+
+    /// <summary>Recipient of gift card lines (JSON of GiftCardInfo).</summary>
+    public string GiftCardInfo { get; set; }
 }

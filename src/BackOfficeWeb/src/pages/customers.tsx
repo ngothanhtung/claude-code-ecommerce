@@ -20,11 +20,23 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { CustomerRewardPointsSection } from "@/pages/reward-points"
+import { useAffiliateOptions } from "@/lib/affiliates"
 import { t } from "@/lib/i18n"
 
 type UserRow = { id: number; email: string; fullName: string; createdOn: string; roles: string[]; customerGroups: string[] }
 type Role = { id: number; name: string }
-type UserForm = { id: number; fullName: string; email: string; phoneNumber: string | null; password: string | null; vendorId: number | null; roleIds: number[]; customerGroupIds: number[] }
+type UserForm = {
+  id: number
+  fullName: string
+  email: string
+  phoneNumber: string | null
+  password: string | null
+  vendorId: number | null
+  /** Affiliate who referred the customer. */
+  affiliateId: number | null
+  roleIds: number[]
+  customerGroupIds: number[]
+}
 
 
 function useRoles() {
@@ -183,7 +195,7 @@ export function CustomerListPage() {
   )
 }
 
-const EMPTY: UserForm = { id: 0, fullName: "", email: "", phoneNumber: null, password: null, vendorId: null, roleIds: [2], customerGroupIds: [] }
+const EMPTY: UserForm = { id: 0, fullName: "", email: "", phoneNumber: null, password: null, vendorId: null, affiliateId: null, roleIds: [2], customerGroupIds: [] }
 
 export function CustomerFormPage() {
   const { id } = useParams()
@@ -193,6 +205,7 @@ export function CustomerFormPage() {
   const roles = useRoles()
   const groups = useQuery({ queryKey: ["customergroups-all"], queryFn: () => api<{ id: number; name: string }[]>("/api/customergroups") })
   const vendors = useQuery({ queryKey: ["vendors-all"], queryFn: () => api<{ id: number; name: string }[]>("/api/vendors") })
+  const affiliates = useAffiliateOptions()
   const detail = useQuery({ queryKey: ["user", id], queryFn: () => api<UserForm>(`/api/users/${id}`), enabled: !isNew })
   const [form, setForm] = useState<UserForm>(EMPTY)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -296,6 +309,18 @@ export function CustomerFormPage() {
               onValueChange={(value) => set("vendorId", value ? Number(value) : null)}
               clearLabel={t("Không thuộc nhà cung cấp nào")}
               options={(vendors.data ?? []).map((v) => ({ value: v.id, label: v.name }))}
+            />
+          </Field>
+        </Section>
+        <Section title={t("Cộng tác viên giới thiệu")} description={t("Cộng tác viên đã giới thiệu khách; các đơn hàng sau của khách được ghi nhận cho cộng tác viên này.")}>
+          <Field label={t("Được giới thiệu bởi")} htmlFor="affiliate">
+            <SelectInput
+              id="affiliate"
+              className="w-full"
+              value={form.affiliateId}
+              onValueChange={(value) => set("affiliateId", value ? Number(value) : null)}
+              clearLabel={t("Không có")}
+              options={(affiliates.data ?? []).map((a) => ({ value: a.id, label: a.isActive ? a.name : t("{0} (tạm dừng)", [a.name]) }))}
             />
           </Field>
         </Section>

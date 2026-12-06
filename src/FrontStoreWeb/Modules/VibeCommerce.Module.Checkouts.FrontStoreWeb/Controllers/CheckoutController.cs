@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -58,7 +58,8 @@ public class CheckoutController(
         var cartItemToCheckouts = cartItems.Select(x => new CartItemToCheckoutVm
         {
             ProductId = x.ProductId,
-            Quantity = x.Quantity
+            Quantity = x.Quantity,
+            GiftCardInfo = x.GiftCardInfo
         }).ToList();
 
         var checkout = await _checkoutService.Create(currentUser.Id, currentUser.Id, cartItemToCheckouts, checkoutFormVm.CouponCode);

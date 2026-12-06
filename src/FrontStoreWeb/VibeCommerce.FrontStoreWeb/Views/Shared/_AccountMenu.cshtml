@@ -17,6 +17,10 @@
             {
                 <li><a href="~/user/reward-points">@Localizer["Reward points"]</a></li>
             }
+            @if (Configuration.GetValue("GiftCards.AllowCheckBalance", true))
+            {
+                <li><a href="~/gift-card-balance">@Localizer["Gift card balance"]</a></li>
+            }
             <li><a href="~/user/wishlist">@Localizer["Wish List"]</a></li>
         </ul>
     </div>

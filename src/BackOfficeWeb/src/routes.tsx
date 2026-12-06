@@ -64,6 +64,8 @@ const sales = () => import("@/pages/sales")
 const returns = () => import("@/pages/returns")
 const discounts = () => import("@/pages/discounts")
 const rewardPoints = () => import("@/pages/reward-points")
+const giftCards = () => import("@/pages/gift-cards")
+const affiliates = () => import("@/pages/affiliates")
 const system = () => import("@/pages/system")
 const catalog = () => import("@/pages/catalog-extra")
 const productEditors = () => import("@/pages/products/edit")
@@ -166,6 +168,14 @@ export const routes: RouteObject[] = [
       { path: "cart-rules", ...withDialogs(named(discounts, "CartRuleListPage"), [dialog(":id", named(discounts, "CartRuleFormPage"), { size: "full" })]) },
       { path: "cart-rule-usages", element: named(sales, "CartRuleUsagePage") },
       { path: "reward-points", element: named(rewardPoints, "RewardPointsSettingsPage") },
+      { path: "affiliates", ...withDialogs(named(affiliates, "AffiliateListPage"), [dialog(":id", named(affiliates, "AffiliateFormPage"), { size: "full" })]) },
+      {
+        path: "gift-cards",
+        ...withDialogs(named(giftCards, "GiftCardListPage"), [
+          dialog("settings", named(giftCards, "GiftCardSettingsPage"), { size: "lg" }),
+          dialog(":id", named(giftCards, "GiftCardFormPage"), { size: "xl" }),
+        ]),
+      },
       {
         path: "return-requests",
         ...withDialogs(named(returns, "ReturnRequestListPage"), [dialog(":id", named(returns, "ReturnRequestDetailPage"), { size: "xl" })]),

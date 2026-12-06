@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -181,6 +181,9 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
                 IsProductAvailabeToOrder = x.Product.IsAllowToOrder && x.Product.IsPublished && !x.Product.IsDeleted,
                 ProductImage = _mediaService.GetThumbnailUrl(x.Product.ThumbnailImage),
                 Quantity = x.Quantity,
+                IsGiftCard = x.Product.IsGiftCard,
+                GiftCardType = x.Product.GiftCardType,
+                GiftCard = x.Product.IsGiftCard ? GiftCardInfo.Parse(x.GiftCardInfo) : null,
                 VariationOptions = CartItemVm.GetVariationOption(x.Product)
             })];
 
@@ -198,6 +201,7 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
                     CustomerId = toUserId,
                     ProductId = cartItem.ProductId,
                     Quantity = cartItem.Quantity,
+                    GiftCardInfo = cartItem.GiftCardInfo,
                     CreatedOn = DateTimeOffset.UtcNow
                 };
                 _cartItemRepository.Add(existingCartItem);
@@ -205,6 +209,7 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
             else
             {
                 existingCartItem.Quantity = existingCartItem.Quantity + cartItem.Quantity;
+                existingCartItem.GiftCardInfo ??= cartItem.GiftCardInfo;
             }
 
             // Moved, not copied: signing in again from the same browser must not add the items twice.
@@ -240,6 +245,32 @@ public class CartService(IRepository<CartItem> cartItemRepository, ICouponServic
         cartItem.Quantity = quantity;
         await _cartItemRepository.SaveChangesAsync();
         return new AddToCartResult { Success = true };
+    }
+
+    public async Task<Result> SetGiftCardInfo(long customerId, long cartItemId, GiftCardInfo info)
+    {
+        var cartItem = await _cartItemRepository.Query().Include(x => x.Product).FirstOrDefaultAsync(x => x.Id == cartItemId && x.CustomerId == customerId);
+        if (cartItem == null)
+        {
+            return Result.Fail("not-found");
+        }
+
+        if (!cartItem.Product.IsGiftCard)
+        {
+            return Result.Fail("not-gift-card");
+        }
+
+        var normalized = info?.Normalize();
+        var error = normalized?.Validate();
+        if (error != null)
+        {
+            return Result.Fail(error);
+        }
+
+        cartItem.GiftCardInfo = GiftCardInfo.ToJson(normalized);
+        cartItem.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        await _cartItemRepository.SaveChangesAsync();
+        return Result.Ok();
     }
 
     public async Task<bool> RemoveItem(long customerId, long cartItemId)

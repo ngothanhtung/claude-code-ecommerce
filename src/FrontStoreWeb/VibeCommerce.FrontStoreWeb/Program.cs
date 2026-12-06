@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
@@ -35,6 +35,8 @@ services
     {
         options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
         options.Filters.Add<CookieOnlyAutoValidateAntiforgeryTokenAuthorizationFilter>();
+        // ?affiliateid= / ?affiliate= links make the affiliate the shopper's referrer.
+        options.Filters.Add<AffiliateTrackingFilter>();
     })
     .AddViewLocalization()
     .AddDataAnnotationsLocalization(o =>

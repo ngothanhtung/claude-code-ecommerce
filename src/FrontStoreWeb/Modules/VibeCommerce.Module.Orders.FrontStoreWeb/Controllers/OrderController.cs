@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,10 +19,12 @@ namespace VibeCommerce.Module.Orders.FrontStoreWeb.Controllers;
 
 [Area("Orders")]
 [Authorize]
-public class OrderController(IRepository<Order> orderRepository, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService) : Controller
+public class OrderController(IRepository<Order> orderRepository, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService,
+    IGiftCardService giftCardService) : Controller
 {
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
+    private readonly IGiftCardService _giftCardService = giftCardService;
     private readonly IMediaService _mediaService = mediaService;
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IWorkContext _workContext = workContext;
@@ -132,6 +134,7 @@ public class OrderController(IRepository<Order> orderRepository, IWorkContext wo
                 ProductImage = x.Product.ThumbnailImage.FileName,
                 TaxAmount = x.TaxAmount,
                 TaxPercent = x.TaxPercent,
+                GiftCard = GiftCardInfo.Parse(x.GiftCardInfo),
                 VariationOptions = OrderItemVm.GetVariationOption(x.Product)
             })]
         };
@@ -140,6 +143,10 @@ public class OrderController(IRepository<Order> orderRepository, IWorkContext wo
         {
             item.ProductImage = _mediaService.GetMediaUrl(item.ProductImage);
         }
+
+        model.GiftCardAmount = order.GiftCardAmount;
+        model.UsedGiftCards = [.. (await _giftCardService.ForOrder(order.Id))
+            .Select(x => new OrderGiftCardUsageVm(x.GiftCardId, x.Code, x.UsedAmount, _currencyService.FormatCurrency(x.UsedAmount), x.Returned))];
 
         var points = await _rewardPointsService.ForOrder(order.Id);
         model.RedeemedRewardPoints = order.RedeemedRewardPoints;

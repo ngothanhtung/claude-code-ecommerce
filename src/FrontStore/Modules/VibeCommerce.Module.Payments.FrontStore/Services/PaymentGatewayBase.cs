@@ -94,6 +94,19 @@ public abstract class PaymentGatewayBase(PaymentGatewayServices services) : IPay
             return Result.Fail<CheckoutVm>("payment-method-unavailable");
         }
 
+        var vm = await CheckCheckoutState(request);
+        if (vm.Success && !vm.Value.PaymentRequired)
+        {
+            // Reward points and gift cards cover the order: NoPaymentGateway places it.
+            return Result.Fail<CheckoutVm>("payment-not-required");
+        }
+
+        return vm;
+    }
+
+    /// <summary>The checkout is the shopper's, not ordered yet and its delivery step is saved (whatever the payment method).</summary>
+    protected async Task<Result<CheckoutVm>> CheckCheckoutState(PaymentRequest request)
+    {
         var checkout = await Services.Checkouts.Query()
             .Where(x => x.Id == request.CheckoutId && x.CustomerId == request.CustomerId)
             .Select(x => new { x.ShippingData, x.OrderedOn })

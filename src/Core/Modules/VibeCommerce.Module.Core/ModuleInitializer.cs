@@ -5,6 +5,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 using VibeCommerce.Infrastructure;
+using VibeCommerce.Infrastructure.Events;
+using VibeCommerce.Module.Core.Events;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.Models;
@@ -30,6 +32,8 @@ public class ModuleInitializer : IModuleInitializer
         serviceCollection.AddSingleton<SettingDefinitionProvider>();
         serviceCollection.AddScoped<ISettingService, SettingService>();
         serviceCollection.AddScoped<ICurrencyService, CurrencyService>();
+        serviceCollection.AddTransient<IAffiliateService, AffiliateService>();
+        serviceCollection.AddTransient<IDomainEventHandler<UserSignedIn>, UserSignedInAffiliateHandler>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

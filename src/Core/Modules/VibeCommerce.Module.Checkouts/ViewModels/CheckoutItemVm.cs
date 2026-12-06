@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.ShoppingCart.ViewModels;
 
 namespace VibeCommerce.Module.Checkouts.ViewModels;
@@ -34,6 +35,12 @@ public class CheckoutItemVm(ICurrencyService currencyService)
     public bool IsProductAvailabeToOrder { get; set; }
 
     public int Quantity { get; set; }
+
+    public bool IsGiftCard { get; set; }
+
+    public GiftCardType GiftCardType { get; set; }
+
+    public GiftCardInfo GiftCard { get; set; }
 
     public decimal Total => Quantity * ProductPrice;
 

@@ -21,6 +21,9 @@ public static class PaymentResults
         "currency-not-supported" => "This payment method does not accept the store currency.",
         "payment-data-mismatch" => "The payment does not match this order. Please start the payment again.",
         "payment-not-approved" or "payment-not-completed" => "The payment was not completed.",
+        "payment-not-required" => "Your gift cards and reward points cover this order: place it without a payment method.",
+        "payment-required" => "This order still has an amount to pay. Please choose a payment method.",
+        "gift-card-changed" => "The balance of a gift card has changed. Please check the order again.",
         _ => error
     };
 

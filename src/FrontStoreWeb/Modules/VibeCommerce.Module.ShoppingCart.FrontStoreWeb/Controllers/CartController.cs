@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -117,6 +117,26 @@ public class CartController(
         return Json(await _cartService.GetCartDetails(currentUser.Id, model.CouponCode));
     }
 
+
+    /// <summary>Who the gift cards of a gift card line are for; answers with the cart (or an error message).</summary>
+    [HttpPost("cart/items/{id:long}/gift-card")]
+    public async Task<IActionResult> SaveGiftCard(long id, [FromBody] GiftCardInfo model, [FromServices] IStringLocalizerFactory localizerFactory)
+    {
+        var currentUser = await _workContext.GetCurrentUser();
+        var result = await _cartService.SetGiftCardInfo(currentUser.Id, id, model);
+        if (!result.Success)
+        {
+            var localizer = localizerFactory.Create(null);
+            return result.Error switch
+            {
+                "not-found" or "not-gift-card" => NotFound(),
+                "gift-card-sender-email-invalid" => Ok(new { Error = true, Message = localizer["Your email is not valid."].Value }),
+                _ => Ok(new { Error = true, Message = localizer["The recipient's email is not valid."].Value })
+            };
+        }
+
+        return await List();
+    }
 
     [HttpPost("cart/remove-item")]
     public async Task<IActionResult> Remove([FromBody] long itemId, string returnUrl)

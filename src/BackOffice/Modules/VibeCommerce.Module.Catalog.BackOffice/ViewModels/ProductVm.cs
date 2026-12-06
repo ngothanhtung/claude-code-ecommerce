@@ -1,4 +1,5 @@
-﻿using System;
+using VibeCommerce.Module.Catalog.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -31,6 +32,11 @@ public class ProductVm
     public bool IsCallForPricing { get; set; }
 
     public bool IsAllowToOrder { get; set; }
+
+    /// <summary>Buying the product creates gift cards worth its price (variants follow the product).</summary>
+    public bool IsGiftCard { get; set; }
+
+    public GiftCardType GiftCardType { get; set; }
 
     [Required(ErrorMessage = "The {0} field is required.")]
     public string Name { get; set; }

@@ -1,4 +1,4 @@
-﻿@model VibeCommerce.Module.Orders.ViewModels.OrderDetailVm
+@model VibeCommerce.Module.Orders.ViewModels.OrderDetailVm
 
 @{
     ViewData["Title"] = Localizer["Order detail"];
@@ -67,6 +67,10 @@
                                 </div>
                                 <div class="tw:w-full tw:px-3 tw:md:w-9/12">
                                     <p>@item.ProductName</p>
+                                    @if (item.GiftCard is { } giftCard && !string.IsNullOrEmpty(giftCard.RecipientName ?? giftCard.RecipientEmail))
+                                    {
+                                        <p class="tw:text-sm tw:opacity-70"><i data-lucide="gift" class="tw:inline tw:size-4 tw:align-[-2px]"></i> @Localizer["For {0}", giftCard.RecipientName ?? giftCard.RecipientEmail]</p>
+                                    }
                                     <p>@Localizer["Quantity"] @item.Quantity</p>
                                 </div>
                             </div>
@@ -111,6 +115,20 @@
                                 <small class="tw:block tw:text-xs tw:opacity-70">@Localizer["{0} points used", Model.RedeemedRewardPoints.ToString("N0")]</small>
                             </td>
                             <td class="tw:text-right tw:pr-0">-@Model.RedeemedRewardPointsAmountString</td>
+                        </tr>
+                    }
+                    @if (Model.GiftCardAmount > 0)
+                    {
+                        <tr>
+                            <td>
+                                @Localizer["Gift cards"]
+                                <small class="tw:block tw:text-xs tw:opacity-70">@string.Join(", ", Model.UsedGiftCards.Select(x => x.Code))</small>
+                                @if (Model.UsedGiftCards.Any(x => x.Returned))
+                                {
+                                    <small class="tw:block tw:text-xs tw:opacity-70">@Localizer["The gift card amount was given back."]</small>
+                                }
+                            </td>
+                            <td class="tw:text-right tw:pr-0">-@Model.GiftCardAmountString</td>
                         </tr>
                     }
                     <tr>

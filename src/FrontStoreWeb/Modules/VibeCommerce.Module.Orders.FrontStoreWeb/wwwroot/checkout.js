@@ -72,6 +72,10 @@
         setText('orderSummaryRewardPoints', `-${data.checkoutVm.redeemedRewardPointsAmountString}`);
         const rewardPointsRow = document.getElementById('orderSummaryRewardPointsRow');
         if (rewardPointsRow) { rewardPointsRow.hidden = !(data.checkoutVm.redeemedRewardPoints > 0); }
+        setText('orderSummaryGiftCards', `-${data.checkoutVm.giftCardAmountString}`);
+        setText('orderSummaryGiftCardCodes', data.checkoutVm.appliedGiftCards.filter((x) => x.amount > 0).map((x) => x.code).join(', '));
+        const giftCardsRow = document.getElementById('orderSummaryGiftCardsRow');
+        if (giftCardsRow) { giftCardsRow.hidden = !(data.checkoutVm.giftCardAmount > 0); }
     }
 
     const repricing = new Set(['NewAddressForm_StateOrProvinceId', 'NewAddressForm_DistrictId', 'NewAddressForm_ZipCode']);

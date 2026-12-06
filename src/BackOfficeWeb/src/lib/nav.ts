@@ -9,6 +9,7 @@ import {
   FolderTreeIcon,
   GlobeIcon,
   GiftIcon,
+  HandshakeIcon,
   HistoryIcon,
   LanguagesIcon,
   LayoutDashboardIcon,
@@ -39,6 +40,7 @@ import {
   StoreIcon,
   TagIcon,
   TagsIcon,
+  TicketIcon,
   TractorIcon,
   TruckIcon,
   UsersIcon,
@@ -70,6 +72,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/orders", label: t("Đơn hàng"), icon: ShoppingBagIcon },
       { to: "/shipments", label: t("Vận đơn"), icon: TruckIcon },
+      { to: "/gift-cards", label: t("Thẻ quà tặng"), icon: TicketIcon, adminOnly: true },
       {
         label: t("Trả hàng"),
         icon: Undo2Icon,
@@ -94,6 +97,7 @@ export const NAV: NavGroup[] = [
           { to: "/cart-rules", label: t("Giảm giá"), icon: BadgePercentIcon, adminOnly: true },
           { to: "/cart-rule-usages", label: t("Lịch sử sử dụng"), icon: HistoryIcon, adminOnly: true },
           { to: "/reward-points", label: t("Điểm thưởng"), icon: GiftIcon, adminOnly: true },
+          { to: "/affiliates", label: t("Cộng tác viên"), icon: HandshakeIcon, adminOnly: true },
         ],
       },
     ],

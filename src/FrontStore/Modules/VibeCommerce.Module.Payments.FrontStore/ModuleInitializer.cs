@@ -12,6 +12,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<PaymentGatewayServices>();
         services.AddTransient<IPaymentGatewayRegistry, PaymentGatewayRegistry>();
+        services.AddTransient<IPaymentGateway, NoPaymentGateway>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

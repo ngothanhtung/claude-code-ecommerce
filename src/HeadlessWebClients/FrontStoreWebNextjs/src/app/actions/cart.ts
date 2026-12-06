@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { action, storeApi } from "@/lib/api";
 import { isSignedIn } from "@/lib/auth";
-import type { ActionResult, Cart, Checkout, CouponResult } from "@/lib/types";
+import type { ActionResult, Cart, Checkout, CouponResult, GiftCardInfo } from "@/lib/types";
 
 export async function addToCart(productId: number, quantity: number): Promise<ActionResult<Cart>> {
   const result = await action(() => storeApi<Cart>("/cart/items", { method: "POST", body: { productId, quantity } }));
@@ -14,6 +14,13 @@ export async function addToCart(productId: number, quantity: number): Promise<Ac
 
 export async function updateCartItem(itemId: number, quantity: number): Promise<ActionResult<Cart>> {
   const result = await action(() => storeApi<Cart>(`/cart/items/${itemId}`, { method: "PUT", body: { quantity } }));
+  if (result.ok) refresh();
+  return result;
+}
+
+/** Who the gift cards of a gift card line are for. */
+export async function setCartGiftCard(itemId: number, info: GiftCardInfo): Promise<ActionResult<Cart>> {
+  const result = await action(() => storeApi<Cart>(`/cart/items/${itemId}/gift-card`, { method: "PUT", body: info }));
   if (result.ok) refresh();
   return result;
 }

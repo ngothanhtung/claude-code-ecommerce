@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Module.Core.Models;
@@ -50,9 +50,25 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
             .OnDelete(DeleteBehavior.Restrict);
         });
 
+        // Affiliates are only soft-deleted: the orders they brought keep pointing at them.
+        modelBuilder.Entity<Order>(o =>
+        {
+            o.HasOne(x => x.Affiliate).WithMany().HasForeignKey(x => x.AffiliateId).OnDelete(DeleteBehavior.Restrict);
+            o.HasIndex(x => x.AffiliateId);
+        });
+
         // The reward points ledger lives in Pricing, which cannot see orders: an order deleted keeps its lines.
         modelBuilder.Entity<RewardPointsHistory>()
             .HasOne<Order>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.SetNull);
+
+        // Gift cards live in Pricing too: the order that bought a card, and the orders that spent it.
+        modelBuilder.Entity<GiftCard>(b =>
+        {
+            b.HasOne<Order>().WithMany().HasForeignKey(x => x.PurchasedWithOrderId).OnDelete(DeleteBehavior.SetNull);
+            b.HasOne<OrderItem>().WithMany().HasForeignKey(x => x.PurchasedWithOrderItemId).OnDelete(DeleteBehavior.SetNull);
+        });
+        modelBuilder.Entity<GiftCardUsage>()
+            .HasOne<Order>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<ReturnRequest>(r =>
         {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using VibeCommerce.Infrastructure.Models;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.Models;
@@ -28,5 +28,8 @@ public class CartItem : EntityBase
     public User Customer { get; set; }
 
     public long? VendorId { get; set; }
+
+    /// <summary>Recipient of the gift cards of a gift card product line (JSON of GiftCardInfo), copied to the checkout and order.</summary>
+    public string GiftCardInfo { get; set; }
 
 }

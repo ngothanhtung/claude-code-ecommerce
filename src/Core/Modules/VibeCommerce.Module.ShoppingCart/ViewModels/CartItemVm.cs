@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Pricing.Services;
 
 namespace VibeCommerce.Module.ShoppingCart.ViewModels;
 
@@ -30,6 +31,13 @@ public class CartItemVm(ICurrencyService currencyService)
     public bool IsProductAvailabeToOrder { get; set; }
 
     public int Quantity { get; set; }
+
+    /// <summary>The product is a gift card: the line can say who the cards are for.</summary>
+    public bool IsGiftCard { get; set; }
+
+    public GiftCardType GiftCardType { get; set; }
+
+    public GiftCardInfo GiftCard { get; set; }
 
     public decimal Total => Quantity * ProductPrice;
 

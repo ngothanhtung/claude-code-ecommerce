@@ -6,12 +6,15 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Checkouts.Models;
 using VibeCommerce.Module.Checkouts.Services;
 using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.Extensions;
+using VibeCommerce.Module.Core.FrontStoreApi;
 using VibeCommerce.Module.Core.FrontStore.Services;
 using VibeCommerce.Module.Core.FrontStoreApi.Controllers;
 using VibeCommerce.Module.Core.Services;
@@ -145,6 +148,49 @@ public class CheckoutsApiController(
 
         /// <summary>The shopper's reward points for this checkout; null when the program is off.</summary>
         public CheckoutRewardPointsDto RewardPoints { get; set; }
+
+        /// <summary>Gift cards entered (POST checkouts/{id}/gift-cards); what they pay is already taken off OrderTotal.</summary>
+        public CheckoutGiftCardsDto GiftCards { get; set; }
+
+        /// <summary>
+        /// False when reward points and gift cards cover the order: place it with paymentMethod "NoPayment"
+        /// (POST checkouts/{id}/orders); the other payment methods refuse it (payment-not-required).
+        /// </summary>
+        public bool PaymentRequired { get; set; }
+    }
+
+    public class CheckoutGiftCardsDto
+    {
+        /// <summary>The store accepts gift card codes at checkout.</summary>
+        public bool Enabled { get; set; }
+
+        public IList<CheckoutGiftCardDto> Applied { get; set; } = [];
+
+        public decimal Amount { get; set; }
+
+        public string AmountText { get; set; }
+    }
+
+    public class CheckoutGiftCardDto
+    {
+        public string Code { get; set; }
+
+        /// <summary>What the card pays on this order (0 when the order is already covered).</summary>
+        public decimal Amount { get; set; }
+
+        public string AmountText { get; set; }
+
+        /// <summary>Balance left on the card after this order.</summary>
+        public decimal RemainingAfter { get; set; }
+
+        public string RemainingAfterText { get; set; }
+    }
+
+    public class GiftCardRequest
+    {
+        [Required]
+        [StringLength(64)]
+        public string Code { get; set; }
     }
 
     /// <summary>Reward points at checkout: what can be used, what is used (already taken off OrderTotal), what the order earns.</summary>
@@ -198,6 +244,12 @@ public class CheckoutsApiController(
 
         public bool IsAvailable { get; set; }
 
+        /// <summary>virtual | physical for gift card products, else null.</summary>
+        public string GiftCardType { get; set; }
+
+        /// <summary>Recipient of a gift card line (set on the cart line).</summary>
+        public string GiftCardRecipient { get; set; }
+
         public IList<KeyValuePair<string, string>> Options { get; set; } = [];
     }
 
@@ -210,7 +262,7 @@ public class CheckoutsApiController(
         var user = await _workContext.GetCurrentUser();
         var items = await _cartItemRepository.Query()
             .Where(x => x.CustomerId == user.Id)
-            .Select(x => new CartItemToCheckoutVm { ProductId = x.ProductId, Quantity = x.Quantity })
+            .Select(x => new CartItemToCheckoutVm { ProductId = x.ProductId, Quantity = x.Quantity, GiftCardInfo = x.GiftCardInfo })
             .ToListAsync();
         if (items.Count == 0)
         {
@@ -312,6 +364,61 @@ public class CheckoutsApiController(
         }
 
         return Ok(await Load(id, user.Id));
+    }
+
+    /// <summary>
+    /// Pays part or all of the order with a gift card (after reward points). 422 codes: gift-cards-unavailable,
+    /// gift-card-not-found, gift-card-inactive, gift-card-empty, gift-card-already-applied, gift-card-limit,
+    /// gift-card-not-needed (already paid in full), checkout-already-ordered.
+    /// </summary>
+    [HttpPost("{id:guid}/gift-cards")]
+    [EnableRateLimiting(RateLimits.GiftCards)]
+    [ProducesResponseType(typeof(CheckoutDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ApplyGiftCard(Guid id, GiftCardRequest request)
+    {
+        var user = await _workContext.GetCurrentUser();
+        var refused = await RefuseChange(id, user.Id);
+        if (refused != null)
+        {
+            return refused;
+        }
+
+        var result = await _checkoutService.ApplyGiftCard(id, user.Id, request.Code);
+        if (!result.Success)
+        {
+            return Failure(result.Error, result.Error switch
+            {
+                "gift-card-inactive" => "This gift card is not activated yet.",
+                "gift-card-empty" => "This gift card has no balance left.",
+                "gift-card-already-applied" => "This gift card is already applied.",
+                "gift-card-limit" => "You cannot use more gift cards on this order.",
+                "gift-card-not-needed" => "Your order is already fully paid.",
+                "gift-cards-unavailable" => "Gift cards cannot be used at the moment.",
+                _ => "The gift card code is not valid."
+            });
+        }
+
+        return Ok(await Load(id, user.Id));
+    }
+
+    /// <summary>Removes a gift card from the checkout.</summary>
+    [HttpDelete("{id:guid}/gift-cards/{code}")]
+    [ProducesResponseType(typeof(CheckoutDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> RemoveGiftCard(Guid id, string code)
+    {
+        var user = await _workContext.GetCurrentUser();
+        var refused = await RefuseChange(id, user.Id);
+        if (refused != null)
+        {
+            return refused;
+        }
+
+        var result = await _checkoutService.RemoveGiftCard(id, user.Id, code);
+        return result.Success ? Ok(await Load(id, user.Id)) : Failure(result.Error);
     }
 
     public class ShippingQuoteDto
@@ -440,6 +547,8 @@ public class CheckoutsApiController(
                 Price = i.CalculatedProductPrice?.Price ?? i.ProductPrice,
                 PriceText = _currencyService.FormatCurrency(i.CalculatedProductPrice?.Price ?? i.ProductPrice),
                 IsAvailable = i.IsProductAvailabeToOrder,
+                GiftCardType = i.IsGiftCard ? (i.GiftCardType == GiftCardType.Virtual ? "virtual" : "physical") : null,
+                GiftCardRecipient = i.IsGiftCard ? i.GiftCard?.RecipientName ?? i.GiftCard?.RecipientEmail : null,
                 Options = [.. i.VariationOptions.Select(o => new KeyValuePair<string, string>(o.OptionName, o.Value))]
             })],
             SubTotal = vm.SubTotal,
@@ -471,7 +580,22 @@ public class CheckoutsApiController(
                 RedeemedAmount = vm.RedeemedRewardPointsAmount,
                 RedeemedAmountText = vm.RedeemedRewardPointsAmountString,
                 PointsToEarn = vm.RewardPointsToEarn
-            } : null
+            } : null,
+            GiftCards = new CheckoutGiftCardsDto
+            {
+                Enabled = vm.GiftCardBoxEnabled,
+                Applied = [.. vm.AppliedGiftCards.Select(x => new CheckoutGiftCardDto
+                {
+                    Code = x.Code,
+                    Amount = x.Amount,
+                    AmountText = x.AmountString,
+                    RemainingAfter = x.RemainingAfter,
+                    RemainingAfterText = x.RemainingAfterString
+                })],
+                Amount = vm.GiftCardAmount,
+                AmountText = vm.GiftCardAmountString
+            },
+            PaymentRequired = vm.PaymentRequired
         };
     }
 }

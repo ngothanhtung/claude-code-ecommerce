@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -90,6 +90,14 @@ public class Order : EntityBase
     public int RedeemedRewardPoints { get; set; }
 
     public decimal RedeemedRewardPointsAmount { get; set; }
+
+    /// <summary>Paid with gift cards (top-level orders, after the reward points); taken off <see cref="OrderTotal"/>. Per card: GiftCardUsage.</summary>
+    public decimal GiftCardAmount { get; set; }
+
+    /// <summary>The affiliate who referred the customer (their <c>User.AffiliateId</c> when the order was placed, if active).</summary>
+    public long? AffiliateId { get; set; }
+
+    public Affiliate Affiliate { get; set; }
 
     public IList<Order> Children { get; protected set; } = [];
 

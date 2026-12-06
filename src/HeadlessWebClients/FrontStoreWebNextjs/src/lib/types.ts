@@ -177,6 +177,18 @@ export type CartItem = {
   isAvailable: boolean;
   stockQuantity: number | null;
   options: { name: string; value: string }[];
+  /** Gift card product: one card per unit, for the recipient in giftCard (the buyer when empty). */
+  isGiftCard: boolean;
+  giftCardType: "virtual" | "physical" | null;
+  giftCard: GiftCardInfo | null;
+};
+
+export type GiftCardInfo = {
+  recipientName: string | null;
+  recipientEmail: string | null;
+  senderName: string | null;
+  senderEmail: string | null;
+  message: string | null;
 };
 
 export type Cart = {
@@ -257,6 +269,8 @@ export type Checkout = {
     priceText: string | null;
     isAvailable: boolean;
     options: { key: string; value: string }[];
+    giftCardType: "virtual" | "physical" | null;
+    giftCardRecipient: string | null;
   }[];
   subTotal: number;
   discount: number;
@@ -274,6 +288,17 @@ export type Checkout = {
   isOrdered: boolean;
   /** The shopper's reward points; null when the store has no reward points program. */
   rewardPoints: CheckoutRewardPoints | null;
+  /** Gift cards entered at checkout; what they pay is already taken off orderTotal. */
+  giftCards: CheckoutGiftCards;
+  /** False when reward points and gift cards cover the order: place it with the "NoPayment" method. */
+  paymentRequired: boolean;
+};
+
+export type CheckoutGiftCards = {
+  enabled: boolean;
+  applied: { code: string; amount: number; amountText: string; remainingAfter: number; remainingAfterText: string }[];
+  amount: number;
+  amountText: string;
 };
 
 /** Reward points at checkout: the redeemed amount is already taken off orderTotal. */
@@ -386,8 +411,12 @@ export type OrderDetail = {
     paymentFeeAmountText: string;
     redeemedRewardPointsAmount: number;
     redeemedRewardPointsAmountText: string;
+    giftCardAmount: number;
+    giftCardAmountText: string;
     orderTotalText: string;
   };
+  /** Gift cards that paid part of the order; returned once given back (canceled or refunded). */
+  giftCards: { code: string; amount: number; amountText: string; returned: boolean }[];
   rewardPoints: { redeemedPoints: number; earnedPoints: number; earnedReversed: boolean; redeemedReturned: boolean };
   shippingAddress: {
     contactName: string | null;
@@ -410,6 +439,7 @@ export type OrderDetail = {
     productPriceText: string;
     lineTotal: number;
     lineTotalText: string;
+    giftCardRecipient: string | null;
   }[];
 };
 

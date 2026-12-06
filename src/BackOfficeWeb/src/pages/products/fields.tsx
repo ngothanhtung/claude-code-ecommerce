@@ -96,6 +96,27 @@ export function PricingFields({ form, set, errors = {} }: Props) {
       </Field>
       <SwitchField id="allowOrder" label={t("Cho phép đặt hàng")} checked={form.isAllowToOrder} onCheckedChange={(v) => set("isAllowToOrder", v)} />
       <SwitchField id="callForPricing" label={t("Liên hệ để báo giá")} description={t("Ẩn giá trên cửa hàng.")} checked={form.isCallForPricing} onCheckedChange={(v) => set("isCallForPricing", v)} />
+      <SwitchField
+        id="giftCard"
+        label={t("Là thẻ quà tặng")}
+        description={t("Mỗi sản phẩm khách mua tạo một thẻ quà tặng có giá trị bằng giá bán (xem Bán hàng > Thẻ quà tặng). Biến thể theo sản phẩm này.")}
+        checked={form.isGiftCard}
+        onCheckedChange={(v) => set("isGiftCard", v)}
+      />
+      {form.isGiftCard ? (
+        <Field label={t("Loại thẻ quà tặng")} htmlFor="giftCardType" hint={t("Không nên đổi loại khi thẻ đã được bán.")}>
+          <SelectInput
+            id="giftCardType"
+            className="w-full"
+            value={form.giftCardType}
+            onValueChange={(v) => set("giftCardType", Number(v))}
+            options={[
+              { value: 0, label: t("Điện tử (gửi mã qua email)") },
+              { value: 1, label: t("Vật lý (gửi thẻ kèm đơn hàng)") },
+            ]}
+          />
+        </Field>
+      ) : null}
     </>
   )
 }

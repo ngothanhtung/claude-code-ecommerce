@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
@@ -46,6 +46,9 @@ public class User : IdentityUser<long>, IEntityWithTypedId<long>, IExtendableObj
     public IList<UserRole> Roles { get; set; } = [];
 
     public IList<CustomerGroupUser> CustomerGroups { get; set; } = [];
+
+    /// <summary>The affiliate who referred this customer (last affiliate link followed); tags their orders.</summary>
+    public long? AffiliateId { get; set; }
 
     [StringLength(450)]
     public string Culture { get; set; }

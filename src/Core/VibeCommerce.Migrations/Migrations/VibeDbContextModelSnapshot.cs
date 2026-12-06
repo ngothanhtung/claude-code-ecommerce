@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205094615_RewardPoints";
+    public override string LastMigrationId => "20261205112717_Affiliates";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -381,6 +381,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("DisplayOrder")
                     .HasColumnType("integer");
 
+                b.Property<int>("GiftCardType")
+                    .HasColumnType("integer");
+
                 b.Property<string>("Gtin")
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
@@ -398,6 +401,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("boolean");
 
                 b.Property<bool>("IsFeatured")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsGiftCard")
                     .HasColumnType("boolean");
 
                 b.Property<bool>("IsPublished")
@@ -841,6 +847,10 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("CustomerId")
                     .HasColumnType("bigint");
 
+                b.Property<string>("GiftCardCodes")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
                 b.Property<bool>("IsProductPriceIncludeTax")
                     .HasColumnType("boolean");
 
@@ -895,6 +905,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset>("CreatedOn")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("GiftCardInfo")
+                    .HasColumnType("text");
 
                 b.Property<long>("ProductId")
                     .HasColumnType("bigint");
@@ -1304,6 +1317,54 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.Affiliate", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("AddressId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("AdminComment")
+                    .HasColumnType("text");
+
+                b.Property<string>("Company")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Email")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("FriendlyUrlName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AddressId");
+
+                b.HasIndex("FriendlyUrlName")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_core_affiliates");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.AppSetting", b =>
             {
                 b.Property<string>("Id")
@@ -1604,6 +1665,41 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsVisibleInCommonSettingPage = false,
                         Module = "Pricing",
                         Value = "10"
+                    },
+                    new
+                    {
+                        Id = "GiftCards.ShowGiftCardBox",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "GiftCards.AllowCheckBalance",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "GiftCards.ActivationOrderStatus",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "30"
+                    },
+                    new
+                    {
+                        Id = "GiftCards.DeactivateOnCancel",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "GiftCards.NotifyRecipientOnActivation",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Pricing",
+                        Value = "true"
                     },
                     new
                     {
@@ -2022,6 +2118,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("AccessFailedCount")
                     .HasColumnType("integer");
 
+                b.Property<long?>("AffiliateId")
+                    .HasColumnType("bigint");
+
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
                     .HasColumnType("text");
@@ -2104,6 +2203,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint");
 
                 b.HasKey("Id");
+
+                b.HasIndex("AffiliateId");
 
                 b.HasIndex("DefaultBillingAddressId");
 
@@ -2882,6 +2983,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<long?>("AffiliateId")
+                    .HasColumnType("bigint");
+
                 b.Property<long>("BillingAddressId")
                     .HasColumnType("bigint");
 
@@ -2903,6 +3007,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint");
 
                 b.Property<decimal>("DiscountAmount")
+                    .HasColumnType("numeric");
+
+                b.Property<decimal>("GiftCardAmount")
                     .HasColumnType("numeric");
 
                 b.Property<bool>("IsMasterOrder")
@@ -2963,6 +3070,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint");
 
                 b.HasKey("Id");
+
+                b.HasIndex("AffiliateId");
 
                 b.HasIndex("BillingAddressId");
 
@@ -3081,6 +3190,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<decimal>("DiscountAmount")
                     .HasColumnType("numeric");
+
+                b.Property<string>("GiftCardInfo")
+                    .HasColumnType("text");
 
                 b.Property<long?>("OrderId")
                     .HasColumnType("bigint");
@@ -3596,6 +3708,110 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("t_vibecommerce_pricing_coupons");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.GiftCard", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("numeric");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsActivated")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsRecipientNotified")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<long?>("PurchasedWithOrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("PurchasedWithOrderItemId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("RecipientEmail")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("RecipientName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<decimal>("RemainingAmount")
+                    .IsConcurrencyToken()
+                    .HasColumnType("numeric");
+
+                b.Property<string>("SenderEmail")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("SenderName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .IsUnique();
+
+                b.HasIndex("PurchasedWithOrderId");
+
+                b.HasIndex("PurchasedWithOrderItemId");
+
+                b.ToTable("t_vibecommerce_pricing_gift_cards");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.GiftCardUsage", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("GiftCardId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("ReturnedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("UsedAmount")
+                    .HasColumnType("numeric");
+
+                b.HasKey("Id");
+
+                b.HasIndex("GiftCardId");
+
+                b.HasIndex("OrderId");
+
+                b.ToTable("t_vibecommerce_pricing_gift_card_usages");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.RewardPointsHistory", b =>
             {
                 var id = b.Property<long>("Id")
@@ -3994,6 +4210,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("CustomerId")
                     .HasColumnType("bigint");
+
+                b.Property<string>("GiftCardInfo")
+                    .HasColumnType("text");
 
                 b.Property<DateTimeOffset>("LatestUpdatedOn")
                     .HasColumnType("timestamp with time zone");
@@ -4597,6 +4816,17 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("StateOrProvince");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.Affiliate", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.Address", "Address")
+                    .WithMany()
+                    .HasForeignKey("AddressId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Address");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.CustomerGroupUser", b =>
             {
                 b.HasOne("VibeCommerce.Module.Core.Models.CustomerGroup", "CustomerGroup")
@@ -4650,6 +4880,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.User", b =>
             {
+                b.HasOne("VibeCommerce.Module.Core.Models.Affiliate", null)
+                    .WithMany()
+                    .HasForeignKey("AffiliateId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("VibeCommerce.Module.Core.Models.UserAddress", "DefaultBillingAddress")
                     .WithMany()
                     .HasForeignKey("DefaultBillingAddressId")
@@ -4859,6 +5094,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("VibeCommerce.Module.Orders.Models.Order", b =>
             {
+                b.HasOne("VibeCommerce.Module.Core.Models.Affiliate", "Affiliate")
+                    .WithMany()
+                    .HasForeignKey("AffiliateId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("VibeCommerce.Module.Orders.Models.OrderAddress", "BillingAddress")
                     .WithMany()
                     .HasForeignKey("BillingAddressId")
@@ -4894,6 +5134,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("FK_t_vibecommerce_orders_orders_t_vibecommerce_orders_order_a~1");
+
+                b.Navigation("Affiliate");
 
                 b.Navigation("BillingAddress");
 
@@ -5143,6 +5385,37 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("CartRule");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.GiftCard", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Orders.Models.Order", null)
+                    .WithMany()
+                    .HasForeignKey("PurchasedWithOrderId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.OrderItem", null)
+                    .WithMany()
+                    .HasForeignKey("PurchasedWithOrderItemId")
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .HasConstraintName("FK_t_vibecommerce_pricing_gift_cards_t_vibecommerce_orders_or~1");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.GiftCardUsage", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Pricing.Models.GiftCard", "GiftCard")
+                    .WithMany("Usages")
+                    .HasForeignKey("GiftCardId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.Order", null)
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("GiftCard");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.RewardPointsHistory", b =>
@@ -5507,6 +5780,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CatalogRule", b =>
             {
                 b.Navigation("CustomerGroups");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.GiftCard", b =>
+            {
+                b.Navigation("Usages");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Reviews.Models.Review", b =>

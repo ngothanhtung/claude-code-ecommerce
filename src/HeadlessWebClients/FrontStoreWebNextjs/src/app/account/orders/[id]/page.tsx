@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Gift, ImageOff, Undo2 } from "lucide-react";
+import { ArrowLeft, Gift, ImageOff, Ticket, Undo2 } from "lucide-react";
 import { OrderStatus } from "@/components/order-status";
 import { getStoreInfo, storeFind } from "@/lib/api";
 import { addressLine, formatDate } from "@/lib/format";
@@ -29,6 +29,9 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
     ...(totals.paymentFeeAmount > 0 ? [[t("Phí thanh toán"), totals.paymentFeeAmountText] as [string, string]] : []),
     ...(order.rewardPoints.redeemedPoints > 0
       ? [[t("Điểm thưởng ({0} điểm)", order.rewardPoints.redeemedPoints.toLocaleString(culture)), `−${totals.redeemedRewardPointsAmountText}`] as [string, string]]
+      : []),
+    ...(totals.giftCardAmount > 0
+      ? [[t("Thẻ quà tặng ({0})", order.giftCards.map((g) => g.code).join(", ")), `−${totals.giftCardAmountText}`] as [string, string]]
       : []),
     [t("Tổng cộng"), totals.orderTotalText, true],
   ];
@@ -62,6 +65,7 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
               <div className="flex-1 text-sm">
                 <p className="font-medium">{item.productName}</p>
                 {item.options.length > 0 && <p className="text-muted">{item.options.map((o) => `${o.name}: ${o.value}`).join(" · ")}</p>}
+                {item.giftCardRecipient && <p className="text-muted">{t("Thẻ quà tặng cho {0}", item.giftCardRecipient)}</p>}
                 <p className="mt-1 text-muted">
                   {item.productPriceText} × {item.quantity}
                 </p>
@@ -78,6 +82,12 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
             </div>
           ))}
         </dl>
+        {order.giftCards.some((g) => g.returned) && (
+          <p className="flex items-center gap-1.5 border-t border-line px-5 py-3 text-sm text-muted">
+            <Ticket className="size-4" />
+            {t("Số tiền trả bằng thẻ quà tặng đã được hoàn lại vào thẻ.")}
+          </p>
+        )}
         {order.rewardPoints.earnedPoints > 0 && (
           <p className="flex items-center gap-1.5 border-t border-line px-5 py-3 text-sm text-muted">
             <Gift className="size-4" />

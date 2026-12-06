@@ -12,6 +12,7 @@ using VibeCommerce.Module.Checkouts.Models;
 using VibeCommerce.Module.Checkouts.Services;
 using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.ViewModels;
@@ -33,7 +34,9 @@ public class OrderService(IRepository<Order> orderRepository,
     IRepository<UserAddress> userAddressRepository,
     IDomainEventPublisher events,
     IProductPricingService productPricingService,
-    IRewardPointsService rewardPointsService) : IOrderService
+    IRewardPointsService rewardPointsService,
+    IGiftCardService giftCardService,
+    IAffiliateService affiliateService) : IOrderService
 {
     /// <summary>Error of CreateOrder when the checkout already produced an order.</summary>
     public const string CheckoutAlreadyOrdered = "checkout-already-ordered";
@@ -50,6 +53,8 @@ public class OrderService(IRepository<Order> orderRepository,
     private readonly IDomainEventPublisher _events = events;
     private readonly IProductPricingService _productPricingService = productPricingService;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
+    private readonly IGiftCardService _giftCardService = giftCardService;
+    private readonly IAffiliateService _affiliateService = affiliateService;
 
     public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, OrderStatus orderStatus = OrderStatus.New)
     {
@@ -219,7 +224,9 @@ public class OrderService(IRepository<Order> orderRepository,
             BillingAddress = orderBillingAddress,
             ShippingAddress = orderShippingAddress,
             PaymentMethod = paymentMethod,
-            PaymentFeeAmount = paymentFeeAmount
+            PaymentFeeAmount = paymentFeeAmount,
+            // Every order of a referred customer is the affiliate's, while the affiliate is active.
+            AffiliateId = await _affiliateService.ActiveAffiliateId(checkout.Customer.AffiliateId)
         };
         foreach (var checkoutItem in checkout.CheckoutItems)
         {
@@ -264,7 +271,8 @@ public class OrderService(IRepository<Order> orderRepository,
                 ProductPrice = productPrice,
                 Quantity = checkoutItem.Quantity,
                 TaxPercent = taxPercent,
-                TaxAmount = checkoutItem.Quantity * (productPrice * taxPercent / 100)
+                TaxAmount = checkoutItem.Quantity * (productPrice * taxPercent / 100),
+                GiftCardInfo = checkoutItem.Product.IsGiftCard ? checkoutItem.GiftCardInfo : null
             };
 
             var discountedItem = checkingDiscountResult.DiscountedProducts.FirstOrDefault(x => x.Id == checkoutItem.ProductId);
@@ -300,7 +308,11 @@ public class OrderService(IRepository<Order> orderRepository,
         var redemption = await GetRewardPointsRedemption(checkout, order.SubTotal + order.TaxAmount + order.ShippingFeeAmount - order.DiscountAmount);
         order.RedeemedRewardPoints = redemption.Points;
         order.RedeemedRewardPointsAmount = redemption.Amount;
-        order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount - order.DiscountAmount - order.RedeemedRewardPointsAmount;
+        // Gift cards pay what is left after the points, as at checkout.
+        var giftCards = await _giftCardService.Apply(GiftCardCodes.Parse(checkout.GiftCardCodes),
+            order.SubTotal + order.TaxAmount + order.ShippingFeeAmount - order.DiscountAmount - order.RedeemedRewardPointsAmount);
+        order.GiftCardAmount = giftCards.Sum(x => x.Amount);
+        order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount - order.DiscountAmount - order.RedeemedRewardPointsAmount - order.GiftCardAmount;
         _orderRepository.Add(order);
 
         var vendorIds = checkout.CheckoutItems.Where(x => x.Product.VendorId.HasValue).Select(x => x.Product.VendorId.Value).Distinct();
@@ -367,6 +379,12 @@ public class OrderService(IRepository<Order> orderRepository,
                 // Rolled back with the transaction.
                 return Result.Fail<Order>(redeemed.Error);
             }
+        }
+
+        var giftCardsUsed = await _giftCardService.Use(order.Id, giftCards);
+        if (!giftCardsUsed.Success)
+        {
+            return Result.Fail<Order>(giftCardsUsed.Error);
         }
 
         await _events.Publish(new OrderCreated(order));

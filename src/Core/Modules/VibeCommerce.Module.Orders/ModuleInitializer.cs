@@ -1,4 +1,4 @@
-﻿using VibeCommerce.Infrastructure.Events;
+using VibeCommerce.Infrastructure.Events;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
@@ -17,6 +17,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IBestSellingProducts, BestSellingProducts>();
         services.AddTransient<IOrderEmailService, OrderEmailService>();
         services.AddTransient<IReturnRequestService, ReturnRequestService>();
+        services.AddTransient<IGiftCardEmailService, GiftCardEmailService>();
         if (GlobalConfiguration.RunsBackgroundJobs)
         {
             services.AddHostedService<OrderCancellationBackgroundService>();
@@ -26,6 +27,8 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderCreatedClearCartHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, OrderRewardPointsHandler>();
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderRewardPointsHandler>();
+        services.AddTransient<IDomainEventHandler<OrderCreated>, OrderGiftCardHandler>();
+        services.AddTransient<IDomainEventHandler<OrderChanged>, OrderGiftCardHandler>();
         //services.AddTransient<IDomainEventHandler<AfterOrderCreated>, AfterOrderCreatedSendEmailHanlder>();
     }
 

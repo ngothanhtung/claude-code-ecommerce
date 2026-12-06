@@ -59,6 +59,11 @@ services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
     options.AddPolicy(RateLimits.Auth, context =>
         RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+    // Per account when signed in (shoppers behind one storefront server share its IP), else per IP.
+    options.AddPolicy(RateLimits.GiftCards, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.Identity?.IsAuthenticated == true ? "user:" + context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value : ClientKey(context),
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
 });
 
 services
@@ -87,8 +92,9 @@ app.UseHttpsRedirection();
 app.UseVibeUserContent();
 app.UseRouting();
 app.UseCors();
-app.UseRateLimiter();
+// After authentication: the gift card policy partitions by account.
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 // An explicit ?culture= or Accept-Language wins over the signed-in shopper's saved language.
 app.UseVibeRequestLocalization(new QueryStringRequestCultureProvider(), new AcceptLanguageHeaderRequestCultureProvider());

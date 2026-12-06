@@ -27,3 +27,22 @@ public class OrderRewardPointsHandlerTests
         Assert.Equal(465000, OrderRewardPointsHandler.AmountPaid(order));
     }
 }
+
+public class OrderGiftCardHandlerTests
+{
+    [Fact]
+    public void FaceValue_IsWhatOneUnitCostAfterDiscounts()
+    {
+        var item = new OrderItem { ProductPrice = 200000, Quantity = 2, TaxAmount = 40000, DiscountAmount = 80000 };
+
+        Assert.Equal(180000, OrderGiftCardHandler.FaceValue(item));
+    }
+
+    [Fact]
+    public void FaceValue_IsNeverNegative()
+    {
+        var item = new OrderItem { ProductPrice = 1000, Quantity = 1, DiscountAmount = 5000 };
+
+        Assert.Equal(0, OrderGiftCardHandler.FaceValue(item));
+    }
+}

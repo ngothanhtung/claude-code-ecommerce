@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Module.Core.ViewModels;
 
@@ -12,6 +12,9 @@ public class UserForm
     public string FullName { get; set; }
 
     public long? VendorId { get; set; }
+
+    /// <summary>The affiliate who referred the customer (tags their next orders).</summary>
+    public long? AffiliateId { get; set; }
 
     [Required(ErrorMessage = "The {0} field is required.")]
     [EmailAddress]

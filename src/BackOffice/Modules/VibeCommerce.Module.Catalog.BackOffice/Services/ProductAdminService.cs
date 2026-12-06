@@ -178,6 +178,8 @@ public class ProductAdminService(
             IsPublished = product.IsPublished,
             IsCallForPricing = product.IsCallForPricing,
             IsAllowToOrder = product.IsAllowToOrder,
+            IsGiftCard = product.IsGiftCard,
+            GiftCardType = product.GiftCardType,
             CategoryIds = [.. product.Categories.Select(x => x.CategoryId)],
             ThumbnailImageUrl = _mediaService.GetThumbnailUrl(product.ThumbnailImage),
             BrandId = product.BrandId,
@@ -280,6 +282,8 @@ public class ProductAdminService(
             IsFeatured = model.Product.IsFeatured,
             IsCallForPricing = model.Product.IsCallForPricing,
             IsAllowToOrder = model.Product.IsAllowToOrder,
+            IsGiftCard = model.Product.IsGiftCard,
+            GiftCardType = model.Product.GiftCardType,
             BrandId = model.Product.BrandId,
             TaxClassId = model.Product.TaxClassId,
             StockTrackingIsEnabled = model.Product.StockTrackingIsEnabled,
@@ -366,6 +370,8 @@ public class ProductAdminService(
         product.IsPublished = model.Product.IsPublished;
         product.IsCallForPricing = model.Product.IsCallForPricing;
         product.IsAllowToOrder = model.Product.IsAllowToOrder;
+        product.IsGiftCard = model.Product.IsGiftCard;
+        product.GiftCardType = model.Product.GiftCardType;
         product.StockTrackingIsEnabled = model.Product.StockTrackingIsEnabled;
         // Same rule as on create: a product with variations is a "parent" (not sold itself). Without this,
         // a product that gets variants after it was created stays a simple product for the storefront.
@@ -392,6 +398,12 @@ public class ProductAdminService(
         AddOrDeleteCategories(model, product);
         await AddOrDeleteProductVariation(currentUser, model, product);
         AddOrDeleteProductLinks(model, product);
+        // Variants are sold as their parent: a gift card product's variants are gift cards of the same type.
+        foreach (var variation in product.ProductLinks.Where(x => x.LinkType == ProductLinkType.Super).Select(x => x.LinkedProduct))
+        {
+            variation.IsGiftCard = product.IsGiftCard;
+            variation.GiftCardType = product.GiftCardType;
+        }
 
         await _productService.Update(product);
         return Result.Ok();

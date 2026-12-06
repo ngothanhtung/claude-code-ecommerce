@@ -31,8 +31,9 @@ public interface IUserAdminService
     Task<Result> Delete(long id);
 }
 
-public class UserAdminService(IRepository<User> userRepository, UserManager<User> userManager) : IUserAdminService
+public class UserAdminService(IRepository<User> userRepository, UserManager<User> userManager, IRepository<Affiliate> affiliateRepository) : IUserAdminService
 {
+    private readonly IRepository<Affiliate> _affiliateRepository = affiliateRepository;
     private readonly IRepository<User> _userRepository = userRepository;
     private readonly UserManager<User> _userManager = userManager;
 
@@ -112,6 +113,7 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
             Email = user.Email,
             PhoneNumber = user.PhoneNumber,
             VendorId = user.VendorId,
+            AffiliateId = user.AffiliateId,
             RoleIds = [.. user.Roles.Select(x => x.RoleId)],
             CustomerGroupIds = [.. user.CustomerGroups.Select(x => x.CustomerGroupId)]
         };
@@ -127,6 +129,12 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
             PhoneNumber = model.PhoneNumber,
             VendorId = model.VendorId
         };
+        if (!await AffiliateUsable(model.AffiliateId, null))
+        {
+            return Result.Fail<long>(AffiliateNotFound);
+        }
+
+        user.AffiliateId = model.AffiliateId;
         SyncRoles(model, user);
         SyncCustomerGroups(model, user);
 
@@ -150,6 +158,12 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
         user.FullName = model.FullName;
         user.PhoneNumber = model.PhoneNumber;
         user.VendorId = model.VendorId;
+        if (!await AffiliateUsable(model.AffiliateId, user.AffiliateId))
+        {
+            return Result.Fail(AffiliateNotFound);
+        }
+
+        user.AffiliateId = model.AffiliateId;
         SyncRoles(model, user);
         SyncCustomerGroups(model, user);
 
@@ -171,6 +185,12 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
         await _userRepository.SaveChangesAsync();
         return Result.Ok();
     }
+
+    private const string AffiliateNotFound = "Cộng tác viên không tồn tại hoặc đã bị xoá.";
+
+    /// <summary>No affiliate, the one already set, or one not deleted.</summary>
+    private async Task<bool> AffiliateUsable(long? affiliateId, long? current) =>
+        affiliateId == null || affiliateId == current || await _affiliateRepository.Query().AnyAsync(x => x.Id == affiliateId && !x.IsDeleted);
 
     private static void SyncRoles(UserForm model, User user)
     {

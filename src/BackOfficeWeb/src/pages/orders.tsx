@@ -51,6 +51,7 @@ import {
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { usePageSize } from "@/lib/ui-store";
 import { OrderReturnRequests } from "@/pages/returns";
+import { OrderGiftCards, type OrderPurchasedGiftCard } from "@/pages/gift-cards";
 import { locale, t } from "@/lib/i18n";
 
 type OrderRow = {
@@ -374,6 +375,8 @@ type OrderItem = {
   total: number;
   rowTotal: number;
   variationOptions: { optionName: string; value: string }[];
+  /** Recipient of a gift card line. */
+  giftCard: { recipientName: string | null; recipientEmail: string | null } | null;
 };
 
 type OrderAddress = {
@@ -396,6 +399,9 @@ type OrderDetail = {
   customerName: string;
   customerEmail: string;
   customerPhone: string | null;
+  /** Affiliate who referred the customer (nopCommerce affiliates). */
+  affiliateId: number | null;
+  affiliateName: string | null;
   couponCode: string | null;
   shippingMethod: string | null;
   paymentMethod: string | null;
@@ -413,6 +419,9 @@ type OrderDetail = {
   earnedRewardPointsActivatedOn: string | null;
   earnedRewardPointsReversed: boolean;
   redeemedRewardPointsReturned: boolean;
+  giftCardAmount: number;
+  usedGiftCards: { giftCardId: number; code: string; amount: number; returned: boolean }[];
+  purchasedGiftCards: OrderPurchasedGiftCard[];
   shippingAddress: OrderAddress | null;
   billingAddress: OrderAddress | null;
   orderItems: OrderItem[];
@@ -616,6 +625,14 @@ export function OrderDetailPage() {
           ],
         ] as [string, number][])
       : []),
+    ...(o.giftCardAmount
+      ? ([
+          [
+            t("Thẻ quà tặng ({0})", [o.usedGiftCards.map((g) => g.code).join(", ")]),
+            -o.giftCardAmount,
+          ],
+        ] as [string, number][])
+      : []),
   ];
 
   return (
@@ -724,6 +741,13 @@ export function OrderDetailPage() {
                       >
                         {item.productName}
                       </Link>
+                      {item.giftCard && (item.giftCard.recipientName || item.giftCard.recipientEmail) ? (
+                        <p className="text-muted-foreground">
+                          {t("Thẻ quà tặng cho {0}", [
+                            [item.giftCard.recipientName, item.giftCard.recipientEmail].filter(Boolean).join(" · "),
+                          ])}
+                        </p>
+                      ) : null}
                       {item.variationOptions?.length ? (
                         <p className="text-muted-foreground">
                           {item.variationOptions
@@ -784,6 +808,14 @@ export function OrderDetailPage() {
                 </dd>
               </div>
             </dl>
+            {o.usedGiftCards.some((g) => g.returned) ? (
+              <dl className="grid gap-2 border-t border-dashed px-4 py-3 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{t("Thẻ quà tặng đã dùng")}</dt>
+                  <dd>{t("Đã hoàn tiền vào thẻ")}</dd>
+                </div>
+              </dl>
+            ) : null}
             {o.earnedRewardPoints || o.redeemedRewardPointsReturned ? (
               <dl className="grid gap-2 border-t border-dashed px-4 py-3 text-sm">
                 {o.earnedRewardPoints ? (
@@ -954,6 +986,7 @@ export function OrderDetailPage() {
           </DetailSection>
 
           <OrderReturnRequests orderId={o.id} />
+          <OrderGiftCards cards={o.purchasedGiftCards} />
 
           {o.isMasterOrder && o.subOrderIds?.length ? (
             <DetailSection title={t("Đơn con theo nhà bán")}>
@@ -985,6 +1018,13 @@ export function OrderDetailPage() {
                   {o.customerName}
                 </Link>
               </DetailRow>
+              {o.affiliateId ? (
+                <DetailRow label={t("Cộng tác viên giới thiệu")}>
+                  <Link to={`/affiliates/${o.affiliateId}`} className="hover:underline">
+                    {o.affiliateName}
+                  </Link>
+                </DetailRow>
+              ) : null}
               <DetailRow label={t("Liên hệ")}>
                 <span className="grid min-w-0 gap-1">
                   <span className="flex min-w-0 items-center justify-between gap-2">

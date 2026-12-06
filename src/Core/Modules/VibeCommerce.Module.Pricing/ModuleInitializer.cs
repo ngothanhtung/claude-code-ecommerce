@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
@@ -16,6 +16,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<ICouponService, CouponService>();
         services.AddTransient<IRewardPointsService, RewardPointsService>();
+        services.AddTransient<IGiftCardService, GiftCardService>();
         services.AddTransient<IDomainEventHandler<CustomerRegistered>, CustomerRegisteredRewardPointsHandler>();
     }
 

@@ -19,10 +19,12 @@ namespace VibeCommerce.Module.Orders.FrontStoreApi.Controllers;
 /// <summary>The signed-in shopper's orders.</summary>
 [Authorize]
 [Route(Prefix + "/orders")]
-public class OrdersApiController(IRepository<Order> orderRepository, IWorkContext workContext, ICurrencyService currencyService, IMediaService mediaService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService) : StoreApiControllerBase
+public class OrdersApiController(IRepository<Order> orderRepository, IWorkContext workContext, ICurrencyService currencyService, IMediaService mediaService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService,
+    IGiftCardService giftCardService) : StoreApiControllerBase
 {
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
+    private readonly IGiftCardService _giftCardService = giftCardService;
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IWorkContext _workContext = workContext;
     private readonly ICurrencyService _currencyService = currencyService;
@@ -97,6 +99,7 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
         var address = order.ShippingAddress;
         var canRequestReturn = await _returnRequestService.CanRequestReturn(order.Id, user.Id);
         var points = await _rewardPointsService.ForOrder(order.Id);
+        var giftCards = await _giftCardService.ForOrder(order.Id);
         return Ok(new
         {
             order.Id,
@@ -117,6 +120,8 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
                 order.PaymentFeeAmount,
                 // Value of the reward points used, already taken off OrderTotal.
                 order.RedeemedRewardPointsAmount,
+                // Paid with gift cards (after the points), already taken off OrderTotal.
+                order.GiftCardAmount,
                 order.OrderTotal,
                 SubTotalText = Money(order.SubTotal),
                 DiscountAmountText = Money(order.DiscountAmount),
@@ -124,6 +129,7 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
                 TaxAmountText = Money(order.TaxAmount),
                 PaymentFeeAmountText = Money(order.PaymentFeeAmount),
                 RedeemedRewardPointsAmountText = Money(order.RedeemedRewardPointsAmount),
+                GiftCardAmountText = Money(order.GiftCardAmount),
                 OrderTotalText = Money(order.OrderTotal)
             },
             RewardPoints = new
@@ -135,6 +141,8 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
                 EarnedReversed = points.EarnedReversed,
                 RedeemedReturned = points.RedeemedReturned
             },
+            // Gift cards that paid part of the order; returned = given back (order canceled or refunded).
+            GiftCards = giftCards.Select(x => new { x.Code, Amount = x.UsedAmount, AmountText = Money(x.UsedAmount), x.Returned }),
             ShippingAddress = address == null ? null : new
             {
                 address.ContactName,
@@ -157,7 +165,9 @@ public class OrdersApiController(IRepository<Order> orderRepository, IWorkContex
                 i.ProductPrice,
                 ProductPriceText = Money(i.ProductPrice),
                 LineTotal = i.Quantity * i.ProductPrice,
-                LineTotalText = Money(i.Quantity * i.ProductPrice)
+                LineTotalText = Money(i.Quantity * i.ProductPrice),
+                // Gift card lines: who the cards are for.
+                GiftCardRecipient = GiftCardInfo.Parse(i.GiftCardInfo) is { } info ? info.RecipientName ?? info.RecipientEmail : null
             })
         });
     }

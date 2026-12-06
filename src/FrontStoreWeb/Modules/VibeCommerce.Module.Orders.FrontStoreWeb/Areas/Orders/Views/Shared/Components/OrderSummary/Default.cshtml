@@ -1,4 +1,4 @@
-﻿@model VibeCommerce.Module.Checkouts.ViewModels.CheckoutVm
+@model VibeCommerce.Module.Checkouts.ViewModels.CheckoutVm
 
 <h3>@Localizer["Order summary"] </h3>
 <table class="ui-table">
@@ -12,6 +12,12 @@
         <tr>
             <td>
                 @item.ProductName
+                @if (item.IsGiftCard)
+                {
+                    var giftCardKind = item.GiftCardType == VibeCommerce.Module.Catalog.Models.GiftCardType.Virtual ? Localizer["E-gift card"] : Localizer["Physical gift card"];
+                    var recipient = item.GiftCard?.RecipientName ?? item.GiftCard?.RecipientEmail;
+                    <small class="tw:block tw:text-xs tw:opacity-70">@giftCardKind@(string.IsNullOrEmpty(recipient) ? "" : ": " + recipient)</small>
+                }
                 @if (item.VariationOptions.Any())
                 {
                     <ul class="tw:list-none tw:pl-0">
@@ -67,6 +73,13 @@
             <small class="tw:block tw:text-xs tw:opacity-70">@Localizer["{0} points used", Model.RedeemedRewardPoints.ToString("N0")]</small>
         </td>
         <td colspan="2" id="orderSummaryRewardPoints" class="tw:text-right">-@Model.RedeemedRewardPointsAmountString</td>
+    </tr>
+    <tr id="orderSummaryGiftCardsRow" hidden="@(Model.GiftCardAmount > 0 ? null : "hidden")">
+        <td>
+            @Localizer["Gift cards"]
+            <small id="orderSummaryGiftCardCodes" class="tw:block tw:text-xs tw:opacity-70">@string.Join(", ", Model.AppliedGiftCards.Where(x => x.Amount > 0).Select(x => x.Code))</small>
+        </td>
+        <td colspan="2" id="orderSummaryGiftCards" class="tw:text-right">-@Model.GiftCardAmountString</td>
     </tr>
     <tr>
         <td>

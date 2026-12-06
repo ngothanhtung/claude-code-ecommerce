@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using VibeCommerce.Module.Core.Models;
@@ -80,6 +80,11 @@ public class Product : Content
 
     public TaxClass TaxClass { get; set; }
 
+    /// <summary>Buying the product creates gift cards (one per unit) worth its price; variants copy the flag of their parent.</summary>
+    public bool IsGiftCard { get; set; }
+
+    public GiftCardType GiftCardType { get; set; }
+
     public void AddCategory(ProductCategory category)
     {
         category.Product = this;
@@ -150,6 +155,8 @@ public class Product : Content
         product.DisplayOrder = DisplayOrder;
         product.TaxClassId = TaxClassId;
         product.Slug = Slug;
+        product.IsGiftCard = IsGiftCard;
+        product.GiftCardType = GiftCardType;
 
         foreach (var attribute in AttributeValues)
         {

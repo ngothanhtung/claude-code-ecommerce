@@ -17,6 +17,10 @@ export type ProductVm = {
   specialPriceEnd: string | null
   isCallForPricing: boolean
   isAllowToOrder: boolean
+  /** Buying the product creates gift cards worth its price; variants follow the product. */
+  isGiftCard: boolean
+  /** 0 = virtual (emailed), 1 = physical (shipped). */
+  giftCardType: number
   metaTitle: string | null
   metaKeywords: string | null
   metaDescription: string | null
@@ -55,6 +59,8 @@ export const EMPTY_PRODUCT: ProductVm = {
   specialPriceEnd: null,
   isCallForPricing: false,
   isAllowToOrder: true,
+  isGiftCard: false,
+  giftCardType: 0,
   metaTitle: null,
   metaKeywords: null,
   metaDescription: null,

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -92,8 +92,21 @@ public class CheckoutVm(ICurrencyService currencyService)
         }
     }
 
-    /// <summary>Total to pay: <see cref="OrderTotalBeforeRewardPoints"/> minus the reward points used.</summary>
-    public decimal OrderTotal => OrderTotalBeforeRewardPoints - RedeemedRewardPointsAmount;
+    /// <summary>Total to pay: <see cref="OrderTotalBeforeRewardPoints"/> minus the reward points used, then the gift cards.</summary>
+    public decimal OrderTotal => OrderTotalBeforeRewardPoints - RedeemedRewardPointsAmount - GiftCardAmount;
+
+    /// <summary>False when reward points and gift cards cover the whole order (placed without a payment method).</summary>
+    public bool PaymentRequired => OrderTotal > 0;
+
+    /// <summary>Shoppers can enter gift card codes (setting GiftCards.ShowGiftCardBox).</summary>
+    public bool GiftCardBoxEnabled { get; set; }
+
+    /// <summary>Usable gift cards entered, with what each pays on this order.</summary>
+    public IList<CheckoutGiftCardVm> AppliedGiftCards { get; set; } = [];
+
+    public decimal GiftCardAmount { get; set; }
+
+    public string GiftCardAmountString { get { return _currencyService.FormatCurrency(GiftCardAmount); } }
 
     /// <summary>The program is on and the shopper has an account (guests neither earn nor spend points).</summary>
     public bool RewardPointsEnabled { get; set; }

@@ -383,6 +383,7 @@ export default function ProductDetailPage() {
               <PriceDiscountRows productId={p.id} />
               <DetailRow label={t("Cho phép đặt hàng")}>{yesNo(p.isAllowToOrder)}</DetailRow>
               <DetailRow label={t("Liên hệ để báo giá")}>{yesNo(p.isCallForPricing)}</DetailRow>
+              <DetailRow label={t("Thẻ quà tặng")}>{p.isGiftCard ? (p.giftCardType === 1 ? t("Vật lý") : t("Điện tử")) : yesNo(false)}</DetailRow>
             </DetailList>
           </DetailSection>
 
