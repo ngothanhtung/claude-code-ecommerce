@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
-import { formatDate, formatDateTime } from "@/lib/format"
+import { formatDate, formatDateTime, noteHtml } from "@/lib/format"
 import { RETURN_STATUS } from "@/lib/labels"
 import { DataTable, formatSort, parseSort } from "@/components/data-table"
 import { CheckboxField, EmptyState, ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
@@ -15,7 +15,7 @@ import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dia
 import { DetailList, DetailRow, DetailSection } from "@/components/detail-section"
 import { StatusChip, StatusDot } from "@/components/status"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
+import { RichTextEditor } from "@/components/rich-text-editor"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
@@ -228,7 +228,7 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
     returnedQuantity: r.returnedQuantity,
     reasonForReturn: r.reasonForReturn ?? "",
     requestedAction: r.requestedAction ?? "",
-    staffNotes: r.staffNotes ?? "",
+    staffNotes: noteHtml(r.staffNotes),
     notifyCustomer: true,
   })
 
@@ -375,7 +375,7 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
             />
           </Field>
           <Field label={t("Ghi chú nội bộ")} htmlFor="return-notes" hint={t("Chỉ hiện trong trang quản trị.")}>
-            <Textarea id="return-notes" rows={4} value={form.staffNotes} onChange={(e) => set("staffNotes", e.target.value)} />
+            <RichTextEditor id="return-notes" minHeight="8rem" value={form.staffNotes} onChange={(v) => set("staffNotes", v)} />
           </Field>
           {statusChanged ? (
             <CheckboxField label={t("Gửi email báo trạng thái mới cho khách")} checked={form.notifyCustomer} onCheckedChange={(checked) => set("notifyCustomer", checked)} />

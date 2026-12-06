@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
-import { formatDate, formatDateTime, useMoney } from "@/lib/format"
+import { formatDate, formatDateTime, useMoney, noteHtml } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { ORDER_STATUS } from "@/lib/labels"
 import { useUrlFilters, type FilterDef } from "@/lib/filters"
@@ -19,7 +19,7 @@ import { StatusChip, StatusDot } from "@/components/status"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
-import { Textarea } from "@/components/ui/textarea"
+import { RichTextEditor } from "@/components/rich-text-editor"
 
 type AffiliateRow = {
   id: number
@@ -238,7 +238,7 @@ function toForm(a: AffiliateDetail): AffiliateForm {
     city: a.city ?? "",
     zipCode: a.zipCode ?? "",
     friendlyUrlName: a.friendlyUrlName ?? "",
-    adminComment: a.adminComment ?? "",
+    adminComment: noteHtml(a.adminComment),
   }
 }
 
@@ -423,7 +423,7 @@ function AffiliateEditor({ affiliate }: { affiliate?: AffiliateDetail }) {
 
           <Section title={t("Ghi chú nội bộ")} description={t("Chỉ người quản trị thấy, ví dụ mức hoa hồng đã thoả thuận.")}>
             <Field label={t("Ghi chú")} htmlFor="af-comment">
-              <Textarea id="af-comment" rows={4} value={form.adminComment} onChange={(e) => set("adminComment", e.target.value)} />
+              <RichTextEditor id="af-comment" minHeight="8rem" value={form.adminComment} onChange={(v) => set("adminComment", v)} />
             </Field>
           </Section>
 

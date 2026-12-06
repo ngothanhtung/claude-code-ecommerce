@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Core.Services;
@@ -191,7 +192,7 @@ public class ReturnRequestAdminService(
         request.ReturnedQuantity = form.ReturnedQuantity;
         request.ReasonForReturn = Clean(form.ReasonForReturn);
         request.RequestedAction = Clean(form.RequestedAction);
-        request.StaffNotes = Clean(form.StaffNotes);
+        request.StaffNotes = HtmlContent.SanitizeOrNull(form.StaffNotes);
         request.LatestUpdatedOn = DateTimeOffset.UtcNow;
         await _returnRequestRepository.SaveChangesAsync();
 

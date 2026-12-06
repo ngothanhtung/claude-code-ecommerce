@@ -42,7 +42,7 @@ public class ReturnRequest : EntityBase
     [StringLength(2000)]
     public string CustomerComments { get; set; }
 
-    [StringLength(2000)]
+    /// <summary>Sanitised editor HTML, shown in the back office only.</summary>
     public string StaffNotes { get; set; }
 
     public ReturnRequestStatus Status { get; set; } = ReturnRequestStatus.Pending;

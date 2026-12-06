@@ -1,0 +1,12 @@
+<svg width="150" height="120" viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Affiliate logo">
+  <defs>
+    <linearGradient id="affV" x1="34" y1="40" x2="74" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BC8DFF"></stop><stop offset="1" stop-color="#6A1FE0"></stop>
+    </linearGradient>
+    <linearGradient id="affO" x1="72" y1="40" x2="116" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E96FA0"></stop><stop offset="0.55" stop-color="#F47A5A"></stop><stop offset="1" stop-color="#FF9B5E"></stop>
+    </linearGradient>
+  </defs>
+  <path d="M34 98 L57 40 L74 98" stroke="url(#affV)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M72 98 L95 40 L116 98" stroke="url(#affO)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>

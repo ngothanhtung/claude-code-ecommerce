@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRD — Affiliate Link & Commission Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { display: ['Sora', 'sans-serif'], body: ['Inter', 'sans-serif'] },
+          colors: {
+            ink: '#0e1116', paper: '#f7f6f2',
+            brand: { DEFAULT: '#0f5c4d', soft: '#16876f', glow: '#1fc79f' },
+            amber: { DEFAULT: '#d97706' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: #f7f6f2;
+    }
+
+    .prose-block h3 {
+      font-family: 'Sora';
+      font-weight: 700;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cfcbc0;
+      border-radius: 6px;
+    }
+
+    .nav-link.active {
+      background: #0f5c4d;
+      color: #fff;
+    }
+
+    .nav-link.active svg {
+      color: #1fc79f;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    .tbl th {
+      background: #0f5c4d;
+      color: #fff;
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tbl td {
+      border-bottom: 1px solid #e7e4db;
+      padding: 10px 14px;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    .tbl tr:last-child td {
+      border-bottom: none;
+    }
+
+    .code {
+      background: #0e1116;
+      color: #9be8d2;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      border-radius: 14px;
+      padding: 18px 20px;
+      overflow: auto;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: .02em;
+    }
+
+    details>summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    details>summary::-webkit-details-marker {
+      display: none;
+    }
+  </style>
+</head>
+
+<body class="font-body text-ink antialiased">
+
+  <div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex flex-col w-72 shrink-0 bg-ink text-paper sticky top-0 h-screen p-7 overflow-y-auto">
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 rounded-xl bg-brand-glow flex items-center justify-center">
+          <i data-lucide="link-2" class="w-5 h-5 text-ink"></i>
+        </div>
+        <div>
+          <p class="font-display font-extrabold leading-none text-[15px]">Affiliate - Product Description Documentation</p>
+          <p class="text-[11px] text-white/40 mt-1">v1.0 · 06/2026</p>
+        </div>
+      </div>
+      <nav class="flex flex-col gap-1 text-sm" id="nav">
+        <a href="#overview"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/70 hover:text-white transition"><i
+            data-lucide="compass" class="w-4 h-4"></i> Tổng quan</a>
+        <p class="text-[10px] uppercase tracking-widest text-white/30 px-3 mt-5 mb-1">Module mở rộng</p>
+        <a href="#mod-a"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/70 hover:text-white transition"><i
+            data-lucide="user-plus" class="w-4 h-4"></i> A · Đăng ký CTV</a>
+        <a href="#mod-b"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/70 hover:text-white transition"><i
+            data-lucide="bar-chart-3" class="w-4 h-4"></i> B · Dashboard</a>
+        <a href="#mod-c"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/70 hover:text-white transition"><i
+            data-lucide="layout-template" class="w-4 h-4"></i> C · Landing page</a>
+        <a href="#core"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/70 hover:text-white transition"><i
+            data-lucide="layout-grid" class="w-4 h-4"></i> D · Quản lý link</a>
+        <p class="text-[10px] uppercase tracking-widest text-white/30 px-3 mt-5 mb-1">Kế hoạch</p>
+        <a href="#roadmap"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/70 hover:text-white transition"><i
+            data-lucide="route" class="w-4 h-4"></i> Roadmap</a>
+        <a href="#accept"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/70 hover:text-white transition"><i
+            data-lucide="check-check" class="w-4 h-4"></i> Nghiệm thu</a>
+      </nav>
+      <div class="mt-auto pt-6 text-[11px] text-white/35 leading-relaxed">
+        Next.js 14 · Firebase<br>Tailwind · Recharts<br>Tony — Softech Aptech
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 min-w-0">
+
+      <!-- Hero -->
+      <header class="relative overflow-hidden bg-ink text-paper px-6 sm:px-12 py-16">
+        <div class="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-brand-glow/20 blur-3xl"></div>
+        <div class="absolute right-40 bottom-0 w-72 h-72 rounded-full bg-brand-soft/20 blur-3xl"></div>
+        <div class="relative max-w-4xl">
+          <span class="chip bg-brand-glow/20 text-brand-glow">PRODUCT REQUIREMENTS DOCUMENT</span>
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl mt-5 leading-tight">Affiliate Link &amp;<br>Commission
+            Manager</h1>
+          <p class="text-white/60 mt-5 max-w-2xl text-[15px] leading-relaxed">Công cụ web quản lý link affiliate, theo dõi
+            click/conversion và tính hoa hồng — từ phiên bản cá nhân (single-tenant) tới nền tảng đa vai trò có cộng tác viên,
+            dashboard và landing page.</p>
+          <div class="flex flex-wrap gap-2.5 mt-7 text-[13px]">
+            <span class="px-3 py-1.5 rounded-full bg-white/10">Next.js 14 App Router</span>
+            <span class="px-3 py-1.5 rounded-full bg-white/10">Firebase Auth · Firestore</span>
+            <span class="px-3 py-1.5 rounded-full bg-white/10">TailwindCSS</span>
+            <span class="px-3 py-1.5 rounded-full bg-white/10">Recharts</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="px-6 sm:px-12 py-12 max-w-4xl mx-auto space-y-16 prose-block">
+
+        <!-- OVERVIEW (chi tiết) -->
+        <section id="overview" class="scroll-mt-8">
+          <div class="flex items-center gap-3 mb-5">
+            <i data-lucide="compass" class="w-6 h-6 text-brand"></i>
+            <h2 class="font-display font-extrabold text-2xl">1 · Tổng quan</h2>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-ink/5 shadow-sm mb-6">
+            <p class="text-[15px] leading-relaxed text-ink/80">Ứng dụng web <b>quản lý link affiliate và tự động tính hoa
+              hồng</b>, xây dựng trên Next.js 14 (App Router) + Firebase. Hệ thống cho phép người dùng tạo link tiếp thị ngắn
+            gọn, gắn vào chiến dịch, theo dõi click và conversion theo thời gian thực, từ đó biết chính xác link nào đang sinh
+            lời — tất cả trên một nền tảng duy nhất.</p>
+            <p class="text-[15px] leading-relaxed text-ink/80 mt-3">Dự án phát triển theo <b>lộ trình 4 module</b>: bắt đầu với
+            lõi quản lý link &amp; hoa hồng (Module D), mở rộng sang đa cộng tác viên (A), dashboard phân tích (B), và cuối cùng
+            là landing page public cho CTV (C). Mỗi module là một tầng tính năng độc lập, có thể triển khai tuần tự.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 mb-6">
+            <div class="bg-white rounded-2xl p-5 border border-ink/5 shadow-sm">
+              <i data-lucide="target" class="w-5 h-5 text-brand mb-3"></i>
+              <p class="font-display font-bold text-sm mb-1">Mục tiêu</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed">Tập trung mọi link affiliate vào một chỗ, biết link nào ra
+                tiền, tính hoa hồng tự động, báo cáo theo tháng/chiến dịch, hỗ trợ đa nền tảng (Shopee, Lazada, Tiki,
+                Accesstrade).</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-ink/5 shadow-sm">
+              <i data-lucide="layers" class="w-5 h-5 text-brand mb-3"></i>
+              <p class="font-display font-bold text-sm mb-1">Kiến trúc tổng thể</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed">Next.js 14 App Router (React Server Components) + Firebase
+                Auth/Firestore/Storage. Tracking dùng <code class="text-brand">/r/[slug]</code> ghi click async rồi 302 redirect.
+                Landing render SSR/ISR. Biểu đồ realtime qua Recharts.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-ink/5 shadow-sm">
+              <i data-lucide="users" class="w-5 h-5 text-brand mb-3"></i>
+              <p class="font-display font-bold text-sm mb-1">Hệ thống vai trò</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed"><b>Admin/Owner</b>: quản lý link, chiến dịch, sản phẩm, duyệt
+                CTV, set hoa hồng, xem toàn bộ dữ liệu.<br>
+                <b>CTV (Affiliate)</b>: tự đăng ký, lấy link tiếp thị riêng, xem thống kê cá nhân, nhận payout.<br>
+                <b>Visitor</b>: bấm link short-link, được redirect — không cần tài khoản.
+              </p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-ink/5 shadow-sm">
+              <i data-lucide="package" class="w-5 h-5 text-brand mb-3"></i>
+              <p class="font-display font-bold text-sm mb-1">Module map</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed"><span class="chip bg-brand/10 text-brand mr-1">D</span> Quản lý
+                link &amp; hoa hồng — core, CRUD link, short-link redirect, conversion, chiến dịch<br>
+                <span class="chip bg-brand/10 text-brand mr-1">A</span> Đăng ký CTV — form public, duyệt, khu vực CTV, payout<br>
+                <span class="chip bg-brand/10 text-brand mr-1">B</span> Dashboard — KPI, biểu đồ, bảng dữ liệu, phân quyền
+                view<br>
+                <span class="chip bg-brand/10 text-brand mr-1">C</span> Landing page — storefront CTV, SEO, thu lead
+              </p>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-ink/5 shadow-sm">
+              <i data-lucide="zap" class="w-5 h-5 text-amber mb-3"></i>
+              <p class="font-display font-bold text-sm mb-1">Yêu cầu phi chức năng</p>
+              <ul class="space-y-1.5 text-[13px] text-ink/60">
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3 h-3 mt-1 shrink-0 text-brand/40"></i> Lighthouse
+                  Performance &gt; 90 (landing)</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3 h-3 mt-1 shrink-0 text-brand/40"></i> Redirect &
+lt; 200ms (Vercel Edge)</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3 h-3 mt-1 shrink-0 text-brand/40"></i> Responsive —
+                  mobile-first</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3 h-3 mt-1 shrink-0 text-brand/40"></i> Bảo vệ IP người
+                  dùng — hash IP, không lưu thô</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-ink/5 shadow-sm">
+              <i data-lucide="x-circle" class="w-5 h-5 text-amber mb-3"></i>
+              <p class="font-display font-bold text-sm mb-1">Ngoài phạm vi v1</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed">Tự crawl hoa hồng từ nền tảng, đối soát thanh toán tự động với
+                nhà cung cấp, postback URL, thông báo realtime (WebSocket/FCM), gợi ý tối ưu bằng AI — các tính năng này
+                thuộc v2.0.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-ink/5 shadow-sm">
+              <i data-lucide="file-text" class="w-5 h-5 text-brand mb-3"></i>
+              <p class="font-display font-bold text-sm mb-1">Quy ước document</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed">Số thứ tự module theo lộ trình triển khai (D → A → B → C).
+                Mỗi module có chip nhận diện, section riêng, code snippet Firestore + giải thích nghiệp vụ kèm theo.</p>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- MODULE A — Đăng ký CTV -->
+        <section id="mod-a" class="scroll-mt-8">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="chip bg-brand/10 text-brand">MODULE A</span>
+          </div>
+          <div class="flex items-center gap-3 mb-5">
+            <i data-lucide="user-plus" class="w-6 h-6 text-brand"></i>
+            <h2 class="font-display font-extrabold text-2xl">Trang đăng ký Affiliate cho CTV</h2>
+          </div>
+
+          <!-- Mô tả tổng quan -->
+          <div class="bg-white rounded-2xl p-6 border border-ink/5 shadow-sm mb-6">
+            <p class="text-[15px] text-ink/80 leading-relaxed"><b>Biến bất kỳ ai thành đại lý tiếp thị cho bạn.</b> Module A biến
+            ứng dụng từ công cụ cá nhân thành nền tảng đa người dùng: CTV tự đăng ký, admin duyệt, mỗi CTV có khu vực riêng để
+            lấy link tiếp thị, theo dõi hoa hồng và nhận thanh toán — mọi thứ đều tự động và minh bạch.</p>
+          </div>
+
+          <!-- Highlight benefits -->
+          <div class="grid sm:grid-cols-4 gap-3 mb-6">
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Tự động</p>
+              <p class="text-[12px] text-ink/60">Đăng ký → pending → duyệt — không cần can thiệp thủ công nhiều</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Riêng tư</p>
+              <p class="text-[12px] text-ink/60">Mỗi CTV chỉ thấy dữ liệu &amp; link của mình</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Minh bạch</p>
+              <p class="text-[12px] text-ink/60">CTV tự xem hoa hồng, lịch sử payout không cần hỏi admin</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Mở rộng</p>
+              <p class="text-[12px] text-ink/60">Thêm CTV không giới hạn — không tốn thêm chi phí vận hành</p>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 mb-5">
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="chip bg-brand/10 text-brand">PUBLIC</span>
+                <p class="font-display font-bold text-sm flex items-center gap-2"><i data-lucide="file-plus"
+                    class="w-4 h-4 text-brand"></i> Đăng ký CTV</p>
+              </div>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Form đăng ký public — bất kỳ ai có email đều có thể đăng ký
+                làm CTV. Thu thập: họ tên, email, SĐT, kênh quảng bá (Facebook/TikTok/YouTube/Blog...), lý do tham gia.</p>
+              <div class="bg-ink/5 rounded-lg p-3 text-[13px]">
+                <p class="font-semibold text-ink text-xs mb-1">✨ Quy trình</p>
+                <p class="text-ink/60">Điền form → tạo tài khoản Auth + hồ sơ <code class="text-brand">affiliates/{uid}</code>
+                  với status <span class="chip bg-amber/10 text-amber">pending</span> → gửi email xác nhận tự động → CTV chờ
+                  duyệt.</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="chip bg-brand/10 text-brand">ADMIN</span>
+                <p class="font-display font-bold text-sm flex items-center gap-2"><i data-lucide="user-check"
+                    class="w-4 h-4 text-brand"></i> Duyệt CTV</p>
+              </div>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Dashboard admin hiển thị danh sách đơn đăng ký, lọc theo
+                trạng thái pending/approved/rejected. Duyệt hoặc từ chối kèm lý do — gửi thông báo kết quả về email CTV.</p>
+              <div class="bg-ink/5 rounded-lg p-3 text-[13px]">
+                <p class="font-semibold text-ink text-xs mb-1">✨ Quy trình</p>
+                <p class="text-ink/60">Xem đơn → duyệt/từ chối (kèm lý do nếu từ chối) → hệ thống gửi email + cập nhật status →
+                  CTV login được ngay nếu được duyệt.</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="chip bg-brand/10 text-brand">CTV</span>
+                <p class="font-display font-bold text-sm flex items-center gap-2"><i data-lucide="store"
+                    class="w-4 h-4 text-brand"></i> Khu vực CTV</p>
+              </div>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Sau khi được duyệt, CTV đăng nhập vào khu vực riêng:
+                xem danh sách sản phẩm khả dụng + % hoa hồng tương ứng, tạo link tiếp thị riêng (slug tự động gắn affiliateId),
+                theo dõi thống kê cá nhân (click, conversion, hoa hồng), và cập nhật hồ sơ nhận tiền (tài khoản ngân hàng/ví
+                điện tử).</p>
+              <div class="bg-ink/5 rounded-lg p-3 text-[13px]">
+                <p class="font-semibold text-ink text-xs mb-1">✨ Tính năng nổi bật</p>
+                <ul class="text-ink/60 space-y-0.5">
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Link riêng — click nào cũng ghi nhận affiliateId</li>
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Thống kê cá nhân — KHÔNG thấy được data của CTV khác</li>
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Hồ sơ nhận tiền — tự cập nhật, admin không cần hỏi</li>
+                </ul>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="chip bg-brand/10 text-brand">ADMIN</span>
+                <p class="font-display font-bold text-sm flex items-center gap-2"><i data-lucide="wallet"
+                    class="w-4 h-4 text-brand"></i> Hoa hồng &amp; Payout</p>
+              </div>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Admin xem hoa hồng chi tiết từng CTV theo kỳ (tuần/tháng),
+                tổng hợp số tiền cần thanh toán, đánh dấu đã thanh toán. Lịch sử payout lưu đầy đủ: ai trả, số tiền, thời gian,
+                kỳ thanh toán — phục vụ đối soát và báo cáo thuế.</p>
+              <div class="bg-ink/5 rounded-lg p-3 text-[13px]">
+                <p class="font-semibold text-ink text-xs mb-1">✨ Tính năng nổi bật</p>
+                <ul class="text-ink/60 space-y-0.5">
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Xem tổng hoa hồng &amp; lọc theo kỳ/CTV</li>
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Đánh dấu đã trả — không sợ thanh toán thiếu/trùng</li>
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Lịch sử payout đầy đủ cho đối soát cuối tháng</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <pre class="code">affiliates/{uid} { name, email, phone, channel, note, status, payoutInfo }
+products/{productId} { name, description, imageUrl, price, commissionRate }
+referralLinks/{id} { affiliateId, productId, slug, clickCount, createdAt }
+payouts/{id} { affiliateId, period, amount, status, paidAt }</pre>
+        </section>
+
+        <!-- MODULE B — Dashboard Tracking -->
+        <section id="mod-b" class="scroll-mt-8">
+          <div class="flex items-center gap-3 mb-2"><span class="chip bg-brand/10 text-brand">MODULE B</span></div>
+          <div class="flex items-center gap-3 mb-5">
+            <i data-lucide="bar-chart-3" class="w-6 h-6 text-brand"></i>
+            <h2 class="font-display font-extrabold text-2xl">Dashboard Tracking Click/Conversion</h2>
+          </div>
+
+          <!-- Mô tả tổng quan -->
+          <div class="bg-white rounded-2xl p-6 border border-ink/5 shadow-sm mb-6">
+            <p class="text-[15px] text-ink/80 leading-relaxed"><b>Trung tâm chỉ huy dữ liệu.</b> Module B biến mọi click,
+            conversion và hoa hồng thành những biểu đồ trực quan, KPI rõ ràng và bảng dữ liệu có thể lọc sâu. Admin thấy toàn
+            bộ hệ thống, CTV chỉ thấy dữ liệu của mình — phân quyền tự động, không rò rỉ.</p>
+          </div>
+
+          <!-- Highlight benefits -->
+          <div class="grid sm:grid-cols-4 gap-3 mb-6">
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Thời gian thực</p>
+              <p class="text-[12px] text-ink/60">Click, conversion cập nhật ngay sau khi ghi nhận</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Phân quyền</p>
+              <p class="text-[12px] text-ink/60">Admin — tất cả; CTV — riêng; tự động, chính xác</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Đa chiều</p>
+              <p class="text-[12px] text-ink/60">Lọc theo thời gian, nền tảng, chiến dịch, CTV</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Chuẩn xác</p>
+              <p class="text-[12px] text-ink/60">Dedupe click trùng, chống spam, số liệu đáng tin</p>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 mb-5">
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm flex items-center gap-2 mb-2"><i data-lucide="gauge"
+                  class="w-4 h-4 text-brand"></i> KPI Cards — "Một cái nhìn là biết ngay"</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Hàng card KPI trực quan trên cùng dashboard:</p>
+              <div class="bg-ink/5 rounded-lg p-3 text-[13px] space-y-1">
+                <div class="flex justify-between"><span>🖱 Tổng click</span><span class="font-semibold">458</span></div>
+                <div class="flex justify-between"><span>✅ Conversion</span><span class="font-semibold text-brand">23</span></div>
+                <div class="flex justify-between"><span>📊 CR% (tỷ lệ chuyển đổi)</span><span class="font-semibold">5.02%</span></div>
+                <div class="flex justify-between"><span>💰 Hoa hồng pending</span><span class="font-semibold text-amber">2.450.000₫</span></div>
+                <div class="flex justify-between"><span>💵 Hoa hồng confirmed</span><span class="font-semibold text-brand">8.720.000₫</span></div>
+                <div class="flex justify-between"><span>⚡ EPC</span><span class="font-semibold">19.050₫</span></div>
+              </div>
+              <p class="text-[12px] text-ink/50 mt-2">Có so sánh % tăng/giảm so với kỳ trước — biết ngay xu hướng.</p>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm flex items-center gap-2 mb-2"><i data-lucide="line-chart"
+                  class="w-4 h-4 text-brand"></i> Biểu đồ tương tác — "Nhìn là thấy vấn đề"</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">4 loại biểu đồ chính, render bằng Recharts:</p>
+              <ul class="space-y-1.5 text-[13px] text-ink/60">
+                <li class="flex gap-2"><span class="text-brand">📈</span> <b>Line chart</b> — click &amp; conversion theo ngày,
+                  khoanh vùng thời gian cao/thấp điểm</li>
+                <li class="flex gap-2"><span class="text-brand">📊</span> <b>Bar chart</b> — hoa hồng theo nền tảng/sản phẩm,
+                  biết ngay Shopee hay TikTok đem lại nhiều tiền nhất</li>
+                <li class="flex gap-2"><span class="text-brand">🏆</span> <b>Top 10</b> — link/CTV có doanh thu cao nhất</li>
+                <li class="flex gap-2"><span class="text-brand">🔀</span> <b>Funnel</b> — Click → Conversion → Confirmed, phát
+                  hiện điểm nghẽn</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm flex items-center gap-2 mb-2"><i data-lucide="table"
+                  class="w-4 h-4 text-brand"></i> Bảng dữ liệu chi tiết — "Từ tổng quan tới từng dòng"</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Dữ liệu click và conversion hiển thị dạng bảng với đầy đủ:</p>
+              <ul class="space-y-1.5 text-[13px] text-ink/60">
+                <li class="flex gap-2"><span class="text-brand">🔍</span> Click: thời gian, referrer (nguồn), thiết bị,
+                  OS, trình duyệt, quốc gia</li>
+                <li class="flex gap-2"><span class="text-brand">🔍</span> Conversion: link, sản phẩm, giá trị đơn,
+                  hoa hồng, trạng thái, ngày</li>
+                <li class="flex gap-2"><span class="text-brand">⚙️</span> Sắp xếp theo bất kỳ cột nào + phân trang + lọc
+                  theo khoảng thời gian, nền tảng, CTV</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm flex items-center gap-2 mb-2"><i data-lucide="filter"
+                  class="w-4 h-4 text-brand"></i> Tracking Engine — "Ghi nhận không chậm, không sót"</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Engine chạy background khi visitor bấm short-link:</p>
+              <ul class="space-y-1.5 text-[13px] text-ink/60">
+                <li class="flex gap-2"><span class="text-brand">⚡</span> Ghi click bất đồng bộ (Firestore async)</li>
+                <li class="flex gap-2"><span class="text-brand">⚡</span> Parse thiết bị / OS / browser từ UserAgent</li>
+                <li class="flex gap-2"><span class="text-brand">⚡</span> Dedupe click trùng — IP hash + UA trong 30 phút</li>
+                <li class="flex gap-2"><span class="text-brand">⚡</span> Tăng clickCount bằng <code class="text-brand">increment()</code>
+                  — không conflict</li>
+                <li class="flex gap-2"><span class="text-brand">⚡</span> Redirect 302 — người dùng không thấy độ trễ</li>
+              </ul>
+            </div>
+          </div>
+
+          <pre class="code">clicks/{id} { slug, linkId, affiliateId, timestamp, referrer,
+  device, os, browser, country, ipHash }
+conversions/{id} { linkId, affiliateId, productId, orderValue,
+  commissionAmount, status, date }</pre>
+          <p class="text-[13px] text-ink/55 mt-3 flex items-start gap-2"><i data-lucide="shield"
+              class="w-4 h-4 mt-0.5 shrink-0 text-brand"></i> <code class="text-brand">ipHash</code> = hash(IP) để dedupe mà
+            không lưu IP thô — tuân thủ quyền riêng tư dữ liệu.</p>
+        </section>
+
+        <!-- MODULE C — Landing Page -->
+        <section id="mod-c" class="scroll-mt-8">
+          <div class="flex items-center gap-3 mb-2"><span class="chip bg-brand/10 text-brand">MODULE C</span></div>
+          <div class="flex items-center gap-3 mb-5">
+            <i data-lucide="layout-template" class="w-6 h-6 text-brand"></i>
+            <h2 class="font-display font-extrabold text-2xl">Landing Page giới thiệu sản phẩm + Link</h2>
+          </div>
+
+          <!-- Mô tả tổng quan -->
+          <div class="bg-white rounded-2xl p-6 border border-ink/5 shadow-sm mb-6">
+            <p class="text-[15px] text-ink/80 leading-relaxed"><b>Nơi người mua gặp người bán — qua trung gian CTV của bạn.</b>
+            Module C là bộ mặt public của toàn bộ hệ thống: những trang landing đẹp, tải siêu nhanh, chuẩn SEO, có storefront
+            riêng cho từng CTV. Khách hàng bấm vào sản phẩm, được đưa đến link gốc — và CTV của bạn tự động được ghi nhận hoa
+            hồng. Tất cả diễn ra trong chưa đầy 200ms.</p>
+          </div>
+
+          <!-- Highlight benefits -->
+          <div class="grid sm:grid-cols-4 gap-3 mb-6">
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">SSR/ISR</p>
+              <p class="text-[12px] text-ink/60">Render phía server — SEO Google, Facebook lên top</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">&gt;90</p>
+              <p class="text-[12px] text-ink/60">Điểm Lighthouse Performance — cực nhanh, giữ chân người dùng</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Riêng</p>
+              <p class="text-[12px] text-ink/60">Mỗi CTV có storefront + link riêng, tracking riêng</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">Lead</p>
+              <p class="text-[12px] text-ink/60">Thu thập khách hàng tiềm năng — nuôi dưỡng về sau</p>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 mb-5">
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm flex items-center gap-2 mb-2"><i data-lucide="package"
+                  class="w-4 h-4 text-brand"></i> Trang sản phẩm chuyên nghiệp</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Mỗi sản phẩm có một trang riêng: ảnh chất lượng cao (tối ưu
+                qua <code class="text-brand">next/image</code>), tên sản phẩm, mô tả chi tiết rich text, giá niêm yết, badge
+                khuyến mãi, và nút CTA nổi bật → bấm vào là đi tracking + redirect.</p>
+              <div class="bg-ink/5 rounded-lg p-3 text-[13px]">
+                <p class="font-semibold text-ink text-xs mb-1">✨ SEO</p>
+                <p class="text-ink/60">Meta title/description động theo từng sản phẩm + OG image cho Facebook/Zalo — khi
+                  share link hiện ảnh + mô tả đẹp, tăng tỷ lệ click.</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm flex items-center gap-2 mb-2"><i data-lucide="link"
+                  class="w-4 h-4 text-brand"></i> Storefront theo từng CTV</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Mỗi CTV có cửa hàng thu nhỏ riêng:</p>
+              <ul class="space-y-1.5 text-[13px] text-ink/60">
+                <li class="flex gap-2"><span class="text-brand">🔗</span> Route: <code class="text-brand">/u/[affiliateId]</code>
+                  hoặc <code class="text-brand">/p/[slug]?ref=[affiliateId]</code></li>
+                <li class="flex gap-2"><span class="text-brand">🔗</span> Tham số <code class="text-brand">?ref=</code> tự động
+                  gán affiliateId vào mọi click — không sợ mất hoa hồng</li>
+                <li class="flex gap-2"><span class="text-brand">🔗</span> CTV chọn sản phẩm muốn trưng bày, tạo bộ sưu tập
+                  riêng</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm flex items-center gap-2 mb-2"><i data-lucide="edit-3"
+                  class="w-4 h-4 text-brand"></i> Quản lý nội dung dễ dàng</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Dashboard admin cho phép quản lý toàn bộ sản phẩm:</p>
+              <ul class="space-y-1.5 text-[13px] text-ink/60">
+                <li class="flex gap-2"><span class="text-brand">✏️</span> Thêm/sửa/xoá sản phẩm — ảnh upload qua Firebase Storage</li>
+                <li class="flex gap-2"><span class="text-brand">✏️</span> Rich text editor cho mô tả sản phẩm (bullets, ảnh, video)</li>
+                <li class="flex gap-2"><span class="text-brand">✏️</span> Badge khuyến mãi — "Giảm 20%", "Free ship", "Sốc"</li>
+                <li class="flex gap-2"><span class="text-brand">✏️</span> Bật/tắt sản phẩm — không cần xoá, tạm ẩn khi hết hàng</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm flex items-center gap-2 mb-2"><i data-lucide="mail"
+                  class="w-4 h-4 text-brand"></i> Thu Lead — Nuôi dưỡng khách hàng tiềm năng</p>
+              <p class="text-[13px] text-ink/60 leading-relaxed mb-3">Form thu thập thông tin khách quan tâm ngay trên landing:
+                email hoặc SĐT, kèm sản phẩm họ quan tâm. Dữ liệu lưu vào <code class="text-brand">leads</code> — phục vụ
+                remarketing thủ công qua email/SMS.</p>
+              <div class="bg-ink/5 rounded-lg p-3 text-[13px]">
+                <p class="font-semibold text-ink text-xs mb-1">✨ Lợi ích</p>
+                <ul class="text-ink/60 space-y-0.5">
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Không bỏ lỡ khách chưa mua ngay</li>
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Biết sản phẩm nào được quan tâm</li>
+                  <li class="flex gap-1.5"><span class="text-brand">•</span> Dễ dàng chăm sóc lại, tăng tỷ lệ chốt</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-ink/5 shadow-sm mb-5">
+            <p class="font-display font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="zap"
+                class="w-4 h-4 text-brand"></i> Hiệu suất &amp; Kỹ thuật</p>
+            <div class="grid sm:grid-cols-3 gap-4 text-[13px]">
+              <div class="bg-ink/5 rounded-lg p-3">
+                <p class="font-semibold text-ink text-xs mb-1">🚀 SSR / ISR</p>
+                <p class="text-ink/60">Render phía server — trang đầy đủ ngay khi trình duyệt nhận được, không chờ JavaScript.
+                  Dữ liệu ít thay đổi dùng ISR (Incremental Static Regeneration) — cache sẵn, cập nhật khi cần.</p>
+              </div>
+              <div class="bg-ink/5 rounded-lg p-3">
+                <p class="font-semibold text-ink text-xs mb-1">🖼️ Ảnh tối ưu</p>
+                <p class="text-ink/60">next/image tự động resize, WebP, lazy load. Ảnh chỉ tải đúng kích thước màn hình — không
+                  lãng phí bandwidth.</p>
+              </div>
+              <div class="bg-ink/5 rounded-lg p-3">
+                <p class="font-semibold text-ink text-xs mb-1">🔎 SEO</p>
+                <p class="text-ink/60">Mỗi trang sản phẩm có meta title, meta description và OG image riêng — Google, Facebook,
+                  Zalo đều hiển thị đẹp. Mục tiêu Lighthouse Performance &gt; 90.</p>
+              </div>
+            </div>
+          </div>
+
+          <pre class="code">products/{productId} { name, description, imageUrl, price, commissionRate,
+  badges[], status, createdAt }
+leads/{id} { name, email, phone, productId, affiliateId, note, createdAt }
+storefronts/{affiliateId} { products[], theme, bio, socialLinks }</pre>
+        </section>
+
+        <!-- MODULE D — Quản lý link & hoa hồng (Core) -->
+        <section id="core" class="scroll-mt-8">
+          <div class="flex items-center gap-3 mb-2"><span class="chip bg-brand/10 text-brand">MODULE D — CORE</span></div>
+          <div class="flex items-center gap-3 mb-5">
+            <i data-lucide="layout-grid" class="w-6 h-6 text-brand"></i>
+            <h2 class="font-display font-extrabold text-2xl">Module D — Quản lý link &amp; hoa hồng</h2>
+          </div>
+
+          <!-- Mô tả tổng quan -->
+          <div class="bg-white rounded-2xl p-6 border border-ink/5 shadow-sm mb-6">
+            <p class="text-[15px] text-ink/80 leading-relaxed"><b>Trái tim của toàn bộ hệ thống.</b> Module D là nền tảng cốt lõi,
+            nơi bạn tạo, quản lý và theo dõi mọi link affiliate — từ một link Shopee ngẫu nhiên cho tới chiến dịch tiếp thị
+            bài bản. Mọi thứ xoay quanh module này: redirect tracking, conversion, hoa hồng, và dữ liệu dashboard đều bắt nguồn
+            từ đây.</p>
+          </div>
+
+          <!-- Highlight benefits -->
+          <div class="grid sm:grid-cols-3 gap-3 mb-6">
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">3s</p>
+              <p class="text-[12px] text-ink/60">Tạo link mới, kèm short-link tự động</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">&lt;200ms</p>
+              <p class="text-[12px] text-ink/60">Redirect từ short-link sang link gốc</p>
+            </div>
+            <div class="bg-gradient-to-br from-brand/5 to-transparent rounded-xl px-4 py-3 border border-brand/10">
+              <p class="font-display font-bold text-lg text-brand">100%</p>
+              <p class="text-[12px] text-ink/60">Tự động tính hoa hồng theo tỷ lệ</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <details open class="bg-white rounded-xl border border-ink/5 overflow-hidden">
+              <summary class="flex items-center justify-between px-5 py-4 font-semibold text-sm"><span
+                  class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-4 h-4 text-brand"></i> Xác thực &amp;
+                  Quản lý Link (CRUD)</span><i data-lucide="chevron-down" class="w-4 h-4 text-ink/30"></i></summary>
+              <div class="px-5 pb-5 text-[14px] text-ink/70 leading-relaxed border-t border-ink/5 pt-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <p class="font-semibold text-ink mb-1">🔐 Đăng nhập đa phương thức</p>
+                    <p class="mb-3">Hỗ trợ Google OAuth và email-password qua Firebase Auth. Route dashboard được bảo vệ
+                      hoàn toàn — chưa đăng nhập tự động redirect về trang login.</p>
+                    <p class="font-semibold text-ink mb-1">📝 Mỗi link là một hồ sơ hoàn chỉnh</p>
+                    <p>Bao gồm: tiêu đề, link gốc, <code class="text-brand">slug</code> ngắn tự sinh, nền tảng
+                      (Shopee/Lazada/Tiki/Accesstrade), chiến dịch, % hoa hồng, giá sản phẩm, ghi chú, trạng thái
+                      (active/inactive). Toàn bộ CRUD với giao diện thân thiện, tìm kiếm + lọc theo nền tảng/chiến dịch/trạng thái.</p>
+                  </div>
+                  <div class="bg-ink/5 rounded-xl p-4">
+                    <p class="font-semibold text-sm text-ink mb-2">🔥 Lợi ích</p>
+                    <ul class="space-y-1.5 text-[13px]">
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Không
+                        còn cảnh "link của mình đâu rồi nhỉ?"</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Mọi link
+                        tập trung một chỗ, phân loại rõ ràng</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Biết
+                        ngay link nào đang chạy, link nào đã tắt</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <details class="bg-white rounded-xl border border-ink/5 overflow-hidden">
+              <summary class="flex items-center justify-between px-5 py-4 font-semibold text-sm"><span
+                  class="flex items-center gap-2.5"><i data-lucide="mouse-pointer-click" class="w-4 h-4 text-brand"></i>
+                  Short-link Redirect &amp; Tracking</span><i data-lucide="chevron-down" class="w-4 h-4 text-ink/30"></i>
+              </summary>
+              <div class="px-5 pb-5 text-[14px] text-ink/70 leading-relaxed border-t border-ink/5 pt-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <p class="font-semibold text-ink mb-1">⚡ Redirect siêu tốc</p>
+                    <p class="mb-3">Route <code class="text-brand">/r/[slug]</code> ghi 1 bản ghi click vào Firestore (async)
+                      rồi trả về HTTP 302 đến link gốc. Toàn bộ xử lý dưới 200ms — người dùng gần như không thấy độ trễ.</p>
+                    <p class="font-semibold text-ink mb-1">📊 Thu thập dữ liệu không xâm phạm</p>
+                    <p>Mỗi click ghi lại: referrer (nguồn truy cập), userAgent, quốc gia (best-effort GeoIP). Hệ thống tự động
+                      dedupe các click trùng trong 30 phút dựa trên IP + UserAgent, đảm bảo số liệu không bị thổi phồng.</p>
+                  </div>
+                  <div class="bg-ink/5 rounded-xl p-4">
+                    <p class="font-semibold text-sm text-ink mb-2">🔥 Lợi ích</p>
+                    <ul class="space-y-1.5 text-[13px]">
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Link
+                        ngắn gọn, dễ chia sẻ lên mạng xã hội / Zalo / Messenger</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Biết
+                        chính xác ai bấm, bấm từ đâu, bao nhiêu lần</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Chống
+                        spam click — số liệu đáng tin cậy</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Bảo vệ
+                        quyền riêng tư — chỉ hash IP, không lưu thô</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <details class="bg-white rounded-xl border border-ink/5 overflow-hidden">
+              <summary class="flex items-center justify-between px-5 py-4 font-semibold text-sm"><span
+                  class="flex items-center gap-2.5"><i data-lucide="coins" class="w-4 h-4 text-brand"></i> Conversion &amp; Hoa
+                  hồng</span><i data-lucide="chevron-down" class="w-4 h-4 text-ink/30"></i></summary>
+              <div class="px-5 pb-5 text-[14px] text-ink/70 leading-relaxed border-t border-ink/5 pt-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <p class="font-semibold text-ink mb-1">📥 Nhập dữ liệu linh hoạt</p>
+                    <p class="mb-3">Bạn có thể nhập tay từng đơn hàng (order value, trạng thái) hoặc import hàng loạt từ file
+                      CSV đối soát của Accesstrade / Shopee — không cần gõ từng cái.</p>
+                    <p class="font-semibold text-ink mb-1">🧮 Tự động tính hoa hồng</p>
+                    <p class="mb-3">Nếu không nhập tay hoa hồng, hệ thống tự tính: <br>
+                      <code class="text-brand">commissionAmount = orderValue × commissionRate</code>.</p>
+                    <p class="font-semibold text-ink mb-1">📌 Quản lý trạng thái</p>
+                    <p>Mỗi conversion có trạng thái rõ ràng: <span class="chip bg-amber/10 text-amber">pending</span> →
+                      <span class="chip bg-brand/10 text-brand">confirmed</span> → <span class="chip bg-red-500/10 text-red-500">rejected</span>.
+                      Bạn biết chính xác tiền nào sắp về, tiền nào đã chốt.</p>
+                  </div>
+                  <div class="bg-ink/5 rounded-xl p-4">
+                    <p class="font-semibold text-sm text-ink mb-2">🔥 Lợi ích</p>
+                    <ul class="space-y-1.5 text-[13px]">
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Hoa
+                        hồng tự tính, không sai sót</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Import
+                        CSV từ sàn — tiết kiệm hàng giờ nhập liệu</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Biết
+                        ngay khoản nào chắc chắn được trả, khoản nào còn chờ</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <details class="bg-white rounded-xl border border-ink/5 overflow-hidden">
+              <summary class="flex items-center justify-between px-5 py-4 font-semibold text-sm"><span
+                  class="flex items-center gap-2.5"><i data-lucide="folder-kanban" class="w-4 h-4 text-brand"></i> Chiến dịch
+                  &amp; Dashboard</span><i data-lucide="chevron-down" class="w-4 h-4 text-ink/30"></i></summary>
+              <div class="px-5 pb-5 text-[14px] text-ink/70 leading-relaxed border-t border-ink/5 pt-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <p class="font-semibold text-ink mb-1">🎯 Gom link thành chiến dịch</p>
+                    <p class="mb-3">Tạo chiến dịch với mục tiêu doanh thu (goal) và khung thời gian. Gom nhiều link vào một
+                      chiến dịch — ví dụ "Tết 2026", "Back to School" — để biết chiến dịch nào đang hiệu quả.</p>
+                    <p class="font-semibold text-ink mb-1">📈 Dashboard cơ bản kèm theo</p>
+                    <p>Dù chỉ là module lõi, bạn đã có sẵn: tổng click/conversion, tỷ lệ chuyển đổi (CR%), hoa hồng pending
+                      vs confirmed, biểu đồ click theo ngày, hoa hồng theo nền tảng, và top link theo doanh thu — đủ để bạn
+                      không bị mù thông tin ngay từ ngày đầu.</p>
+                  </div>
+                  <div class="bg-ink/5 rounded-xl p-4">
+                    <p class="font-semibold text-sm text-ink mb-2">🔥 Lợi ích</p>
+                    <ul class="space-y-1.5 text-[13px]">
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Chiến
+                        dịch rõ ràng, so sánh hiệu quả theo mùa vụ</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Biết
+                        link, nền tảng, chiến dịch nào đem lại doanh thu cao nhất</li>
+                      <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 text-brand shrink-0"></i> Có cái
+                        nhìn tổng quan ngay từ phiên bản đầu tiên</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <pre class="code mt-6">links/{linkId} { title, originalUrl, slug, platform, campaignId,
+  commissionRate, productPrice, status, clickCount, createdAt, updatedAt }
+clicks/{clickId} { linkId, slug, timestamp, referrer, userAgent, country, ipHash }
+conversions/{convId} { linkId, orderValue, commissionAmount, status, date }
+campaigns/{campId} { name, description, startDate, endDate, goal }
+slugIndex/{slug} { linkId } // tra cứu redirect siêu nhanh</pre>
+        </section>
+
+        <!-- ROADMAP -->
+        <section id="roadmap" class="scroll-mt-8">
+          <div class="flex items-center gap-3 mb-5">
+            <i data-lucide="route" class="w-6 h-6 text-brand"></i>
+            <h2 class="font-display font-extrabold text-2xl">4 · Roadmap tổng</h2>
+          </div>
+          <div class="overflow-hidden rounded-2xl border border-ink/5 shadow-sm">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>Module</th>
+                  <th>Nội dung</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="chip bg-brand/10 text-brand">v1.0</span></td>
+                  <td>Gốc</td>
+                  <td>Quản lý link &amp; hoa hồng cá nhân</td>
+                </tr>
+                <tr>
+                  <td><span class="chip bg-brand/10 text-brand">v1.1</span></td>
+                  <td>A</td>
+                  <td>Đăng ký CTV + duyệt + khu vực CTV</td>
+                </tr>
+                <tr>
+                  <td><span class="chip bg-brand/10 text-brand">v1.2</span></td>
+                  <td>B</td>
+                  <td>Dashboard tracking đầy đủ + dedupe + phân quyền view</td>
+                </tr>
+                <tr>
+                  <td><span class="chip bg-brand/10 text-brand">v1.3</span></td>
+                  <td>C</td>
+                  <td>Landing page + storefront CTV + SEO</td>
+                </tr>
+                <tr>
+                  <td><span class="chip bg-brand/10 text-brand">v1.4</span></td>
+                  <td>A</td>
+                  <td>Payout &amp; đối soát hoa hồng CTV</td>
+                </tr>
+                <tr>
+                  <td><span class="chip bg-amber/10 text-amber">v2.0</span></td>
+                  <td>—</td>
+                  <td>Postback tự động, gợi ý tối ưu bằng AI, thông báo realtime</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ACCEPTANCE -->
+        <section id="accept" class="scroll-mt-8">
+          <div class="flex items-center gap-3 mb-5">
+            <i data-lucide="check-check" class="w-6 h-6 text-brand"></i>
+            <h2 class="font-display font-extrabold text-2xl">5 · Tiêu chí nghiệm thu</h2>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm mb-3 flex items-center gap-2"><span
+                  class="chip bg-brand/10 text-brand">A</span> Đăng ký CTV</p>
+              <ul class="space-y-2 text-[13px] text-ink/70">
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> CTV đăng ký →
+                  pending; admin duyệt/từ chối</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> Link riêng gắn đúng
+                  affiliateId</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> Payout &amp; lịch
+                  sử thanh toán</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm mb-3 flex items-center gap-2"><span
+                  class="chip bg-brand/10 text-brand">B</span> Dashboard</p>
+              <ul class="space-y-2 text-[13px] text-ink/70">
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> KPI &amp; biểu đồ
+                  đúng số liệu, lọc theo thời gian/CTV</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> Dedupe click trong
+                  30' không tính 2 lần</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> CTV chỉ thấy dữ
+                  liệu của mình</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-ink/5">
+              <p class="font-display font-bold text-sm mb-3 flex items-center gap-2"><span
+                  class="chip bg-brand/10 text-brand">C</span> Landing page</p>
+              <ul class="space-y-2 text-[13px] text-ink/70">
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> Hiển thị sản phẩm,
+                  CTA track click đúng</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> <code
+                    class="text-brand">?ref</code> gán hoa hồng đúng CTV</li>
+                <li class="flex gap-2"><i data-lucide="circle" class="w-3.5 h-3.5 mt-0.5 text-brand/40"></i> Storefront &amp;
+                  form lead lưu Firestore</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer class="pt-10 border-t border-ink/10 text-[13px] text-ink/45 flex flex-wrap items-center justify-between gap-3">
+          <span>PRD · Affiliate Link &amp; Commission Manager · v1.0</span>
+          <span class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Ngô Thanh Tùng — Softech
+            Corporation</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    // Scroll-spy
+    const links = document.querySelectorAll('.nav-link');
+    const sections = [...links].map(l => document.querySelector(l.getAttribute('href')));
+    const spy = () => {
+      let cur = sections[0];
+      const y = window.scrollY + 120;
+      sections.forEach(s => { if (s && s.offsetTop <= y) cur = s; });
+      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur.id));
+    };
+    window.addEventListener('scroll', spy); spy();
+  </script>
+</body>
+
+</html>

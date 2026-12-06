@@ -1,0 +1,35 @@
+<svg width="300" height="230" viewBox="0 0 300 230" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Affiliate logo — construction">
+  <defs>
+    <linearGradient id="bgg" x1="0" y1="0" x2="300" y2="230" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3C1196"></stop><stop offset="0.55" stop-color="#6A1FD8"></stop><stop offset="1" stop-color="#7E2BE8"></stop>
+    </linearGradient>
+    <linearGradient id="cV" x1="34" y1="40" x2="74" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C58FFF"></stop><stop offset="1" stop-color="#7A2BEA"></stop>
+    </linearGradient>
+    <linearGradient id="cO" x1="72" y1="40" x2="116" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E96FA0"></stop><stop offset="0.55" stop-color="#F47A5A"></stop><stop offset="1" stop-color="#FF9B5E"></stop>
+    </linearGradient>
+  </defs>
+
+  <rect width="300" height="230" rx="18" fill="url(#bgg)"></rect>
+
+  
+  <g transform="translate(75,55)" stroke="#D7C4FF" stroke-width="1" stroke-dasharray="1.4 5" stroke-linecap="round" opacity="0.5">
+    
+    <line x1="91.1" y1="-46" x2="-0.1" y2="184"></line>
+    <line x1="31.8" y1="-46" x2="99.2" y2="184"></line>
+    <line x1="129.1" y1="-46" x2="37.9" y2="184"></line>
+    <line x1="63.9" y1="-46" x2="147.1" y2="184"></line>
+    
+    <line x1="-75" y1="40" x2="225" y2="40"></line>
+    <line x1="-75" y1="98" x2="225" y2="98"></line>
+    <line x1="-75" y1="18" x2="225" y2="18"></line>
+    <line x1="-75" y1="120" x2="225" y2="120"></line>
+  </g>
+
+  
+  <g transform="translate(75,55)">
+    <path d="M34 98 L57 40 L74 98" stroke="url(#cV)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M72 98 L95 40 L116 98" stroke="url(#cO)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"></path>
+  </g>
+</svg>

@@ -54,3 +54,14 @@ export function slugify(text: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
 }
+
+/** Notes saved before they used the rich text editor are plain text: one paragraph per line, so line breaks survive. */
+export function noteHtml(value: string | null | undefined) {
+  if (!value) return ""
+  if (/<[a-z][\s\S]*>/i.test(value)) return value
+  const escape = (line: string) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  return value
+    .split(/\r?\n/)
+    .map((line) => `<p>${escape(line)}</p>`)
+    .join("")
+}

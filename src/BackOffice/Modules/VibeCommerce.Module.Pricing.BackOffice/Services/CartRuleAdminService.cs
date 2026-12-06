@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.Services;
@@ -310,7 +311,7 @@ public class CartRuleAdminService(
     private static void Apply(CartRuleForm model, CartRule cartRule)
     {
         cartRule.Name = model.Name.Trim();
-        cartRule.Description = model.Description;
+        cartRule.Description = HtmlContent.SanitizeOrNull(model.Description);
         cartRule.IsActive = model.IsActive;
         cartRule.StartOn = model.StartOn;
         cartRule.EndOn = model.EndOn;

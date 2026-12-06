@@ -4,7 +4,7 @@ import { Fragment, useState, type FormEvent } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
-import { formatDate, useMoney } from "@/lib/format"
+import { formatDate, useMoney, noteHtml } from "@/lib/format"
 import { DataTable, formatSort, parseSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
 import { FilterBar, SearchInput } from "@/components/data-filter"
@@ -19,7 +19,7 @@ import { DateTimePicker } from "@/components/date-picker"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group"
-import { Textarea } from "@/components/ui/textarea"
+import { RichTextEditor } from "@/components/rich-text-editor"
 import { Field as UiField, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
@@ -300,7 +300,7 @@ export function CartRuleFormPage() {
   const detail = useQuery({ queryKey: ["cart-rules", "detail", id], queryFn: () => api<CartRuleForm>(`/api/cart-rules/${id}`), enabled: !isNew })
   if (isNew) return <CartRuleEditor initial={EMPTY_RULE} isNew />
   if (!detail.data) return <DialogLoading title={t("Sửa giảm giá")} error={detail.error} />
-  return <CartRuleEditor key={detail.dataUpdatedAt} initial={{ ...EMPTY_RULE, ...detail.data }} isNew={false} />
+  return <CartRuleEditor key={detail.dataUpdatedAt} initial={{ ...EMPTY_RULE, ...detail.data, description: noteHtml(detail.data.description) }} isNew={false} />
 }
 
 function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: boolean }) {
@@ -356,7 +356,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
               <Input id="cr-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
             </Field>
             <Field label={t("Ghi chú nội bộ")} htmlFor="cr-desc">
-              <Textarea id="cr-desc" rows={2} value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} />
+              <RichTextEditor id="cr-desc" minHeight="6rem" value={form.description ?? ""} onChange={(v) => set("description", v)} />
             </Field>
             <SwitchField id="cr-active" label={t("Đang bật")} checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} />
             <Field label={t("Bắt đầu")} htmlFor="cr-start" hint={t("Để trống để áp dụng ngay.")}>

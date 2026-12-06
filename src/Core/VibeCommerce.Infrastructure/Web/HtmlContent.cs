@@ -41,6 +41,22 @@ public static class HtmlContent
     }
 
     /// <summary>
+    /// <see cref="Sanitize"/> for optional editor fields (staff notes): null when nothing is left to show
+    /// (blank, or only empty paragraphs; a lone image or table still counts).
+    /// </summary>
+    public static string SanitizeOrNull(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return null;
+        }
+
+        var clean = Sanitizer.Sanitize(html).Trim();
+        var hasContent = ToPlainText(clean).Length > 0 || Regex.IsMatch(clean, @"<(img|table|hr)\b", RegexOptions.IgnoreCase);
+        return hasContent ? clean : null;
+    }
+
+    /// <summary>
     /// Plain text of editor HTML (summaries for cards and meta descriptions): tags dropped (block ends become
     /// spaces), entities decoded (&amp;nbsp; included), whitespace collapsed.
     /// </summary>

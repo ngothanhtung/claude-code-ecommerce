@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
@@ -297,7 +298,7 @@ public class AffiliateAdminService(
         affiliate.Email = Clean(form.Email);
         affiliate.Company = Clean(form.Company);
         affiliate.FriendlyUrlName = friendlyName;
-        affiliate.AdminComment = Clean(form.AdminComment);
+        affiliate.AdminComment = HtmlContent.SanitizeOrNull(form.AdminComment);
         var address = affiliate.Address;
         address.ContactName = form.ContactName.Trim();
         address.Phone = Clean(form.Phone);

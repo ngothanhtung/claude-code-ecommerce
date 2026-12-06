@@ -86,7 +86,7 @@ public class ReturnRequestForm
     [StringLength(450)]
     public string RequestedAction { get; set; }
 
-    [StringLength(2000)]
+    /// <summary>Editor HTML, sanitised on save.</summary>
     public string StaffNotes { get; set; }
 
     /// <summary>Email the customer when the status changes.</summary>
