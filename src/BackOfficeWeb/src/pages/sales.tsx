@@ -290,7 +290,7 @@ function CustomerSearch({ onPick }: { onPick: (c: Customer) => void }) {
   }, [term])
   const results = useQuery({
     queryKey: ["user-quick-search", debounced],
-    queryFn: () => api<Customer[]>(`/api/users/quick-search/?name=${encodeURIComponent(debounced)}`),
+    queryFn: () => api<Customer[]>(`/api/customers/quick-search/?name=${encodeURIComponent(debounced)}`),
     enabled: debounced.length > 1,
   })
   return (

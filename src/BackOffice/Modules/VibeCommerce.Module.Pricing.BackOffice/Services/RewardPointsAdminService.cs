@@ -101,7 +101,7 @@ public class RewardPointsAdminService(
 
     public async Task<CustomerRewardPoints> GetCustomer(long customerId, int page, int pageSize)
     {
-        if (!await _userRepository.Query().AnyAsync(x => x.Id == customerId))
+        if (!await _userRepository.Query().AnyAsync(x => x.Id == customerId && x.AccountType == AccountType.Customer))
         {
             return null;
         }
@@ -115,7 +115,7 @@ public class RewardPointsAdminService(
 
     public async Task<Result> Adjust(long customerId, RewardPointsAdjustForm form)
     {
-        if (!await _userRepository.Query().AnyAsync(x => x.Id == customerId))
+        if (!await _userRepository.Query().AnyAsync(x => x.Id == customerId && x.AccountType == AccountType.Customer))
         {
             return Result.Fail(ResultErrors.NotFound);
         }

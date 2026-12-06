@@ -213,7 +213,8 @@ public class WidgetAdminService(
 /// <summary>Pickers of the admin: roles, menu-able entity types and entities (for menu items).</summary>
 public interface ILookupAdminService
 {
-    Task<IList<Option<long>>> GetRoles();
+    /// <summary>Roles of one account type (every role when null).</summary>
+    Task<IList<Option<long>>> GetRoles(AccountType? scope = null);
 
     Task<IList<Option<string>>> GetMenuableEntityTypes();
 
@@ -230,8 +231,8 @@ public class LookupAdminService(
     private readonly IRepositoryWithTypedId<EntityType, string> _entityTypeRepository = entityTypeRepository;
     private readonly IRepository<Entity> _entityRepository = entityRepository;
 
-    public async Task<IList<Option<long>>> GetRoles() =>
-        await _roleRepository.Query().Select(x => new Option<long>(x.Id, x.Name)).ToListAsync();
+    public async Task<IList<Option<long>>> GetRoles(AccountType? scope = null) =>
+        await _roleRepository.Query().Where(x => scope == null || x.Scope == scope).OrderBy(x => x.Id).Select(x => new Option<long>(x.Id, x.Name)).ToListAsync();
 
     // EntityType.Name is its id.
     public async Task<IList<Option<string>>> GetMenuableEntityTypes() =>

@@ -7,6 +7,7 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
@@ -17,6 +18,7 @@ public class RoleApiController(ILookupAdminService lookupService) : Controller
 {
     private readonly ILookupAdminService _lookupService = lookupService;
 
+    /// <summary>Roles; <c>?scope=1</c> customer roles, <c>?scope=2</c> staff roles.</summary>
     [HttpGet]
-    public async Task<IActionResult> Get() => Json(await _lookupService.GetRoles());
+    public async Task<IActionResult> Get([FromQuery] AccountType? scope) => Json(await _lookupService.GetRoles(scope));
 }

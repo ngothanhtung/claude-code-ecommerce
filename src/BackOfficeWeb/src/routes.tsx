@@ -144,6 +144,13 @@ export const routes: RouteObject[] = [
           dialog(":id", named(() => import("@/pages/customers"), "CustomerFormPage")),
         ]),
       },
+      {
+        path: "staff",
+        ...withDialogs(named(() => import("@/pages/staff"), "StaffListPage"), [
+          dialog("new", named(() => import("@/pages/staff"), "StaffFormPage")),
+          dialog(":id", named(() => import("@/pages/staff"), "StaffFormPage")),
+        ]),
+      },
       { path: "reviews", element: page(() => import("@/pages/reviews")) },
       {
         path: "pages",

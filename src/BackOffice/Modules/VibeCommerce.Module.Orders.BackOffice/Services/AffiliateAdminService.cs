@@ -99,7 +99,7 @@ public class AffiliateAdminService(
 
     /// <summary>Registered (not guest-only) customers referred by the affiliate.</summary>
     private IQueryable<User> Customers(IQueryable<User> users) =>
-        users.Where(x => !x.IsDeleted && !(x.Roles.Count == 1 && x.Roles.Any(r => r.RoleId == GuestRoleId)));
+        users.Where(x => x.AccountType == AccountType.Customer && !x.IsDeleted && !(x.Roles.Count == 1 && x.Roles.Any(r => r.RoleId == GuestRoleId)));
 
     private IQueryable<Order> AffiliatedOrders(long affiliateId) =>
         _orderRepository.Query().Where(x => x.AffiliateId == affiliateId && x.ParentId == null);

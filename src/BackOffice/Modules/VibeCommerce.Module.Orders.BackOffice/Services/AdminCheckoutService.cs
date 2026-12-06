@@ -58,7 +58,7 @@ public class AdminCheckoutService(
             return Result.Fail<CheckoutVm>("Add at least one product.");
         }
 
-        if (!await _userRepository.Query().AnyAsync(x => x.Id == model.CustomerId))
+        if (!await _userRepository.Query().AnyAsync(x => x.Id == model.CustomerId && x.AccountType == AccountType.Customer && !x.IsDeleted))
         {
             return Result.Fail<CheckoutVm>("Customer not found.");
         }
@@ -106,7 +106,7 @@ public class AdminCheckoutService(
 
     public async Task<CustomerAddresses> GetCustomerAddresses(long userId)
     {
-        var user = await _userRepository.Query().FirstOrDefaultAsync(x => x.Id == userId);
+        var user = await _userRepository.Query().FirstOrDefaultAsync(x => x.Id == userId && x.AccountType == AccountType.Customer);
         if (user == null)
         {
             return null;

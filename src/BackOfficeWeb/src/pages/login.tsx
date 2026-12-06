@@ -129,7 +129,7 @@ export default function LoginPage() {
                   </Button>
                 </Field>
 
-                <FieldDescription className="text-center">{t("Chỉ tài khoản quản trị viên hoặc nhà cung cấp mới đăng nhập được.")}</FieldDescription>
+                <FieldDescription className="text-center">{t("Chỉ tài khoản nhân sự của cửa hàng mới đăng nhập được.")}</FieldDescription>
               </FieldGroup>
             </form>
 

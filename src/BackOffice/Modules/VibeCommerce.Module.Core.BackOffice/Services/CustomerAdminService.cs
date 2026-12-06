@@ -12,34 +12,43 @@ using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Core.BackOffice.Services;
 
-/// <summary>User accounts (customers, vendors, admins), their roles and customer groups.</summary>
-public interface IUserAdminService
+/// <summary>
+/// Customer accounts (<see cref="AccountType.Customer"/>: registered customers and guests) and their customer groups.
+/// Staff accounts are managed by <see cref="IStaffAdminService"/> and never show up here.
+/// </summary>
+public interface ICustomerAdminService
 {
-    /// <summary>Up to 5 users matching a name and/or email (customer pickers).</summary>
+    /// <summary>Up to 5 customers matching a name and/or email (customer pickers).</summary>
     Task<IList<UserQuickSearchItem>> QuickSearch(UserSearchOption option);
 
-    SmartTableResult<UserListItem> GetGrid(SmartTableParam param);
+    SmartTableResult<CustomerListItem> GetGrid(SmartTableParam param);
 
-    Task<UserForm> Get(long id);
+    Task<CustomerForm> Get(long id);
 
-    /// <summary>Creates the account (Identity validates email and password) and returns its id.</summary>
-    Task<Result<long>> Create(UserForm model);
+    /// <summary>Creates a registered customer (role "customer"; Identity validates email and password) and returns its id.</summary>
+    Task<Result<long>> Create(CustomerForm model);
 
-    Task<Result> Update(long id, UserForm model);
+    /// <summary>Saves the profile, groups and referring affiliate; sets a new password when one is given.</summary>
+    Task<Result> Update(long id, CustomerForm model);
 
     /// <summary>Soft-deletes the account and locks it out.</summary>
     Task<Result> Delete(long id);
 }
 
-public class UserAdminService(IRepository<User> userRepository, UserManager<User> userManager, IRepository<Affiliate> affiliateRepository) : IUserAdminService
+public class CustomerAdminService(IRepository<User> userRepository, UserManager<User> userManager, IRepository<Affiliate> affiliateRepository) : ICustomerAdminService
 {
+    /// <summary>Seeded roles of customer accounts.</summary>
+    public const long CustomerRoleId = 2, GuestRoleId = 3;
+
     private readonly IRepository<Affiliate> _affiliateRepository = affiliateRepository;
     private readonly IRepository<User> _userRepository = userRepository;
     private readonly UserManager<User> _userManager = userManager;
 
+    private IQueryable<User> Customers() => _userRepository.Query().Where(x => x.AccountType == AccountType.Customer && !x.IsDeleted);
+
     public async Task<IList<UserQuickSearchItem>> QuickSearch(UserSearchOption option)
     {
-        var query = _userRepository.Query().Where(x => !x.IsDeleted);
+        var query = Customers();
         if (!string.IsNullOrWhiteSpace(option.Name))
         {
             query = query.WhereContainsText(x => x.FullName, option.Name);
@@ -53,14 +62,14 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
         return await query.Take(5).Select(x => new UserQuickSearchItem(x.Id, x.FullName, x.Email, x.PhoneNumber)).ToListAsync();
     }
 
-    public SmartTableResult<UserListItem> GetGrid(SmartTableParam param)
+    public SmartTableResult<CustomerListItem> GetGrid(SmartTableParam param)
     {
-        var query = _userRepository.Query()
+        var query = Customers()
             .Include(x => x.Roles).ThenInclude(x => x.Role)
             .Include(x => x.CustomerGroups).ThenInclude(x => x.CustomerGroup)
-            .Where(x => !x.IsDeleted);
+            .AsQueryable();
 
-        var filter = param.ReadFilter<UserGridFilter>();
+        var filter = param.ReadFilter<CustomerGridFilter>();
         if (!string.IsNullOrWhiteSpace(filter.Email))
         {
             query = query.WhereContainsText(x => x.Email, filter.Email);
@@ -96,56 +105,59 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
         query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);
 
         return query.ToSmartTableResultNoProjection(param,
-            user => new UserListItem(user.Id, user.Email, user.FullName, user.CreatedOn,
+            user => new CustomerListItem(user.Id, user.Email, user.FullName, user.CreatedOn,
                 user.Roles.Select(x => x.Role.Name), user.CustomerGroups.Select(x => x.CustomerGroup.Name)));
     }
 
-    public async Task<UserForm> Get(long id)
+    public async Task<CustomerForm> Get(long id)
     {
-        var user = await _userRepository.Query()
+        var user = await Customers()
             .Include(x => x.Roles)
             .Include(x => x.CustomerGroups)
             .FirstOrDefaultAsync(x => x.Id == id);
-        return user == null ? null : new UserForm
+        return user == null ? null : new CustomerForm
         {
             Id = user.Id,
             FullName = user.FullName,
             Email = user.Email,
             PhoneNumber = user.PhoneNumber,
-            VendorId = user.VendorId,
             AffiliateId = user.AffiliateId,
-            RoleIds = [.. user.Roles.Select(x => x.RoleId)],
+            IsGuest = user.Roles.All(x => x.RoleId == GuestRoleId),
             CustomerGroupIds = [.. user.CustomerGroups.Select(x => x.CustomerGroupId)]
         };
     }
 
-    public async Task<Result<long>> Create(UserForm model)
+    public async Task<Result<long>> Create(CustomerForm model)
     {
-        var user = new User
+        if (string.IsNullOrEmpty(model.Password))
         {
-            UserName = model.Email,
-            Email = model.Email,
-            FullName = model.FullName,
-            PhoneNumber = model.PhoneNumber,
-            VendorId = model.VendorId
-        };
+            return Result.Fail<long>("Nhập mật khẩu cho tài khoản mới.");
+        }
+
         if (!await AffiliateUsable(model.AffiliateId, null))
         {
             return Result.Fail<long>(AffiliateNotFound);
         }
 
-        user.AffiliateId = model.AffiliateId;
-        SyncRoles(model, user);
+        var user = new User
+        {
+            AccountType = AccountType.Customer,
+            UserName = model.Email,
+            Email = model.Email,
+            FullName = model.FullName,
+            PhoneNumber = model.PhoneNumber,
+            AffiliateId = model.AffiliateId
+        };
+        user.Roles.Add(new UserRole { RoleId = CustomerRoleId, User = user });
         SyncCustomerGroups(model, user);
 
         var result = await _userManager.CreateAsync(user, model.Password);
-        return result.Succeeded ? Result.Ok(user.Id) : Result.Fail<long>(Errors(result));
+        return result.Succeeded ? Result.Ok(user.Id) : Result.Fail<long>(result.Describe());
     }
 
-    public async Task<Result> Update(long id, UserForm model)
+    public async Task<Result> Update(long id, CustomerForm model)
     {
-        var user = await _userRepository.Query()
-            .Include(x => x.Roles)
+        var user = await Customers()
             .Include(x => x.CustomerGroups)
             .FirstOrDefaultAsync(x => x.Id == id);
         if (user == null)
@@ -153,27 +165,30 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
             return Result.Fail(ResultErrors.NotFound);
         }
 
-        user.Email = model.Email;
-        user.UserName = model.Email;
-        user.FullName = model.FullName;
-        user.PhoneNumber = model.PhoneNumber;
-        user.VendorId = model.VendorId;
         if (!await AffiliateUsable(model.AffiliateId, user.AffiliateId))
         {
             return Result.Fail(AffiliateNotFound);
         }
 
+        user.Email = model.Email;
+        user.UserName = model.Email;
+        user.FullName = model.FullName;
+        user.PhoneNumber = model.PhoneNumber;
         user.AffiliateId = model.AffiliateId;
-        SyncRoles(model, user);
         SyncCustomerGroups(model, user);
 
         var result = await _userManager.UpdateAsync(user);
-        return result.Succeeded ? Result.Ok() : Result.Fail(Errors(result));
+        if (!result.Succeeded)
+        {
+            return Result.Fail(result.Describe());
+        }
+
+        return string.IsNullOrEmpty(model.Password) ? Result.Ok() : await _userManager.SetPassword(user, model.Password);
     }
 
     public async Task<Result> Delete(long id)
     {
-        var user = await _userRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        var user = await Customers().FirstOrDefaultAsync(x => x.Id == id);
         if (user == null)
         {
             return Result.Fail(ResultErrors.NotFound);
@@ -192,21 +207,7 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
     private async Task<bool> AffiliateUsable(long? affiliateId, long? current) =>
         affiliateId == null || affiliateId == current || await _affiliateRepository.Query().AnyAsync(x => x.Id == affiliateId && !x.IsDeleted);
 
-    private static void SyncRoles(UserForm model, User user)
-    {
-        foreach (var roleId in model.RoleIds.Where(roleId => user.Roles.All(x => x.RoleId != roleId)))
-        {
-            user.Roles.Add(new UserRole { RoleId = roleId, User = user });
-        }
-
-        foreach (var removed in user.Roles.Where(x => !model.RoleIds.Contains(x.RoleId)).ToList())
-        {
-            removed.User = null;
-            user.Roles.Remove(removed);
-        }
-    }
-
-    private static void SyncCustomerGroups(UserForm model, User user)
+    private static void SyncCustomerGroups(CustomerForm model, User user)
     {
         foreach (var groupId in model.CustomerGroupIds.Where(groupId => user.CustomerGroups.All(x => x.CustomerGroupId != groupId)))
         {
@@ -219,6 +220,18 @@ public class UserAdminService(IRepository<User> userRepository, UserManager<User
             user.CustomerGroups.Remove(removed);
         }
     }
+}
 
-    private static string Errors(IdentityResult result) => string.Join(" ", result.Errors.Select(x => x.Description));
+/// <summary>Identity helpers shared by the customer and staff admin services.</summary>
+public static class AccountAdminExtensions
+{
+    public static string Describe(this IdentityResult result) => string.Join(" ", result.Errors.Select(x => x.Description));
+
+    /// <summary>Replaces the password (validated by the password policy); the security stamp changes, so other sessions end.</summary>
+    public static async Task<Result> SetPassword(this UserManager<User> userManager, User user, string password)
+    {
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+        var result = await userManager.ResetPasswordAsync(user, token, password);
+        return result.Succeeded ? Result.Ok() : Result.Fail(result.Describe());
+    }
 }

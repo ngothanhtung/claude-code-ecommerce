@@ -249,7 +249,7 @@ public class CustomerAccountService(
 
     private Task<string> CheckLocation(AddressInput input) => _locations.Check(input.CountryId, input.StateOrProvinceId, input.DistrictId);
 
-    /// <summary>A registered (non-guest) account by email, or null.</summary>
+    /// <summary>A registered (non-guest) customer account by email, or null (staff and vendor accounts never reset through the storefront).</summary>
     private async Task<User> FindCustomer(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
@@ -258,6 +258,6 @@ public class CustomerAccountService(
         }
 
         var user = await _userManager.FindByEmailAsync(email.Trim());
-        return user == null || await _userManager.IsInRoleAsync(user, "guest") ? null : user;
+        return user == null || user.AccountType != AccountType.Customer || await _userManager.IsInRoleAsync(user, "guest") ? null : user;
     }
 }
