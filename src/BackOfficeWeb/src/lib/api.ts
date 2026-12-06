@@ -9,11 +9,14 @@ import { t } from "@/lib/i18n"
 export class ApiError extends Error {
   status: number
   fieldErrors: Record<string, string[]>
+  /** Machine-readable reason some answers carry (`{ error, code }`), e.g. "two-factor-required". */
+  code?: string
 
-  constructor(message: string, status: number, fieldErrors: Record<string, string[]> = {}) {
+  constructor(message: string, status: number, fieldErrors: Record<string, string[]> = {}, code?: string) {
     super(message)
     this.status = status
     this.fieldErrors = fieldErrors
+    this.code = code
   }
 }
 
@@ -21,6 +24,9 @@ export function readCookie(name: string): string | undefined {
   const match = document.cookie.split("; ").find((row) => row.startsWith(`${name}=`))
   return match ? decodeURIComponent(match.split("=").slice(1).join("=")) : undefined
 }
+
+/** 403 code: the store requires two-step sign-in and this staff member has not turned it on yet. */
+export const TWO_FACTOR_REQUIRED = "two-factor-required"
 
 export function loginUrl() {
   return `/login?returnUrl=${encodeURIComponent(location.pathname + location.search)}`
@@ -44,7 +50,9 @@ async function parseError(res: Response): Promise<ApiError> {
     body = text
   }
 
+  const code = body && typeof body === "object" ? ((body as Record<string, unknown>).code as string | undefined) : undefined
   if (res.status === 403) {
+    if (code === TWO_FACTOR_REQUIRED) return new ApiError(t("Cửa hàng yêu cầu bật xác thực hai bước trước khi dùng trang quản trị."), 403, {}, code)
     return new ApiError(t("Tài khoản của bạn không có quyền thực hiện thao tác này."), 403)
   }
 
@@ -61,7 +69,7 @@ async function parseError(res: Response): Promise<ApiError> {
     const single = (record.error ?? record.Error ?? record.message) as string | undefined
     const firstField = Object.values(fieldErrors)[0]?.[0]
     const message = single ?? firstField ?? (record.title as string | undefined) ?? t("Yêu cầu thất bại ({0}).", [res.status])
-    return new ApiError(message, res.status, fieldErrors)
+    return new ApiError(message, res.status, fieldErrors, code)
   }
 
   return new ApiError(typeof body === "string" && body.length < 200 && body ? body : t("Yêu cầu thất bại ({0}).", [res.status]), res.status)
@@ -94,7 +102,13 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
     throw new ApiError(t("Phiên đăng nhập đã hết hạn."), 401)
   }
 
-  if (!res.ok) throw await parseError(res)
+  if (!res.ok) {
+    const error = await parseError(res)
+    if (error.code === TWO_FACTOR_REQUIRED && !location.pathname.startsWith("/account/security")) {
+      window.location.assign("/account/security?required=1")
+    }
+    throw error
+  }
 
   const contentType = res.headers.get("content-type") ?? ""
   if (res.status === 204 || !contentType) return undefined as T

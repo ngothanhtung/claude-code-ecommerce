@@ -12,11 +12,13 @@ using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/categories")]
 public class CategoryApiController(ICategoryAdminService categoryService) : Controller
 {
@@ -28,8 +30,8 @@ public class CategoryApiController(ICategoryAdminService categoryService) : Cont
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _categoryService.Get(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.CategoriesManage)]
     [HttpPost]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Post(CategoryForm model)
     {
         if (!ModelState.IsValid)
@@ -41,8 +43,8 @@ public class CategoryApiController(ICategoryAdminService categoryService) : Cont
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
+    [RequirePermission(Permissions.CategoriesManage)]
     [HttpPut("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Put(long id, CategoryForm model)
     {
         if (!ModelState.IsValid)
@@ -53,13 +55,15 @@ public class CategoryApiController(ICategoryAdminService categoryService) : Cont
         return this.ToActionResult(await _categoryService.Update(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.CategoriesManage)]
     [HttpDelete("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _categoryService.Delete(id), NoContent);
 
+    [RequirePermission(Permissions.CategoriesManage)]
     [HttpPost("{id}/products")]
     public IActionResult GetProducts(long id, [FromBody] SmartTableParam param) => Json(_categoryService.GetProducts(id, param));
 
+    [RequirePermission(Permissions.CategoriesManage)]
     [HttpPut("update-product/{id}")]
     public async Task<IActionResult> UpdateProduct(long id, [FromBody] ProductCategoryForm model) =>
         this.ToActionResult(await _categoryService.UpdateProduct(id, model), Accepted);

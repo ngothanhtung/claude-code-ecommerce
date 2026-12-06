@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { TargetPickerDialog, type TargetOption } from "@/pages/discount-targets"
 import { ProductPickerDialog } from "@/pages/products/linked-products"
 import { flattenTree, type Category } from "@/pages/products/model"
+import { Can } from "@/lib/session"
 
 /*
   Sales > Affiliates > Tiers (levels reached with approved sales, each with its percent) and Commission rules
@@ -65,9 +66,9 @@ export function AffiliateTierListPage() {
             : t("Cộng tác viên tự lên hoặc xuống hạng theo tổng doanh số đã duyệt.")
         }
         actions={
-          <Button render={<Link to="/affiliate-tiers/new" />} nativeButton={false}>
+          <Can permission="affiliates.manage"><Button render={<Link to="/affiliate-tiers/new" />} nativeButton={false}>
             <PlusIcon aria-hidden /> {t("Thêm hạng")}
-          </Button>
+          </Button></Can>
         }
       />
       <PrecedenceNote />
@@ -81,9 +82,9 @@ export function AffiliateTierListPage() {
           title={t("Chưa có hạng nào")}
           description={t("Ví dụ: Đồng 5% từ đầu, Bạc 6% từ 20 triệu, Vàng 8% từ 100 triệu doanh số đã duyệt. Không có hạng thì mọi cộng tác viên dùng tỉ lệ mặc định.")}
           action={
-            <Button render={<Link to="/affiliate-tiers/new" />} nativeButton={false}>
+            <Can permission="affiliates.manage"><Button render={<Link to="/affiliate-tiers/new" />} nativeButton={false}>
               <PlusIcon aria-hidden /> {t("Thêm hạng")}
-            </Button>
+            </Button></Can>
           }
         />
       ) : (

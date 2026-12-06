@@ -34,7 +34,7 @@ public class ProductPriceAdminService(IRepository<Product> productRepository, IB
     public async Task<SmartTableResult<ProductPriceListItem>> GetGrid(SmartTableParam param)
     {
         var query = _productRepository.Query().Where(x => !x.HasOptions && !x.IsDeleted);
-        if (!_backOffice.IsAdmin)
+        if (!_backOffice.IsStoreWide)
         {
             var vendorId = await _backOffice.GetVendorScope();
             query = query.Where(x => x.VendorId == vendorId);

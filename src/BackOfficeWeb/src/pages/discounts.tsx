@@ -35,6 +35,7 @@ import {
   useComboboxAnchor,
 } from "@/components/ui/combobox"
 import { usePageSize } from "@/lib/ui-store"
+import { Can } from "@/lib/session"
 import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
 
@@ -156,9 +157,9 @@ export function CartRuleListPage() {
             <Button variant="outline" render={<Link to="/cart-rule-usages" />}>
               <HistoryIcon aria-hidden /> {t("Lịch sử sử dụng")}
             </Button>
-            <Button render={<Link to="/cart-rules/new" />}>
+            <Can permission="discounts.manage"><Button render={<Link to="/cart-rules/new" />}>
               <PlusIcon aria-hidden /> {t("Thêm giảm giá")}
-            </Button>
+            </Button></Can>
           </>
         }
       />
@@ -182,7 +183,7 @@ export function CartRuleListPage() {
             filtered ? (
               <EmptyState title={t("Không có giảm giá phù hợp")} description={t("Thử bỏ bớt bộ lọc.")} />
             ) : (
-              <EmptyState title={t("Chưa có giảm giá nào")} action={<Button render={<Link to="/cart-rules/new" />}>{t("Thêm giảm giá")}</Button>} />
+              <EmptyState title={t("Chưa có giảm giá nào")} action={<Can permission="discounts.manage"><Button render={<Link to="/cart-rules/new" />}>{t("Thêm giảm giá")}</Button></Can>} />
             )
           }
           page={page}

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Core.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
@@ -11,7 +13,7 @@ namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 /// settings); thumbnails are absolute storefront URLs (/_content/VibeCommerce.Theme.&lt;Name&gt;/thumbnail.png).
 /// </summary>
 [Area("Core")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.StoreSettingsManage)]
 [Route("api/themes")]
 public class ThemeApiController(IThemeService themeService) : Controller
 {

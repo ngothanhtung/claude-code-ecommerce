@@ -5,11 +5,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.News.BackOffice.Services;
 using VibeCommerce.Module.News.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.News.BackOfficeApi.Controllers;
 
 [Area("News")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/news-items")]
 public class NewsItemApiController(INewsAdminService newsService) : Controller
 {
@@ -21,6 +23,7 @@ public class NewsItemApiController(INewsAdminService newsService) : Controller
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _newsService.GetItem(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.NewsManage)]
     [HttpPost]
     public async Task<IActionResult> Post(NewsItemForm model)
     {
@@ -33,6 +36,7 @@ public class NewsItemApiController(INewsAdminService newsService) : Controller
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
+    [RequirePermission(Permissions.NewsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, NewsItemForm model)
     {
@@ -44,6 +48,7 @@ public class NewsItemApiController(INewsAdminService newsService) : Controller
         return this.ToActionResult(await _newsService.UpdateItem(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.NewsManage)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _newsService.DeleteItem(id), NoContent);
 }

@@ -2,11 +2,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Pricing.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Pricing.BackOfficeApi.Controllers;
 
 [Area("Pricing")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.DiscountsView)]
 [Route("api/cart-rule-usages")]
 public class CartRuleUsageApiController(ICartRuleAdminService cartRuleService) : Controller
 {

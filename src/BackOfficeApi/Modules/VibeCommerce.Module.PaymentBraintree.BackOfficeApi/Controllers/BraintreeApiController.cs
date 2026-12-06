@@ -5,11 +5,13 @@ using VibeCommerce.Module.PaymentBraintree.Models;
 using VibeCommerce.Module.PaymentBraintree.ViewModels;
 using VibeCommerce.Module.Payments.BackOffice.Services;
 using VibeCommerce.Module.Payments.Models;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.PaymentBraintree.BackOfficeApi.Controllers;
 
 [Area("PaymentBraintree")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.StoreSettingsManage)]
 [Route("api/braintree")]
 [ApiExplorerSettings(IgnoreApi = true)]
 public class BraintreeApiController(IPaymentProviderAdminService paymentProviderService) : Controller

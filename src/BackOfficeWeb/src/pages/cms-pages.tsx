@@ -19,6 +19,7 @@ import { RichTextEditor } from "@/components/rich-text-editor"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
+import { Can } from "@/lib/session"
 
 type PageRow = {
   id: number
@@ -123,9 +124,9 @@ export function PageListPage() {
             <Button variant="outline" render={<Link to="/page-categories" />}>
               {t("Chuyên mục trang")}
             </Button>
-            <Button render={<Link to="/pages/new" />}>
+            <Can permission="cms.pages.manage"><Button render={<Link to="/pages/new" />}>
               <PlusIcon aria-hidden /> {t("Thêm trang")}
-            </Button>
+            </Button></Can>
           </>
         }
       />
@@ -141,7 +142,7 @@ export function PageListPage() {
           isLoading={query.isLoading}
           getRowKey={(p) => p.id}
           rowHref={(p) => `/pages/${p.id}`}
-          empty={<EmptyState title={t("Chưa có trang nào")} action={<Button render={<Link to="/pages/new" />}>{t("Thêm trang")}</Button>} />}
+          empty={<EmptyState title={t("Chưa có trang nào")} action={<Can permission="cms.pages.manage"><Button render={<Link to="/pages/new" />}>{t("Thêm trang")}</Button></Can>} />}
           columns={[
             { key: "name", sortValue: (p) => p.name, header: t("Tiêu đề"), cell: (p) => <Link to={`/pages/${p.id}`} className="font-medium hover:text-primary hover:underline">{p.name}</Link> },
             {

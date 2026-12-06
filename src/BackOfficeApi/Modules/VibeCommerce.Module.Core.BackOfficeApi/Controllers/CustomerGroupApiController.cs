@@ -7,11 +7,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/customergroups")]
 public class CustomerGroupApiController(ICustomerGroupAdminService customerGroupService) : Controller
 {
@@ -26,6 +28,7 @@ public class CustomerGroupApiController(ICustomerGroupAdminService customerGroup
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _customerGroupService.Get(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.CustomersManage)]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] CustomerGroupForm model)
     {
@@ -38,6 +41,7 @@ public class CustomerGroupApiController(ICustomerGroupAdminService customerGroup
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
+    [RequirePermission(Permissions.CustomersManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] CustomerGroupForm model)
     {
@@ -49,6 +53,7 @@ public class CustomerGroupApiController(ICustomerGroupAdminService customerGroup
         return this.ToActionResult(await _customerGroupService.Update(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.CustomersManage)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _customerGroupService.Delete(id), NoContent);
 }

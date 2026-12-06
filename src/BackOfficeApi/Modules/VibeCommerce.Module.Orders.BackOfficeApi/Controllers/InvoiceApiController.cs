@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Orders.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Orders.BackOfficeApi.Controllers;
 
 [Area("Orders")]
-[Authorize(Roles = "admin, vendor")]
+[RequirePermission(Permissions.OrdersView)]
 [Route("api/invoices")]
 public class InvoiceApiController(IOrderAdminService orderService) : Controller
 {

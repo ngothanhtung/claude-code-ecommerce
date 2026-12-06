@@ -7,6 +7,8 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
@@ -28,8 +30,8 @@ public class StateOrProvinceApiController(ILocationAdminService locationService)
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _locationService.GetStateOrProvince(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPut("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Put(long id, [FromBody] StateOrProvinceForm model)
     {
         if (!ModelState.IsValid)
@@ -40,8 +42,8 @@ public class StateOrProvinceApiController(ILocationAdminService locationService)
         return this.ToActionResult(await _locationService.UpdateStateOrProvince(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPost]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Post([FromBody] StateOrProvinceForm model)
     {
         if (!ModelState.IsValid)
@@ -52,7 +54,7 @@ public class StateOrProvinceApiController(ILocationAdminService locationService)
         return this.ToActionResult(await _locationService.CreateStateOrProvince(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpDelete("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _locationService.DeleteStateOrProvince(id), NoContent);
 }

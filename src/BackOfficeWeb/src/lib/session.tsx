@@ -8,8 +8,14 @@ export type Session = {
   id: number
   fullName: string
   email: string
+  /** Holds the admin role (every permission). */
   isAdmin: boolean
-  isVendor: boolean
+  /** Permissions of the staff member, expanded on the server (".manage" includes ".view"). */
+  permissions: string[]
+  /** Two-step sign-in is on for this account. */
+  twoFactorEnabled: boolean
+  /** The store requires two-step sign-in for every staff member (setting Security.RequireStaffTwoFactor). */
+  twoFactorRequired: boolean
   currencyCulture: string
   currencyDecimalPlace: number
   storefrontUrl: string
@@ -32,7 +38,7 @@ export function fetchSession() {
   return api<Session>("/api/admin-shell/me", { on401: "throw" })
 }
 
-/** Renders its children only for a signed-in admin/vendor; otherwise sends the user to /login. */
+/** Renders its children only for a signed-in staff member; otherwise sends the user to /login. */
 export function RequireSession({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
   const location = useLocation()
   const setSession = useSessionStore((s) => s.setSession)
@@ -48,6 +54,10 @@ export function RequireSession({ children, fallback }: { children: ReactNode; fa
   }
   if (error) throw error
   if (!data) return <>{fallback}</>
+  // The API refuses everything else until two-step sign-in is on: open the page that turns it on.
+  if (data.twoFactorRequired && !data.twoFactorEnabled && location.pathname !== "/account/security") {
+    return <Navigate to="/account/security?required=1" replace />
+  }
   return <>{children}</>
 }
 
@@ -57,4 +67,20 @@ export function useSession(): Session {
   const value = session ?? cached
   if (!value) throw new Error("useSession must be used inside RequireSession")
   return value
+}
+
+/** The staff member holds the permission (the server is still the one enforcing it). */
+export function hasPermission(session: Session, permission: string) {
+  return session.isAdmin || session.permissions.includes(permission)
+}
+
+/** `can("orders.manage")`: hide menus and actions the staff member may not use. */
+export function useCan(): (permission: string) => boolean {
+  const session = useSession()
+  return (permission: string) => hasPermission(session, permission)
+}
+
+/** Renders its children only when the staff member holds the permission. */
+export function Can({ permission, children }: { permission: string; children: ReactNode }) {
+  return useCan()(permission) ? <>{children}</> : null
 }

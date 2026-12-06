@@ -19,6 +19,7 @@ import { locale, t } from "@/lib/i18n"
 import { SectionMenu } from "@/components/detail-section"
 import { DiscountSummaryCell } from "./product-discounts"
 import { useProductDiscountSummaries } from "./discount-summaries"
+import { Can } from "@/lib/session"
 
 type ProductRow = {
   id: number
@@ -155,9 +156,9 @@ export default function ProductListPage() {
         title={t("Sản phẩm")}
         description={t("Quản lý sản phẩm, giá và trạng thái hiển thị trên cửa hàng.")}
         actions={
-          <Button render={<Link to="/products/new" />}>
+          <Can permission="catalog.products.manage"><Button render={<Link to="/products/new" />}>
             <PlusIcon aria-hidden /> {t("Thêm sản phẩm")}
-          </Button>
+          </Button></Can>
         }
       />
 
@@ -192,7 +193,7 @@ export default function ProductListPage() {
                     {t("Xoá bộ lọc")}
                   </Button>
                 ) : (
-                  <Button render={<Link to="/products/new" />}>{t("Thêm sản phẩm")}</Button>
+                  <Can permission="catalog.products.manage"><Button render={<Link to="/products/new" />}>{t("Thêm sản phẩm")}</Button></Can>
                 )
               }
             />

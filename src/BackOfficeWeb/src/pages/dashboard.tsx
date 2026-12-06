@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query"
 import { api } from "@/lib/api"
 import { useMoney } from "@/lib/format"
 import { locale, t } from "@/lib/i18n"
-import { useSession } from "@/lib/session"
+import { useCan, useSession } from "@/lib/session"
 import { ChartAreaInteractive, type SalesDay } from "@/components/chart-area-interactive"
 import { DashboardOrders } from "@/components/dashboard-orders"
-import { ErrorState } from "@/components/common"
+import { EmptyState, ErrorState } from "@/components/common"
 import { SectionCards, type Kpi } from "@/components/section-cards"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -25,17 +25,28 @@ type Sales = {
 export default function DashboardPage() {
   const session = useSession()
   const money = useMoney()
-  const sales = useQuery({ queryKey: ["dashboard", "sales"], queryFn: () => api<Sales>("/api/dashboard/sales") })
+  const canSeeDashboard = useCan()("dashboard.view")
+  const sales = useQuery({ queryKey: ["dashboard", "sales"], queryFn: () => api<Sales>("/api/dashboard/sales"), enabled: canSeeDashboard })
   const mostViewed = useQuery({
     queryKey: ["most-viewed"],
     queryFn: () => api<{ entityId: number; name: string; slug: string; viewedCount: number }[]>("/api/activitylog/most-viewed-entities/Product"),
-    enabled: session.isAdmin,
+    enabled: canSeeDashboard,
   })
-  const keywords = useQuery({ queryKey: ["search-keywords"], queryFn: () => api<{ keyword: string; count: number }[]>("/api/search/most-search-keywords"), enabled: session.isAdmin })
+  const keywords = useQuery({ queryKey: ["search-keywords"], queryFn: () => api<{ keyword: string; count: number }[]>("/api/search/most-search-keywords"), enabled: canSeeDashboard })
 
   const periodDays = sales.data?.periodDays ?? 30
   const count = (value: number) => value.toLocaleString(locale)
   const note = t("{0} ngày gần nhất, không tính đơn huỷ, hoàn tiền, thanh toán lỗi", [periodDays])
+
+  if (!canSeeDashboard) {
+    // Staff without the sales dashboard still land here after signing in.
+    return (
+      <EmptyState
+        title={t("Xin chào, {0}", [session.fullName])}
+        description={t("Tài khoản của bạn không có quyền xem doanh số. Dùng menu bên trái để mở các trang bạn được phân quyền.")}
+      />
+    )
+  }
 
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 md:gap-6">
@@ -52,7 +63,7 @@ export default function DashboardPage() {
       <ChartAreaInteractive days={sales.data?.days} today={sales.data?.today} formatMoney={money} />
       <DashboardOrders statusCounts={sales.data?.statusCounts} />
 
-      {session.isAdmin ? (
+      {canSeeDashboard ? (
         <div className="grid gap-4 @3xl/main:grid-cols-2">
           <Card>
             <CardHeader>

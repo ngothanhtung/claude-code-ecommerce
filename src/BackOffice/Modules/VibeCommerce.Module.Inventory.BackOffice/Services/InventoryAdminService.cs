@@ -368,7 +368,7 @@ public class InventoryAdminService(
     private async Task<IQueryable<Warehouse>> VisibleWarehouses()
     {
         var query = _warehouseRepository.Query();
-        if (!_backOffice.IsAdmin)
+        if (!_backOffice.IsStoreWide)
         {
             var vendorId = await _backOffice.GetVendorScope();
             query = query.Where(x => x.VendorId == vendorId);

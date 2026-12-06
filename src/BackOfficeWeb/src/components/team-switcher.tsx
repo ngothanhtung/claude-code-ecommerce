@@ -28,7 +28,8 @@ export function TeamSwitcher({
     name: string
     plan: string
     storefrontUrl: string
-    isAdmin: boolean
+    /** May open the storefront theme settings. */
+    canManageStore: boolean
   }
 }) {
   const { isMobile } = useSidebar()
@@ -78,7 +79,7 @@ export function TeamSwitcher({
                 {t("Bảng điều khiển")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            {store.isAdmin ? (
+            {store.canManageStore ? (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>

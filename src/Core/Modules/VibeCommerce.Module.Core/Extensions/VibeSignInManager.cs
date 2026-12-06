@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using VibeCommerce.Infrastructure;
@@ -38,6 +39,12 @@ public class VibeSignInManager<TUser>(UserManager<TUser> userManager,
     public override async Task SignInWithClaimsAsync(TUser user, AuthenticationProperties authenticationProperties, IEnumerable<Claim> additionalClaims)
     {
         await base.SignInWithClaimsAsync(user, authenticationProperties, additionalClaims);
+        if (user is User account)
+        {
+            account.LastSignedInOn = DateTimeOffset.UtcNow;
+            await UserManager.UpdateAsync(user);
+        }
+
         var userId = await UserManager.GetUserIdAsync(user);
         await _events.Publish(new UserSignedIn { UserId = long.Parse(userId) });
     }

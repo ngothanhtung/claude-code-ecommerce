@@ -2,11 +2,13 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.Shipping.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Shipping.BackOfficeApi.Controllers;
 
 [Area("Shipping")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.StoreSettingsManage)]
 [Route("api/shipping-providers")]
 public class ShippingProviderApiController(IShippingProviderAdminService shippingProviderService) : Controller
 {

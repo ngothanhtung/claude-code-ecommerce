@@ -22,6 +22,11 @@ export const REVIEW_STATUS: Record<string, { id: number; label: string; tone: St
   NotApproved: { id: 8, label: t("Từ chối"), tone: "red" },
 }
 
+/** Descriptions of the seeded roles (their stored description is an English note for developers). */
+export const ROLE_DESCRIPTION: Record<string, string> = {
+  admin: t("Toàn quyền trang quản trị."),
+}
+
 export const ROLE_LABEL: Record<string, string> = {
   admin: t("Quản trị viên"),
   customer: t("Khách hàng"),

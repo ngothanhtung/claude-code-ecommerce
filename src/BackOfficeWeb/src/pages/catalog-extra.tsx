@@ -15,6 +15,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { Can } from "@/lib/session"
 import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
 
@@ -237,9 +238,9 @@ export function ProductTemplateListPage() {
         title={t("Mẫu sản phẩm")}
         description={t("Bộ thuộc tính dùng chung cho một loại sản phẩm. Áp dụng mẫu trong form sản phẩm để thêm nhanh các thuộc tính.")}
         actions={
-          <Button render={<Link to="/product-templates/new" />}>
+          <Can permission="catalog.attributes.manage"><Button render={<Link to="/product-templates/new" />}>
             <PlusIcon aria-hidden /> {t("Thêm mẫu")}
-          </Button>
+          </Button></Can>
         }
       />
       {query.error ? (
@@ -251,7 +252,7 @@ export function ProductTemplateListPage() {
           isLoading={query.isLoading}
           getRowKey={(tpl) => tpl.id}
           rowHref={(tpl) => `/product-templates/${tpl.id}`}
-          empty={<EmptyState title={t("Chưa có mẫu nào")} action={<Button render={<Link to="/product-templates/new" />}>{t("Thêm mẫu")}</Button>} />}
+          empty={<EmptyState title={t("Chưa có mẫu nào")} action={<Can permission="catalog.attributes.manage"><Button render={<Link to="/product-templates/new" />}>{t("Thêm mẫu")}</Button></Can>} />}
           columns={[
             { key: "name", sortValue: (tpl) => tpl.name, header: t("Tên mẫu"), cell: (tpl) => <span className="font-medium">{tpl.name}</span> },
             {

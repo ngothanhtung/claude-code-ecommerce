@@ -6,12 +6,14 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Checkouts.ViewModels;
 using VibeCommerce.Module.Orders.BackOffice.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Orders.BackOfficeApi.Controllers;
 
 /// <summary>"Create order" in the back office (see <see cref="IAdminCheckoutService"/>).</summary>
 [Area("ShoppingCart")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.OrdersManage)]
 public class CheckoutApiController(IAdminCheckoutService checkoutService) : Controller
 {
     private readonly IAdminCheckoutService _checkoutService = checkoutService;

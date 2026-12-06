@@ -5,11 +5,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Vendors.BackOffice.Services;
 using VibeCommerce.Module.Vendors.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Vendors.BackOfficeApi.Controllers;
 
 [Area("Vendors")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/vendors")]
 public class VendorApiController(IVendorAdminService vendorService) : Controller
 {
@@ -24,6 +26,7 @@ public class VendorApiController(IVendorAdminService vendorService) : Controller
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _vendorService.Get(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] VendorForm model)
     {
@@ -36,6 +39,7 @@ public class VendorApiController(IVendorAdminService vendorService) : Controller
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] VendorForm model)
     {
@@ -47,6 +51,7 @@ public class VendorApiController(IVendorAdminService vendorService) : Controller
         return this.ToActionResult(await _vendorService.Update(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _vendorService.Delete(id), NoContent);
 }

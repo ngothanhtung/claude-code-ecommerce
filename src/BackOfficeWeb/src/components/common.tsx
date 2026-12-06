@@ -102,19 +102,21 @@ export function CheckboxField({
   label,
   checked,
   onCheckedChange,
+  disabled,
   className,
   style,
 }: {
   label: ReactNode
   checked: boolean
   onCheckedChange: (checked: boolean) => void
+  disabled?: boolean
   className?: string
   style?: CSSProperties
 }) {
   const id = useId()
   return (
-    <UiField orientation="horizontal" className={className} style={style}>
-      <Checkbox id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
+    <UiField orientation="horizontal" className={className} style={style} data-disabled={disabled ? "true" : undefined}>
+      <Checkbox id={id} checked={checked} disabled={disabled} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
       <FieldLabel htmlFor={id} className="font-normal">
         {label}
       </FieldLabel>

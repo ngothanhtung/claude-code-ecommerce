@@ -62,7 +62,13 @@ public record UserQuickSearchItem(long Id, string FullName, string Email, string
 
 public record CustomerListItem(long Id, string Email, string FullName, DateTimeOffset CreatedOn, IEnumerable<string> Roles, IEnumerable<string> CustomerGroups);
 
-public record StaffListItem(long Id, string Email, string FullName, DateTimeOffset CreatedOn, IEnumerable<string> Roles, bool IsActive, bool IsCurrentUser);
+/// <summary>A row of the staff list. <c>CanEdit</c> false = holds permissions the signed-in user lacks (read only for them);
+/// <c>IsPendingInvite</c> = invited, has not set a password yet.</summary>
+public record StaffListItem(long Id, string Email, string FullName, DateTimeOffset CreatedOn, IEnumerable<string> Roles, bool IsActive, bool IsCurrentUser,
+    DateTimeOffset? LastSignedInOn, bool TwoFactorEnabled, bool IsPendingInvite, bool CanEdit);
+
+/// <summary>Answer of POST api/staff: the new account, and a warning when the invitation email could not be sent.</summary>
+public record StaffCreated(long Id, string Warning);
 
 /// <summary>Filter values of the name-searchable grids (countries, states/provinces).</summary>
 public sealed class NameGridSearch

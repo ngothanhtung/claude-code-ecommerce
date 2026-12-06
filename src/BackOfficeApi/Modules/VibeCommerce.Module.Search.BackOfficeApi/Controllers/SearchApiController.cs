@@ -2,11 +2,13 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.Search.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Search.BackOfficeApi.Controllers;
 
 [Area("Search")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.DashboardView)]
 [Route("api/search")]
 public class SearchApiController(ISearchReportService searchReportService) : Controller
 {

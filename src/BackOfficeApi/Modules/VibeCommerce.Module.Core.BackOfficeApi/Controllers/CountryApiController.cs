@@ -7,6 +7,8 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
@@ -25,8 +27,8 @@ public class CountryApiController(ILocationAdminService locationService) : Contr
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(string id) => await _locationService.GetCountry(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPut("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Put(string id, [FromBody] CountryForm model)
     {
         if (!ModelState.IsValid)
@@ -37,8 +39,8 @@ public class CountryApiController(ILocationAdminService locationService) : Contr
         return this.ToActionResult(await _locationService.UpdateCountry(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPost]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Post([FromBody] CountryForm model)
     {
         if (!ModelState.IsValid)
@@ -50,7 +52,7 @@ public class CountryApiController(ILocationAdminService locationService) : Contr
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpDelete("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(string id) => this.ToActionResult(await _locationService.DeleteCountry(id), NoContent);
 }

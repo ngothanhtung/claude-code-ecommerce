@@ -4,12 +4,14 @@ using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Tax.BackOffice.Services;
 using VibeCommerce.Module.Tax.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Tax.BackOfficeApi.Controllers;
 
 [Area("Tax")]
 // Vendors may read tax classes (product form); changes stay admin-only.
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/tax-classes")]
 public class TaxClassApiController(ITaxAdminService taxService) : Controller
 {
@@ -18,14 +20,13 @@ public class TaxClassApiController(ITaxAdminService taxService) : Controller
     [HttpGet]
     public async Task<IActionResult> Get() => Json(await _taxService.GetTaxClasses());
 
-    [Authorize(Roles = "admin")]
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _taxService.GetTaxClass(id) is { } model ? Json(model) : NotFound();
 
     [HttpGet("default")]
     public async Task<IActionResult> Default() => Ok(await _taxService.GetDefaultTaxClass());
 
-    [Authorize(Roles = "admin")]
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] TaxClassForm model)
     {
@@ -38,7 +39,7 @@ public class TaxClassApiController(ITaxAdminService taxService) : Controller
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
-    [Authorize(Roles = "admin")]
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] TaxClassForm model)
     {
@@ -50,7 +51,7 @@ public class TaxClassApiController(ITaxAdminService taxService) : Controller
         return this.ToActionResult(await _taxService.UpdateTaxClass(id, model), Accepted);
     }
 
-    [Authorize(Roles = "admin")]
+    [RequirePermission(Permissions.StoreSettingsManage)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _taxService.DeleteTaxClass(id), NoContent);
 }

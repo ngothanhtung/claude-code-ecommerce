@@ -11,7 +11,7 @@ using VibeCommerce.Module.Core.BackOffice.ViewModels;
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/widgets")]
 public class WidgetApiController(IWidgetAdminService widgetService) : Controller
 {

@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure.Modules;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 using VibeCommerce.Module.Core.BackOffice.Services;
 
 namespace VibeCommerce.Module.Core.BackOffice;
@@ -12,6 +15,12 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddHttpContextAccessor();
         services.AddScoped<IBackOfficeContext, BackOfficeContext>();
+
+        // Permissions: [RequirePermission] policies, checked against the staff member's roles.
+        services.AddSingleton<IPermissionProvider, StandardPermissionProvider>();
+        services.AddScoped<IPermissionService, PermissionService>();
+        services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+        services.AddScoped<IAuthorizationHandler, PermissionHandler>();
         services.AddTransient<IMediaUploadService, MediaUploadService>();
         services.AddTransient<ITranslationAdminService, TranslationAdminService>();
         services.AddTransient<ILocationAdminService, LocationAdminService>();
@@ -21,6 +30,9 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<ILookupAdminService, LookupAdminService>();
         services.AddTransient<ICustomerAdminService, CustomerAdminService>();
         services.AddTransient<IStaffAdminService, StaffAdminService>();
+        services.AddTransient<IRoleAdminService, RoleAdminService>();
+        services.AddTransient<IStaffAccountEmailService, StaffAccountEmailService>();
+        services.AddTransient<ISecurityAdminService, SecurityAdminService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

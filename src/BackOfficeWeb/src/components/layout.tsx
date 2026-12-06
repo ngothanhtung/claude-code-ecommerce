@@ -14,7 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { locate, navLinks, visibleItems } from "@/lib/nav"
-import { useSession } from "@/lib/session"
+import { useCan, useSession } from "@/lib/session"
 import { useUiStore } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 
@@ -22,11 +22,12 @@ import { t } from "@/lib/i18n"
 export function AppLayout() {
   const { pathname } = useLocation()
   const session = useSession()
+  const can = useCan()
   const sidebarOpen = useUiStore((s) => s.sidebarOpen)
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen)
   const { group, folder, label } = locate(pathname)
-  const groupHome = group ? navLinks(visibleItems(group.items, session.isAdmin))[0] : undefined
-  const folderHome = folder ? visibleItems(folder.items, session.isAdmin)[0] : undefined
+  const groupHome = group ? navLinks(visibleItems(group.items, can))[0] : undefined
+  const folderHome = folder ? visibleItems(folder.items, can)[0] : undefined
 
   return (
     <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>

@@ -12,11 +12,13 @@ using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/category-widgets")]
 public class CategoryWidgetApiController(IWidgetFormService<CategoryWidgetForm> widgetService) : Controller
 {
@@ -25,6 +27,7 @@ public class CategoryWidgetApiController(IWidgetFormService<CategoryWidgetForm> 
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.WidgetsManage)]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] CategoryWidgetForm model)
     {
@@ -36,6 +39,7 @@ public class CategoryWidgetApiController(IWidgetFormService<CategoryWidgetForm> 
         return this.ToActionResult(await _widgetService.Create(model), _ => Ok());
     }
 
+    [RequirePermission(Permissions.WidgetsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] CategoryWidgetForm model)
     {

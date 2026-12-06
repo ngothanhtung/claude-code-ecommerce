@@ -3,12 +3,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Module.SampleData.Services;
 using VibeCommerce.Module.SampleData.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.SampleData.BackOfficeApi.Controllers;
 
 /// <summary>Replaces the whole catalog/content with one of the bundled sample data sets (admin only).</summary>
 [ApiController]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.SampleData)]
 [Route("api/sample-data")]
 public class SampleDataApiController(ISampleDataService sampleDataService) : ControllerBase
 {

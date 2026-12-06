@@ -15,6 +15,7 @@ using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Checkouts.Models;
 using VibeCommerce.Module.Checkouts.Services;
 using VibeCommerce.Module.Checkouts.ViewModels;
+using VibeCommerce.Module.Core.BackOffice.Security;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
@@ -170,7 +171,8 @@ public class OrderAdminService(
             return Result.Fail<OrderDetailVm>(access.Error);
         }
 
-        var commission = _backOffice.IsAdmin
+        // The affiliate commission is shown to staff who may see affiliates.
+        var commission = await _backOffice.Can(Permissions.AffiliatesView)
             ? await _commissionRepository.Query().Where(x => x.OrderId == order.Id).Select(x => new { x.Amount, x.Status }).FirstOrDefaultAsync()
             : null;
         var model = new OrderDetailVm(_currencyService)
@@ -345,7 +347,7 @@ public class OrderAdminService(
     {
         var query = _orderItemRepository.Query();
         var vendorId = await _backOffice.GetVendorScope();
-        if (!_backOffice.IsAdmin)
+        if (!_backOffice.IsStoreWide)
         {
             query = query.Where(x => x.Order.VendorId == vendorId);
         }
@@ -441,7 +443,8 @@ public class OrderAdminService(
             return Result.Fail<byte[]>(access.Error);
         }
 
-        var commission = _backOffice.IsAdmin
+        // The affiliate commission is shown to staff who may see affiliates.
+        var commission = await _backOffice.Can(Permissions.AffiliatesView)
             ? await _commissionRepository.Query().Where(x => x.OrderId == order.Id).Select(x => new { x.Amount, x.Status }).FirstOrDefaultAsync()
             : null;
         var model = new OrderDetailVm(_currencyService)
@@ -495,7 +498,7 @@ public class OrderAdminService(
     private async Task<IQueryable<Order>> VisibleOrders()
     {
         var query = _orderRepository.Query();
-        if (!_backOffice.IsAdmin)
+        if (!_backOffice.IsStoreWide)
         {
             var vendorId = await _backOffice.GetVendorScope();
             query = query.Where(x => x.VendorId == vendorId);

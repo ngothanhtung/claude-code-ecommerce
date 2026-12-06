@@ -40,14 +40,14 @@ public class SalesReportService(IRepository<Order> orderRepository, IBackOfficeC
     {
         // Same scope as the order list (api/orders/grid): status counts match its rows.
         var visible = _orderRepository.Query();
-        if (!_backOffice.IsAdmin)
+        if (!_backOffice.IsStoreWide)
         {
             var vendorId = await _backOffice.GetVendorScope();
             visible = visible.Where(x => x.VendorId == vendorId);
         }
 
         // Revenue counts a multi-vendor order once: admins sum top-level orders, vendors their own.
-        var query = _backOffice.IsAdmin ? visible.Where(x => x.ParentId == null) : visible;
+        var query = _backOffice.IsStoreWide ? visible.Where(x => x.ParentId == null) : visible;
 
         var today = DateTimeOffset.UtcNow.ToStoreTime().Date;
         var firstDay = today.AddDays(-(ChartDays - 1));

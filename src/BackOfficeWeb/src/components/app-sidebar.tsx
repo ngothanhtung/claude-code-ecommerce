@@ -15,7 +15,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { DASHBOARD, NAV, QUICK_ACTIONS, visibleItems } from "@/lib/nav"
-import { useSession } from "@/lib/session"
+import { useCan, useSession } from "@/lib/session"
 import { t } from "@/lib/i18n"
 
 /** The shadcn/ui sidebar-07 block (collapses to icons), filled with the back-office navigation. */
@@ -29,19 +29,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     if (isMobile) setOpenMobile(false)
   }, [pathname, isMobile, setOpenMobile])
 
-  const groups = NAV.map((group) => ({ ...group, items: visibleItems(group.items, session.isAdmin) })).filter((group) => group.items.length)
-  const role = session.isAdmin ? t("Quản trị viên") : t("Nhà cung cấp")
+  const can = useCan()
+  const groups = NAV.map((group) => ({ ...group, items: visibleItems(group.items, can) })).filter((group) => group.items.length)
+  const role = session.isAdmin ? t("Quản trị viên") : t("Nhân sự")
 
   return (
     // Navigation text in weight 500, as in the Medusa admin.
     <Sidebar collapsible="icon" {...props} className={cn("font-medium", props.className)}>
       {/* border-b lines up with the page header (64px, 48px collapsed to icons); 1px less bottom padding pays for the border. */}
       <SidebarHeader className="border-b pb-[calc(--spacing(2)-1px)]">
-        <TeamSwitcher store={{ name: "VibeCommerce", plan: role, storefrontUrl: session.storefrontUrl, isAdmin: session.isAdmin }} />
+        <TeamSwitcher store={{ name: "VibeCommerce", plan: role, storefrontUrl: session.storefrontUrl, canManageStore: can("settings.store.manage") }} />
       </SidebarHeader>
       <SidebarContent>
         <NavMain home={DASHBOARD} groups={groups} />
-        <NavProjects items={visibleItems(QUICK_ACTIONS, session.isAdmin)} />
+        <NavProjects items={visibleItems(QUICK_ACTIONS, can)} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={{ name: session.fullName, email: session.email, role, storefrontUrl: session.storefrontUrl }} />

@@ -33,6 +33,9 @@ public class User : IdentityUser<long>, IEntityWithTypedId<long>, IExtendableObj
 
     public bool IsDeleted { get; set; }
 
+    /// <summary>Last successful sign-in (any host).</summary>
+    public DateTimeOffset? LastSignedInOn { get; set; }
+
     public DateTimeOffset CreatedOn { get; set; }
 
     public DateTimeOffset LatestUpdatedOn { get; set; }

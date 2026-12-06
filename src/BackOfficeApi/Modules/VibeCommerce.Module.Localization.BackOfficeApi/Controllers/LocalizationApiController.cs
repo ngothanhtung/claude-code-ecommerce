@@ -5,11 +5,13 @@ using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Localization.BackOffice.Services;
 using VibeCommerce.Module.Localization.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Localization.BackOfficeApi.Controllers;
 
 [Area("Localization")]
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/localization")]
 public class LocalizationApiController(IUiStringAdminService uiStringService, ILanguageAdminService languageService) : Controller
 {
@@ -24,11 +26,10 @@ public class LocalizationApiController(IUiStringAdminService uiStringService, IL
     public async Task<IActionResult> GetCultures() => Ok(await _languageService.GetTranslationCultures());
 
     [HttpPost("resources/grid")]
-    [Authorize(Roles = "admin")]
     public IActionResult GetResourcesGrid(string cultureId, [FromBody] SmartTableParam param) => Json(_uiStringService.GetGrid(cultureId, param));
 
+    [RequirePermission(Permissions.LocalizationManage)]
     [HttpPost("update-resources")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> UpdateResource(string cultureId, [FromBody] IList<ResourceItemVm> model)
     {
         await _uiStringService.Save(cultureId, model);

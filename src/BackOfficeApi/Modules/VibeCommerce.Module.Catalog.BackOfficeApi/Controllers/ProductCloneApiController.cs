@@ -12,11 +12,13 @@ using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/product-clone")]
 public class ProductCloneApiController(IProductAdminService productService) : Controller
 {
@@ -25,6 +27,7 @@ public class ProductCloneApiController(IProductAdminService productService) : Co
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _productService.GetCloneForm(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.ProductsManage)]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] ProductCloneFormVm model)
     {

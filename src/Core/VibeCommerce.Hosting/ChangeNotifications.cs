@@ -11,7 +11,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using Microsoft.AspNetCore.Identity;
 using VibeCommerce.Infrastructure.Localization;
+using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Hosting;
@@ -27,6 +29,7 @@ public static class ChangeTopics
     public const string Channel = "vibe_changes";
     public const string Settings = "settings";
     public const string Localization = "localization";
+    public const string Permissions = "permissions";
 
     internal static string For(Type entityType)
     {
@@ -38,6 +41,11 @@ public static class ChangeTopics
         if (entityType == typeof(Resource) || entityType == typeof(Culture) || entityType == typeof(LocalizedContentProperty))
         {
             return Localization;
+        }
+
+        if (entityType == typeof(IdentityRoleClaim<long>) || entityType == typeof(Role))
+        {
+            return Permissions;
         }
 
         return null;
@@ -164,6 +172,9 @@ public sealed class ChangeNotificationListener(IConfiguration configuration, IMe
             case ChangeTopics.Localization:
                 (_memoryCache as MemoryCache)?.Clear();
                 ReloadLanguages();
+                break;
+            case ChangeTopics.Permissions:
+                _memoryCache.Remove(PermissionNames.CacheKey);
                 break;
         }
     }

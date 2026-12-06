@@ -5,11 +5,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Shipments.BackOffice.Services;
 using VibeCommerce.Module.Shipments.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Shipments.BackOfficeApi.Controllers;
 
 [Area("Shipments")]
-[Authorize(Roles = "admin, vendor")]
+[RequirePermission(Permissions.ShipmentsView)]
 [Route("api/shipments")]
 public class ShipmentApiController(IShipmentAdminService shipmentService) : Controller
 {
@@ -29,6 +31,7 @@ public class ShipmentApiController(IShipmentAdminService shipmentService) : Cont
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => this.ToActionResult(await _shipmentService.Get(id), shipment => Ok(shipment));
 
+    [RequirePermission(Permissions.ShipmentsManage)]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] ShipmentForm model)
     {

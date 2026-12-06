@@ -29,6 +29,7 @@ import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 import { DateTimePicker } from "@/components/date-picker"
 import { NumberInput } from "@/components/number-input"
+import { Can } from "@/lib/session"
 
 type Named = { id: number; name: string }
 
@@ -1624,9 +1625,9 @@ export function NewsListPage() {
             <Button variant="outline" render={<Link to="/news-categories" />}>
               {t("Chuyên mục")}
             </Button>
-            <Button render={<Link to="/news/new" />}>
+            <Can permission="news.manage"><Button render={<Link to="/news/new" />}>
               <PlusIcon aria-hidden /> {t("Viết bài")}
-            </Button>
+            </Button></Can>
           </>
         }
       />
@@ -1650,7 +1651,7 @@ export function NewsListPage() {
             q || Object.keys(filters.values).length ? (
               <EmptyState title={t("Không có bài viết khớp bộ lọc")} />
             ) : (
-              <EmptyState title={t("Chưa có bài viết nào")} action={<Button render={<Link to="/news/new" />}>{t("Viết bài")}</Button>} />
+              <EmptyState title={t("Chưa có bài viết nào")} action={<Can permission="news.manage"><Button render={<Link to="/news/new" />}>{t("Viết bài")}</Button></Can>} />
             )
           }
           page={page}

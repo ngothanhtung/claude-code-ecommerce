@@ -4,12 +4,14 @@ using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.Pricing.BackOffice.Services;
 using VibeCommerce.Module.Pricing.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Pricing.BackOfficeApi.Controllers;
 
 /// <summary>Discounts reaching products, for the product detail and list (admins manage discounts).</summary>
 [Area("Pricing")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.DiscountsView)]
 [Route("api/product-discounts")]
 public class ProductDiscountApiController(IProductDiscountAdminService productDiscountService) : Controller
 {
@@ -28,6 +30,7 @@ public class ProductDiscountApiController(IProductDiscountAdminService productDi
     public async Task<IActionResult> Assignable(long productId) => await _productDiscountService.GetAssignable(productId) is { } options ? Json(options) : NotFound();
 
     /// <summary>Puts the product in exactly these "assigned to products" discounts.</summary>
+    [RequirePermission(Permissions.DiscountsManage)]
     [HttpPut("{productId:long}/assigned")]
     public async Task<IActionResult> SetAssigned(long productId, [FromBody] ProductDiscountAssignment model) =>
         this.ToActionResult(await _productDiscountService.SetAssigned(productId, [.. model?.CartRuleIds ?? []]), NoContent);

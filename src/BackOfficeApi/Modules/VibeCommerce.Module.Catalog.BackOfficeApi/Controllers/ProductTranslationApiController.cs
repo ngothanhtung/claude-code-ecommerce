@@ -12,11 +12,13 @@ using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/product-translations")]
 public class ProductTranslationApiController(IProductAdminService productService) : Controller
 {
@@ -26,6 +28,7 @@ public class ProductTranslationApiController(IProductAdminService productService
     public async Task<IActionResult> Get(long id, string culture) =>
         await _productService.GetTranslation(id, culture) is { } model ? Ok(model) : NotFound();
 
+    [RequirePermission(Permissions.ProductsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, string culture, [FromBody] ProductTranslationForm model)
     {

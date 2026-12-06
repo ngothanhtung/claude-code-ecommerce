@@ -6,12 +6,14 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Catalog.BackOffice.Services;
 using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 /// <summary>Products of the back office (see <see cref="IProductAdminService"/>); forms are multipart (images, documents).</summary>
 [Area("Catalog")]
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/products")]
 public class ProductApiController(IProductAdminService productService) : Controller
 {
@@ -26,6 +28,7 @@ public class ProductApiController(IProductAdminService productService) : Control
     [HttpPost("grid")]
     public async Task<IActionResult> List([FromBody] SmartTableParam param) => Json(await _productService.GetGrid(param));
 
+    [RequirePermission(Permissions.ProductsManage)]
     [HttpPost]
     public async Task<IActionResult> Post(ProductForm model)
     {
@@ -39,6 +42,7 @@ public class ProductApiController(IProductAdminService productService) : Control
         return CreatedAtAction(nameof(Get), new { id }, new { id });
     }
 
+    [RequirePermission(Permissions.ProductsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, ProductForm model)
     {
@@ -51,9 +55,11 @@ public class ProductApiController(IProductAdminService productService) : Control
         return this.ToActionResult(await _productService.Update(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.ProductsManage)]
     [HttpPost("change-status/{id}")]
     public async Task<IActionResult> ChangeStatus(long id) => this.ToActionResult(await _productService.TogglePublished(id), Accepted);
 
+    [RequirePermission(Permissions.ProductsManage)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _productService.Delete(id), NoContent);
 

@@ -91,6 +91,12 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
             u.HasIndex(x => x.AffiliateId);
         });
 
+        modelBuilder.Entity<AuditLog>(a =>
+        {
+            a.HasIndex(x => x.CreatedOn);
+            a.HasIndex(x => new { x.UserId, x.CreatedOn });
+        });
+
         modelBuilder.Entity<Affiliate>(a =>
         {
             a.HasOne(x => x.Address).WithMany().HasForeignKey(x => x.AddressId).OnDelete(DeleteBehavior.Restrict);

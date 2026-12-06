@@ -98,7 +98,7 @@ public class ProductAdminService(
     public async Task<SmartTableResult<ProductListItem>> GetGrid(SmartTableParam param)
     {
         var query = _productRepository.Query().Where(x => !x.IsDeleted);
-        if (!_backOffice.IsAdmin)
+        if (!_backOffice.IsStoreWide)
         {
             var vendorId = await _backOffice.GetVendorScope();
             query = query.Where(x => x.VendorId == vendorId);
@@ -291,7 +291,7 @@ public class ProductAdminService(
             IsVisibleIndividually = true,
             CreatedBy = currentUser,
             LatestUpdatedBy = currentUser,
-            VendorId = _backOffice.IsAdmin ? null : currentUser.VendorId
+            VendorId = _backOffice.IsStoreWide ? null : currentUser.VendorId
         };
 
         var optionIndex = 0;

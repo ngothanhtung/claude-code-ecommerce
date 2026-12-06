@@ -12,11 +12,13 @@ using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/product-attribute-groups")]
 public class ProductAttributeGroupApiController(IProductAttributeAdminService attributeService) : Controller
 {
@@ -28,8 +30,8 @@ public class ProductAttributeGroupApiController(IProductAttributeAdminService at
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _attributeService.GetGroup(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.AttributesManage)]
     [HttpPost]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Post([FromBody] ProductAttributeGroupFormVm model)
     {
         if (!ModelState.IsValid)
@@ -41,8 +43,8 @@ public class ProductAttributeGroupApiController(IProductAttributeAdminService at
         return Ok();
     }
 
+    [RequirePermission(Permissions.AttributesManage)]
     [HttpPut("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Put(long id, [FromBody] ProductAttributeGroupFormVm model)
     {
         if (!ModelState.IsValid)
@@ -53,7 +55,7 @@ public class ProductAttributeGroupApiController(IProductAttributeAdminService at
         return this.ToActionResult(await _attributeService.UpdateGroup(id, model), Ok);
     }
 
+    [RequirePermission(Permissions.AttributesManage)]
     [HttpDelete("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _attributeService.DeleteGroup(id), () => Json(true));
 }

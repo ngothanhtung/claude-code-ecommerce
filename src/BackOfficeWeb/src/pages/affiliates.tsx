@@ -28,6 +28,7 @@ import { RichTextEditor } from "@/components/rich-text-editor"
 import { NumberInput } from "@/components/number-input"
 import { Textarea } from "@/components/ui/textarea"
 import { CommissionTable, NoteDialog, PayoutTable } from "@/pages/affiliate-program"
+import { Can } from "@/lib/session"
 
 type AffiliateRow = {
   id: number
@@ -170,9 +171,9 @@ export function AffiliateListPage() {
         title={t("Cộng tác viên")}
         description={t("Khách hàng (hoặc đối tác) giới thiệu cửa hàng bằng liên kết riêng. Đơn của khách mở liên kết trong thời gian ghi nhận được tính hoa hồng cho cộng tác viên. Khách tự đăng ký ở trang tài khoản, đơn chờ duyệt có trạng thái “Chờ duyệt”.")}
         actions={
-          <Button render={<Link to="/affiliates/new" />}>
+          <Can permission="affiliates.manage"><Button render={<Link to="/affiliates/new" />}>
             <PlusIcon aria-hidden /> {t("Thêm cộng tác viên")}
-          </Button>
+          </Button></Can>
         }
       />
       <div className="mb-4">

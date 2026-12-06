@@ -1,5 +1,6 @@
 using System;
 using System.Net;
+using System.Threading.RateLimiting;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
@@ -12,6 +13,7 @@ using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.ModelBinders;
+using VibeCommerce.Module.Core.BackOfficeApi.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddVibeCommerce(ModuleKind.BackOfficeApi);
@@ -42,11 +44,21 @@ services
     {
         options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
         options.Filters.Add<CookieOnlyAutoValidateAntiforgeryTokenAuthorizationFilter>();
+        // Staff without two-step sign-in while the store requires it reach only their account pages; changes are audited.
+        options.Filters.Add<TwoFactorRequiredFilter>();
+        options.Filters.Add<AuditLogFilter>();
     })
     .AddDataAnnotationsLocalization(o => o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(null))
     // System.Text.Json, shaped like the former Newtonsoft output (camelCase incl. dictionary keys, lenient input).
     .AddJsonOptions(options => VibeJson.ConfigureWeb(options.JsonSerializerOptions))
     .AddVibeModuleParts();
+services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(BackOfficeRateLimits.Auth, context =>
+        RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
 services.AddOpenApi();
 services.AddProblemDetails();
 
@@ -62,6 +74,7 @@ app.UseHttpsRedirection();
 app.UseVibeUserContent();
 app.UseRouting();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.UseVibeRequestLocalization();
 app.MapControllers();

@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
+import { Can } from "@/lib/session"
 
 /** GiftCardType: 0 = virtual (emailed), 1 = physical (shipped). */
 type GiftCardType = 0 | 1
@@ -167,9 +168,9 @@ export function GiftCardListPage() {
             <Button variant="outline" render={<Link to="/gift-cards/settings" />}>
               <SettingsIcon aria-hidden /> {t("Cài đặt")}
             </Button>
-            <Button render={<Link to="/gift-cards/new" />}>
+            <Can permission="gift-cards.manage"><Button render={<Link to="/gift-cards/new" />}>
               <PlusIcon aria-hidden /> {t("Thêm thẻ")}
-            </Button>
+            </Button></Can>
           </>
         }
       />

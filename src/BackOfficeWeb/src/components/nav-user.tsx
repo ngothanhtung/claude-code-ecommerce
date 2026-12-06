@@ -17,7 +17,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { ChevronsUpDownIcon, LogOutIcon, ShieldCheckIcon, StoreIcon } from "lucide-react"
+import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon, ShieldCheckIcon, StoreIcon } from "lucide-react"
+import { Link } from "react-router"
 import { api } from "@/lib/api"
 import { t } from "@/lib/i18n"
 
@@ -91,6 +92,10 @@ export function NavUser({
                 <ShieldCheckIcon
                 />
                 {user.role}
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link to="/account/security" />}>
+                <KeyRoundIcon />
+                {t("Bảo mật tài khoản")}
               </DropdownMenuItem>
               <DropdownMenuItem render={<a href={user.storefrontUrl} target="_blank" rel="noreferrer" />}>
                 <StoreIcon

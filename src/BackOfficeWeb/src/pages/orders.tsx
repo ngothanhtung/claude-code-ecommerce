@@ -54,6 +54,7 @@ import { usePageSize } from "@/lib/ui-store";
 import { OrderReturnRequests } from "@/pages/returns";
 import { OrderGiftCards, type OrderPurchasedGiftCard } from "@/pages/gift-cards";
 import { locale, t } from "@/lib/i18n";
+import { Can } from "@/lib/session"
 
 type OrderRow = {
   id: number;
@@ -233,9 +234,9 @@ export function OrderListPage() {
             >
               <DownloadIcon aria-hidden /> {t("Xuất dòng sản phẩm")}
             </Button>
-            <Button render={<Link to="/orders/new" />}>
+            <Can permission="orders.manage"><Button render={<Link to="/orders/new" />}>
               <PlusIcon aria-hidden /> {t("Tạo đơn")}
-            </Button>
+            </Button></Can>
           </>
         }
       />

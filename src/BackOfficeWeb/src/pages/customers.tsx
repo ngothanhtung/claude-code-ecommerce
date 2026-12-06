@@ -20,6 +20,7 @@ import { usePageSize } from "@/lib/ui-store"
 import { CustomerRewardPointsSection } from "@/pages/reward-points"
 import { affiliateOptionLabel, useAffiliateOptions } from "@/lib/affiliates"
 import { t } from "@/lib/i18n"
+import { Can } from "@/lib/session"
 
 type UserRow = { id: number; email: string; fullName: string; createdOn: string; roles: string[]; customerGroups: string[] }
 type Role = { id: number; name: string }
@@ -102,9 +103,9 @@ export function CustomerListPage() {
         title={t("Khách hàng")}
         description={t("Tài khoản khách vãng lai được tạo tự động cho mỗi giỏ hàng chưa đăng nhập, nên mặc định chỉ hiện khách hàng đã đăng ký. Tài khoản nhân sự quản lý ở trang Nhân sự.")}
         actions={
-          <Button render={<Link to="/customers/new" />}>
+          <Can permission="customers.manage"><Button render={<Link to="/customers/new" />}>
             <PlusIcon aria-hidden /> {t("Thêm khách hàng")}
-          </Button>
+          </Button></Can>
         }
       />
       <div className="mb-4">

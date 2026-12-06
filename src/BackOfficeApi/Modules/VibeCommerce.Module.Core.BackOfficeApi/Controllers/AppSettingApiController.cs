@@ -7,11 +7,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.SystemSettingsManage)]
 [Route("api/appsettings")]
 [ApiController]
 public class AppSettingApiController(IAppSettingAdminService appSettingService) : ControllerBase

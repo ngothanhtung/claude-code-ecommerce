@@ -12,11 +12,13 @@ using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/product-prices")]
 public class ProductPriceApiController(IProductPriceAdminService priceService) : Controller
 {
@@ -25,6 +27,7 @@ public class ProductPriceApiController(IProductPriceAdminService priceService) :
     [HttpPost("grid")]
     public async Task<IActionResult> List([FromBody] SmartTableParam param) => Ok(await _priceService.GetGrid(param));
 
+    [RequirePermission(Permissions.ProductsManage)]
     [HttpPut]
     public async Task<IActionResult> Put([FromBody] IList<ProductPriceItemForm> productPriceItemForms)
     {

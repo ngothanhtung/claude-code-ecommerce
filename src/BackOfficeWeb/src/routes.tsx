@@ -85,6 +85,8 @@ function Splash() {
 
 export const routes: RouteObject[] = [
   { path: "login", element: page(() => import("@/pages/login")) },
+  { path: "forgot-password", element: page(() => import("@/pages/forgot-password")) },
+  { path: "reset-password", element: page(() => import("@/pages/reset-password")) },
   {
     element: (
       <RequireSession fallback={<Splash />}>
@@ -148,9 +150,19 @@ export const routes: RouteObject[] = [
         path: "staff",
         ...withDialogs(named(() => import("@/pages/staff"), "StaffListPage"), [
           dialog("new", named(() => import("@/pages/staff"), "StaffFormPage")),
+          dialog("security-settings", named(() => import("@/pages/staff"), "SecuritySettingsPage"), { size: "md" }),
           dialog(":id", named(() => import("@/pages/staff"), "StaffFormPage")),
         ]),
       },
+      {
+        path: "roles",
+        ...withDialogs(named(() => import("@/pages/roles"), "RoleListPage"), [
+          dialog("new", named(() => import("@/pages/roles"), "RoleFormPage"), { size: "full" }),
+          dialog(":id", named(() => import("@/pages/roles"), "RoleFormPage"), { size: "full" }),
+        ]),
+      },
+      { path: "audit-log", element: named(() => import("@/pages/audit-log"), "AuditLogPage") },
+      { path: "account/security", element: page(() => import("@/pages/account-security")) },
       { path: "reviews", element: page(() => import("@/pages/reviews")) },
       {
         path: "pages",

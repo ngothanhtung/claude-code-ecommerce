@@ -5,12 +5,14 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Orders.BackOffice.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Orders.BackOfficeApi.Controllers;
 
 /// <summary>Sales &gt; Return requests.</summary>
 [Area("Orders")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.ReturnsView)]
 [Route("api/return-requests")]
 public class ReturnRequestApiController(IReturnRequestAdminService service) : Controller
 {
@@ -25,6 +27,7 @@ public class ReturnRequestApiController(IReturnRequestAdminService service) : Co
     [HttpGet("{id:long}")]
     public async Task<IActionResult> Get(long id) => this.ToActionResult(await _service.Get(id), model => Json(model));
 
+    [RequirePermission(Permissions.ReturnsManage)]
     [HttpPut("{id:long}")]
     public async Task<IActionResult> Put(long id, [FromBody] ReturnRequestForm model)
     {
@@ -37,9 +40,11 @@ public class ReturnRequestApiController(IReturnRequestAdminService service) : Co
     }
 
     /// <summary>Emails the customer the current status.</summary>
+    [RequirePermission(Permissions.ReturnsManage)]
     [HttpPost("{id:long}/notify")]
     public async Task<IActionResult> Notify(long id) => this.ToActionResult(await _service.Notify(id), Accepted);
 
+    [RequirePermission(Permissions.ReturnsManage)]
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _service.Delete(id), NoContent);
 }

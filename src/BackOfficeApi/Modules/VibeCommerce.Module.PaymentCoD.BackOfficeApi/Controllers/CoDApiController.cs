@@ -4,10 +4,12 @@ using System.Threading.Tasks;
 using VibeCommerce.Module.PaymentCoD.Models;
 using VibeCommerce.Module.Payments.BackOffice.Services;
 using VibeCommerce.Module.Payments.Models;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.PaymentCoD.BackOfficeApi.Controllers;
 
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.StoreSettingsManage)]
 [Area("PaymentCoD")]
 [Route("api/cod")]
 public class CoDApiController(IPaymentProviderAdminService paymentProviderService) : Controller

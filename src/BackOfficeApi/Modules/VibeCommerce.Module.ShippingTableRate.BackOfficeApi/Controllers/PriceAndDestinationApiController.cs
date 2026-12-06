@@ -4,11 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.ShippingTableRate.BackOffice.Services;
 using VibeCommerce.Module.ShippingTableRate.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.ShippingTableRate.BackOfficeApi.Controllers;
 
 [Area("ShippingTableRate")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.StoreSettingsManage)]
 [Route("api/shippings/table-rate/price-destinations")]
 public class PriceAndDestinationApiController(IPriceAndDestinationAdminService priceAndDestinationService) : Controller
 {

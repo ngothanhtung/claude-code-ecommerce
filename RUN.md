@@ -78,6 +78,7 @@ Các cấu hình khác (đã đặt sẵn trong `appsettings.Development.json` c
 | `Storage:LocalPath` | Thư mục ảnh upload, **dùng chung** cho các host (mỗi host phục vụ ở `/user-content`) | `<repo>/.data/user-content` |
 | `DataProtection:KeysPath` | Nơi lưu khoá mã hoá cookie, để đăng nhập không mất khi khởi động lại | `<repo>/.data/keys/<host>` |
 | `FrontStore:BaseUrl` | Địa chỉ công khai của cửa hàng, dùng trong email, cho nút "Xem cửa hàng"/"Xem thử" và ảnh theme ở trang quản trị | `https://localhost:7100` |
+| `BackOffice:BaseUrl` | Địa chỉ trang quản trị (chỉ host BackOfficeApi), dùng cho liên kết trong email mời nhân sự và đặt lại mật khẩu nhân sự; để trống thì không gửi được các email này | `http://localhost:5173` |
 
 Thư mục `.data/` đã nằm trong `.gitignore`.
 

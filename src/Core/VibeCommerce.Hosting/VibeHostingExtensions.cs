@@ -109,6 +109,7 @@ public static class VibeHostingExtensions
             .AddRoleStore<VibeRoleStore>()
             .AddUserStore<VibeUserStore>()
             .AddSignInManager<VibeSignInManager<User>>()
+            .AddPasswordValidator<StaffPasswordValidator>()
             .AddDefaultTokenProviders();
         return services;
     }

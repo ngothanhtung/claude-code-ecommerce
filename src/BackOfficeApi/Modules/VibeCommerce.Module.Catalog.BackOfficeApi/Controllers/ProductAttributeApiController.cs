@@ -12,11 +12,13 @@ using VibeCommerce.Module.Catalog.BackOffice.ViewModels;
 using VibeCommerce.Module.Catalog.Models;
 using VibeCommerce.Module.Catalog.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Catalog.BackOfficeApi.Controllers;
 
 [Area("Catalog")]
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/product-attributes")]
 public class ProductAttributeApiController(IProductAttributeAdminService attributeService) : Controller
 {
@@ -28,8 +30,8 @@ public class ProductAttributeApiController(IProductAttributeAdminService attribu
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _attributeService.GetAttribute(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.AttributesManage)]
     [HttpPost]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Post([FromBody] ProductAttributeFormVm model)
     {
         if (!ModelState.IsValid)
@@ -41,8 +43,8 @@ public class ProductAttributeApiController(IProductAttributeAdminService attribu
         return Ok();
     }
 
+    [RequirePermission(Permissions.AttributesManage)]
     [HttpPut("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Put(long id, [FromBody] ProductAttributeFormVm model)
     {
         if (!ModelState.IsValid)
@@ -53,7 +55,7 @@ public class ProductAttributeApiController(IProductAttributeAdminService attribu
         return this.ToActionResult(await _attributeService.UpdateAttribute(id, model), Ok);
     }
 
+    [RequirePermission(Permissions.AttributesManage)]
     [HttpDelete("{id}")]
-    [Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _attributeService.DeleteAttribute(id), () => Json(true));
 }

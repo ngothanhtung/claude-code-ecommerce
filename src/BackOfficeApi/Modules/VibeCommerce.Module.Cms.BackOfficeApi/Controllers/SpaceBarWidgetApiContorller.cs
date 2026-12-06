@@ -8,12 +8,14 @@ using VibeCommerce.Module.Cms.BackOffice.ViewModels;
 using VibeCommerce.Module.Cms.ViewModels;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Cms.BackOfficeApi.Controllers;
 
 /// <summary>Space bar widgets, posted as multipart forms (items[i][title|description|iconHtml|image|uploadImage]).</summary>
 [Area("Cms")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/spacebar-widgets")]
 public class SpaceBarWidgetApiContorller(IWidgetFormService<SpaceBarWidgetForm> widgetService) : Controller
 {
@@ -22,10 +24,12 @@ public class SpaceBarWidgetApiContorller(IWidgetFormService<SpaceBarWidgetForm> 
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _widgetService.Get(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.WidgetsManage)]
     [HttpPost]
     public async Task<IActionResult> Post(IFormCollection formCollection) =>
         this.ToActionResult(await _widgetService.Create(ToForm(formCollection)), id => CreatedAtAction(nameof(Get), new { id }, null));
 
+    [RequirePermission(Permissions.WidgetsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, IFormCollection formCollection) =>
         this.ToActionResult(await _widgetService.Update(id, ToForm(formCollection)), Accepted);

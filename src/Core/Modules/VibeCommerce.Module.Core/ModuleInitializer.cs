@@ -35,6 +35,12 @@ public class ModuleInitializer : IModuleInitializer
         serviceCollection.AddTransient<IAffiliateService, AffiliateService>();
         serviceCollection.AddTransient<ILocationValidator, LocationValidator>();
         serviceCollection.AddTransient<IDomainEventHandler<UserSignedIn>, UserSignedInAffiliateHandler>();
+        serviceCollection.AddHttpContextAccessor();
+        serviceCollection.AddTransient<IAuditLogger, AuditLogger>();
+        if (GlobalConfiguration.RunsBackgroundJobs)
+        {
+            serviceCollection.AddHostedService<AuditLogCleanupBackgroundService>();
+        }
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

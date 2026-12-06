@@ -30,6 +30,7 @@ const seoFields = [
 
 export const productAttributeGroups: ResourceConfig = {
   path: "product-attribute-groups",
+  permission: "catalog.attributes.manage",
   title: t("Nhóm thuộc tính"),
   description: t("Gom các thuộc tính sản phẩm thành nhóm khi hiển thị bảng thông số."),
   singular: t("nhóm thuộc tính"),
@@ -48,6 +49,7 @@ export const productAttributeGroups: ResourceConfig = {
 
 export const productAttributes: ResourceConfig = {
   path: "product-attributes",
+  permission: "catalog.attributes.manage",
   title: t("Thuộc tính sản phẩm"),
   description: t("Thông số có thể gán cho sản phẩm, ví dụ Xuất xứ, Chất liệu."),
   singular: t("thuộc tính"),
@@ -82,6 +84,7 @@ export const productAttributes: ResourceConfig = {
 
 export const productOptions: ResourceConfig = {
   path: "product-options",
+  permission: "catalog.attributes.manage",
   title: t("Tuỳ chọn sản phẩm"),
   description: t("Loại biến thể như Kích cỡ, Màu sắc. Giá trị cụ thể nhập trong từng sản phẩm."),
   singular: t("tuỳ chọn"),
@@ -106,6 +109,7 @@ export const productOptions: ResourceConfig = {
 
 export const taxClasses: ResourceConfig = {
   path: "tax-classes",
+  permission: "settings.store.manage",
   title: t("Nhóm thuế"),
   description: t("Mỗi sản phẩm thuộc một nhóm thuế; thuế suất đặt theo khu vực trong mục Thuế suất."),
   singular: t("nhóm thuế"),
@@ -119,6 +123,7 @@ export const taxClasses: ResourceConfig = {
 
 export const taxRates: ResourceConfig = {
   path: "tax-rates",
+  permission: "settings.store.manage",
   title: t("Thuế suất"),
   description: t("Thuế suất theo nhóm thuế và khu vực giao hàng."),
   singular: t("thuế suất"),
@@ -154,6 +159,7 @@ export const taxRates: ResourceConfig = {
 
 export const newsCategories: ResourceConfig = {
   path: "news-categories",
+  permission: "news.manage",
   title: t("Chuyên mục tin tức"),
   singular: t("chuyên mục"),
   list: () => "/api/news-categories",
@@ -185,6 +191,7 @@ export const newsCategories: ResourceConfig = {
 
 export const contactAreas: ResourceConfig = {
   path: "contact-areas",
+  permission: "contacts.manage",
   title: t("Chủ đề liên hệ"),
   description: t("Khách chọn chủ đề khi gửi form liên hệ trên cửa hàng."),
   singular: t("chủ đề"),
@@ -203,6 +210,7 @@ export const contactAreas: ResourceConfig = {
 
 export const customerGroups: ResourceConfig = {
   path: "customer-groups",
+  permission: "customers.manage",
   title: t("Nhóm khách hàng"),
   description: t("Dùng để áp mã giảm giá cho một nhóm khách cụ thể."),
   singular: t("nhóm khách hàng"),
@@ -232,6 +240,7 @@ export const customerGroups: ResourceConfig = {
 
 export const vendors: ResourceConfig = {
   path: "vendors",
+  permission: "settings.store.manage",
   title: t("Nhà cung cấp"),
   description: t("Người bán trên sàn. Tài khoản có vai trò vendor chỉ thấy sản phẩm và đơn của nhà cung cấp mình."),
   singular: t("nhà cung cấp"),
@@ -285,6 +294,7 @@ export const vendors: ResourceConfig = {
 
 export const countries: ResourceConfig = {
   path: "countries",
+  permission: "settings.store.manage",
   title: t("Quốc gia"),
   description: t("Quốc gia nhận giao hàng / thanh toán và các trường địa chỉ cần nhập."),
   singular: t("quốc gia"),
@@ -331,6 +341,7 @@ export const countries: ResourceConfig = {
 
 export const states: ResourceConfig = {
   path: "states",
+  permission: "settings.store.manage",
   title: t("Tỉnh / thành"),
   singular: t("tỉnh / thành"),
   list: (p) => `/api/states-provinces/grid?countryId=${p.countryId}`,
@@ -363,6 +374,7 @@ export const states: ResourceConfig = {
 
 export const warehouses: ResourceConfig = {
   path: "warehouses",
+  permission: "inventory.manage",
   title: t("Danh sách kho"),
   description: t("Nơi lưu hàng. Tồn kho và vận đơn được tính theo từng kho."),
   singular: "kho",
@@ -402,6 +414,7 @@ export const warehouses: ResourceConfig = {
 
 export const widgetCategories: ResourceConfig = {
   path: "widget-categories",
+  permission: "cms.widgets.manage",
   title: t("Nhóm widget"),
   description: t("Gom các widget thành nhóm (ví dụ Khuyến mãi, Sản phẩm, Hero) để dễ tìm và lọc trong danh sách widget. Nhóm chỉ dùng trong trang quản trị."),
   singular: t("nhóm widget"),
@@ -440,6 +453,7 @@ export const widgetCategories: ResourceConfig = {
 
 export const pageCategories: ResourceConfig = {
   path: "page-categories",
+  permission: "cms.pages.manage",
   title: t("Chuyên mục trang"),
   description: t("Cây chuyên mục cho trang nội dung (ví dụ Chính sách > Đổi trả, Hướng dẫn > Mua hàng). Mỗi chuyên mục có đường dẫn riêng trên cửa hàng, liệt kê mục con và các trang đã đăng; trang trong chuyên mục có breadcrumb và danh sách trang cùng mục."),
   singular: t("chuyên mục trang"),
@@ -504,6 +518,7 @@ export const pageCategories: ResourceConfig = {
 
 export const pageGroups: ResourceConfig = {
   path: "page-groups",
+  permission: "cms.pages.manage",
   title: t("Nhóm trang"),
   description: t("Gom các trang nội dung thành nhóm (ví dụ Pháp lý, Landing page, Hỗ trợ) để dễ tìm và lọc. Nhóm chỉ dùng trong trang quản trị, cửa hàng không hiển thị."),
   singular: t("nhóm trang"),

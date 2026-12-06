@@ -5,11 +5,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Reviews.BackOffice.Services;
 using VibeCommerce.Module.Reviews.Models;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Reviews.BackOfficeApi.Controllers;
 
 [Area("Reviews")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.ReviewsView)]
 [Route("api/reviews")]
 public class ReviewApiController(IReviewAdminService reviewService) : Controller
 {
@@ -21,6 +23,7 @@ public class ReviewApiController(IReviewAdminService reviewService) : Controller
     [HttpPost("grid")]
     public IActionResult List([FromBody] SmartTableParam param) => Json(_reviewService.GetReviewGrid(param));
 
+    [RequirePermission(Permissions.ReviewsManage)]
     [HttpPost("change-status/{id}")]
     public async Task<IActionResult> ChangeStatus(long id, [FromBody] int statusId) =>
         this.ToActionResult(await _reviewService.ChangeReviewStatus(id, statusId), Accepted);

@@ -5,11 +5,13 @@ using VibeCommerce.Module.PaymentPaypalExpress.Models;
 using VibeCommerce.Module.PaymentPaypalExpress.ViewModels;
 using VibeCommerce.Module.Payments.BackOffice.Services;
 using VibeCommerce.Module.Payments.Models;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.PaymentPaypalExpress.BackOfficeApi.Controllers;
 
 [Area("PaymentPaypalExpress")]
-[Authorize(Roles = "admin")]
+[RequirePermission(Permissions.StoreSettingsManage)]
 [Route("api/paypal-express")]
 public class PaypalExpressApiController(IPaymentProviderAdminService paymentProviderService) : Controller
 {

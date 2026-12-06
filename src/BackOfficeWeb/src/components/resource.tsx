@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { dialogBody, dialogHeaderBar } from "@/lib/dialog"
 import { usePageSize } from "@/lib/ui-store"
+import { useCan } from "@/lib/session"
 import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
 
@@ -64,6 +65,8 @@ export type ResourceConfig<Row = Record<string, unknown>> = {
   description?: string
   /** "nhóm khách hàng" — used in buttons and messages. */
   singular: string
+  /** Permission needed to add, edit and delete (the list stays readable); staff without it get a read-only list. */
+  permission?: string
   list: (params: Params) => string
   /** SmartTable grid endpoint (POST) instead of a plain GET list. */
   grid?: boolean
@@ -373,6 +376,9 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
     },
   })
 
+  const can = useCan()
+  const canWrite = !config.permission || can(config.permission)
+
   const openCreate = () => setDialog({})
   const openEdit = (row: Row) => setDialog({ id: rowId(row) })
 
@@ -385,12 +391,12 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
       cell: (row) => (
         <div className="flex justify-end gap-1">
           {config.rowActions?.(row, params)}
-          {config.api.update ? (
+          {config.api.update && canWrite ? (
             <Button variant="ghost" size="icon-sm" aria-label={t("Sửa {0}", [config.rowLabel(row)])} onClick={() => openEdit(row)}>
               <PencilIcon />
             </Button>
           ) : null}
-          {config.api.remove ? (
+          {config.api.remove && canWrite ? (
             <ConfirmAction
               trigger={
                 <Button variant="ghost" size="icon-sm" aria-label={t("Xoá {0}", [config.rowLabel(row)])} className="text-destructive hover:text-destructive">
@@ -416,7 +422,7 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
         actions={
           <>
             {config.headerExtra?.(params)}
-            {config.api.create ? (
+            {config.api.create && canWrite ? (
               <Button onClick={openCreate}>
                 <PlusIcon aria-hidden /> {t("Thêm")}{" "}{config.singular}
               </Button>
@@ -457,7 +463,7 @@ export function ResourceListPage<Row extends RowData>({ config }: { config: Reso
           empty={
             <EmptyState
               title={submitted ? t("Không có kết quả phù hợp") : t("Chưa có {0} nào", [config.singular])}
-              action={config.api.create && !submitted ? <Button onClick={openCreate}>{t("Thêm")}{" "}{config.singular}</Button> : undefined}
+              action={config.api.create && canWrite && !submitted ? <Button onClick={openCreate}>{t("Thêm")}{" "}{config.singular}</Button> : undefined}
             />
           }
           page={config.grid ? page : undefined}

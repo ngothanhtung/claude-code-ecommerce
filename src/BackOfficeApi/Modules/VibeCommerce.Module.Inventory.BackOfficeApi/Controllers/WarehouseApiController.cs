@@ -5,11 +5,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Inventory.BackOffice.Services;
 using VibeCommerce.Module.Inventory.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Inventory.BackOfficeApi.Controllers;
 
 [Area("Inventory")]
-[Authorize(Roles = "admin, vendor")]
+[Authorize]
 [Route("api/warehouses")]
 public class WarehouseApiController(IInventoryAdminService inventoryService) : Controller
 {
@@ -24,6 +26,7 @@ public class WarehouseApiController(IInventoryAdminService inventoryService) : C
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => this.ToActionResult(await _inventoryService.GetWarehouse(id), model => Json(model));
 
+    [RequirePermission(Permissions.InventoryManage)]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] WarehouseVm model)
     {
@@ -35,6 +38,7 @@ public class WarehouseApiController(IInventoryAdminService inventoryService) : C
         return this.ToActionResult(await _inventoryService.CreateWarehouse(model), id => CreatedAtAction(nameof(Get), new { id }, null));
     }
 
+    [RequirePermission(Permissions.InventoryManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] WarehouseVm model)
     {
@@ -46,6 +50,7 @@ public class WarehouseApiController(IInventoryAdminService inventoryService) : C
         return this.ToActionResult(await _inventoryService.UpdateWarehouse(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.InventoryManage)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _inventoryService.DeleteWarehouse(id), NoContent);
 }

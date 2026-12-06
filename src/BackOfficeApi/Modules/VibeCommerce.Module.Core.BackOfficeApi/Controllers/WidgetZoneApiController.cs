@@ -7,11 +7,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/widget-zones")]
 public class WidgetZoneApiController(IWidgetAdminService widgetService) : Controller
 {
@@ -22,6 +24,7 @@ public class WidgetZoneApiController(IWidgetAdminService widgetService) : Contro
     public async Task<IActionResult> Get() => Json(await _widgetService.GetZones());
 
     /// <summary>Sets the admin's own name / description of a zone (empty = default).</summary>
+    [RequirePermission(Permissions.WidgetsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] WidgetZoneForm form)
     {

@@ -4,11 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Module.News.BackOffice.Services;
 using VibeCommerce.Module.News.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.News.BackOfficeApi.Controllers;
 
 [Area("News")]
-[Authorize(Roles = "admin")]
+[Authorize]
 [Route("api/news-categories")]
 public class NewsCategoryApiController(INewsAdminService newsService) : Controller
 {
@@ -20,6 +22,7 @@ public class NewsCategoryApiController(INewsAdminService newsService) : Controll
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => await _newsService.GetCategory(id) is { } model ? Json(model) : NotFound();
 
+    [RequirePermission(Permissions.NewsManage)]
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] NewsCategoryForm model)
     {
@@ -32,6 +35,7 @@ public class NewsCategoryApiController(INewsAdminService newsService) : Controll
         return CreatedAtAction(nameof(Get), new { id }, null);
     }
 
+    [RequirePermission(Permissions.NewsManage)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(long id, [FromBody] NewsCategoryForm model)
     {
@@ -43,6 +47,7 @@ public class NewsCategoryApiController(INewsAdminService newsService) : Controll
         return this.ToActionResult(await _newsService.UpdateCategory(id, model), Accepted);
     }
 
+    [RequirePermission(Permissions.NewsManage)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(long id) => this.ToActionResult(await _newsService.DeleteCategory(id), NoContent);
 }

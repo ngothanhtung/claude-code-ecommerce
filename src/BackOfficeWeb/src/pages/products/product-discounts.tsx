@@ -8,7 +8,7 @@ import { dialogBody, dialogHeaderBar } from "@/lib/dialog"
 import { EmptyState } from "@/components/common"
 import { formatDateTime, useMoney } from "@/lib/format"
 import { locale, t } from "@/lib/i18n"
-import { useSession } from "@/lib/session"
+import { useCan, Can } from "@/lib/session"
 import { DetailBody, DetailList, DetailRow, DetailSection } from "@/components/detail-section"
 import { StatusDot, type StatusTone } from "@/components/status"
 import { Button } from "@/components/ui/button"
@@ -243,15 +243,16 @@ function DiscountPickerDialog({ productId, open, onOpenChange }: { productId: nu
   )
 }
 
-/** The discounts of one product (admins only; the section and the price rows share the query). */
+/** The discounts of one product (staff with discounts.view; the section and the price rows share the query). */
 function useProductDiscountInfo(productId: number) {
-  const session = useSession()
+  const can = useCan()
+  const enabled = can("discounts.view")
   const query = useQuery({
     queryKey: ["product-discounts", productId],
     queryFn: () => api<ProductDiscountInfo>(`/api/product-discounts/${productId}`),
-    enabled: session.isAdmin,
+    enabled,
   })
-  return { enabled: session.isAdmin, query }
+  return { enabled, query }
 }
 
 /**
@@ -311,9 +312,9 @@ export function ProductDiscountsSection({ productId }: { productId: number }) {
       <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
         <ListPlusIcon aria-hidden /> {t("Chọn giảm giá")}
       </Button>
-      <Button variant="outline" size="sm" render={<Link to="/cart-rules/new" />}>
+      <Can permission="discounts.manage"><Button variant="outline" size="sm" render={<Link to="/cart-rules/new" />}>
         <PlusIcon aria-hidden /> {t("Tạo giảm giá")}
-      </Button>
+      </Button></Can>
       <DiscountPickerDialog productId={productId} open={picking} onOpenChange={setPicking} />
     </div>
   )

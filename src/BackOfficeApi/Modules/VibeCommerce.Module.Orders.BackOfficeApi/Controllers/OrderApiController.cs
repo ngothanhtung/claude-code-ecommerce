@@ -5,11 +5,13 @@ using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Orders.BackOffice.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
+using VibeCommerce.Infrastructure.Security;
+using VibeCommerce.Module.Core.BackOffice.Security;
 
 namespace VibeCommerce.Module.Orders.BackOfficeApi.Controllers;
 
 [Area("Orders")]
-[Authorize(Roles = "admin, vendor")]
+[RequirePermission(Permissions.OrdersView)]
 [Route("api/orders")]
 public class OrderApiController(IOrderAdminService orderService) : Controller
 {
@@ -28,6 +30,7 @@ public class OrderApiController(IOrderAdminService orderService) : Controller
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => this.ToActionResult(await _orderService.Get(id), model => Json(model));
 
+    [RequirePermission(Permissions.OrdersManage)]
     [HttpPost("change-order-status/{id}")]
     public async Task<IActionResult> ChangeStatus(long id, [FromBody] OrderStatusForm model) =>
         this.ToActionResult(await _orderService.ChangeStatus(id, model), Accepted);

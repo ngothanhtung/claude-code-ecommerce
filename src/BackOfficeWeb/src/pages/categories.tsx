@@ -18,6 +18,7 @@ import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dia
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
+import { Can } from "@/lib/session"
 
 type CategoryRow = { id: number; name: string; displayOrder: number; includeInMenu: boolean; isPublished: boolean; parentId: number | null }
 type CategoryForm = {
@@ -75,9 +76,9 @@ export function CategoryListPage() {
         title={t("Danh mục")}
         description={t("Danh mục hiện trên menu cửa hàng theo thứ tự hiển thị, số lớn đứng trước.")}
         actions={
-          <Button render={<Link to="/categories/new" />}>
+          <Can permission="catalog.categories.manage"><Button render={<Link to="/categories/new" />}>
             <PlusIcon aria-hidden /> {t("Thêm danh mục")}
-          </Button>
+          </Button></Can>
         }
       />
       {query.error ? (
@@ -89,7 +90,7 @@ export function CategoryListPage() {
           isLoading={query.isLoading}
           getRowKey={(c) => c.id}
           rowHref={(c) => `/categories/${c.id}`}
-          empty={<EmptyState title={t("Chưa có danh mục")} action={<Button render={<Link to="/categories/new" />}>{t("Thêm danh mục")}</Button>} />}
+          empty={<EmptyState title={t("Chưa có danh mục")} action={<Can permission="catalog.categories.manage"><Button render={<Link to="/categories/new" />}>{t("Thêm danh mục")}</Button></Can>} />}
           columns={[
             {
               key: "name", sortValue: (c) => c.name,

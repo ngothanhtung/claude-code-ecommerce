@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206130956_AccountTypesAndRoleScopes";
+    public override string LastMigrationId => "20261206140929_StaffSecurityAndAuditLog";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1942,6 +1942,61 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.AuditLog", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("EntityId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("EntityType")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("IpAddress")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Request")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<int?>("StatusCode")
+                    .HasColumnType("integer");
+
+                b.Property<string>("UserEmail")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<long?>("UserId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedOn");
+
+                b.HasIndex("UserId", "CreatedOn");
+
+                b.ToTable("t_vibecommerce_core_audit_logs");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Country", b =>
             {
                 b.Property<string>("Id")
@@ -2419,6 +2474,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("boolean");
 
+                b.Property<DateTimeOffset?>("LastSignedInOn")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<DateTimeOffset>("LatestUpdatedOn")
                     .HasColumnType("timestamp with time zone");
 
@@ -2523,7 +2581,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsActive = true,
                         IsDeleted = false,
                         LatestUpdatedOn = new DateTimeOffset(new DateTime(2018, 5, 28, 21, 33, 39, 190, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                        LockoutEnabled = false,
+                        LockoutEnabled = true,
                         NormalizedEmail = "ADMIN@VIBECOMMERCE.COM",
                         NormalizedUserName = "ADMIN@VIBECOMMERCE.COM",
                         PasswordHash = "AQAAAAEAACcQAAAAEAEqSCV8Bpg69irmeg8N86U503jGEAYf75fBuzvL00/mr/FGEsiUqfR0rWBbBUwqtw==",

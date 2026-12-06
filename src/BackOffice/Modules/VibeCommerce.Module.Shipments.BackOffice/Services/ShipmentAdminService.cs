@@ -76,7 +76,7 @@ public class ShipmentAdminService(
     public async Task<SmartTableResult<ShipmentListItem>> GetGrid(SmartTableParam param)
     {
         var query = _shipmentRepository.Query();
-        if (!_backOffice.IsAdmin)
+        if (!_backOffice.IsStoreWide)
         {
             var vendorId = await _backOffice.GetVendorScope();
             query = query.Where(x => x.VendorId == vendorId);
@@ -159,7 +159,7 @@ public class ShipmentAdminService(
             TrackingNumber = model.TrackingNumber,
             CreatedOn = DateTimeOffset.UtcNow,
             LatestUpdatedOn = DateTimeOffset.UtcNow,
-            VendorId = _backOffice.IsAdmin ? null : currentUser.VendorId
+            VendorId = _backOffice.IsStoreWide ? null : currentUser.VendorId
         };
 
         foreach (var item in model.Items.Where(x => x.QuantityToShip > 0))
