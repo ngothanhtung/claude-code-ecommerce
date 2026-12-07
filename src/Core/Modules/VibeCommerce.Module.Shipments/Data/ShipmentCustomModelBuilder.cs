@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure.Data;
+using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Shipments.Models;
+using VibeCommerce.Module.Shipments.Services;
 
 namespace VibeCommerce.Module.Shipments.Data;
 
@@ -10,26 +12,28 @@ public class ShipmentCustomModelBuilder : ICustomModelBuilder
     {
         modelBuilder.Entity<Shipment>(s =>
         {
-            s.HasOne(x => x.CreatedBy)
-           .WithMany()
-           .HasForeignKey(x => x.CreatedById)
-           .OnDelete(DeleteBehavior.Restrict);
+            s.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.Restrict);
+            s.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+            s.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+            s.Property(x => x.CarrierId).HasDefaultValue(ShippingCarriers.Manual);
+            s.Property(x => x.ShippingCost).HasPrecision(18, 2);
+            s.Property(x => x.CodAmount).HasPrecision(18, 2);
+            s.HasIndex(x => new { x.CarrierId, x.TrackingNumber });
+            s.HasIndex(x => x.Status);
         });
 
-        modelBuilder.Entity<Shipment>(s =>
+        modelBuilder.Entity<ShipmentEvent>(e =>
         {
-            s.HasOne(x => x.Order)
-           .WithMany()
-           .HasForeignKey(x => x.OrderId)
-           .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Shipment).WithMany(x => x.Events).HasForeignKey(x => x.ShipmentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ShipmentId, x.OccurredOn });
         });
 
-        modelBuilder.Entity<Shipment>(s =>
+        modelBuilder.Entity<ShipmentLocation>(l =>
         {
-            s.HasOne(x => x.Warehouse)
-           .WithMany()
-           .HasForeignKey(x => x.WarehouseId)
-           .OnDelete(DeleteBehavior.Restrict);
+            l.HasOne(x => x.Shipment).WithMany().HasForeignKey(x => x.ShipmentId).OnDelete(DeleteBehavior.Cascade);
+            l.HasIndex(x => new { x.ShipmentId, x.RecordedOn });
         });
+
+        modelBuilder.Entity<AppSetting>().HasData(ShipmentSettings.SeedRows());
     }
 }

@@ -29,6 +29,11 @@ public class Warehouse : EntityBase
 
     public long AddressId { get; set; }
 
+    /// <summary>Pickup point pinned on the map (shipment tracking, carriers that need coordinates such as Grab).</summary>
+    public double? Latitude { get; set; }
+
+    public double? Longitude { get; set; }
+
     public long? VendorId { get; set; }
 
     public Vendor Vendor { get; set; }

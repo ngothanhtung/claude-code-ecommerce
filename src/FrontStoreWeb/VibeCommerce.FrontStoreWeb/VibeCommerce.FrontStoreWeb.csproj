@@ -70,6 +70,8 @@
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Shipments\VibeCommerce.Module.Shipments.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Shipping\VibeCommerce.Module.Shipping.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingFree\VibeCommerce.Module.ShippingFree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingGhn\VibeCommerce.Module.ShippingGhn.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingGrab\VibeCommerce.Module.ShippingGrab.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingPrices\VibeCommerce.Module.ShippingPrices.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingTableRate\VibeCommerce.Module.ShippingTableRate.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShoppingCart\VibeCommerce.Module.ShoppingCart.csproj" />

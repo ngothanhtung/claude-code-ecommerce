@@ -366,8 +366,26 @@ const en: Record<string, string> = {
   "Thu hồi sau chi trả (đơn bị huỷ hoặc trả hàng)": "Taken back after payout (order canceled or returned)",
   "Bù thêm sau chi trả": "Added back after payout",
   "Danh mục (gồm danh mục con)": "Category (and its subcategories)",
-  "Nhãn hàng": "Brand",
   "Yêu cầu chi trả": "Request a payout",
+  // Shipment tracking (order page)
+  "Kho của shop": "Shop warehouse",
+  "Địa chỉ nhận hàng": "Delivery address",
+  "Tài xế": "Driver",
+  "Bản đồ giao hàng": "Delivery map",
+  "Giao hàng": "Delivery",
+  "Mã vận đơn": "Tracking number",
+  "Đã giao lúc {0}": "Delivered on {0}",
+  "Dự kiến giao: {0}": "Expected delivery: {0}",
+  "Vị trí tài xế tự cập nhật.": "The driver's position refreshes automatically.",
+  "Trong kiện này": "In this parcel",
+  "Chờ lấy hàng": "Waiting for pickup",
+  "Đang lấy hàng": "Picking up",
+  "Đang vận chuyển": "In transit",
+  "Đã giao": "Delivered",
+  "Giao không thành công": "Delivery failed",
+  "Đang hoàn về shop": "Returning to the shop",
+  "Đã hoàn về shop": "Returned to the shop",
+  "Sự cố giao hàng": "Delivery problem",
 };
 
 export default en;

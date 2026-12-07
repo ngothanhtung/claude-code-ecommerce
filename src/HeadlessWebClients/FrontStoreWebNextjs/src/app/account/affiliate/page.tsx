@@ -92,7 +92,7 @@ export default async function AffiliatePage({ searchParams }: PageProps<"/accoun
   const rates = account.rates;
   const baseSource =
     rates?.base.source === "Tier" ? t("tỉ lệ của hạng {0}", rates.base.sourceName ?? "") : rates?.base.source === "Affiliate" ? t("tỉ lệ riêng của bạn") : t("tỉ lệ chuẩn");
-  const targetLabel: Record<string, string> = { Category: t("Danh mục (gồm danh mục con)"), Brand: t("Nhãn hàng"), Product: t("Sản phẩm") };
+  const targetLabel: Record<string, string> = { Category: t("Danh mục (gồm danh mục con)"), Brand: t("Thương hiệu"), Product: t("Sản phẩm") };
   const balance = account.balance;
   const pages = Math.max(1, Math.ceil(commissions.total / commissions.pageSize));
   const maxClicks = Math.max(1, ...(dashboard?.series.map((d) => d.clicks) ?? [0]));

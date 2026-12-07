@@ -32,6 +32,8 @@ export type ProductVm = {
   isPublished: boolean
   isFeatured: boolean
   stockTrackingIsEnabled: boolean
+  /** Grams per unit, for carriers' fees (variants weigh the same). */
+  weight: number | null
   /** Read-only: adjusted per warehouse on the inventory page. */
   stockQuantity: number
   categoryIds: number[]
@@ -72,6 +74,7 @@ export const EMPTY_PRODUCT: ProductVm = {
   isPublished: true,
   isFeatured: false,
   stockTrackingIsEnabled: true,
+  weight: null,
   stockQuantity: 0,
   categoryIds: [],
   brandId: null,

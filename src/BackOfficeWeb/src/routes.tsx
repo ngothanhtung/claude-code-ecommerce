@@ -61,6 +61,7 @@ const dialog = (path: string, element: ReactNode, options: { size?: "md" | "lg" 
 
 const content = () => import("@/pages/content")
 const sales = () => import("@/pages/sales")
+const shipments = () => import("@/pages/shipments")
 const returns = () => import("@/pages/returns")
 const discounts = () => import("@/pages/discounts")
 const rewardPoints = () => import("@/pages/reward-points")
@@ -141,7 +142,7 @@ export const routes: RouteObject[] = [
           // Order detail is a dialog; creating a shipment opens a nested dialog on top of it.
           dialog(":id", named(() => import("@/pages/orders"), "OrderDetailPage"), {
             size: "full",
-            children: [dialog("ship", named(sales, "ShipmentCreatePage")), dialog("status", named(() => import("@/pages/orders"), "OrderStatusPage"))],
+            children: [dialog("ship", named(shipments, "ShipmentCreatePage"), { size: "full" }), dialog("status", named(() => import("@/pages/orders"), "OrderStatusPage"))],
           }),
         ]),
       },
@@ -207,7 +208,19 @@ export const routes: RouteObject[] = [
       { path: "translations/:type/:id", element: page(() => import("@/pages/translations")) },
 
       // Sales
-      { path: "shipments", ...withDialogs(named(sales, "ShipmentListPage"), [dialog(":id", named(sales, "ShipmentDetailPage"))]) },
+      {
+        path: "shipments",
+        ...withDialogs(named(shipments, "ShipmentListPage"), [
+          dialog(":id", named(shipments, "ShipmentDetailPage"), {
+            size: "full",
+            children: [
+              dialog("status", named(shipments, "ShipmentManualStatusPage"), { size: "lg" }),
+              dialog("cancel", named(shipments, "ShipmentCancelPage"), { size: "md" }),
+              dialog("destination", named(shipments, "ShipmentDestinationPage"), { size: "lg" }),
+            ],
+          }),
+        ]),
+      },
       { path: "cart-rules", ...withDialogs(named(discounts, "CartRuleListPage"), [dialog(":id", named(discounts, "CartRuleFormPage"), { size: "full" })]) },
       { path: "cart-rule-usages", element: named(sales, "CartRuleUsagePage") },
       { path: "reward-points", element: named(rewardPoints, "RewardPointsSettingsPage") },
@@ -249,7 +262,14 @@ export const routes: RouteObject[] = [
 
       // System
       { path: "payments", ...withDialogs(named(system, "PaymentProvidersPage"), [dialog(":provider", named(system, "PaymentConfigPage"), { size: "lg" })]) },
-      { path: "shipping", element: named(system, "ShippingProvidersPage") },
+      {
+        path: "shipping",
+        ...withDialogs(named(system, "ShippingProvidersPage"), [
+          dialog("ghn", named(shipments, "GhnSettingsPage"), { size: "lg" }),
+          dialog("grab", named(shipments, "GrabSettingsPage"), { size: "lg" }),
+          dialog("settings", named(shipments, "ShipmentSettingsPage"), { size: "lg" }),
+        ]),
+      },
       { path: "shipping/table-rate", element: named(system, "TableRatePage") },
       { path: "tax-rates/import", element: named(system, "TaxRateImportPage") },
       { path: "warehouses/:warehouseId/products", element: named(system, "WarehouseProductsPage") },

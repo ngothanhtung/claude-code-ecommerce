@@ -130,7 +130,7 @@ Database mới chưa có sản phẩm. Dữ liệu mẫu chỉ nạp được tr
 
 | Bộ dữ liệu | Nội dung | Theme phù hợp |
 |---|---|---|
-| Rau củ quả (GreenStore) | 24 sản phẩm, 7 danh mục, 5 nhà vườn | Green Store |
+| Rau củ quả (GreenStore) | 24 sản phẩm, 7 danh mục, 5 thương hiệu | Green Store |
 | Thời trang (FashionStore) | 24 sản phẩm, có chọn size (80 biến thể), 9 danh mục | Fashion Store |
 
 > Nạp dữ liệu mẫu **xoá toàn bộ** danh mục, sản phẩm, đơn hàng và nội dung hiện có. Chỉ dùng trên môi trường thử nghiệm.
@@ -197,6 +197,16 @@ Mô hình: một VPS Linux x64 chạy PostgreSQL, các service systemd (Kestrel 
 8. **Backup:** `pg_dump` hằng ngày và thư mục `/var/lib/vibecommerce/user-content`, đẩy ra ngoài VPS. Firewall chỉ mở 80/443 (và SSH).
 
 Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (tiếng Việt) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/en/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở mọi host, không cần khởi động lại.
+
+### Giao hàng GHN, GrabExpress và bản đồ
+
+Cấu hình ở **Quản trị > Hệ thống > Vận chuyển** (cần quyền Hệ thống "Giao diện, thanh toán, vận chuyển, thuế, quốc gia và người bán"):
+
+- **Giao Hàng Nhanh (GHN):** lấy Token API và Shop ID trong trang quản lý GHN (thử nghiệm: tài khoản ở `5sao.ghn.dev`, bật "Môi trường thử" để gọi `dev-online-gateway.ghn.vn`). Bấm "Kiểm tra kết nối" rồi chọn cửa hàng, bật GHN và lưu. Kho gửi cần có **phường / xã** và **số điện thoại** (Kho > Danh sách kho).
+- **GrabExpress (giao nhanh nội thành):** cần hợp đồng GrabExpress for Business để có Client ID / Client secret trên GrabPlatform. Grab giao theo toạ độ: ghim vị trí kho trên bản đồ (Kho > Danh sách kho > "Vị trí trên bản đồ"); điểm giao được tìm theo địa chỉ khách, nhân viên kiểm tra và kéo ghim khi tạo vận đơn.
+- **Webhook (trạng thái tự cập nhật):** dán địa chỉ hiện trong hộp cấu hình vào trang của hãng: GHN `https://shop.example.vn/shipping/webhooks/ghn?token=…`, Grab `https://shop.example.vn/shipping/webhooks/grabexpress` với "secret" (Grab gửi trong header `Authorization`). Địa chỉ phải là HTTPS công khai, nên máy dev không nhận được webhook (có thể dùng tunnel). Không có webhook vẫn chạy được: BackOfficeApi tự hỏi hãng mỗi `Shipments.SyncMinutes` phút, đơn Grab đang giao mỗi `LiveSyncSeconds` giây, và nút "Cập nhật từ hãng" hỏi ngay.
+- **Bản đồ:** mặc định dùng Leaflet + tile của OpenStreetMap và Nominatim để tìm địa chỉ (tối đa 1 yêu cầu/giây). Lượng truy cập của một cửa hàng là phù hợp với chính sách của OpenStreetMap; khi lưu lượng lớn hãy đổi sang nhà cung cấp tile hoặc máy chủ tile riêng (hộp "Cài đặt giao hàng": `Maps.TileUrl`, `Maps.Attribution`, `Maps.GeocoderUrl`; để trống địa chỉ geocoder thì nhân viên ghim tay).
+- Huỷ vận đơn (hoặc hãng báo huỷ / đã hoàn hàng) thì hàng tự nhập lại kho đã xuất và đơn hàng quay về trạng thái trước khi giao; giao đủ mọi kiện thì đơn chuyển sang trạng thái đặt ở `Shipments.DeliveredOrderStatus`.
 
 Các host dùng chung schema, nên luôn deploy **cùng một phiên bản** cho tất cả (migration nên tương thích ngược: thêm cột trước, xoá cột ở bản sau). Tác vụ nền (tự huỷ đơn quá hạn thanh toán) chỉ chạy ở BackOfficeApi.
 

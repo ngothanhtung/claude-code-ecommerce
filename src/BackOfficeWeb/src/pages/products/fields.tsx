@@ -222,7 +222,7 @@ export function OrganizeFields({ form, set }: Props) {
 
   return (
     <>
-      <Field label={t("Nhà vườn / thương hiệu")} htmlFor="brand">
+      <Field label={t("Thương hiệu")} htmlFor="brand">
         <SelectInput
           id="brand"
           className="w-full"
@@ -277,6 +277,9 @@ export function InventoryFields({ form, set }: Props) {
         checked={form.stockTrackingIsEnabled}
         onCheckedChange={(v) => set("stockTrackingIsEnabled", v)}
       />
+      <Field label={t("Khối lượng (gram)")} htmlFor="weight" hint={t("Khối lượng một sản phẩm đã đóng gói, để tính phí GHN / Grab. Các biến thể dùng chung.")}>
+        <NumberInput id="weight" className="w-40" decimals={0} value={form.weight ?? null} onValueChange={(v) => set("weight", v && v > 0 ? v : null)} />
+      </Field>
     </>
   )
 }

@@ -6,6 +6,7 @@
   "kind": "FrontStoreWeb",
   "dependsOn": [
     "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.Shipments",
     "VibeCommerce.Module.Catalog.FrontStoreWeb",
     "VibeCommerce.Module.Checkouts.FrontStoreWeb",
     "VibeCommerce.Module.Core.FrontStoreWeb",

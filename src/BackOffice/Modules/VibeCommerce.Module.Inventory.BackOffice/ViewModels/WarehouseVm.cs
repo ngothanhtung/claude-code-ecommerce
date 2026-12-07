@@ -16,6 +16,11 @@ public class WarehouseVm
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Pinned on the map: where couriers pick up (needed by GrabExpress).</summary>
+    public double? Latitude { get; set; }
+
+    public double? Longitude { get; set; }
+
     public long AddressId { get; set; }
 
     public string ContactName { get; set; } 

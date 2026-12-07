@@ -125,7 +125,8 @@ public class OrderAdminService(
         // Paid amount and shipped quantity are subqueries of the same SQL statement (Medusa-style
         // payment / fulfillment columns without one query per row).
         var payments = _paymentRepository.Query();
-        var shipmentItems = _shipmentItemRepository.Query();
+        var shipmentItems = _shipmentItemRepository.Query()
+            .Where(s => s.Shipment.Status != ShipmentStatus.Cancelled && s.Shipment.Status != ShipmentStatus.Returned);
         var result = query.ToSmartTableResult(
             param,
             order => new OrderGridItem

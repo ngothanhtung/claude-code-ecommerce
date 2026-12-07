@@ -1,0 +1,14 @@
+{
+  "id": "VibeCommerce.Module.ShippingGrab",
+  "name": "GrabExpress",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "Core",
+  "dependsOn": [
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Inventory",
+    "VibeCommerce.Module.Shipments",
+    "VibeCommerce.Module.ShippingPrices",
+    "VibeCommerce.Module.Shipping"
+  ]
+}

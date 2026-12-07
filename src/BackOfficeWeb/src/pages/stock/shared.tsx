@@ -54,6 +54,7 @@ export const MOVEMENT_TYPE: Record<number, string> = {
   30: t("Chuyển đi"),
   31: t("Chuyển đến"),
   40: t("Xuất bán (trừ lùi)"),
+  45: t("Vận đơn huỷ / hoàn về kho"),
   50: t("Khách trả hàng"),
   60: t("Kiểm kê"),
   70: t("Điều chỉnh"),

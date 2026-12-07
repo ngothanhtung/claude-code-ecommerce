@@ -115,7 +115,9 @@ public class CheckoutService(
         var request = new GetShippingPriceRequest
         {
             OrderAmount = orderTaxAndShippingPrice.CheckoutVm.OrderTotalBeforeRewardPoints,
-            ShippingAddress = address
+            ShippingAddress = address,
+            // Carriers that price by weight (GHN, Grab) read the products.
+            ShippingItem = [.. orderTaxAndShippingPrice.CheckoutVm.Items.Select(x => new ShippingItem { ProductId = x.ProductId, Quantity = x.Quantity })]
         };
 
         orderTaxAndShippingPrice.ShippingPrices = await _shippingPriceService.GetApplicableShippingPrices(request);

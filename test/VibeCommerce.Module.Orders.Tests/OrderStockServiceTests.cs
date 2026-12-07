@@ -181,6 +181,56 @@ public class OrderStockServiceTests
     }
 
     [Fact]
+    public async Task A_cancelled_shipment_comes_back_at_its_cost_and_is_held_again_once()
+    {
+        AddWarehouse(1, priority: 1);
+        AddProduct(10);
+        AddStock(1, 10, quantity: 10, cost: 100);
+        var order = AddOrder((10, 4));
+        var service = CreateService();
+        await service.Reserve(order);
+        Assert.True((await service.Ship(order.Id, 1, [new ShipLine(order.OrderItems[0].Id, 3)], shipmentId: 77, userId: null)).Success);
+        StockOf(1, 10).AverageCost = 150;
+
+        Assert.True((await service.ReturnShipment(order.Id, 77, "GHN huỷ", userId: null)).Success);
+
+        // Back on hand, held again for the open order, valued at the cost it left with.
+        Assert.Equal(10, StockOf(1, 10).Quantity);
+        Assert.Equal(4, StockOf(1, 10).ReservedQuantity);
+        var back = _movements.Single(x => x.Type == StockMovementType.ShipmentReturn);
+        Assert.Equal(3, back.Quantity);
+        Assert.Equal(3, back.ReservedChange);
+        Assert.Equal(100, back.UnitCost);
+        var row = _reservations.Single();
+        Assert.Equal(4, row.Quantity);
+        Assert.Equal(0, row.IssuedQuantity);
+
+        // A second call (webhook and sync for the same parcel) changes nothing.
+        Assert.True((await service.ReturnShipment(order.Id, 77, "again", userId: null)).Success);
+        Assert.Single(_movements.Where(x => x.Type == StockMovementType.ShipmentReturn));
+        Assert.Equal(10, StockOf(1, 10).Quantity);
+    }
+
+    [Fact]
+    public async Task A_returned_shipment_of_a_cancelled_order_is_not_held_again()
+    {
+        AddWarehouse(1, priority: 1);
+        AddProduct(10);
+        AddStock(1, 10, quantity: 5);
+        var order = AddOrder((10, 2));
+        var service = CreateService();
+        await service.Reserve(order);
+        await service.Ship(order.Id, 1, [new ShipLine(order.OrderItems[0].Id, 2)], shipmentId: 9, userId: null);
+        order.OrderStatus = OrderStatus.Canceled;
+
+        Assert.True((await service.ReturnShipment(order.Id, 9, "hoàn", userId: null)).Success);
+
+        Assert.Equal(5, StockOf(1, 10).Quantity);
+        Assert.Equal(0, StockOf(1, 10).ReservedQuantity);
+        Assert.Equal(5, _products[0].StockQuantity);
+    }
+
+    [Fact]
     public async Task Shipping_from_another_warehouse_releases_the_hold_there()
     {
         AddWarehouse(1, priority: 1);

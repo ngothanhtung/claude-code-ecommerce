@@ -39,6 +39,9 @@ public class Product : Content
 
     public int StockQuantity { get; set; }
 
+    /// <summary>Shipping weight of one unit in grams (carriers price parcels by weight); null = unknown.</summary>
+    public int? Weight { get; set; }
+
     [StringLength(450)]
     public string Sku { get; set; }
 
@@ -152,6 +155,7 @@ public class Product : Content
         product.StockTrackingIsEnabled = StockTrackingIsEnabled;
         product.Sku = Sku;
         product.Gtin = Gtin;
+        product.Weight = Weight;
         product.NormalizedName = NormalizedName;
         product.DisplayOrder = DisplayOrder;
         product.TaxClassId = TaxClassId;

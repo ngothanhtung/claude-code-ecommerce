@@ -18,6 +18,9 @@ public enum StockMovementType
     /// <summary>Goods leaving for an order: by a shipment, or automatically when the order is marked shipped/complete.</summary>
     Sale = 40,
 
+    /// <summary>Units of a shipment that never reached the customer (cancelled before pickup, returned by the carrier), back at the cost they left with and held for the order again.</summary>
+    ShipmentReturn = 45,
+
     CustomerReturn = 50,
 
     CountAdjustment = 60,
@@ -34,7 +37,7 @@ public enum StockMovementType
 public static class StockMovementTypes
 {
     /// <summary>Types counted as "in" by the stock report.</summary>
-    public static readonly StockMovementType[] In = [StockMovementType.Receipt, StockMovementType.TransferIn, StockMovementType.CustomerReturn];
+    public static readonly StockMovementType[] In = [StockMovementType.Receipt, StockMovementType.TransferIn, StockMovementType.CustomerReturn, StockMovementType.ShipmentReturn];
 
     /// <summary>Types counted as "out" by the stock report.</summary>
     public static readonly StockMovementType[] Out = [StockMovementType.Issue, StockMovementType.TransferOut, StockMovementType.Sale];
@@ -43,5 +46,5 @@ public static class StockMovementTypes
     public static readonly StockMovementType[] Adjustments = [StockMovementType.CountAdjustment, StockMovementType.Adjustment];
 
     /// <summary>Rows written by the system from orders (the automatic deduction log).</summary>
-    public static readonly StockMovementType[] Automatic = [StockMovementType.Reserve, StockMovementType.Release, StockMovementType.Sale, StockMovementType.CustomerReturn];
+    public static readonly StockMovementType[] Automatic = [StockMovementType.Reserve, StockMovementType.Release, StockMovementType.Sale, StockMovementType.ShipmentReturn, StockMovementType.CustomerReturn];
 }

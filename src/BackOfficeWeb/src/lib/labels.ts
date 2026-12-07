@@ -44,3 +44,24 @@ export const RETURN_STATUS: Record<string, { label: string; tone: StatusTone }> 
   RequestRejected: { label: t("Từ chối"), tone: "red" },
   Cancelled: { label: t("Đã huỷ"), tone: "grey" },
 }
+
+/** Shipment status (ShipmentStatus on the server). */
+export const SHIPMENT_STATUS: Record<number, { label: string; tone: StatusTone }> = {
+  10: { label: t("Chờ lấy hàng"), tone: "amber" },
+  20: { label: t("Đang lấy hàng"), tone: "blue" },
+  30: { label: t("Đang vận chuyển"), tone: "blue" },
+  40: { label: t("Đang giao"), tone: "blue" },
+  50: { label: t("Đã giao"), tone: "green" },
+  60: { label: t("Giao không thành công"), tone: "red" },
+  70: { label: t("Đang hoàn hàng"), tone: "amber" },
+  80: { label: t("Đã hoàn hàng"), tone: "grey" },
+  90: { label: t("Đã huỷ"), tone: "grey" },
+  95: { label: t("Có sự cố"), tone: "red" },
+}
+
+/** Carrier names (ids of the server's carriers). */
+export const CARRIER_LABEL: Record<string, string> = {
+  Manual: t("Tự giao / nhập tay"),
+  GHN: "Giao Hàng Nhanh (GHN)",
+  GrabExpress: "GrabExpress",
+}

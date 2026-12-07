@@ -38,6 +38,10 @@ public class ProductVm
 
     public GiftCardType GiftCardType { get; set; }
 
+    /// <summary>Grams per unit, for carriers' fees (variants weigh the same).</summary>
+    [System.ComponentModel.DataAnnotations.Range(0, 1_000_000)]
+    public int? Weight { get; set; }
+
     [Required(ErrorMessage = "The {0} field is required.")]
     public string Name { get; set; }
 

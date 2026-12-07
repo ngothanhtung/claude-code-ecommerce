@@ -10,7 +10,7 @@ public record StockGridItem(long Id, long ProductId, string ProductName, string 
 
 public record WarehouseOption(long Id, string Name, bool IsActive);
 
-public record WarehouseListItem(long Id, string Name, string Code, int Priority, bool IsActive, string VendorName, int ProductCount, int Quantity, int ReservedQuantity, decimal? StockValue);
+public record WarehouseListItem(long Id, string Name, string Code, int Priority, bool IsActive, int ProductCount, int Quantity, int ReservedQuantity, decimal? StockValue);
 
 /// <summary>Filter values of the warehouse grid (search.predicateObject).</summary>
 public sealed class WarehouseGridSearch

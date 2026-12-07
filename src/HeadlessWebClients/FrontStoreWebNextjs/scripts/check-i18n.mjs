@@ -17,7 +17,7 @@ const keys = new Set();
 for (const file of files) {
   const text = readFileSync(file, "utf8");
   for (const m of text.matchAll(/\bt\("((?:[^"\\]|\\.)*)"/g)) keys.add(m[1]);
-  if (file.endsWith("order-status.tsx")) for (const m of text.matchAll(/label: "([^"]+)"/g)) keys.add(m[1]);
+  if (file.endsWith("order-status.tsx") || file.endsWith("shipment-tracking.tsx")) for (const m of text.matchAll(/label: "([^"]+)"/g)) keys.add(m[1]);
 }
 
 const en = readFileSync(path.join(root, "locales", "en.ts"), "utf8");

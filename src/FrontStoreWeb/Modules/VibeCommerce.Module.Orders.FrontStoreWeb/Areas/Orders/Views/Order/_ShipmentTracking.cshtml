@@ -1,0 +1,119 @@
+@using VibeCommerce.Infrastructure.Json
+@using VibeCommerce.Module.Shipments.Services
+@model long
+@{
+    var shipments = ViewData["Shipments"] as IList<ShipmentTrackingVm> ?? [];
+    var map = ViewData["MapSettings"] as MapSettingsVm;
+    static string Tone(int status) => status switch
+    {
+        50 => "ui-badge-accent",
+        60 or 70 or 80 or 90 or 95 => "ui-badge-danger",
+        _ => ""
+    };
+    var data = new
+    {
+        url = Url.Content($"~/user/orders/{Model}/shipments"),
+        tileUrl = map?.TileUrl,
+        attribution = map?.Attribution,
+        labels = new { origin = Localizer["Shop warehouse"].Value, destination = Localizer["Delivery address"].Value, courier = Localizer["Driver"].Value },
+        shipments = shipments.Select(s => new { s.Id, s.Status, s.IsLive, s.Origin, s.Destination, s.Route, courier = s.Courier?.Location })
+    };
+}
+@if (shipments.Count > 0)
+{
+    <section class="tw:mt-8" data-shipment-tracking>
+        <h5>@Localizer["Delivery"]</h5>
+        @foreach (var s in shipments)
+        {
+            var hasMap = s.Origin != null || s.Destination != null || s.Courier?.Location != null;
+            <div class="ui-card tw:mt-4 tw:p-4" data-shipment="@s.Id">
+                <div class="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-3">
+                    <div>
+                        <div class="tw:font-semibold">
+                            @(s.ServiceName ?? s.CarrierName)
+                            @if (!string.IsNullOrEmpty(s.TrackingNumber))
+                            {
+                                <span class="tw:font-normal tw:opacity-70">· @Localizer["Tracking number"]
+                                    @if (!string.IsNullOrEmpty(s.TrackingUrl))
+                                    {
+                                        <a href="@s.TrackingUrl" target="_blank" rel="noopener noreferrer">@s.TrackingNumber</a>
+                                    }
+                                    else
+                                    {
+                                        @s.TrackingNumber
+                                    }
+                                </span>
+                            }
+                        </div>
+                        @if (s.DeliveredOn is { } delivered)
+                        {
+                            <div class="tw:text-sm tw:opacity-70">@Localizer["Delivered on {0}", delivered.ToStoreTime().ToString("dd/MM/yyyy HH:mm")]</div>
+                        }
+                        else if (s.ExpectedDeliveryOn is { } expected && !s.IsFinal)
+                        {
+                            <div class="tw:text-sm tw:opacity-70">@Localizer["Expected delivery: {0}", expected.ToStoreTime().ToString("dd/MM/yyyy")]</div>
+                        }
+                    </div>
+                    <span class="ui-badge @Tone(s.Status)" data-shipment-status>@Localizer[s.StatusKey]</span>
+                </div>
+                @if (!string.IsNullOrEmpty(s.StatusReason) && s.Status >= 60)
+                {
+                    <p class="tw:mt-2 tw:mb-0 tw:text-sm">@s.StatusReason</p>
+                }
+                @if (s.Courier is { } courier && !s.IsFinal && (!string.IsNullOrEmpty(courier.Name) || !string.IsNullOrEmpty(courier.Phone)))
+                {
+                    <div class="tw:mt-3 tw:flex tw:items-center tw:gap-3">
+                        @if (!string.IsNullOrEmpty(courier.PhotoUrl))
+                        {
+                            <img src="@courier.PhotoUrl" alt="" class="tw:size-10 tw:rounded-full tw:object-cover" />
+                        }
+                        else
+                        {
+                            <i data-lucide="bike" aria-hidden="true"></i>
+                        }
+                        <div class="tw:text-sm">
+                            <div><strong>@courier.Name</strong> @courier.Vehicle</div>
+                            @if (!string.IsNullOrEmpty(courier.Phone))
+                            {
+                                <a href="tel:@courier.Phone">@courier.Phone</a>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (hasMap)
+                {
+                    <div class="ship-map tw:mt-3" data-shipment-map="@s.Id" role="img" aria-label="@Localizer["Delivery map"]"></div>
+                    @if (s.IsLive && s.Courier?.Location != null)
+                    {
+                        <p class="tw:mt-1 tw:mb-0 tw:text-xs tw:opacity-70">@Localizer["The driver's position refreshes automatically."]</p>
+                    }
+                }
+                @if (s.Events.Count > 0)
+                {
+                    <ol class="ship-timeline tw:mt-4">
+                        @foreach (var e in s.Events)
+                        {
+                            <li>
+                                <div class="tw:text-sm"><strong>@Localizer[e.StatusKey]</strong>
+                                    <span class="tw:opacity-70">· @e.OccurredOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")</span></div>
+                                @if (!string.IsNullOrEmpty(e.Description))
+                                {
+                                    <div class="tw:text-sm">@e.Description</div>
+                                }
+                                @if (!string.IsNullOrEmpty(e.Location))
+                                {
+                                    <div class="tw:text-xs tw:opacity-70">@e.Location</div>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+                @if (shipments.Count > 1 && s.Items.Count > 0)
+                {
+                    <p class="tw:mt-3 tw:mb-0 tw:text-sm tw:opacity-70">@Localizer["In this parcel"]: @string.Join(", ", s.Items.Select(i => $"{i.ProductName} × {i.Quantity}"))</p>
+                }
+            </div>
+        }
+        <script type="application/json" id="shipment-tracking-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(data, VibeJson.Web).Replace("<", "\\u003c"))</script>
+    </section>
+}

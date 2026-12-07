@@ -360,6 +360,16 @@
     "version": "1.0.0"
   },
   {
+    "id": "VibeCommerce.Module.ShippingGhn",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.ShippingGrab",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
     "id": "VibeCommerce.Module.ShippingPrices",
     "isBundledWithHost": true,
     "version": "1.0.0"

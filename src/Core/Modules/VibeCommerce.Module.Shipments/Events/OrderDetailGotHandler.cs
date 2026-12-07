@@ -16,7 +16,8 @@ public class OrderDetailGotHandler(IRepository<ShipmentItem> shipmentItemReposit
     public async Task Handle(OrderDetailGot orderDetailGot, CancellationToken cancellationToken)
     {
         var shippedItems = await _shipmentItemRepository.Query()
-            .Where(x => x.Shipment.OrderId == orderDetailGot.OrderDetailVm.Id)
+            .Where(x => x.Shipment.OrderId == orderDetailGot.OrderDetailVm.Id
+                && x.Shipment.Status != ShipmentStatus.Cancelled && x.Shipment.Status != ShipmentStatus.Returned)
             .ToListAsync();
 
         if (!shippedItems.Any())

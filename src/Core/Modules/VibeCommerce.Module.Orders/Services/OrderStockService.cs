@@ -57,6 +57,12 @@ public interface IOrderStockService
     /// <summary>Takes the shipped units out of the warehouse (using what is held for the order first).</summary>
     Task<Result> Ship(long orderId, long warehouseId, IList<ShipLine> lines, long shipmentId, long? userId);
 
+    /// <summary>
+    /// Puts back what a shipment took out (cancelled before pickup, returned by the carrier): into the warehouse it left
+    /// from, at the cost it left with, held for the order again unless the order is canceled / refunded. Only once per shipment.
+    /// </summary>
+    Task<Result> ReturnShipment(long orderId, long shipmentId, string note, long? userId);
+
     /// <summary>Receives returned units of a top-level order line back into stock (the warehouse they left from, unless given).</summary>
     Task<Result> Return(long orderItemId, int quantity, long? warehouseId, long returnRequestId, string returnNumber, long? userId);
 
@@ -407,6 +413,91 @@ public class OrderStockService(
 
         return await batch.Commit();
     }
+
+    public async Task<Result> ReturnShipment(long orderId, long shipmentId, string note, long? userId)
+    {
+        var context = await Load(orderId);
+        if (context == null)
+        {
+            return Result.Ok();
+        }
+
+        var productIds = await ShipmentRows(shipmentId).Select(x => x.ProductId).Distinct().ToListAsync();
+        if (productIds.Count == 0)
+        {
+            return Result.Ok();
+        }
+
+        // Read again under the product locks: a webhook and a sync of the same shipment must not both put it back.
+        await using var batch = await _inventory.Begin(productIds);
+        var rows = await ShipmentRows(shipmentId).Select(x => new { x.WarehouseId, x.ProductId, x.OrderItemId, x.Type, x.Quantity, x.Value }).ToListAsync();
+        var lines = rows.GroupBy(x => new { x.WarehouseId, x.ProductId, x.OrderItemId })
+            .Select(g => new
+            {
+                g.Key.WarehouseId,
+                g.Key.ProductId,
+                g.Key.OrderItemId,
+                Out = -g.Where(x => x.Type == StockMovementType.Sale).Sum(x => x.Quantity),
+                Back = g.Where(x => x.Type == StockMovementType.ShipmentReturn).Sum(x => x.Quantity),
+                Value = -g.Where(x => x.Type == StockMovementType.Sale).Sum(x => x.Value)
+            })
+            .Where(x => x.Out - x.Back > 0)
+            .ToList();
+        if (lines.Count == 0)
+        {
+            return Result.Ok();
+        }
+
+        // A canceled / refunded order needs nothing any more: the units only go back on the shelf.
+        var hold = context.Order.OrderStatus is not (OrderStatus.Canceled or OrderStatus.Refunded);
+        foreach (var line in lines)
+        {
+            var item = context.Items.FirstOrDefault(x => x.Id == line.OrderItemId);
+            var part = item == null ? null : context.Parts[item.Id].FirstOrDefault(x => x.ProductId == line.ProductId);
+            if (item == null || part == null)
+            {
+                continue;
+            }
+
+            var quantity = line.Out - line.Back;
+            var moved = batch.Move(new StockMove
+            {
+                WarehouseId = line.WarehouseId,
+                ProductId = line.ProductId,
+                Type = StockMovementType.ShipmentReturn,
+                Quantity = quantity,
+                ReservedChange = hold ? quantity : 0,
+                UnitCost = line.Out > 0 ? line.Value / line.Out : null,
+                SourceType = StockSources.Shipment,
+                SourceId = shipmentId,
+                SourceNumber = $"#{shipmentId}",
+                OrderId = context.Order.Id,
+                OrderItemId = item.Id,
+                BundleProductId = part.BundleProductId,
+                UserId = userId,
+                Note = note
+            });
+            if (!moved.Success)
+            {
+                return moved;
+            }
+
+            var row = Row(context, item, part, line.WarehouseId);
+            row.IssuedQuantity = Math.Max(0, row.IssuedQuantity - quantity);
+            if (hold)
+            {
+                row.Quantity += quantity;
+            }
+
+            row.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        }
+
+        return await batch.Commit();
+    }
+
+    private IQueryable<StockMovement> ShipmentRows(long shipmentId) =>
+        _movementRepository.Query().Where(x => x.SourceType == StockSources.Shipment && x.SourceId == shipmentId
+            && (x.Type == StockMovementType.Sale || x.Type == StockMovementType.ShipmentReturn));
 
     public async Task<Result> Return(long orderItemId, int quantity, long? warehouseId, long returnRequestId, string returnNumber, long? userId)
     {

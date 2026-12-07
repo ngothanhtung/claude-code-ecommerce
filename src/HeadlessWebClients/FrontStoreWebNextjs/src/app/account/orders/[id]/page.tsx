@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Gift, ImageOff, Ticket, Undo2 } from "lucide-react";
 import { OrderStatus } from "@/components/order-status";
-import { getStoreInfo, storeFind } from "@/lib/api";
+import { ShipmentTrackingList } from "@/components/shipment-tracking";
+import { getStoreInfo, publicGet, storeFind } from "@/lib/api";
 import { addressLine, formatDate } from "@/lib/format";
 import { getT } from "@/lib/server-i18n";
-import type { OrderDetail } from "@/lib/types";
+import type { MapSettings, OrderDetail, ShipmentTracking } from "@/lib/types";
 
 export async function generateMetadata({ params }: PageProps<"/account/orders/[id]">): Promise<Metadata> {
   const [{ t }, { id }] = await Promise.all([getT(), params]);
@@ -19,6 +20,8 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
   if (!/^\d+$/.test(id)) notFound();
   const [{ t, culture }, store, order] = await Promise.all([getT(), getStoreInfo(), storeFind<OrderDetail>(`/orders/${id}`)]);
   if (!order) notFound();
+  const shipments = (await storeFind<ShipmentTracking[]>(`/orders/${id}/shipments`)) ?? [];
+  const map = shipments.length ? await publicGet<MapSettings>("/shipping/map", {}, 3600).catch(() => null) : null;
 
   const totals = order.totals;
   const rows: [string, string, boolean?][] = [
@@ -54,6 +57,8 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
           <span className="text-sm text-muted">{t("Đơn hàng có vấn đề? Gửi yêu cầu trả hoặc đổi hàng.")}</span>
         </div>
       )}
+
+      <ShipmentTrackingList shipments={shipments} map={map} t={t} culture={culture} timeZone={store.timeZone} />
 
       <div className="card">
         <ul className="divide-y divide-line">

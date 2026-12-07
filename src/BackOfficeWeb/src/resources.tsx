@@ -1,4 +1,5 @@
 import { MapPinnedIcon, PackagePlusIcon } from "lucide-react"
+import { lazy, Suspense } from "react"
 import { Link } from "react-router"
 import { api } from "@/lib/api"
 import { formatDateTime, useMoney } from "@/lib/format"
@@ -22,6 +23,9 @@ function MoneyCell({ value }: { value: number | null | undefined }) {
   const money = useMoney()
   return <>{money(value)}</>
 }
+
+// The map (Leaflet) loads only when a form shows it.
+const PointPicker = lazy(() => import("@/components/map-view").then((m) => ({ default: m.PointPicker })))
 
 const countryOptions = async (): Promise<Option[]> => (await api<Row[]>("/api/countries")).map((c) => ({ value: String(c.id), label: String(c.name) }))
 const stateOptions = async (form: FormState): Promise<Option[]> =>
@@ -402,7 +406,6 @@ export const warehouses: ResourceConfig = {
     },
     { key: "priority", sortKey: "Priority", header: t("Ưu tiên"), className: "text-right tabular-nums", cell: (r) => String(r.priority ?? 0) },
     { key: "active", sortKey: "IsActive", header: t("Trạng thái"), cell: (r) => <FlagDot on={Boolean(r.isActive)} onLabel={t("Đang dùng")} offLabel={t("Ngừng dùng")} /> },
-    { key: "vendor", sortKey: "Vendor.Name", header: t("Người bán"), cell: text("vendorName") },
     { key: "products", header: t("Sản phẩm"), className: "text-right tabular-nums", cell: (r) => Number(r.productCount ?? 0).toLocaleString(locale) },
     {
       key: "qty",
@@ -443,8 +446,28 @@ export const warehouses: ResourceConfig = {
         { name: "zipCode", label: t("Mã bưu chính"), type: "text" },
       ],
     },
+    {
+      title: t("Vị trí trên bản đồ"),
+      description: t("Ghim đúng cổng kho: tài xế Grab đến lấy hàng theo toạ độ này."),
+      fields: [
+        {
+          name: "latitude",
+          label: t("Vị trí kho"),
+          type: "custom",
+          render: ({ form, setForm }) => (
+            <Suspense fallback={<div className="h-64 rounded-lg border" />}>
+              <PointPicker
+                value={typeof form.latitude === "number" && typeof form.longitude === "number" ? { latitude: form.latitude, longitude: form.longitude } : null}
+                onChange={(p) => setForm({ latitude: p?.latitude ?? null, longitude: p?.longitude ?? null })}
+                query={[form.addressLine1, form.city].filter(Boolean).join(", ")}
+              />
+            </Suspense>
+          ),
+        },
+      ],
+    },
   ],
-  defaults: () => ({ name: "", code: "", priority: 0, isActive: true, contactName: "", phone: "", addressLine1: "", addressLine2: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "" }),
+  defaults: () => ({ name: "", code: "", priority: 0, isActive: true, contactName: "", phone: "", addressLine1: "", addressLine2: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "", latitude: null, longitude: null }),
   toPayload: (f) => ({ ...f, priority: Number(f.priority ?? 0) }),
   rowActions: (r) => (
     <Button variant="ghost" size="sm" render={<Link to={`/warehouses/${r.id}/products`} />}>

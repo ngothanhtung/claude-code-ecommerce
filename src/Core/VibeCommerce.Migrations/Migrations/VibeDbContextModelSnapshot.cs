@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206183813_InventoryLedger";
+    public override string LastMigrationId => "20261207081137_ShipmentStatusWithoutDbDefault";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -492,6 +492,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long?>("VendorId")
                     .HasColumnType("bigint");
+
+                b.Property<int?>("Weight")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -1932,6 +1935,83 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsVisibleInCommonSettingPage = false,
                         Module = "Pricing",
                         Value = "true"
+                    },
+                    new
+                    {
+                        Id = "Shipments.SetOrderShipping",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "true"
+                    },
+                    new
+                    {
+                        Id = "Shipments.DeliveredOrderStatus",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "60"
+                    },
+                    new
+                    {
+                        Id = "Shipments.DefaultWeight",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "500"
+                    },
+                    new
+                    {
+                        Id = "Shipments.DefaultLength",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "20"
+                    },
+                    new
+                    {
+                        Id = "Shipments.DefaultWidth",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "15"
+                    },
+                    new
+                    {
+                        Id = "Shipments.DefaultHeight",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "10"
+                    },
+                    new
+                    {
+                        Id = "Shipments.SyncMinutes",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "30"
+                    },
+                    new
+                    {
+                        Id = "Shipments.LiveSyncSeconds",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "60"
+                    },
+                    new
+                    {
+                        Id = "Maps.TileUrl",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    },
+                    new
+                    {
+                        Id = "Maps.Attribution",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "© OpenStreetMap contributors"
+                    },
+                    new
+                    {
+                        Id = "Maps.GeocoderUrl",
+                        IsVisibleInCommonSettingPage = false,
+                        Module = "Shipments",
+                        Value = "https://nominatim.openstreetmap.org"
                     },
                     new
                     {
@@ -3574,6 +3654,12 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
 
+                b.Property<double?>("Latitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("Longitude")
+                    .HasColumnType("double precision");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(450)
@@ -5000,21 +5086,123 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<string>("CarrierId")
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasDefaultValue("Manual");
+
+                b.Property<string>("CarrierStatus")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<decimal>("CodAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<DateTimeOffset?>("CodTransferredOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<double?>("CourierLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTimeOffset?>("CourierLocatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<double?>("CourierLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("CourierName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("CourierPhone")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("CourierPhotoUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<string>("CourierVehicle")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
                 b.Property<long>("CreatedById")
                     .HasColumnType("bigint");
 
                 b.Property<DateTimeOffset>("CreatedOn")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<DateTimeOffset?>("DeliveredOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<double?>("DestinationLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("DestinationLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTimeOffset?>("ExpectedDeliveryOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("Height")
+                    .HasColumnType("integer");
+
+                b.Property<string>("LastSyncError")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("LastSyncedOn")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<DateTimeOffset>("LatestUpdatedOn")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("Length")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
 
                 b.Property<long>("OrderId")
                     .HasColumnType("bigint");
 
+                b.Property<double?>("OriginLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("OriginLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTimeOffset?>("PickedUpOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("RestockedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ServiceName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<decimal?>("ShippingCost")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<string>("StatusReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
                 b.Property<string>("TrackingNumber")
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
+
+                b.Property<string>("TrackingUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
 
                 b.Property<long?>("VendorId")
                     .HasColumnType("bigint");
@@ -5022,15 +5210,76 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("WarehouseId")
                     .HasColumnType("bigint");
 
+                b.Property<int?>("Weight")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("Width")
+                    .HasColumnType("integer");
+
                 b.HasKey("Id");
 
                 b.HasIndex("CreatedById");
 
                 b.HasIndex("OrderId");
 
+                b.HasIndex("Status");
+
                 b.HasIndex("WarehouseId");
 
+                b.HasIndex("CarrierId", "TrackingNumber");
+
                 b.ToTable("t_vibecommerce_shipments_shipments");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.ShipmentEvent", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("CarrierStatus")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<long?>("CreatedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<double?>("Latitude")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("Location")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<double?>("Longitude")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTimeOffset>("OccurredOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("ShipmentId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Source")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ShipmentId", "OccurredOn");
+
+                b.ToTable("t_vibecommerce_shipments_shipment_events");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.ShipmentItem", b =>
@@ -5060,6 +5309,33 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ShipmentId");
 
                 b.ToTable("t_vibecommerce_shipments_shipment_items");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.ShipmentLocation", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<double>("Latitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("Longitude")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTimeOffset>("RecordedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("ShipmentId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ShipmentId", "RecordedOn");
+
+                b.ToTable("t_vibecommerce_shipments_shipment_locations");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Shipping.Models.ShippingProvider", b =>
@@ -5113,6 +5389,28 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         IsEnabled = true,
                         Name = "Free Ship",
                         ShippingPriceServiceTypeName = "VibeCommerce.Module.ShippingFree.Services.FreeShippingServiceProvider,VibeCommerce.Module.ShippingFree",
+                        ToAllShippingEnabledCountries = true,
+                        ToAllShippingEnabledStatesOrProvinces = true
+                    },
+                    new
+                    {
+                        Id = "GHN",
+                        AdditionalSettings = "{\"IsSandbox\":true,\"RequiredNote\":\"CHOXEMHANGKHONGTHU\",\"PaymentTypeId\":1,\"DeclareValue\":true,\"CheckoutName\":\"Giao Hàng Nhanh (GHN)\"}",
+                        ConfigureUrl = "",
+                        IsEnabled = false,
+                        Name = "Giao Hàng Nhanh (GHN)",
+                        ShippingPriceServiceTypeName = "VibeCommerce.Module.ShippingGhn.Services.GhnShippingPriceProvider,VibeCommerce.Module.ShippingGhn",
+                        ToAllShippingEnabledCountries = true,
+                        ToAllShippingEnabledStatesOrProvinces = true
+                    },
+                    new
+                    {
+                        Id = "GrabExpress",
+                        AdditionalSettings = "{\"IsSandbox\":true,\"ServiceType\":\"INSTANT\",\"VehicleType\":\"BIKE\",\"PaymentMethod\":\"CASHLESS\",\"CheckoutName\":\"Giao nhanh nội thành (Grab)\"}",
+                        ConfigureUrl = "",
+                        IsEnabled = false,
+                        Name = "GrabExpress",
+                        ShippingPriceServiceTypeName = "VibeCommerce.Module.ShippingGrab.Services.GrabShippingPriceProvider,VibeCommerce.Module.ShippingGrab",
                         ToAllShippingEnabledCountries = true,
                         ToAllShippingEnabledStatesOrProvinces = true
                     },
@@ -6764,6 +7062,17 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Warehouse");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.ShipmentEvent", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Shipments.Models.Shipment", "Shipment")
+                    .WithMany("Events")
+                    .HasForeignKey("ShipmentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Shipment");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.ShipmentItem", b =>
             {
                 b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Product")
@@ -6779,6 +7088,17 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Product");
+
+                b.Navigation("Shipment");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.ShipmentLocation", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Shipments.Models.Shipment", "Shipment")
+                    .WithMany()
+                    .HasForeignKey("ShipmentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
                 b.Navigation("Shipment");
             });
@@ -7058,6 +7378,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("VibeCommerce.Module.Shipments.Models.Shipment", b =>
             {
+                b.Navigation("Events");
+
                 b.Navigation("Items");
             });
 

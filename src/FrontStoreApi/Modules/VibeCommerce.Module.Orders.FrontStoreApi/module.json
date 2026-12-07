@@ -6,6 +6,7 @@
   "kind": "FrontStoreApi",
   "dependsOn": [
     "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.Shipments",
     "VibeCommerce.Module.Core.FrontStoreApi"
   ]
 }

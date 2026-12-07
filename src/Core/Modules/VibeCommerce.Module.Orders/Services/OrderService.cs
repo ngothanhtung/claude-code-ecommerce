@@ -462,7 +462,8 @@ public class OrderService(IRepository<Order> orderRepository,
         var applicableShippingPrices = await _shippingPriceService.GetApplicableShippingPrices(new GetShippingPriceRequest
         {
             OrderAmount = checkout.CheckoutItems.Sum(x => x.Product.Price * x.Quantity),
-            ShippingAddress = shippingAddress
+            ShippingAddress = shippingAddress,
+            ShippingItem = [.. checkout.CheckoutItems.Select(x => new ShippingItem { ProductId = x.ProductId, Product = x.Product, Quantity = x.Quantity })]
         });
 
         var shippingMethod = applicableShippingPrices.FirstOrDefault(x => x.Name == shippingMethodName);

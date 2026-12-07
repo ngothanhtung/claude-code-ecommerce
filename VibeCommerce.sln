@@ -287,10 +287,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Tax.Bac
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Vendors.BackOfficeApi", "src\BackOfficeApi\Modules\VibeCommerce.Module.Vendors.BackOfficeApi\VibeCommerce.Module.Vendors.BackOfficeApi.csproj", "{C49E7601-79E9-423C-B375-F633A15A5DD9}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BackOffice", "BackOffice", "{5632E92D-A3D7-46A4-7845-C4EBF6EAC8CC}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{4DE65079-820A-FEFD-A5AB-8AB21AC9608F}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ActivityLog.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.ActivityLog.BackOffice\VibeCommerce.Module.ActivityLog.BackOffice.csproj", "{336DE4C4-7A4C-4998-958F-CC6D6DD6CB48}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Catalog.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Catalog.BackOffice\VibeCommerce.Module.Catalog.BackOffice.csproj", "{72FA59A3-CA1B-43EB-833E-4DB346BB8160}"
@@ -330,6 +326,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Tax.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Tax.BackOffice\VibeCommerce.Module.Tax.BackOffice.csproj", "{9852AAE8-C529-472F-A232-0F5A3748ACCE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Vendors.BackOffice", "src\BackOffice\Modules\VibeCommerce.Module.Vendors.BackOffice\VibeCommerce.Module.Vendors.BackOffice.csproj", "{47DADB38-FD8A-4806-BFC3-0BBD00F52442}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ShippingGhn", "src\Core\Modules\VibeCommerce.Module.ShippingGhn\VibeCommerce.Module.ShippingGhn.csproj", "{37E4D909-797A-42B7-8B67-5A7E9D78D020}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.ShippingGrab", "src\Core\Modules\VibeCommerce.Module.ShippingGrab\VibeCommerce.Module.ShippingGrab.csproj", "{453FD579-2A20-4CBB-B562-21F7CCF023AA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibeCommerce.Module.Shipments.Tests", "test\VibeCommerce.Module.Shipments.Tests\VibeCommerce.Module.Shipments.Tests.csproj", "{83935D90-661F-478A-BD1D-64BD8C5A8E91}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -2141,6 +2143,42 @@ Global
 		{47DADB38-FD8A-4806-BFC3-0BBD00F52442}.Release|x64.Build.0 = Release|Any CPU
 		{47DADB38-FD8A-4806-BFC3-0BBD00F52442}.Release|x86.ActiveCfg = Release|Any CPU
 		{47DADB38-FD8A-4806-BFC3-0BBD00F52442}.Release|x86.Build.0 = Release|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Debug|x64.Build.0 = Debug|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Debug|x86.Build.0 = Debug|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Release|Any CPU.Build.0 = Release|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Release|x64.ActiveCfg = Release|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Release|x64.Build.0 = Release|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Release|x86.ActiveCfg = Release|Any CPU
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020}.Release|x86.Build.0 = Release|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Debug|x64.Build.0 = Debug|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Debug|x86.Build.0 = Debug|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Release|x64.ActiveCfg = Release|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Release|x64.Build.0 = Release|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Release|x86.ActiveCfg = Release|Any CPU
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA}.Release|x86.Build.0 = Release|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Debug|x64.Build.0 = Debug|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Debug|x86.Build.0 = Debug|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Release|x64.ActiveCfg = Release|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Release|x64.Build.0 = Release|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Release|x86.ActiveCfg = Release|Any CPU
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -2302,5 +2340,8 @@ Global
 		{A99E7059-41B1-4A8F-8921-5E9EC9665790} = {4DE65079-820A-FEFD-A5AB-8AB21AC9608F}
 		{9852AAE8-C529-472F-A232-0F5A3748ACCE} = {4DE65079-820A-FEFD-A5AB-8AB21AC9608F}
 		{47DADB38-FD8A-4806-BFC3-0BBD00F52442} = {4DE65079-820A-FEFD-A5AB-8AB21AC9608F}
+		{37E4D909-797A-42B7-8B67-5A7E9D78D020} = {91A7548F-05EA-7896-024B-6AB04DE2FD94}
+		{453FD579-2A20-4CBB-B562-21F7CCF023AA} = {91A7548F-05EA-7896-024B-6AB04DE2FD94}
+		{83935D90-661F-478A-BD1D-64BD8C5A8E91} = {0C88DD14-F956-CE84-757C-A364CCF449FC}
 	EndGlobalSection
 EndGlobal

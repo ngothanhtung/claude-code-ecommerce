@@ -19,7 +19,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { api, download, fetchGrid } from "@/lib/api";
 import { formatDate, formatDateTime, useMoney } from "@/lib/format";
-import { ORDER_STATUS } from "@/lib/labels";
+import { CARRIER_LABEL, ORDER_STATUS, SHIPMENT_STATUS } from "@/lib/labels";
 import { COMMISSION_STATUS } from "@/lib/affiliates";
 import { DataTable, formatSort, parseSort } from "@/components/data-table";
 import {
@@ -448,6 +448,10 @@ type Shipment = {
   trackingNumber: string | null;
   warehouseName: string;
   createdOn: string;
+  carrierId: string;
+  serviceName: string | null;
+  status: number;
+  deliveredOn: string | null;
 };
 type Payment = {
   id: number;
@@ -600,8 +604,15 @@ export function OrderDetailPage() {
     ...(shipments.data ?? []).map((s) => ({
       at: s.createdOn,
       title: t("Tạo vận đơn #{0}", [s.id]),
-      detail: [s.warehouseName, s.trackingNumber].filter(Boolean).join(" · "),
+      detail: [CARRIER_LABEL[s.carrierId] ?? s.carrierId, s.warehouseName, s.trackingNumber].filter(Boolean).join(" · "),
     })),
+    ...(shipments.data ?? [])
+      .filter((s) => s.deliveredOn)
+      .map((s) => ({
+        at: s.deliveredOn as string,
+        title: t("Vận đơn #{0} đã giao", [s.id]),
+        detail: s.trackingNumber ?? "",
+      })),
   ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 
   const totals: [string, number, string?][] = [
@@ -966,19 +977,22 @@ export function OrderDetailPage() {
                 {shipments.data?.length ? (
                   <ul className="grid gap-1">
                     {shipments.data.map((s) => (
-                      <li key={s.id}>
+                      <li key={s.id} className="flex flex-wrap items-center gap-x-2">
                         <Link
                           to={`/shipments/${s.id}`}
                           className="font-medium text-primary hover:underline"
                         >
                           #{s.id}
                         </Link>
+                        <StatusDot tone={SHIPMENT_STATUS[s.status]?.tone ?? "grey"}>
+                          {SHIPMENT_STATUS[s.status]?.label ?? s.status}
+                        </StatusDot>
                         <span className="text-muted-foreground">
-                          {" "}
-                          ·{" "}
                           {[
-                            s.warehouseName,
+                            CARRIER_LABEL[s.carrierId] ?? s.carrierId,
+                            s.serviceName,
                             s.trackingNumber,
+                            s.warehouseName,
                             formatDateTime(s.createdOn),
                           ]
                             .filter(Boolean)

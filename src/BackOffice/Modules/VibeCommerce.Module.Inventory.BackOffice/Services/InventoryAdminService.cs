@@ -97,7 +97,7 @@ public class InventoryAdminService(
             param.Sort = new Sort { Predicate = nameof(Warehouse.Priority), Reverse = false };
         }
 
-        return query.ToSmartTableResult(param, x => new WarehouseListItem(x.Id, x.Name, x.Code, x.Priority, x.IsActive, x.Vendor.Name,
+        return query.ToSmartTableResult(param, x => new WarehouseListItem(x.Id, x.Name, x.Code, x.Priority, x.IsActive,
             stocks.Count(s => s.WarehouseId == x.Id),
             stocks.Where(s => s.WarehouseId == x.Id).Sum(s => s.Quantity),
             stocks.Where(s => s.WarehouseId == x.Id).Sum(s => s.ReservedQuantity),
@@ -121,6 +121,8 @@ public class InventoryAdminService(
             Code = warehouse.Code,
             Priority = warehouse.Priority,
             IsActive = warehouse.IsActive,
+            Latitude = warehouse.Latitude,
+            Longitude = warehouse.Longitude,
             AddressId = address.Id,
             ContactName = address.ContactName,
             AddressLine1 = address.AddressLine1,
@@ -135,10 +137,18 @@ public class InventoryAdminService(
     }
 
     /// <summary>Message when the country / state / district of the warehouse do not exist or do not fit together.</summary>
-    private async Task<string> CheckLocation(WarehouseVm model) =>
-        await _locations.Check(model.CountryId, model.StateOrProvinceId, model.DistrictId, shipping: false) == null
+    private async Task<string> CheckLocation(WarehouseVm model)
+    {
+        if ((model.Latitude == null) != (model.Longitude == null)
+            || model.Latitude is < -90 or > 90 || model.Longitude is < -180 or > 180)
+        {
+            return "Vị trí kho trên bản đồ không hợp lệ.";
+        }
+
+        return await _locations.Check(model.CountryId, model.StateOrProvinceId, model.DistrictId, shipping: false) == null
             ? null
             : "Chọn quốc gia, tỉnh / thành và phường / xã của kho cho khớp nhau.";
+    }
 
     public async Task<Result<long>> CreateWarehouse(WarehouseVm model)
     {
@@ -153,6 +163,8 @@ public class InventoryAdminService(
             Code = Clean(model.Code),
             Priority = model.Priority,
             IsActive = model.IsActive,
+            Latitude = model.Latitude,
+            Longitude = model.Longitude,
             VendorId = await _backOffice.GetVendorScope(),
             Address = new Address
             {
@@ -197,6 +209,8 @@ public class InventoryAdminService(
         warehouse.Code = Clean(model.Code);
         warehouse.Priority = model.Priority;
         warehouse.IsActive = model.IsActive;
+        warehouse.Latitude = model.Latitude;
+        warehouse.Longitude = model.Longitude;
         if (warehouse.Address == null)
         {
             warehouse.Address = new Address();

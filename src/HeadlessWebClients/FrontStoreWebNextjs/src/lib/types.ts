@@ -660,3 +660,34 @@ export type AffiliateApplicationInput = {
 };
 
 export type AffiliateProfileInput = Pick<AffiliateApplicationInput, "phone" | "friendlyUrlName" | "channels" | "payoutBankName" | "payoutAccountNumber" | "payoutAccountHolder">;
+
+export type MapPoint = { latitude: number; longitude: number };
+
+/** GET store/v1/orders/{id}/shipments. status: 10 waiting for pickup … 50 delivered, 60 failed, 70/80 returning/returned, 90 cancelled, 95 problem. */
+export type ShipmentTracking = {
+  id: number;
+  orderId: number;
+  carrierId: string;
+  carrierName: string;
+  serviceName: string | null;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  status: number;
+  statusKey: string;
+  statusReason: string | null;
+  isFinal: boolean;
+  isLive: boolean;
+  createdOn: string;
+  expectedDeliveryOn: string | null;
+  pickedUpOn: string | null;
+  deliveredOn: string | null;
+  courier: { name: string | null; phone: string | null; vehicle: string | null; photoUrl: string | null; location: MapPoint | null; locatedOn: string | null } | null;
+  origin: MapPoint | null;
+  destination: MapPoint | null;
+  route: MapPoint[];
+  events: { occurredOn: string; status: number; statusKey: string; description: string | null; location: string | null }[];
+  items: { productId: number; productName: string; quantity: number }[];
+};
+
+/** GET store/v1/shipping/map. */
+export type MapSettings = { tileUrl: string; attribution: string };

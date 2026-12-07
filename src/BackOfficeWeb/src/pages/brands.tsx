@@ -51,8 +51,8 @@ function BrandDialog({ brand, open, onOpenChange }: { brand: Brand | null; open:
       <DialogContent>
         <form onSubmit={submit} noValidate className="grid gap-4">
           <DialogHeader className={dialogHeaderBar}>
-            <DialogTitle>{brand ? t("Sửa nhà vườn / thương hiệu") : t("Thêm nhà vườn / thương hiệu")}</DialogTitle>
-            <DialogDescription>{t("Khách có thể lọc sản phẩm theo nhà vườn trên trang danh mục.")}</DialogDescription>
+            <DialogTitle>{brand ? t("Sửa thương hiệu") : t("Thêm thương hiệu")}</DialogTitle>
+            <DialogDescription>{t("Khách có thể lọc sản phẩm theo thương hiệu trên trang danh mục.")}</DialogDescription>
           </DialogHeader>
           <Field label={t("Tên")} htmlFor="brand-name" required error={error && !name.trim() ? error : undefined}>
             <Input
@@ -112,8 +112,8 @@ export default function BrandsPage() {
   return (
     <>
       <PageHeader
-        title={t("Nhà vườn / thương hiệu")}
-        description={t("Nguồn hàng của sản phẩm, dùng làm bộ lọc trên cửa hàng.")}
+        title={t("Thương hiệu")}
+        description={t("Thương hiệu của sản phẩm, dùng làm bộ lọc trên cửa hàng.")}
         actions={
           <Button onClick={() => openDialog(null)}>
             <PlusIcon aria-hidden /> {t("Thêm mới")}
@@ -124,11 +124,11 @@ export default function BrandsPage() {
         <ErrorState error={query.error} />
       ) : (
         <DataTable
-          caption={t("Danh sách nhà vườn và thương hiệu")}
+          caption={t("Danh sách thương hiệu")}
           rows={query.data}
           isLoading={query.isLoading}
           getRowKey={(b) => b.id}
-          empty={<EmptyState title={t("Chưa có nhà vườn nào")} action={<Button onClick={() => openDialog(null)}>{t("Thêm mới")}</Button>} />}
+          empty={<EmptyState title={t("Chưa có thương hiệu nào")} action={<Button onClick={() => openDialog(null)}>{t("Thêm mới")}</Button>} />}
           columns={[
             { key: "name", sortValue: (b) => b.name, header: t("Tên"), cell: (b) => <span className="font-medium">{b.name}</span> },
             { key: "slug", sortValue: (b) => b.slug, header: t("Đường dẫn"), className: "text-muted-foreground", cell: (b) => `/${b.slug}` },
@@ -152,7 +152,7 @@ export default function BrandsPage() {
                       </Button>
                     }
                     title={t("Xoá “{0}”?", [b.name])}
-                    description={t("Sản phẩm thuộc nhà vườn này sẽ không còn gắn nhà vườn.")}
+                    description={t("Sản phẩm thuộc thương hiệu này sẽ không còn gắn thương hiệu.")}
                     confirmLabel={t("Xoá")}
                     onConfirm={() => remove.mutateAsync(b)}
                   />

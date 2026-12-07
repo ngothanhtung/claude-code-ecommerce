@@ -233,7 +233,7 @@ public class StockLedgerAdminService(
 
         rows = [.. rows.OrderBy(x => x.ProductName, StringComparer.Create(CultureInfo.GetCultureInfo("vi-VN"), true))];
         var sales = await movements.Where(x => x.CreatedOn >= start && x.CreatedOn < end
-                && (x.Type == StockMovementType.Sale || x.Type == StockMovementType.CustomerReturn))
+                && (x.Type == StockMovementType.Sale || x.Type == StockMovementType.ShipmentReturn || x.Type == StockMovementType.CustomerReturn))
             .GroupBy(x => 1)
             .Select(g => new { Quantity = -g.Sum(x => x.Quantity), Value = -g.Sum(x => x.Value) })
             .FirstOrDefaultAsync();

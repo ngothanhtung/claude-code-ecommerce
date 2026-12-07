@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
@@ -85,9 +86,14 @@ public static class VibeHostingExtensions
         {
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"), b => b.MigrationsAssembly(MigrationsAssembly));
             options.AddInterceptors(interceptor);
+            // Identity 10+ brings a passkey store through the context's UserPasskeys DbSet and CoreCustomModelBuilder ignores it
+            // (no passkeys here): that "mapped, then ignored" is on purpose.
+            options.ConfigureWarnings(w => w.Ignore(CoreEventId.MappedEntityTypeIgnoredWarning));
             if (development)
             {
-                options.EnableSensitiveDataLogging();
+                // Parameter values in EF logs and errors on dev machines only; EF's reminder that it is on is not needed.
+                options.EnableSensitiveDataLogging()
+                    .ConfigureWarnings(w => w.Ignore(CoreEventId.SensitiveDataLoggingEnabledWarning));
             }
         });
         return services;

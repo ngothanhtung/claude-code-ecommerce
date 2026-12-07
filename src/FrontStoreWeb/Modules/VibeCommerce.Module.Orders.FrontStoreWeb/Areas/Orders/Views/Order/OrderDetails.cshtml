@@ -46,6 +46,8 @@
             <div class="tw:w-full tw:px-3 tw:md:w-4/12">@Localizer[Model.PaymentMethod]</div>
         </div>
 
+        <partial name="_ShipmentTracking" model="Model.Id" />
+
         <table class="ui-table ui-table-borderless tw:mt-6">
             <thead>
                 <tr>
@@ -154,3 +156,11 @@
         </div>
     </div>
 </div>
+
+@section scripts {
+    @if (ViewData["Shipments"] is System.Collections.ICollection { Count: > 0 })
+    {
+        <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/leaflet.min.js"></script>
+        <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Orders.FrontStoreWeb/shipment-tracking.js"></script>
+    }
+}

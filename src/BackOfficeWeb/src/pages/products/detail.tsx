@@ -401,7 +401,7 @@ export default function ProductDetailPage() {
                   </span>
                 ) : null}
               </DetailRow>
-              <DetailRow label={t("Nhà vườn / thương hiệu")}>{brand?.name}</DetailRow>
+              <DetailRow label={t("Thương hiệu")}>{brand?.name}</DetailRow>
               <DetailRow label={t("Nhóm thuế")}>{taxClass?.name}</DetailRow>
             </DetailList>
           </DetailSection>
@@ -421,6 +421,7 @@ export default function ProductDetailPage() {
               <DetailRow label={t("Mã SKU")}>{p.sku}</DetailRow>
               <DetailRow label={t("Mã vạch (GTIN)")}>{p.gtin}</DetailRow>
               <DetailRow label={t("Theo dõi tồn kho")}>{yesNo(p.stockTrackingIsEnabled)}</DetailRow>
+              <DetailRow label={t("Khối lượng")}>{p.weight ? t("{0} g", [p.weight.toLocaleString()]) : null}</DetailRow>
               <DetailRow label={t("Có thể bán")} hint={hasVariants ? t("Tổng các biến thể") : undefined}>
                 <span className="tabular-nums">{stockLabel(p, totalStock)}</span>
               </DetailRow>

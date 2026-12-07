@@ -39,6 +39,8 @@ const PAYMENT_CONFIG: Record<string, { api: string; label: string }> = {
 const SHIPPING_LABEL: Record<string, { label: string; description: string; configure?: string }> = {
   FreeShip: { label: t("Miễn phí vận chuyển"), description: t("Giao miễn phí cho mọi đơn.") },
   TableRate: { label: t("Phí theo bảng giá"), description: t("Phí theo khu vực và giá trị đơn tối thiểu."), configure: "/shipping/table-rate" },
+  GHN: { label: "Giao Hàng Nhanh (GHN)", description: t("Đặt đơn GHN từ trang đơn hàng, in nhãn, trạng thái tự cập nhật; tuỳ chọn tính phí GHN lúc thanh toán."), configure: "/shipping/ghn" },
+  GrabExpress: { label: "GrabExpress", description: t("Giao nhanh nội thành bằng tài xế Grab, theo dõi tài xế trên bản đồ."), configure: "/shipping/grab" },
 }
 
 function ProviderList({ kind }: { kind: "payments" | "shipping" }) {
@@ -110,7 +112,15 @@ export function PaymentProvidersPage() {
 export function ShippingProvidersPage() {
   return (
     <>
-      <PageHeader title={t("Vận chuyển")} description={t("Phương thức vận chuyển khách được chọn khi đặt hàng.")} />
+      <PageHeader
+        title={t("Vận chuyển")}
+        description={t("Phương thức vận chuyển khách được chọn khi đặt hàng và các đơn vị giao hàng kết nối (GHN, Grab).")}
+        actions={
+          <Button variant="outline" render={<Link to="/shipping/settings" />}>
+            {t("Cài đặt giao hàng và bản đồ")}
+          </Button>
+        }
+      />
       <ProviderList kind="shipping" />
     </>
   )

@@ -50,8 +50,9 @@ public class ShipmentService(
             })
             .ToListAsync();
 
+        // Cancelled and returned shipments put their units back: they no longer count as shipped.
         var shipped = await _shipmentItemRepository.Query()
-            .Where(x => x.Shipment.OrderId == orderId)
+            .Where(x => x.Shipment.OrderId == orderId && x.Shipment.Status != ShipmentStatus.Cancelled && x.Shipment.Status != ShipmentStatus.Returned)
             .GroupBy(x => x.OrderItemId)
             .Select(g => new { OrderItemId = g.Key, Quantity = g.Sum(x => x.Quantity) })
             .ToListAsync();
@@ -86,6 +87,21 @@ public class ShipmentService(
             }
 
             item.ProductId = orderedItem.ProductId;
+        }
+
+        if (shipment.Events.Count == 0)
+        {
+            shipment.Events.Add(new ShipmentEvent
+            {
+                Shipment = shipment,
+                Status = shipment.Status,
+                CarrierStatus = shipment.CarrierStatus,
+                OccurredOn = shipment.CreatedOn,
+                CreatedOn = shipment.CreatedOn,
+                Description = shipment.CarrierId == ShippingCarriers.Manual ? "Tạo vận đơn, xuất hàng khỏi kho" : $"Đã đặt giao hàng với {shipment.ServiceName ?? shipment.CarrierId}",
+                Source = ShipmentEventSource.Staff,
+                CreatedById = shipment.CreatedById
+            });
         }
 
         using var transaction = _shipmentRepository.BeginTransaction();

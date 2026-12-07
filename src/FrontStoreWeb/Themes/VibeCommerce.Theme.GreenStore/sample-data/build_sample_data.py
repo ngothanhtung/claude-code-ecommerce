@@ -63,7 +63,7 @@ def copied_image_files():
     """(file name, source photo) of every image that is a copy of another one: category thumbnails and combo photos."""
     return list(category_image_files().values()) + [c[3] for c in COMBOS]
 
-BRANDS = [  # shown as "Nhà vườn" in the Green Store theme filters
+BRANDS = [  # "Thương hiệu" filter on the category pages
     (1, "Nông trại Đà Lạt", "nong-trai-da-lat"),
     (2, "HTX Mộc Châu", "htx-moc-chau"),
     (3, "Vườn miền Tây", "vuon-mien-tay"),

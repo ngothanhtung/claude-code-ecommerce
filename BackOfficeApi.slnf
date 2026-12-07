@@ -82,6 +82,8 @@
       "src\\Core\\Modules\\VibeCommerce.Module.Shipments\\VibeCommerce.Module.Shipments.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.Shipping\\VibeCommerce.Module.Shipping.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.ShippingFree\\VibeCommerce.Module.ShippingFree.csproj",
+      "src\\Core\\Modules\\VibeCommerce.Module.ShippingGhn\\VibeCommerce.Module.ShippingGhn.csproj",
+      "src\\Core\\Modules\\VibeCommerce.Module.ShippingGrab\\VibeCommerce.Module.ShippingGrab.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.ShippingPrices\\VibeCommerce.Module.ShippingPrices.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.ShippingTableRate\\VibeCommerce.Module.ShippingTableRate.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.ShoppingCart\\VibeCommerce.Module.ShoppingCart.csproj",

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using VibeCommerce.Infrastructure;
@@ -16,10 +16,20 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<IDomainEventHandler<OrderDetailGot>, OrderDetailGotHandler>();
         services.AddTransient<IShipmentService, ShipmentService>();
+        services.AddTransient<IShippingCarrier, ManualCarrier>();
+        services.AddTransient<IShippingCarrierRegistry, ShippingCarrierRegistry>();
+        services.AddTransient<IShipmentTrackingService, ShipmentTrackingService>();
+        services.AddTransient<IShipmentAddressService, ShipmentAddressService>();
+        services.AddTransient<IGeocoder, NominatimGeocoder>();
+        services.AddTransient<IShipmentQueryService, ShipmentQueryService>();
+        services.AddTransient<IParcelEstimator, ParcelEstimator>();
+        if (GlobalConfiguration.RunsBackgroundJobs)
+        {
+            services.AddHostedService<ShipmentTrackingBackgroundService>();
+        }
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
-
     }
 }

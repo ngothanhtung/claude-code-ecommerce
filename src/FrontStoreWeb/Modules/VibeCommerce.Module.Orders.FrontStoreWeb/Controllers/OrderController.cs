@@ -14,14 +14,16 @@ using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Orders.Services;
 using VibeCommerce.Module.Pricing.Services;
 using VibeCommerce.Module.Orders.ViewModels;
+using VibeCommerce.Module.Shipments.Services;
 
 namespace VibeCommerce.Module.Orders.FrontStoreWeb.Controllers;
 
 [Area("Orders")]
 [Authorize]
 public class OrderController(IRepository<Order> orderRepository, IWorkContext workContext, IMediaService mediaService, ICurrencyService currencyService, IReturnRequestService returnRequestService, IRewardPointsService rewardPointsService,
-    IGiftCardService giftCardService) : Controller
+    IGiftCardService giftCardService, IShipmentQueryService shipmentQueries) : Controller
 {
+    private readonly IShipmentQueryService _shipmentQueries = shipmentQueries;
     private readonly IReturnRequestService _returnRequestService = returnRequestService;
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
     private readonly IGiftCardService _giftCardService = giftCardService;
@@ -155,6 +157,8 @@ public class OrderController(IRepository<Order> orderRepository, IWorkContext wo
         model.EarnedRewardPointsReversed = points.EarnedReversed;
 
         ViewData["CanRequestReturn"] = await _returnRequestService.CanRequestReturn(order.Id, user.Id);
+        ViewData["Shipments"] = await _shipmentQueries.GetForCustomer(order.Id, user.Id) ?? [];
+        ViewData["MapSettings"] = _shipmentQueries.GetMapSettings();
         return View(model);
     }
 }
