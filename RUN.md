@@ -120,7 +120,7 @@ Trong Visual Studio / Rider: chọn *Multiple startup projects* với các proje
 | OpenAPI của BackOffice (chỉ khi dev) | https://localhost:7200/openapi/v1.json |
 | Tài liệu API cửa hàng (Scalar) | https://localhost:7300/docs (OpenAPI: `/openapi/v1.json`) |
 
-Tài khoản admin: **`admin@vibecommerce.com`** / **`1qazZAQ!`**. Chỉ tài khoản có vai trò `admin` hoặc `vendor` đăng nhập được trang quản trị. Đăng nhập cửa hàng và trang quản trị là **hai phiên riêng** (cookie `.Vibe.Store` và `.Vibe.BackOffice`). Client của FrontStoreApi không dùng cookie: đăng nhập bằng `POST /store/v1/auth/login` rồi gửi `Authorization: Bearer {accessToken}`; khách chưa đăng nhập gửi header `X-Guest-Token` mà API trả về khi tạo khách. Đăng ký (`POST /store/v1/auth/register`), quên/đặt lại mật khẩu (`auth/forgot-password`, `auth/reset-password`) cần cấu hình gửi email; link trong email trỏ tới `FrontStoreApi:PasswordResetUrl` nếu có, không thì tới trang đặt lại mật khẩu của cửa hàng. Thanh toán qua API: xem `flow` của từng phương thức trong `GET /store/v1/payment-methods` và tài liệu ở `/docs`.
+Tài khoản admin: **`admin@vibecommerce.com`** / **`1qazZAQ!`**. Chỉ tài khoản nhân sự (Hệ thống > Nhân sự) đăng nhập được trang quản trị; người bán và người giao hàng dùng cổng riêng trên cửa hàng (xem "Cổng người bán và người giao hàng"). Đăng nhập cửa hàng và trang quản trị là **hai phiên riêng** (cookie `.Vibe.Store` và `.Vibe.BackOffice`). Client của FrontStoreApi không dùng cookie: đăng nhập bằng `POST /store/v1/auth/login` rồi gửi `Authorization: Bearer {accessToken}`; khách chưa đăng nhập gửi header `X-Guest-Token` mà API trả về khi tạo khách. Đăng ký (`POST /store/v1/auth/register`), quên/đặt lại mật khẩu (`auth/forgot-password`, `auth/reset-password`) cần cấu hình gửi email; link trong email trỏ tới `FrontStoreApi:PasswordResetUrl` nếu có, không thì tới trang đặt lại mật khẩu của cửa hàng. Thanh toán qua API: xem `flow` của từng phương thức trong `GET /store/v1/payment-methods` và tài liệu ở `/docs`.
 
 > Nếu trình duyệt cảnh báo chứng chỉ, chạy `dotnet dev-certs https --trust` một lần.
 
@@ -198,9 +198,24 @@ Mô hình: một VPS Linux x64 chạy PostgreSQL, các service systemd (Kestrel 
 
 Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (tiếng Việt) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/en/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở mọi host, không cần khởi động lại.
 
+### Cổng người bán và người giao hàng
+
+Người bán (vendor) và người giao hàng (shipper: nhân viên giao hàng của shop hoặc tài xế thuê ngoài, hãng "Tự giao / nhập tay") **không vào trang quản trị**. Họ đăng nhập ở cổng riêng trên cửa hàng, chỉ thấy dữ liệu của chính mình:
+
+| Cổng | Cửa hàng (theme) | API headless |
+|---|---|---|
+| Người bán (chỉ xem: đơn, sản phẩm, tồn kho, vận đơn) | `https://localhost:7100/vendor` | `/store/v1/vendor/...` (đăng nhập `/store/v1/vendor/auth/login`) |
+| Người giao hàng (đơn cần lấy / đang giao / đã xong, cập nhật bước giao, thu COD, chia sẻ vị trí) | `https://localhost:7100/shipper` | `/store/v1/shipper/...` (đăng nhập `/store/v1/shipper/auth/login`) |
+
+- Tạo tài khoản trong trang quản trị: **Bán hàng > Vận đơn > Người giao hàng** và **Bán hàng > Người bán** (mở người bán > "Tài khoản cổng người bán"). Đặt mật khẩu ngay hoặc gửi email mời; link mời / đặt lại mật khẩu trỏ tới `FrontStore:BaseUrl` + `/vendor/reset-password` hoặc `/shipper/reset-password`, nên cần cấu hình `FrontStore:BaseUrl` và gửi email.
+- Giao vận đơn cho người giao hàng: mở vận đơn hãng "Tự giao / nhập tay" > mục "Người giao hàng" (hoặc chọn ngay khi tạo vận đơn). Người giao hàng báo "Đã lấy hàng", "Đang giao", "Đã giao" (đơn COD phải xác nhận đã thu tiền), "Giao không thành công", "Đang hoàn" (hai bước sau cần lý do); "Đã hoàn" và "Huỷ" vẫn do nhân viên. Khi họ nộp tiền COD, nhân viên bấm "Ghi nhận đã nộp" ở dòng "Thu hộ (COD)" của vận đơn; danh sách Người giao hàng cho biết ai đang giữ tiền COD.
+- Chia sẻ vị trí trên điện thoại cần HTTPS (trình duyệt chỉ cho phép định vị trên trang bảo mật).
+- Người bán gán cho sản phẩm và kho ở trường "Người bán" (kho đã có hàng tồn thì không đổi người bán được).
+- Một email chỉ dùng cho một loại tài khoản: khách hàng, nhân sự, người bán hoặc người giao hàng. Tài khoản người bán / người giao hàng đăng nhập cửa hàng thì được đưa về cổng của mình, không mua hàng được.
+
 ### Giao hàng GHN, GrabExpress và bản đồ
 
-Cấu hình ở **Quản trị > Hệ thống > Vận chuyển** (cần quyền Hệ thống "Giao diện, thanh toán, vận chuyển, thuế, quốc gia và người bán"):
+Cấu hình ở **Quản trị > Hệ thống > Vận chuyển** (cần quyền Hệ thống "Giao diện, thanh toán, vận chuyển, thuế và quốc gia"):
 
 - **Giao Hàng Nhanh (GHN):** lấy Token API và Shop ID trong trang quản lý GHN (thử nghiệm: tài khoản ở `5sao.ghn.dev`, bật "Môi trường thử" để gọi `dev-online-gateway.ghn.vn`). Bấm "Kiểm tra kết nối" rồi chọn cửa hàng, bật GHN và lưu. Kho gửi cần có **phường / xã** và **số điện thoại** (Kho > Danh sách kho).
 - **GrabExpress (giao nhanh nội thành):** cần hợp đồng GrabExpress for Business để có Client ID / Client secret trên GrabPlatform. Grab giao theo toạ độ: ghim vị trí kho trên bản đồ (Kho > Danh sách kho > "Vị trí trên bản đồ"); điểm giao được tìm theo địa chỉ khách, nhân viên kiểm tra và kéo ghim khi tạo vận đơn.

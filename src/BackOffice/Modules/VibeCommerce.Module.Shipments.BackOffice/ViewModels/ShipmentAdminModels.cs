@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Shipments.Models;
@@ -21,7 +21,10 @@ public record ShipmentListItem(
     decimal CodAmount,
     string ReceiverName,
     DateTimeOffset? DeliveredOn,
-    string LastSyncError);
+    string LastSyncError,
+    long? ShipperId,
+    string ShipperName,
+    DateTimeOffset? CodTransferredOn);
 
 public record ShipmentDetail
 {
@@ -46,6 +49,14 @@ public record ShipmentDetail
     public DateTimeOffset? LastSyncedOn { get; init; }
     public string LastSyncError { get; init; }
     public DateTimeOffset? RestockedOn { get; init; }
+
+    /// <summary>Manual shipments: the store's shipper delivering it (shipper portal).</summary>
+    public long? ShipperId { get; init; }
+    public string ShipperName { get; init; }
+    public string ShipperPhone { get; init; }
+
+    /// <summary>A shipper can be (re)assigned: manual shipment still on its way.</summary>
+    public bool CanAssignShipper { get; set; }
 
     /// <summary>Status, journey, courier and map points.</summary>
     public ShipmentTrackingVm Tracking { get; set; }
@@ -91,7 +102,20 @@ public sealed class ShipmentGridSearch
     public IList<ShipmentStatus> Status { get; set; }
 
     public IList<string> Carrier { get; set; }
+
+    /// <summary>Shipments of these shippers (ids).</summary>
+    public IList<long> Shipper { get; set; }
+
+    /// <summary>Contains "held": delivered with cash on delivery not yet handed over to the store.</summary>
+    public IList<string> Cod { get; set; }
 }
+
+/// <summary>A row of the shipper list (shipper portal accounts) with their delivery figures.</summary>
+public record ShipperListItem(long Id, string Email, string FullName, string PhoneNumber, bool IsActive, DateTimeOffset CreatedOn, DateTimeOffset? LastSignedInOn,
+    bool IsPendingInvite, int OpenShipments, int Delivered30Days, int CodHeldCount, decimal CodHeldAmount);
+
+/// <summary>A shipper in the pickers of the shipment dialogs.</summary>
+public record ShipperOption(long Id, string Name, string PhoneNumber, int OpenShipments);
 
 /// <summary>GHN connection as edited by staff: the token is never sent back (<see cref="HasToken"/>; empty = keep).</summary>
 public sealed class GhnSettingsForm

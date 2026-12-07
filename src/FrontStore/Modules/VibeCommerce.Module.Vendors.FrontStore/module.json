@@ -1,0 +1,15 @@
+{
+  "id": "VibeCommerce.Module.Vendors.FrontStore",
+  "name": "Vendors FrontStore (vendor portal)",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Catalog",
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Inventory",
+    "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.Shipments",
+    "VibeCommerce.Module.Vendors"
+  ]
+}

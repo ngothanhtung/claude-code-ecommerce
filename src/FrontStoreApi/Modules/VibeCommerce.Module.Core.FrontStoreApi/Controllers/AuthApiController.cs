@@ -193,7 +193,9 @@ public class AuthApiController(
     {
         var ticket = _bearerTokenOptions.Get(IdentityConstants.BearerScheme).RefreshTokenProtector.Unprotect(request.RefreshToken);
         if (ticket?.Properties?.ExpiresUtc is not { } expiresUtc || DateTimeOffset.UtcNow >= expiresUtc
-            || await _signInManager.ValidateSecurityStampAsync(ticket.Principal) is not { } user)
+            || await _signInManager.ValidateSecurityStampAsync(ticket.Principal) is not { } user
+            // Vendor and shipper tokens refresh on their own portal's endpoint only.
+            || user.AccountType != AccountType.Customer)
         {
             return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid or expired refresh token.");
         }

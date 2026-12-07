@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using VibeCommerce.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -115,8 +116,18 @@ public static class VibeHostingExtensions
             .AddRoleStore<VibeRoleStore>()
             .AddUserStore<VibeUserStore>()
             .AddSignInManager<VibeSignInManager<User>>()
+            .AddClaimsPrincipalFactory<VibeUserClaimsPrincipalFactory>()
             .AddPasswordValidator<StaffPasswordValidator>()
             .AddDefaultTokenProviders();
+        services.AddScoped<SignInAudience>();
+        // One policy per portal audience ([AccountAudience("vendor")] = policy "account:vendor").
+        services.AddAuthorization(options =>
+        {
+            foreach (var audience in AccountAudiences.Portals)
+            {
+                options.AddPolicy(AccountAudiences.Policy(audience), policy => policy.RequireAuthenticatedUser().RequireClaim(AccountAudiences.ClaimType, audience));
+            }
+        });
         return services;
     }
 

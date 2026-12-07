@@ -80,7 +80,8 @@ app.UseVibeRequestLocalization();
 app.MapControllers();
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    // The API description stays readable without signing in during development (the fallback policy closes everything else).
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseVibeModules();

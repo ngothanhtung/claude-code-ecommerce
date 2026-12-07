@@ -1,0 +1,24 @@
+@model VendorDashboard
+@{
+    var vendor = (VendorProfile)ViewData["Vendor"];
+    ViewData["Title"] = Localizer["Overview"];
+}
+<h1 class="tw:mb-1 tw:text-2xl tw:font-bold">@vendor.Name</h1>
+<p class="portal-muted tw:mb-4">@Localizer["Last 30 days"]</p>
+
+<div class="portal-stats tw:mb-6">
+    <div class="portal-stat"><div class="portal-stat-label">@Localizer["Sales"]</div><div class="portal-stat-value">@Currency.FormatCurrency(Model.Sales30Days)</div></div>
+    <div class="portal-stat"><div class="portal-stat-label">@Localizer["Orders"]</div><div class="portal-stat-value">@Model.Orders30Days</div></div>
+    <div class="portal-stat"><div class="portal-stat-label">@Localizer["Orders to fulfil"]</div><div class="portal-stat-value">@Model.OpenOrders</div></div>
+    <div class="portal-stat"><div class="portal-stat-label">@Localizer["Products on sale"]</div><div class="portal-stat-value">@Model.PublishedProducts<span class="portal-muted tw:text-base tw:font-normal"> / @Model.Products</span></div></div>
+    <a class="portal-stat tw:no-underline tw:text-inherit @(Model.LowStock > 0 ? "portal-stat-warn" : "")" href="@Url.Content("~/vendor/stock?lowOnly=true")">
+        <div class="portal-stat-label">@Localizer["Low stock"]</div><div class="portal-stat-value">@Model.LowStock</div>
+    </a>
+    <div class="portal-stat"><div class="portal-stat-label">@Localizer["Shipments on the way"]</div><div class="portal-stat-value">@Model.OpenShipments</div></div>
+</div>
+
+<div class="tw:mb-2 tw:flex tw:items-center tw:justify-between">
+    <h2 class="tw:m-0 tw:text-lg tw:font-semibold">@Localizer["Latest orders"]</h2>
+    <a href="@Url.Content("~/vendor/orders")">@Localizer["All orders"]</a>
+</div>
+<partial name="_OrderTable" model="Model.RecentOrders" />

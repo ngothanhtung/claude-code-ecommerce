@@ -1,5 +1,6 @@
 // Builds a theme's Lucide bundle with only the icons its views reference (data-lucide="..."), so the browser
-// loads a few KB instead of the full ~500 KB icon set.
+// loads a few KB instead of the full ~500 KB icon set. Icon names chosen in C# (e.g. portal menus) are marked
+// /*lucide*/ "name" in the .cs file so they are picked up too.
 // Usage (from a theme project): node ../theme-kit/build-icons.mjs <output file> <views folder>...
 // (the theme's views plus the module and host views, which use Lucide too).
 import { mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -26,8 +27,9 @@ function walk(dir) {
 }
 
 const used = new Set();
-for (const file of viewArgs.flatMap((dir) => walk(resolve(dir))).filter((f) => f.endsWith(".cshtml"))) {
-  for (const m of readFileSync(file, "utf8").matchAll(/data-lucide="([a-z0-9-]+)"/g)) {
+for (const file of viewArgs.flatMap((dir) => walk(resolve(dir))).filter((f) => f.endsWith(".cshtml") || f.endsWith(".cs"))) {
+  const pattern = file.endsWith(".cs") ? /\/\*\s*lucide\s*\*\/\s*"([a-z0-9-]+)"/g : /data-lucide="([a-z0-9-]+)"/g;
+  for (const m of readFileSync(file, "utf8").matchAll(pattern)) {
     used.add(m[1]);
   }
 }

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useVendorOptions } from "@/lib/vendors"
 import { StatusChip, YesNo } from "@/components/status"
 import { CopyIcon, ExternalLinkIcon, FileIcon, ImageIcon, LanguagesIcon, PackageIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useState, type ReactNode } from "react"
@@ -63,6 +64,7 @@ export default function ProductDetailPage() {
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<Category[]>("/api/categories") })
   const brands = useQuery({ queryKey: ["brands"], queryFn: () => api<NamedOption[]>("/api/brands") })
   const taxClasses = useQuery({ queryKey: ["tax-classes"], queryFn: () => api<NamedOption[]>("/api/tax-classes") })
+  const vendors = useVendorOptions()
   const [deletingVariant, setDeletingVariant] = useState<ProductVariation | null>(null)
 
   const removeVariant = useMutation({
@@ -98,6 +100,7 @@ export default function ProductDetailPage() {
   const categoryNames = flattenTree(categories.data ?? []).filter(({ category }) => p.categoryIds.includes(category.id))
   const brand = brands.data?.find((b) => b.id === p.brandId)
   const taxClass = taxClasses.data?.find((tc) => tc.id === p.taxClassId)
+  const vendor = vendors.data?.find((v) => v.id === p.vendorId)
   const images = p.productImages
   const hasVariants = p.options.length > 0
   const totalStock = hasVariants ? p.variations.reduce((sum, v) => sum + v.stockQuantity, 0) : p.stockQuantity
@@ -403,6 +406,7 @@ export default function ProductDetailPage() {
               </DetailRow>
               <DetailRow label={t("Thương hiệu")}>{brand?.name}</DetailRow>
               <DetailRow label={t("Nhóm thuế")}>{taxClass?.name}</DetailRow>
+              {p.vendorId ? <DetailRow label={t("Người bán")}>{vendor?.name ?? `#${p.vendorId}`}</DetailRow> : null}
             </DetailList>
           </DetailSection>
 

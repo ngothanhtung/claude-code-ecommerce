@@ -34,11 +34,6 @@ public class ProductPriceAdminService(IRepository<Product> productRepository, IB
     public async Task<SmartTableResult<ProductPriceListItem>> GetGrid(SmartTableParam param)
     {
         var query = _productRepository.Query().Where(x => !x.HasOptions && !x.IsDeleted);
-        if (!_backOffice.IsStoreWide)
-        {
-            var vendorId = await _backOffice.GetVendorScope();
-            query = query.Where(x => x.VendorId == vendorId);
-        }
 
         var search = param.ReadFilter<ProductPriceGridSearch>();
         if (!string.IsNullOrWhiteSpace(search.ProductName))
@@ -61,7 +56,7 @@ public class ProductPriceAdminService(IRepository<Product> productRepository, IB
         foreach (var item in items.Where(x => x.NewOldPrice.HasValue || x.NewPrice.HasValue))
         {
             var product = await _productRepository.Query().FirstOrDefaultAsync(x => x.Id == item.Id);
-            if (product == null || !await _backOffice.CanManage(product.VendorId))
+            if (product == null)
             {
                 continue;
             }

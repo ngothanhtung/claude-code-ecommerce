@@ -15,9 +15,14 @@ namespace VibeCommerce.Module.Shipments.BackOfficeApi.Controllers;
 [Area("Shipments")]
 [RequirePermission(Permissions.ShipmentsView)]
 [Route("api/shipments")]
-public class ShipmentApiController(IShipmentAdminService shipmentService) : Controller
+public class ShipmentApiController(IShipmentAdminService shipmentService, IShipperAdminService shippers) : Controller
 {
     private readonly IShipmentAdminService _shipmentService = shipmentService;
+    private readonly IShipperAdminService _shippers = shippers;
+
+    /// <summary>Active shippers of the store for the "delivered by" pickers, fewest open shipments first.</summary>
+    [HttpGet("shippers")]
+    public async Task<IActionResult> Shippers() => Json(await _shippers.GetOptions());
 
     [HttpGet("/api/orders/{orderId}/items-to-ship")]
     public async Task<IActionResult> GetItemsToShip(long orderId, long warehouseId) =>
@@ -109,4 +114,16 @@ public class ShipmentApiController(IShipmentAdminService shipmentService) : Cont
     [HttpPost("{id}/status")]
     public async Task<IActionResult> SetStatus(long id, [FromBody] ManualShipmentUpdate update) =>
         this.ToActionResult(await _shipmentService.SetStatus(id, update ?? new ManualShipmentUpdate()), NoContent);
+
+    /// <summary>Hands a manual shipment to one of the store's shippers (their portal lists it), or takes it back (null).</summary>
+    [RequirePermission(Permissions.ShipmentsManage)]
+    [HttpPut("{id}/shipper")]
+    public async Task<IActionResult> AssignShipper(long id, [FromBody] ShipmentShipperForm model) =>
+        this.ToActionResult(await _shipmentService.AssignShipper(id, model?.ShipperId), NoContent);
+
+    /// <summary>The cash collected on delivery reached the store (or not yet).</summary>
+    [RequirePermission(Permissions.ShipmentsManage)]
+    [HttpPut("{id}/cod-received")]
+    public async Task<IActionResult> SetCodReceived(long id, [FromBody] ShipmentCodForm model) =>
+        this.ToActionResult(await _shipmentService.SetCodReceived(id, model?.Received ?? false), NoContent);
 }

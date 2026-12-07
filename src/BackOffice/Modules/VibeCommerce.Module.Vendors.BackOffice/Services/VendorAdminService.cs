@@ -18,7 +18,7 @@ public interface IVendorAdminService
 
     Task<IList<VendorOption>> GetAll();
 
-    /// <summary>The vendor as an edit form (with its managers), or null.</summary>
+    /// <summary>The vendor as an edit form, or null (its portal accounts: <c>IPortalAccountAdminService.GetVendorAccounts</c>).</summary>
     Task<VendorForm> Get(long id);
 
     /// <summary>Creates the vendor and returns its id.</summary>
@@ -58,11 +58,11 @@ public class VendorAdminService(IRepository<Vendor> vendorRepository, IVendorSer
     }
 
     public async Task<IList<VendorOption>> GetAll() =>
-        await _vendorRepository.Query().Select(x => new VendorOption(x.Id, x.Name, x.Slug)).ToListAsync();
+        await _vendorRepository.Query().Where(x => !x.IsDeleted).OrderBy(x => x.Name).Select(x => new VendorOption(x.Id, x.Name, x.Slug)).ToListAsync();
 
     public async Task<VendorForm> Get(long id)
     {
-        var vendor = await _vendorRepository.Query().Include(x => x.Users).FirstOrDefaultAsync(x => x.Id == id);
+        var vendor = await _vendorRepository.Query().FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
         return vendor == null ? null : new VendorForm
         {
             Id = vendor.Id,
@@ -70,8 +70,7 @@ public class VendorAdminService(IRepository<Vendor> vendorRepository, IVendorSer
             Slug = vendor.Slug,
             Email = vendor.Email,
             Description = vendor.Description,
-            IsActive = vendor.IsActive,
-            Managers = [.. vendor.Users.Select(x => new VendorManager { UserId = x.Id, Email = x.Email })]
+            IsActive = vendor.IsActive
         };
     }
 

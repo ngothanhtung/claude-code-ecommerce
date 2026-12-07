@@ -38,8 +38,7 @@ public class ProductApiController(IProductAdminService productService) : Control
             return BadRequest(ModelState);
         }
 
-        var id = await _productService.Create(model);
-        return CreatedAtAction(nameof(Get), new { id }, new { id });
+        return this.ToActionResult(await _productService.Create(model), id => CreatedAtAction(nameof(Get), new { id }, new { id }));
     }
 
     [RequirePermission(Permissions.ProductsManage)]

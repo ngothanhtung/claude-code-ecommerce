@@ -73,6 +73,10 @@
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Payments.FrontStoreApi\VibeCommerce.Module.Payments.FrontStoreApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Orders.FrontStoreApi\VibeCommerce.Module.Orders.FrontStoreApi.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.WishList.FrontStoreApi\VibeCommerce.Module.WishList.FrontStoreApi.csproj" />
+    <ProjectReference Include="..\..\FrontStore\Modules\VibeCommerce.Module.Shipments.FrontStore\VibeCommerce.Module.Shipments.FrontStore.csproj" />
+    <ProjectReference Include="..\..\FrontStore\Modules\VibeCommerce.Module.Vendors.FrontStore\VibeCommerce.Module.Vendors.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Shipments.FrontStoreApi\VibeCommerce.Module.Shipments.FrontStoreApi.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Vendors.FrontStoreApi\VibeCommerce.Module.Vendors.FrontStoreApi.csproj" />
   </ItemGroup>
 
   <ItemGroup>

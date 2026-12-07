@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207081137_ShipmentStatusWithoutDbDefault";
+    public override string LastMigrationId => "20261207100203_ShipperPortal";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2444,6 +2444,16 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         Name = "vendor",
                         NormalizedName = "VENDOR",
                         Scope = 3
+                    },
+                    new
+                    {
+                        Id = 5L,
+                        ConcurrencyStamp = "3f0c6d1e-5a2b-4c7e-9d81-6b2f4e8a1c93",
+                        Description = "The shop's delivery person (shipper portal).",
+                        IsSystem = true,
+                        Name = "shipper",
+                        NormalizedName = "SHIPPER",
+                        Scope = 4
                     });
             });
 
@@ -5185,6 +5195,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
 
+                b.Property<long?>("ShipperId")
+                    .HasColumnType("bigint");
+
                 b.Property<decimal?>("ShippingCost")
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
@@ -5227,6 +5240,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WarehouseId");
 
                 b.HasIndex("CarrierId", "TrackingNumber");
+
+                b.HasIndex("ShipperId", "Status");
 
                 b.ToTable("t_vibecommerce_shipments_shipments");
             });
@@ -7049,6 +7064,12 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "Shipper")
+                    .WithMany()
+                    .HasForeignKey("ShipperId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_shipments_shipments_t_vibecommerce_core_use~1");
+
                 b.HasOne("VibeCommerce.Module.Inventory.Models.Warehouse", "Warehouse")
                     .WithMany()
                     .HasForeignKey("WarehouseId")
@@ -7058,6 +7079,8 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("CreatedBy");
 
                 b.Navigation("Order");
+
+                b.Navigation("Shipper");
 
                 b.Navigation("Warehouse");
             });

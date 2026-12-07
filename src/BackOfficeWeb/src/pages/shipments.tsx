@@ -44,6 +44,16 @@ type ShipmentRow = {
   receiverName: string | null
   deliveredOn: string | null
   lastSyncError: string | null
+  shipperId: number | null
+  shipperName: string | null
+  codTransferredOn: string | null
+}
+
+/** The store's own shippers (api/shipments/shippers), fewest open shipments first. */
+export type ShipperOption = { id: number; name: string; phoneNumber: string | null; openShipments: number }
+
+export function useShipperOptions(enabled = true) {
+  return useQuery({ queryKey: ["shipment-shippers"], queryFn: () => api<ShipperOption[]>("/api/shipments/shippers"), enabled, staleTime: 30_000 })
 }
 
 export type CarrierOption = {
@@ -106,9 +116,13 @@ type ShipmentDetail = {
   carrier: CarrierOption | null
   canCancel: boolean
   canSetStatus: boolean
+  shipperId: number | null
+  shipperName: string | null
+  shipperPhone: string | null
+  canAssignShipper: boolean
 }
 
-const EVENT_SOURCE: Record<number, string> = { 1: t("Nhân viên"), 2: t("Hãng báo về"), 3: t("Đồng bộ"), 4: t("Hệ thống") }
+const EVENT_SOURCE: Record<number, string> = { 1: t("Nhân viên"), 2: t("Hãng báo về"), 3: t("Đồng bộ"), 4: t("Hệ thống"), 5: t("Người giao hàng") }
 
 const carrierName = (id: string, fallback?: string | null) => CARRIER_LABEL[id] ?? fallback ?? id
 
@@ -137,6 +151,21 @@ function shipmentFilters(): FilterDef[] {
       label: t("Đơn vị vận chuyển"),
       type: "multi",
       options: Object.entries(CARRIER_LABEL).map(([value, label]) => ({ value, label })),
+    },
+    {
+      key: "shipper",
+      field: "Shipper",
+      label: t("Người giao hàng"),
+      type: "multi",
+      numeric: true,
+      load: async () => (await api<ShipperOption[]>("/api/shipments/shippers")).map((s) => ({ value: String(s.id), label: s.name })),
+    },
+    {
+      key: "cod",
+      field: "Cod",
+      label: t("Tiền thu hộ"),
+      type: "multi",
+      options: [{ value: "held", label: t("Đã giao, chưa nộp tiền thu hộ") }],
     },
     { key: "created", field: "Created", label: t("Ngày tạo"), type: "date" },
   ]
@@ -211,7 +240,11 @@ export function ShipmentListPage() {
               cell: (r) => (
                 <span>
                   {carrierName(r.carrierId)}
-                  {r.serviceName ? <span className="block text-xs text-muted-foreground">{r.serviceName}</span> : null}
+                  {r.shipperName ? (
+                    <span className="block text-xs text-muted-foreground">{r.shipperName}</span>
+                  ) : r.serviceName ? (
+                    <span className="block text-xs text-muted-foreground">{r.serviceName}</span>
+                  ) : null}
                 </span>
               ),
             },
@@ -228,7 +261,17 @@ export function ShipmentListPage() {
               ),
             },
             { key: "receiver", header: t("Người nhận"), cell: (r) => r.receiverName ?? "—" },
-            { key: "cod", sortKey: "CodAmount", header: t("Thu hộ"), className: "text-right tabular-nums", cell: (r) => (r.codAmount ? money(r.codAmount) : "—") },
+            { key: "cod", sortKey: "CodAmount", header: t("Thu hộ"), className: "text-right tabular-nums", cell: (r) =>
+                r.codAmount ? (
+                  <span className="grid justify-items-end">
+                    {money(r.codAmount)}
+                    {r.status === 50 ? (
+                      <span className="text-xs text-muted-foreground">{r.codTransferredOn ? t("Đã nộp") : t("Chưa nộp")}</span>
+                    ) : null}
+                  </span>
+                ) : (
+                  "—"
+                ) },
             { key: "fee", sortKey: "ShippingCost", header: t("Phí giao"), className: "text-right tabular-nums", cell: (r) => money(r.shippingCost) },
             { key: "warehouse", sortKey: "Warehouse.Name", header: t("Kho hàng"), cell: (r) => r.warehouseName },
             { key: "created", sortKey: "CreatedOn", header: t("Tạo lúc"), className: "text-right text-muted-foreground", cell: (r) => formatDateTime(r.createdOn) },
@@ -264,6 +307,15 @@ export function ShipmentDetailPage() {
   const label = useMutation({
     mutationFn: () => api<{ url: string }>(`/api/shipments/${id}/label`),
     onSuccess: (r) => window.open(r.url, "_blank", "noopener,noreferrer"),
+  })
+  const codReceived = useMutation({
+    mutationFn: (received: boolean) => api(`/api/shipments/${id}/cod-received`, { method: "PUT", json: { received } }),
+    onSuccess: (_, received) => {
+      toast.success(received ? t("Đã ghi nhận tiền thu hộ đã nộp về cửa hàng") : t("Đã bỏ ghi nhận tiền thu hộ"))
+      void queryClient.invalidateQueries({ queryKey: ["shipments"] })
+      void queryClient.invalidateQueries({ queryKey: ["shippers"] })
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : String(error)),
   })
 
   const s = query.data
@@ -439,7 +491,20 @@ export function ShipmentDetailPage() {
               <Row label={t("Kho xuất")}>{s.warehouseName}</Row>
               <Row label={t("Phí giao")}>{money(s.shippingCost)}</Row>
               <Row label={t("Thu hộ (COD)")}>{s.codAmount ? money(s.codAmount) : "—"}</Row>
-              {s.codTransferredOn ? <Row label={t("Hãng đã trả COD")}>{formatDate(s.codTransferredOn)}</Row> : null}
+              {s.carrierId === "Manual" && s.codAmount > 0 && tr.status === 50 ? (
+                <Row label={t("Tiền thu hộ")}>
+                  <span className="grid justify-items-start gap-1">
+                    {s.codTransferredOn ? t("Đã nộp {0}", [formatDate(s.codTransferredOn)]) : <StatusDot tone="amber">{t("Chưa nộp về cửa hàng")}</StatusDot>}
+                    <Can permission="shipments.manage">
+                      <Button variant="link" size="sm" className="h-auto p-0" disabled={codReceived.isPending} onClick={() => codReceived.mutate(!s.codTransferredOn)}>
+                        {s.codTransferredOn ? t("Bỏ ghi nhận") : t("Ghi nhận đã nộp")}
+                      </Button>
+                    </Can>
+                  </span>
+                </Row>
+              ) : s.codTransferredOn ? (
+                <Row label={t("Hãng đã trả COD")}>{formatDate(s.codTransferredOn)}</Row>
+              ) : null}
               {s.weight ? (
                 <Row label={t("Gói hàng")}>
                   {t("{0} g", [s.weight.toLocaleString()])}
@@ -450,11 +515,37 @@ export function ShipmentDetailPage() {
               {tr.pickedUpOn ? <Row label={t("Đã lấy hàng")}>{formatDateTime(tr.pickedUpOn)}</Row> : null}
               {tr.deliveredOn ? <Row label={t("Đã giao")}>{formatDateTime(tr.deliveredOn)}</Row> : null}
               {s.restockedOn ? <Row label={t("Đã nhập lại kho")}>{formatDateTime(s.restockedOn)}</Row> : null}
-              {s.lastSyncedOn ? <Row label={t("Cập nhật từ hãng")}>{formatDateTime(s.lastSyncedOn)}</Row> : null}
+              {s.lastSyncedOn ? <Row label={s.carrierId === "Manual" ? t("Cập nhật gần nhất") : t("Cập nhật từ hãng")}>{formatDateTime(s.lastSyncedOn)}</Row> : null}
             </dl>
             {s.note ? <p className="text-sm text-muted-foreground">{s.note}</p> : null}
           </Section>
-          {tr.courier && (tr.courier.name || tr.courier.phone) ? (
+          {s.carrierId === "Manual" ? (
+            <Section
+              title={t("Người giao hàng")}
+              description={s.shipperId ? t("Vận đơn hiện trong cổng người giao hàng của người này.") : t("Giao cho người giao hàng của cửa hàng để họ cập nhật trạng thái từ điện thoại.")}
+              actions={
+                s.canAssignShipper ? (
+                  <Can permission="shipments.manage">
+                    <Button variant="outline" size="sm" render={<Link to="shipper" />}>
+                      {s.shipperId ? t("Đổi người giao") : t("Chọn người giao")}
+                    </Button>
+                  </Can>
+                ) : undefined
+              }
+            >
+              {s.shipperId ? (
+                <div className="grid text-sm">
+                  <Link to={`/shippers/${s.shipperId}`} className="font-medium hover:underline">
+                    {s.shipperName}
+                  </Link>
+                  {s.shipperPhone ? <a href={`tel:${s.shipperPhone}`} className="text-primary hover:underline">{s.shipperPhone}</a> : null}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t("Chưa giao cho ai.")}</p>
+              )}
+            </Section>
+          ) : null}
+          {tr.courier && (tr.courier.name || tr.courier.phone) && !(s.carrierId === "Manual" && s.shipperId) ? (
             <Section title={t("Tài xế")}>
               <div className="flex items-center gap-3 text-sm">
                 {tr.courier.photoUrl ? <img src={tr.courier.photoUrl} alt="" className="size-10 rounded-full object-cover" /> : null}
@@ -520,6 +611,58 @@ export function ShipmentCancelPage() {
       <Section title={t("Lý do")}>
         <Field label={t("Lý do huỷ")} htmlFor="reason" required>
           <Textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("VD: khách đổi địa chỉ, giao lại bằng đơn vị khác…")} />
+        </Field>
+      </Section>
+    </DialogForm>
+  )
+}
+
+/** Nested dialog: hands a manual shipment to one of the store's shippers (their portal lists it) or takes it back. */
+export function ShipmentShipperPage() {
+  const { id } = useParams()
+  const { close } = useRouteDialog()
+  const queryClient = useQueryClient()
+  const query = useQuery({ queryKey: ["shipments", id], queryFn: () => api<ShipmentDetail>(`/api/shipments/${id}`) })
+  const shippers = useShipperOptions()
+  const [shipperId, setShipperId] = useState<string | undefined>(undefined)
+  const save = useMutation({
+    mutationFn: (value: number | null) => api(`/api/shipments/${id}/shipper`, { method: "PUT", json: { shipperId: value } }),
+    onSuccess: (_, value) => {
+      toast.success(value ? t("Đã giao vận đơn cho người giao hàng") : t("Đã bỏ người giao hàng của vận đơn"))
+      void queryClient.invalidateQueries({ queryKey: ["shipments"] })
+      void queryClient.invalidateQueries({ queryKey: ["shipment-shippers"] })
+      void queryClient.invalidateQueries({ queryKey: ["shippers"] })
+      close()
+    },
+  })
+  const s = query.data
+  if (!s) return <DialogLoading title={t("Người giao hàng")} error={query.error} />
+  const value = shipperId ?? (s.shipperId ? String(s.shipperId) : "")
+  return (
+    <DialogForm
+      title={t("Người giao hàng của vận đơn #{0}", [s.id])}
+      description={t("Người được chọn thấy vận đơn trong cổng người giao hàng và cập nhật lấy hàng, giao hàng từ điện thoại.")}
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault()
+        save.mutate(value ? Number(value) : null)
+      }}
+      submitting={save.isPending}
+      submitLabel={t("Lưu")}
+    >
+      <Section title={t("Người giao hàng")}>
+        <Field label={t("Giao cho")} htmlFor="shipper" hint={shippers.data && !shippers.data.length ? t("Chưa có người giao hàng nào: thêm ở Vận đơn > Người giao hàng.") : undefined}>
+          <SelectInput
+            id="shipper"
+            className="w-full"
+            value={value}
+            onValueChange={setShipperId}
+            placeholder={shippers.isLoading ? t("Đang tải…") : undefined}
+            clearLabel={t("Không giao cho ai")}
+            options={(shippers.data ?? []).map((o) => ({
+              value: String(o.id),
+              label: o.openShipments ? t("{0} (đang giao {1})", [o.name, o.openShipments]) : o.name,
+            }))}
+          />
         </Field>
       </Section>
     </DialogForm>
@@ -697,6 +840,7 @@ export function ShipmentCreatePage() {
   const [cod, setCod] = useState<number | null>(0)
   const [note, setNote] = useState("")
   const [manual, setManual] = useState({ trackingNumber: "", trackingUrl: "", serviceName: "", courierName: "", courierPhone: "", shippingCost: null as number | null })
+  const [shipperId, setShipperId] = useState("")
   const [destination, setDestination] = useState<LatLng | null>(null)
   const [quotes, setQuotes] = useState<CarrierQuotes[] | null>(null)
   const [serviceCode, setServiceCode] = useState("")
@@ -724,6 +868,7 @@ export function ShipmentCreatePage() {
   const carriers = draft.data?.carriers ?? []
   const carrier = carriers.find((c) => c.id === carrierId)
   const booking = !!carrier?.canBook
+  const shippers = useShipperOptions(!booking)
   const total = items.reduce((sum, i) => sum + (i.quantityToShip || 0), 0)
   const lines = items.filter((i) => i.quantityToShip > 0)
   const carrierQuotes = quotes?.find((q) => q.carrierId === carrierId)
@@ -758,7 +903,16 @@ export function ShipmentCreatePage() {
           warehouseId: Number(warehouseId),
           carrierId,
           serviceCode: booking ? serviceCode || null : null,
-          ...(booking ? {} : { ...manual, trackingNumber: manual.trackingNumber || null }),
+          ...(booking
+            ? {}
+            : {
+                ...manual,
+                trackingNumber: manual.trackingNumber || null,
+                // A shipper of the store: courier name and phone come from their account.
+                shipperId: shipperId ? Number(shipperId) : null,
+                courierName: shipperId ? null : manual.courierName,
+                courierPhone: shipperId ? null : manual.courierPhone,
+              }),
           ...parcel,
           codAmount: cod ?? 0,
           note: note || null,
@@ -879,12 +1033,33 @@ export function ShipmentCreatePage() {
               <Field label={t("Link theo dõi")} htmlFor="turl" hint={t("Link chia sẻ chuyến đi của Grab / hãng, khách bấm để xem.")}>
                 <Input id="turl" type="url" value={manual.trackingUrl} onChange={(e) => setManual({ ...manual, trackingUrl: e.target.value })} placeholder="https://" />
               </Field>
-              <Field label={t("Tên tài xế")} htmlFor="cname">
-                <Input id="cname" value={manual.courierName} onChange={(e) => setManual({ ...manual, courierName: e.target.value })} />
+              <Field
+                label={t("Người giao hàng")}
+                htmlFor="shipper"
+                hint={t("Người giao hàng của cửa hàng thấy vận đơn trong cổng /shipper và tự cập nhật trạng thái. Để trống nếu giao bằng tài xế bên ngoài.")}
+              >
+                <SelectInput
+                  id="shipper"
+                  className="w-full"
+                  value={shipperId}
+                  onValueChange={setShipperId}
+                  clearLabel={t("Tài xế bên ngoài / không chọn")}
+                  options={(shippers.data ?? []).map((o) => ({
+                    value: String(o.id),
+                    label: o.openShipments ? t("{0} (đang giao {1})", [o.name, o.openShipments]) : o.name,
+                  }))}
+                />
               </Field>
-              <Field label={t("Điện thoại tài xế")} htmlFor="cphone">
-                <Input id="cphone" value={manual.courierPhone} onChange={(e) => setManual({ ...manual, courierPhone: e.target.value })} />
-              </Field>
+              {shipperId ? null : (
+                <>
+                  <Field label={t("Tên tài xế")} htmlFor="cname">
+                    <Input id="cname" value={manual.courierName} onChange={(e) => setManual({ ...manual, courierName: e.target.value })} />
+                  </Field>
+                  <Field label={t("Điện thoại tài xế")} htmlFor="cphone">
+                    <Input id="cphone" value={manual.courierPhone} onChange={(e) => setManual({ ...manual, courierPhone: e.target.value })} />
+                  </Field>
+                </>
+              )}
               <Field label={t("Phí giao")} htmlFor="cost">
                 <NumberInput id="cost" money value={manual.shippingCost} onValueChange={(shippingCost) => setManual({ ...manual, shippingCost })} />
               </Field>

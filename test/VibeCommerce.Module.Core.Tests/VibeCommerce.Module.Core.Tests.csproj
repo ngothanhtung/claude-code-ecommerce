@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Core\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
+    <ProjectReference Include="..\..\src\BackOffice\Modules\VibeCommerce.Module.Core.BackOffice\VibeCommerce.Module.Core.BackOffice.csproj" />
     <ProjectReference Include="..\..\src\FrontStoreWeb\Modules\VibeCommerce.Module.Core.FrontStoreWeb\VibeCommerce.Module.Core.FrontStoreWeb.csproj" />
   </ItemGroup>
 

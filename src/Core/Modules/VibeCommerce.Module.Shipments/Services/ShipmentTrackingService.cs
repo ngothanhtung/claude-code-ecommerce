@@ -66,7 +66,7 @@ public interface IShipmentTrackingService
     /// <summary>Moves the order to "shipping" after a shipment was created (when the setting is on).</summary>
     Task OnShipmentCreated(long shipmentId, long userId);
 
-    /// <summary>The carrier shows the driver on the map while the shipment is in this status.</summary>
+    /// <summary>The driver shows on the map while the shipment is in this status (a carrier with live positions, or an assigned shipper).</summary>
     bool IsLive(Shipment shipment);
 }
 
@@ -87,6 +87,9 @@ public class ShipmentTrackingService(
 
     private static readonly ShipmentStatus[] LiveStatuses = [ShipmentStatus.Pending, ShipmentStatus.PickingUp, ShipmentStatus.InTransit, ShipmentStatus.OutForDelivery];
 
+    /// <summary>Statuses in which an assigned shipper is on the road (their position is recorded and shown).</summary>
+    public static readonly ShipmentStatus[] ShipperMovingStatuses = [ShipmentStatus.PickingUp, ShipmentStatus.InTransit, ShipmentStatus.OutForDelivery];
+
     private readonly IRepository<Shipment> _shipmentRepository = shipmentRepository;
     private readonly IRepository<ShipmentLocation> _locationRepository = locationRepository;
     private readonly IRepository<Order> _orderRepository = orderRepository;
@@ -98,7 +101,9 @@ public class ShipmentTrackingService(
     private readonly ILogger<ShipmentTrackingService> _logger = logger;
 
     public bool IsLive(Shipment shipment) =>
-        _carriers.Find(shipment.CarrierId) is { } carrier && carrier.Features.HasFlag(CarrierFeatures.LiveLocation) && LiveStatuses.Contains(shipment.Status);
+        shipment.CarrierId == ShippingCarriers.Manual
+            ? shipment.ShipperId != null && ShipperMovingStatuses.Contains(shipment.Status)
+            : LiveStatuses.Contains(shipment.Status) && _carriers.Find(shipment.CarrierId) is { } carrier && carrier.Features.HasFlag(CarrierFeatures.LiveLocation);
 
     public async Task<Result> Apply(long shipmentId, CarrierUpdate update, ShipmentEventSource source, long? userId = null)
     {
@@ -430,14 +435,15 @@ public class ShipmentTrackingService(
     {
         // The same step reported again (webhook + sync, polls without a time) is kept once.
         var same = shipment.Events.Where(x => x.Status == status && string.Equals(x.CarrierStatus, carrierStatus, StringComparison.OrdinalIgnoreCase));
-        if (same.Any(x => Math.Abs((x.OccurredOn - occurredOn).TotalMinutes) < 2 && (source != ShipmentEventSource.Staff || x.Description == description)))
+        if (same.Any(x => Math.Abs((x.OccurredOn - occurredOn).TotalMinutes) < 2
+            && (source is not (ShipmentEventSource.Staff or ShipmentEventSource.Shipper) || x.Description == description)))
         {
             return;
         }
 
         // The current step already being the newest event (from the log just added, an earlier poll or webhook) is not a new step.
         var last = shipment.Events.OrderBy(x => x.OccurredOn).ThenBy(x => x.CreatedOn).LastOrDefault();
-        if (current && source != ShipmentEventSource.Staff && last != null && last.Status == status
+        if (current && source is not (ShipmentEventSource.Staff or ShipmentEventSource.Shipper) && last != null && last.Status == status
             && string.Equals(last.CarrierStatus, carrierStatus, StringComparison.OrdinalIgnoreCase))
         {
             return;
@@ -455,7 +461,7 @@ public class ShipmentTrackingService(
             Latitude = point?.Latitude,
             Longitude = point?.Longitude,
             Source = source,
-            CreatedById = source == ShipmentEventSource.Staff ? userId : null
+            CreatedById = source is ShipmentEventSource.Staff or ShipmentEventSource.Shipper ? userId : null
         });
     }
 

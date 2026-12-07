@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\Core\Modules\VibeCommerce.Module.Shipments\VibeCommerce.Module.Shipments.csproj" />
     <ProjectReference Include="..\..\src\Core\Modules\VibeCommerce.Module.ShippingGhn\VibeCommerce.Module.ShippingGhn.csproj" />
     <ProjectReference Include="..\..\src\Core\Modules\VibeCommerce.Module.ShippingGrab\VibeCommerce.Module.ShippingGrab.csproj" />
+    <ProjectReference Include="..\..\src\FrontStore\Modules\VibeCommerce.Module.Shipments.FrontStore\VibeCommerce.Module.Shipments.FrontStore.csproj" />
   </ItemGroup>
 
 </Project>

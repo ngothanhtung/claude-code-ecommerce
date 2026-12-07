@@ -1,0 +1,83 @@
+@model ShipperSummary
+@{
+    ViewData["Title"] = Localizer["My deliveries"];
+    var tab = (string)ViewData["Tab"];
+    var shipments = ViewData["Shipments"] as IList<ShipperShipmentItem> ?? [];
+    var tabs = new[]
+    {
+        (Key: ShipperTabs.ToPickUp, Label: "To pick up", Count: (int?)Model.ToPickUp),
+        (Key: ShipperTabs.OnTheWay, Label: "On the way", Count: (int?)Model.OnTheWay),
+        (Key: ShipperTabs.Done, Label: "Done", Count: (int?)null)
+    };
+}
+<h1 class="tw:mb-1 tw:text-2xl tw:font-bold">@Localizer["Hello, {0}", Model.FullName ?? Model.Email]</h1>
+<p class="portal-muted tw:mb-4">@Localizer["Parcels the shop gave you to deliver."]</p>
+
+<div class="portal-stats tw:mb-4">
+    <div class="portal-stat"><div class="portal-stat-label">@Localizer["To pick up"]</div><div class="portal-stat-value">@Model.ToPickUp</div></div>
+    <div class="portal-stat"><div class="portal-stat-label">@Localizer["On the way"]</div><div class="portal-stat-value">@Model.OnTheWay</div></div>
+    <div class="portal-stat"><div class="portal-stat-label">@Localizer["Delivered today"]</div><div class="portal-stat-value">@Model.DeliveredToday</div></div>
+    <div class="portal-stat @(Model.CodToHandOver > 0 ? "portal-stat-warn" : "")">
+        <div class="portal-stat-label">@Localizer["Cash to hand over to the shop"]</div>
+        <div class="portal-stat-value">@Currency.FormatCurrency(Model.CodToHandOver)</div>
+        @if (Model.CodShipmentsToHandOver > 0)
+        {
+            <div class="portal-muted tw:text-xs">@Localizer["{0} parcels", Model.CodShipmentsToHandOver]</div>
+        }
+    </div>
+</div>
+
+@if (Model.OnTheWay > 0)
+{
+    <div class="tw:mb-4"><partial name="_LocationSharing" /></div>
+}
+
+<nav class="portal-tabs tw:mb-3" aria-label="@Localizer["My deliveries"]">
+    @foreach (var t in tabs)
+    {
+        <a class="portal-tab" href="@Url.Content($"~/shipper?tab={t.Key}")" aria-current="@(t.Key == tab ? "page" : null)">
+            @Localizer[t.Label]
+            @if (t.Count is { } count)
+            {
+                <span class="portal-count">@count</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (shipments.Count == 0)
+{
+    <div class="portal-panel tw:text-center portal-muted">@Localizer["Nothing here."]</div>
+}
+else
+{
+    <ul class="tw:m-0 tw:grid tw:list-none tw:gap-2 tw:p-0">
+        @foreach (var s in shipments)
+        {
+            <li>
+                <a class="portal-card" href="@Url.Content($"~/shipper/shipments/{s.Id}")">
+                    <div class="tw:flex tw:items-start tw:justify-between tw:gap-3">
+                        <div class="tw:font-semibold">#@s.Id · @s.RecipientName</div>
+                        <span class="ui-badge @(s.Status == 50 ? "ui-badge-accent" : s.Status >= 60 ? "ui-badge-danger" : "")">@Localizer[s.StatusKey]</span>
+                    </div>
+                    <div class="tw:mt-1 tw:text-sm">@s.Address</div>
+                    <div class="portal-muted tw:mt-1 tw:flex tw:flex-wrap tw:gap-x-4 tw:text-sm">
+                        <span>@Localizer["{0} items", s.Quantity]</span>
+                        @if (s.CodAmount > 0)
+                        {
+                            <span>@Localizer["Collect"]: <strong>@Currency.FormatCurrency(s.CodAmount)</strong></span>
+                        }
+                        @if (s.DeliveredOn is { } delivered)
+                        {
+                            <span>@Localizer["Delivered on {0}", delivered.ToStoreTime().ToString("dd/MM/yyyy HH:mm")]</span>
+                        }
+                    </div>
+                </a>
+            </li>
+        }
+    </ul>
+}
+
+@section scripts {
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Shipments.FrontStoreWeb/shipper.js"></script>
+}

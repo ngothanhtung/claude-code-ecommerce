@@ -534,14 +534,14 @@ public class StockDocumentAdminService(
         }
 
         var warehouses = await _warehouseRepository.Query().ToDictionaryAsync(x => x.Id);
-        if (!warehouses.TryGetValue(form.WarehouseId, out var warehouse) || !await _backOffice.CanManage(warehouse.VendorId))
+        if (!warehouses.TryGetValue(form.WarehouseId, out var warehouse))
         {
             return Result.Fail("Chọn kho.");
         }
 
         if (document.Type == StockDocumentType.Transfer)
         {
-            if (form.ToWarehouseId is not { } to || !warehouses.TryGetValue(to, out var destination) || !await _backOffice.CanManage(destination.VendorId))
+            if (form.ToWarehouseId is not { } to || !warehouses.TryGetValue(to, out var destination))
             {
                 return Result.Fail("Chọn kho nhận.");
             }

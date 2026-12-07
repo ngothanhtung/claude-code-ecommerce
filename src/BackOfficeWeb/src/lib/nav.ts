@@ -8,6 +8,7 @@ import {
   PackageMinusIcon,
   ShieldAlertIcon,
   BadgePercentIcon,
+  BikeIcon,
   BlocksIcon,
   ChartLineIcon,
   CoinsIcon,
@@ -85,7 +86,14 @@ export const NAV: NavGroup[] = [
     icon: ShoppingCartIcon,
     items: [
       { to: "/orders", label: t("Đơn hàng"), icon: ShoppingBagIcon, permission: "orders.view" },
-      { to: "/shipments", label: t("Vận đơn"), icon: TruckIcon, permission: "shipments.view" },
+      {
+        label: t("Vận đơn"),
+        icon: TruckIcon,
+        items: [
+          { to: "/shipments", label: t("Vận đơn"), icon: TruckIcon, permission: "shipments.view" },
+          { to: "/shippers", label: t("Người giao hàng"), icon: BikeIcon, permission: "shippers.view" },
+        ],
+      },
       { to: "/gift-cards", label: t("Thẻ quà tặng"), icon: TicketIcon, permission: "gift-cards.view" },
       {
         label: t("Trả hàng"),
@@ -104,6 +112,7 @@ export const NAV: NavGroup[] = [
           { to: "/customer-groups", label: t("Nhóm khách hàng"), icon: UsersRoundIcon, permission: "customers.view" },
         ],
       },
+      { to: "/vendors", label: t("Người bán"), icon: StoreIcon, permission: "vendors.view" },
       {
         label: t("Khuyến mãi"),
         icon: BadgePercentIcon,
@@ -248,7 +257,6 @@ export const NAV: NavGroup[] = [
         ],
       },
       { to: "/countries", label: t("Quốc gia và tỉnh thành"), icon: MapPinIcon, permission: "settings.store.manage" },
-      { to: "/vendors", label: t("Người bán"), icon: StoreIcon, permission: "settings.store.manage" },
       {
         label: t("Ngôn ngữ"),
         icon: GlobeIcon,

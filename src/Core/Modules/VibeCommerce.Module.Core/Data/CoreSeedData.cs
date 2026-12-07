@@ -36,7 +36,8 @@ public static class CoreSeedData
             new Role { Id = 1L, ConcurrencyStamp = "4776a1b2-dbe4-4056-82ec-8bed211d1454", Name = "admin", NormalizedName = "ADMIN", Scope = AccountType.Staff, IsSystem = true, Description = "Full access to the back office." },
             new Role { Id = 2L, ConcurrencyStamp = "00d172be-03a0-4856-8b12-26d63fcf4374", Name = "customer", NormalizedName = "CUSTOMER", Scope = AccountType.Customer, IsSystem = true, Description = "Registered shopper." },
             new Role { Id = 3L, ConcurrencyStamp = "d4754388-8355-4018-b728-218018836817", Name = "guest", NormalizedName = "GUEST", Scope = AccountType.Customer, IsSystem = true, Description = "Anonymous shopper (cart without an account)." },
-            new Role { Id = 4L, ConcurrencyStamp = "71f10604-8c4d-4a7d-ac4a-ffefb11cefeb", Name = "vendor", NormalizedName = "VENDOR", Scope = AccountType.Vendor, IsSystem = true, Description = "Vendor user (vendor portal)." }
+            new Role { Id = 4L, ConcurrencyStamp = "71f10604-8c4d-4a7d-ac4a-ffefb11cefeb", Name = "vendor", NormalizedName = "VENDOR", Scope = AccountType.Vendor, IsSystem = true, Description = "Vendor user (vendor portal)." },
+            new Role { Id = 5L, ConcurrencyStamp = "3f0c6d1e-5a2b-4c7e-9d81-6b2f4e8a1c93", Name = "shipper", NormalizedName = "SHIPPER", Scope = AccountType.Shipper, IsSystem = true, Description = "The shop's delivery person (shipper portal)." }
         );
 
         builder.Entity<User>().HasData(

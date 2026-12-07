@@ -14,8 +14,12 @@ public class AccountTypesTests
     [InlineData(AccountType.Customer, ModuleKind.FrontStoreApi, true)]
     [InlineData(AccountType.Staff, ModuleKind.FrontStoreWeb, false)]
     [InlineData(AccountType.Staff, ModuleKind.FrontStoreApi, false)]
-    [InlineData(AccountType.Vendor, ModuleKind.FrontStoreApi, false)]
-    public void Each_Host_Signs_In_One_Account_Type(AccountType type, ModuleKind host, bool expected)
+    [InlineData(AccountType.Vendor, ModuleKind.FrontStoreWeb, true)]
+    [InlineData(AccountType.Vendor, ModuleKind.FrontStoreApi, true)]
+    [InlineData(AccountType.Shipper, ModuleKind.FrontStoreWeb, true)]
+    [InlineData(AccountType.Shipper, ModuleKind.FrontStoreApi, true)]
+    [InlineData(AccountType.Shipper, ModuleKind.BackOfficeApi, false)]
+    public void Each_Host_Accepts_Its_Account_Types(AccountType type, ModuleKind host, bool expected)
     {
         Assert.Equal(expected, AccountTypes.CanSignIn(new User { AccountType = type }, host));
     }
@@ -26,6 +30,16 @@ public class AccountTypesTests
         Assert.False(AccountTypes.CanSignIn(new User { AccountType = AccountType.Staff, IsActive = false }, ModuleKind.BackOfficeApi));
         Assert.False(AccountTypes.CanSignIn(new User { AccountType = AccountType.Customer, IsDeleted = true }, ModuleKind.FrontStoreWeb));
         Assert.False(AccountTypes.CanSignIn(null, ModuleKind.FrontStoreWeb));
+    }
+
+    [Fact]
+    public void Sign_In_Pages_Sign_In_Staff_In_The_Back_Office_And_Customers_In_The_Storefronts_Unless_They_Say_Otherwise()
+    {
+        Assert.Equal(AccountType.Staff, AccountTypes.DefaultFor(ModuleKind.BackOfficeApi));
+        Assert.Equal(AccountType.Customer, AccountTypes.DefaultFor(ModuleKind.FrontStoreWeb));
+        Assert.Equal(AccountType.Customer, AccountTypes.DefaultFor(ModuleKind.FrontStoreApi));
+        Assert.Equal("shipper", AccountTypes.Audience(AccountType.Shipper));
+        Assert.Equal("vendor", AccountTypes.Audience(AccountType.Vendor));
     }
 
     [Fact]

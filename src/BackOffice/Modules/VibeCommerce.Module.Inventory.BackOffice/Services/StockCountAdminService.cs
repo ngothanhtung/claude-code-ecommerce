@@ -128,7 +128,7 @@ public class StockCountAdminService(
     public async Task<Result<long>> Create(StockCountCreateForm form)
     {
         var warehouse = await _warehouseRepository.Query().FirstOrDefaultAsync(x => x.Id == form.WarehouseId);
-        if (warehouse == null || !await _backOffice.CanManage(warehouse.VendorId))
+        if (warehouse == null)
         {
             return Result.Fail<long>("Chọn kho.");
         }

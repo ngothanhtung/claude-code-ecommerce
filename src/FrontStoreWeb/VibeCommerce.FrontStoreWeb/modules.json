@@ -373,5 +373,25 @@
     "id": "VibeCommerce.Theme.GreenStore",
     "isBundledWithHost": true,
     "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Shipments.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Vendors.FrontStore",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Shipments.FrontStoreWeb",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Vendors.FrontStoreWeb",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
   }
 ]

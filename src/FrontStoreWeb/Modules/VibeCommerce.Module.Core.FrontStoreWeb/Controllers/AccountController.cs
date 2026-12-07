@@ -12,6 +12,7 @@ using VibeCommerce.Module.Core.FrontStore.Services;
 using VibeCommerce.Module.Core.FrontStoreWeb.ViewModels;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Infrastructure.Security;
 
 namespace VibeCommerce.Module.Core.FrontStoreWeb.Controllers;
 
@@ -125,6 +126,7 @@ public class AccountController(
     // POST: /Account/LogOff
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [AllowAnyAccount]
     public async Task<IActionResult> LogOff()
     {
         await _signInManager.SignOutAsync();

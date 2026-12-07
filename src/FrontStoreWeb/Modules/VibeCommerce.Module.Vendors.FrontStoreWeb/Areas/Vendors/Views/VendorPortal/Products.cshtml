@@ -1,0 +1,59 @@
+@model PortalPage<VendorProductItem>
+@{
+    var query = ViewData["Query"] as VendorListQuery ?? new VendorListQuery();
+    ViewData["Title"] = Localizer["Products"];
+}
+<h1 class="tw:mb-1 tw:text-2xl tw:font-bold">@Localizer["Products"]</h1>
+<p class="portal-muted tw:mb-4">@Localizer["Your products in the shop. The shop edits prices and descriptions."]</p>
+<form method="get" class="tw:mb-3 tw:flex tw:flex-wrap tw:gap-2">
+    <input type="search" name="search" value="@query.Search" class="ui-input tw:max-w-xs" placeholder="@Localizer["Name or SKU"]" />
+    <button type="submit" class="ui-btn">@Localizer["Search"]</button>
+</form>
+@if (Model.Items.Count == 0)
+{
+    <div class="portal-panel tw:text-center portal-muted">@Localizer["No products."]</div>
+}
+else
+{
+    <div class="portal-table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th>@Localizer["Product"]</th>
+                    <th>@Localizer["SKU"]</th>
+                    <th class="tw:text-right">@Localizer["Price"]</th>
+                    <th class="tw:text-right">@Localizer["Available"]</th>
+                    <th>@Localizer["Status"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="tw:flex tw:items-center tw:gap-3">
+                                <img src="@p.ThumbnailUrl" alt="" class="tw:size-10 tw:rounded tw:object-cover" loading="lazy" />
+                                <span>@p.Name @if (p.HasOptions) { <span class="portal-muted tw:text-xs">(@Localizer["with variants"])</span> }</span>
+                            </div>
+                        </td>
+                        <td>@p.Sku</td>
+                        <td class="tw:text-right">
+                            @if (p.SpecialPrice is { } special)
+                            {
+                                <span>@Currency.FormatCurrency(special)</span>
+                                <div class="portal-muted tw:text-xs tw:line-through">@Currency.FormatCurrency(p.Price)</div>
+                            }
+                            else
+                            {
+                                @Currency.FormatCurrency(p.Price)
+                            }
+                        </td>
+                        <td class="tw:text-right">@(p.StockTrackingIsEnabled ? p.StockQuantity.ToString() : "—")</td>
+                        <td><span class="ui-badge @(p.IsPublished ? "ui-badge-accent" : "")">@(p.IsPublished ? Localizer["On sale"] : Localizer["Hidden"])</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<partial name="_Pager" model="(Model.Page, Model.Pages, Model.Total)" />

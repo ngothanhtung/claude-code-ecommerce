@@ -21,6 +21,9 @@ public class WarehouseVm
 
     public double? Longitude { get; set; }
 
+    /// <summary>The seller (vendor) the warehouse belongs to; null = the store's own warehouse.</summary>
+    public long? VendorId { get; set; }
+
     public long AddressId { get; set; }
 
     public string ContactName { get; set; } 

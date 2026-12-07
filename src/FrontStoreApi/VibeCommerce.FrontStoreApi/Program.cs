@@ -67,7 +67,12 @@ services.AddRateLimiter(options =>
 });
 
 services
-    .AddControllers(options => options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider()))
+    .AddControllers(options =>
+    {
+        options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
+        // Vendor and shipper tokens only reach store/v1/vendor/… and store/v1/shipper/…; the rest of the API is for customers.
+        options.Filters.Add<VibeCommerce.Infrastructure.Web.AccountAudienceFilter>();
+    })
     .AddVibeModuleParts();
 services.AddProblemDetails();
 services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>

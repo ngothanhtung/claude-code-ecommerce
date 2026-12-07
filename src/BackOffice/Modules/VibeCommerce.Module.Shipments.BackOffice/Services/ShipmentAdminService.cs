@@ -8,6 +8,7 @@ using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Orders.Models;
 using VibeCommerce.Module.Payments.Models;
 using VibeCommerce.Module.Shipments.BackOffice.ViewModels;
@@ -46,6 +47,12 @@ public interface IShipmentAdminService
     Task<Result<string>> GetLabelUrl(long id);
 
     Task<IList<CarrierOption>> GetCarriers();
+
+    /// <summary>Hands a manual shipment still on its way to one of the store's shippers (null = nobody); courier name/phone follow.</summary>
+    Task<Result> AssignShipper(long id, long? shipperId);
+
+    /// <summary>Records that the cash collected on delivery reached the store (or undoes it).</summary>
+    Task<Result> SetCodReceived(long id, bool received);
 }
 
 public class ShipmentAdminService(
@@ -54,6 +61,7 @@ public class ShipmentAdminService(
     IRepository<Order> orderRepository,
     IRepository<OrderItem> orderItemRepository,
     IRepository<Payment> paymentRepository,
+    IRepository<User> userRepository,
     IShippingCarrierRegistry carriers,
     IShipmentTrackingService tracking,
     IShipmentQueryService queries,
@@ -70,6 +78,7 @@ public class ShipmentAdminService(
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
     private readonly IRepository<Payment> _paymentRepository = paymentRepository;
+    private readonly IRepository<User> _userRepository = userRepository;
     private readonly IShippingCarrierRegistry _carriers = carriers;
     private readonly IShipmentTrackingService _tracking = tracking;
     private readonly IShipmentQueryService _queries = queries;
@@ -82,7 +91,7 @@ public class ShipmentAdminService(
     public async Task<Result<ShipmentDraft>> GetItemsToShip(long orderId, long warehouseId)
     {
         var order = await _orderRepository.Query().FirstOrDefaultAsync(x => x.Id == orderId);
-        var access = await CheckOrder(order);
+        var access = CheckOrder(order);
         if (!access.Success)
         {
             return Result.Fail<ShipmentDraft>(access.Error);
@@ -149,7 +158,7 @@ public class ShipmentAdminService(
     public async Task<Result<IList<ShipmentListItem>>> GetByOrder(long orderId)
     {
         var order = await _orderRepository.Query().FirstOrDefaultAsync(x => x.Id == orderId);
-        var access = await CheckOrder(order);
+        var access = CheckOrder(order);
         if (!access.Success)
         {
             return Result.Fail<IList<ShipmentListItem>>(access.Error);
@@ -165,17 +174,12 @@ public class ShipmentAdminService(
 
     private static readonly System.Linq.Expressions.Expression<Func<Shipment, ShipmentListItem>> ListItem = x =>
         new ShipmentListItem(x.Id, x.TrackingNumber, x.OrderId, x.Warehouse.Name, x.CreatedOn, x.CarrierId, x.ServiceName, x.Status,
-            x.CarrierStatus, x.StatusReason, x.ShippingCost, x.CodAmount, x.Order.ShippingAddress.ContactName, x.DeliveredOn, x.LastSyncError);
+            x.CarrierStatus, x.StatusReason, x.ShippingCost, x.CodAmount, x.Order.ShippingAddress.ContactName, x.DeliveredOn, x.LastSyncError,
+            x.ShipperId, x.Shipper.FullName, x.CodTransferredOn);
 
     public async Task<SmartTableResult<ShipmentListItem>> GetGrid(SmartTableParam param)
     {
         var query = _shipmentRepository.Query();
-        if (!_backOffice.IsStoreWide)
-        {
-            var vendorId = await _backOffice.GetVendorScope();
-            query = query.Where(x => x.VendorId == vendorId);
-        }
-
         var search = param.ReadFilter<ShipmentGridSearch>();
         if (!string.IsNullOrWhiteSpace(search.TrackingNumber))
         {
@@ -207,6 +211,16 @@ public class ShipmentAdminService(
             query = query.Where(x => x.CreatedOn >= after);
         }
 
+        if (search.Shipper is { Count: > 0 } shipperIds)
+        {
+            query = query.Where(x => x.ShipperId != null && shipperIds.Contains(x.ShipperId.Value));
+        }
+
+        if (search.Cod?.Contains("held") == true)
+        {
+            query = query.Where(x => x.Status == ShipmentStatus.Delivered && x.CodAmount > 0 && x.CodTransferredOn == null);
+        }
+
         query = query.WhereInDateRange(x => x.CreatedOn, search.Created);
         return query.ToSmartTableResult(param, ListItem);
     }
@@ -235,6 +249,9 @@ public class ShipmentAdminService(
                 LastSyncedOn = x.LastSyncedOn,
                 LastSyncError = x.LastSyncError,
                 RestockedOn = x.RestockedOn,
+                ShipperId = x.ShipperId,
+                ShipperName = x.Shipper.FullName,
+                ShipperPhone = x.Shipper.PhoneNumber,
                 ShippingAddress = new ShipmentAddress
                 {
                     AddressLine1 = x.Order.ShippingAddress.AddressLine1,
@@ -260,11 +277,6 @@ public class ShipmentAdminService(
             return Result.Fail<ShipmentDetail>(ResultErrors.NotFound);
         }
 
-        if (!await _backOffice.CanManage(shipment.VendorId))
-        {
-            return Result.Fail<ShipmentDetail>(BackOfficeContext.NoPermission);
-        }
-
         shipment.Tracking = await _queries.GetTracking(id);
         shipment.Carrier = (await GetCarriers()).FirstOrDefault(x => string.Equals(x.Id, shipment.CarrierId, StringComparison.OrdinalIgnoreCase));
         var status = (ShipmentStatus)shipment.Tracking.Status;
@@ -272,6 +284,7 @@ public class ShipmentAdminService(
         var booked = shipment.Carrier is { CanBook: true } && !string.IsNullOrWhiteSpace(shipment.TrackingNumber);
         shipment.CanCancel = open && (!booked || shipment.Carrier.CanCancel);
         shipment.CanSetStatus = shipment.CarrierId == ShippingCarriers.Manual;
+        shipment.CanAssignShipper = shipment.CanSetStatus && !ShipmentStatuses.IsFinal(status);
         return Result.Ok(shipment);
     }
 
@@ -348,6 +361,21 @@ public class ShipmentAdminService(
             return Result.Fail<long>("Phí vận chuyển không được âm.");
         }
 
+        User shipper = null;
+        if (model.ShipperId is { } shipperId)
+        {
+            if (!manual)
+            {
+                return Result.Fail<long>("Chỉ giao cho người giao hàng của cửa hàng khi tự giao (không qua đơn vị vận chuyển).");
+            }
+
+            shipper = await FindShipper(shipperId);
+            if (shipper == null)
+            {
+                return Result.Fail<long>(ShipperNotFound);
+            }
+        }
+
         var prepared = await Prepare(model);
         if (!prepared.Success)
         {
@@ -364,7 +392,8 @@ public class ShipmentAdminService(
             CreatedById = currentUser.Id,
             CreatedOn = now,
             LatestUpdatedOn = now,
-            VendorId = _backOffice.IsStoreWide ? null : currentUser.VendorId,
+            // A vendor's sub-order ships for that vendor (its portal lists the shipment).
+            VendorId = await _orderRepository.Query().Where(x => x.Id == model.OrderId).Select(x => x.VendorId).FirstOrDefaultAsync(),
             CarrierId = carrier.Id,
             Weight = request.Parcel.Weight,
             Length = request.Parcel.Length,
@@ -392,8 +421,9 @@ public class ShipmentAdminService(
             shipment.TrackingUrl = Clean(model.TrackingUrl, 2048);
             shipment.ServiceName = Clean(model.ServiceName, 450);
             shipment.ShippingCost = model.ShippingCost;
-            shipment.CourierName = Clean(model.CourierName, 450);
-            shipment.CourierPhone = Clean(model.CourierPhone, 64);
+            shipment.CourierName = Clean(model.CourierName, 450) ?? shipper?.FullName;
+            shipment.CourierPhone = Clean(model.CourierPhone, 64) ?? shipper?.PhoneNumber;
+            shipment.ShipperId = shipper?.Id;
         }
         else
         {
@@ -509,6 +539,82 @@ public class ShipmentAdminService(
         return Result.Ok();
     }
 
+    public const string ShipperNotFound = "Người giao hàng không tồn tại hoặc đang bị khoá.";
+
+    public async Task<Result> AssignShipper(long id, long? shipperId)
+    {
+        var shipment = await _shipmentRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        if (shipment == null)
+        {
+            return Result.Fail(ResultErrors.NotFound);
+        }
+
+        if (shipment.CarrierId != ShippingCarriers.Manual)
+        {
+            return Result.Fail("Vận đơn của đơn vị vận chuyển không giao cho người giao hàng của cửa hàng.");
+        }
+
+        if (ShipmentStatuses.IsFinal(shipment.Status))
+        {
+            return Result.Fail("Vận đơn đã kết thúc, không đổi người giao hàng được.");
+        }
+
+        if (shipment.ShipperId == shipperId)
+        {
+            return Result.Ok();
+        }
+
+        User shipper = null;
+        if (shipperId is { } newId)
+        {
+            shipper = await FindShipper(newId);
+            if (shipper == null)
+            {
+                return Result.Fail(ShipperNotFound);
+            }
+        }
+
+        var user = await _backOffice.GetUser();
+        shipment.ShipperId = shipper?.Id;
+        shipment.CourierName = shipper?.FullName;
+        shipment.CourierPhone = shipper?.PhoneNumber;
+        shipment.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        await _shipmentRepository.SaveChangesAsync();
+        await _tracking.Apply(id, new CarrierUpdate
+        {
+            Status = shipment.Status,
+            Description = shipper == null ? "Bỏ phân công người giao hàng" : $"Giao cho người giao hàng {shipper.FullName}"
+        }, ShipmentEventSource.Staff, user.Id);
+        return Result.Ok();
+    }
+
+    public async Task<Result> SetCodReceived(long id, bool received)
+    {
+        var shipment = await _shipmentRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        if (shipment == null)
+        {
+            return Result.Fail(ResultErrors.NotFound);
+        }
+
+        if (shipment.CodAmount <= 0)
+        {
+            return Result.Fail("Vận đơn không thu hộ (COD).");
+        }
+
+        if (received && shipment.Status != ShipmentStatus.Delivered)
+        {
+            return Result.Fail("Chỉ ghi nhận tiền thu hộ khi đơn đã giao thành công.");
+        }
+
+        shipment.CodTransferredOn = received ? shipment.CodTransferredOn ?? DateTimeOffset.UtcNow : null;
+        shipment.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        await _shipmentRepository.SaveChangesAsync();
+        return Result.Ok();
+    }
+
+    private Task<User> FindShipper(long id) =>
+        _userRepository.Query().FirstOrDefaultAsync(x => x.Id == id && x.AccountType == AccountType.Shipper && x.IsActive && !x.IsDeleted);
+
     public async Task<Result<string>> GetLabelUrl(long id)
     {
         var access = await CheckShipment(id);
@@ -531,7 +637,7 @@ public class ShipmentAdminService(
     private async Task<Result<CarrierRequest>> Prepare(ShipmentForm model)
     {
         var order = await _orderRepository.Query().FirstOrDefaultAsync(x => x.Id == model.OrderId);
-        var access = await CheckOrder(order);
+        var access = CheckOrder(order);
         if (!access.Success)
         {
             return Result.Fail<CarrierRequest>(access.Error);
@@ -668,24 +774,10 @@ public class ShipmentAdminService(
 
     private async Task<Result> CheckShipment(long id)
     {
-        var vendorId = await _shipmentRepository.Query().Where(x => x.Id == id).Select(x => new { x.VendorId }).FirstOrDefaultAsync();
-        if (vendorId == null)
-        {
-            return Result.Fail(ResultErrors.NotFound);
-        }
-
-        return await _backOffice.CanManage(vendorId.VendorId) ? Result.Ok() : Result.Fail(BackOfficeContext.NoPermission);
+        return await _shipmentRepository.Query().AnyAsync(x => x.Id == id) ? Result.Ok() : Result.Fail(ResultErrors.NotFound);
     }
 
-    private async Task<Result> CheckOrder(Order order)
-    {
-        if (order == null)
-        {
-            return Result.Fail(ResultErrors.NotFound);
-        }
-
-        return await _backOffice.CanManage(order.VendorId) ? Result.Ok() : Result.Fail(BackOfficeContext.NoPermission);
-    }
+    private static Result CheckOrder(Order order) => order == null ? Result.Fail(ResultErrors.NotFound) : Result.Ok();
 
     private static string Clean(string value, int max)
     {

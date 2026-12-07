@@ -1,0 +1,76 @@
+@using System.Globalization
+@using VibeCommerce.Infrastructure.Security
+@using VibeCommerce.Infrastructure.Web
+@{
+    // Vendor and shipper portals: a plain working layout (no shop header, cart or widgets) on the current theme's CSS.
+    var portal = ViewData[PortalInfo.ViewDataKey] as PortalInfo;
+    var theme = ThemeResolver.GetCurrentTheme(Context);
+    var signedIn = portal != null && AccountAudiences.Of(User) == portal.Audience;
+    var path = Context.Request.Path.Value?.TrimEnd('/') ?? "";
+    bool IsActive(PortalNavItem item) => item.Path == portal.HomePath
+        ? path.Equals(item.Path, StringComparison.OrdinalIgnoreCase)
+        : path.StartsWith(item.Path, StringComparison.OrdinalIgnoreCase);
+}
+<!doctype html>
+<html lang="@CultureInfo.CurrentUICulture.Name.ToLowerInvariant()">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>@ViewData["Title"] - @Localizer[portal?.NameKey ?? "Portal"]</title>
+    <script>window.vibeBasePath = @Json.Serialize(Context.Request.PathBase.Value ?? "");</script>
+    <link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Theme.@(theme)/site.css" />
+    <script defer vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/alpine.min.js"></script>
+    @RenderSection("head", required: false)
+</head>
+<body class="portal-body">
+    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50">@Localizer["Skip to content"]</a>
+    <header class="portal-header">
+        <div class="portal-container tw:flex tw:flex-wrap tw:items-center tw:gap-x-6 tw:gap-y-2 tw:py-3">
+            <a href="@Url.Content("~" + (portal?.HomePath ?? "/"))" class="tw:flex tw:items-center tw:gap-2 tw:font-semibold tw:no-underline tw:text-inherit">
+                <i data-lucide="@(portal?.Icon ?? "layout-dashboard")" aria-hidden="true"></i>
+                <span>@Localizer[portal?.NameKey ?? "Portal"]</span>
+            </a>
+            @if (signedIn)
+            {
+                <div class="tw:ml-auto tw:flex tw:items-center tw:gap-3 tw:text-sm">
+                    <span class="tw:hidden tw:sm:inline tw:opacity-75">@User.Identity?.Name</span>
+                    <a href="@Url.Content($"~{portal.HomePath}/password")" class="tw:inline-flex tw:items-center tw:gap-1" title="@Localizer["Change password"]">
+                        <i data-lucide="key-round" aria-hidden="true"></i><span class="tw:sr-only">@Localizer["Change password"]</span>
+                    </a>
+                    <form method="post" action="@Url.Content($"~{portal.HomePath}/logout")" class="tw:m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="ui-btn ui-btn-sm">
+                            <i data-lucide="log-out" aria-hidden="true"></i> @Localizer["Log out"]
+                        </button>
+                    </form>
+                </div>
+                <nav class="portal-nav tw:w-full" aria-label="@Localizer[portal.NameKey]">
+                    @foreach (var item in portal.Nav)
+                    {
+                        <a href="@Url.Content("~" + item.Path)" class="portal-nav-link" aria-current="@(IsActive(item) ? "page" : null)">
+                            <i data-lucide="@item.Icon" aria-hidden="true"></i> @Localizer[item.LabelKey]
+                        </a>
+                    }
+                </nav>
+            }
+        </div>
+    </header>
+
+    <main id="main" class="portal-container tw:py-6">
+        @if (TempData["PortalMessage"] is string message)
+        {
+            <div class="ui-alert ui-alert-success tw:mb-4" role="status">@Localizer[message]</div>
+        }
+        @if (TempData["PortalError"] is string error)
+        {
+            <div class="ui-alert ui-alert-danger tw:mb-4" role="alert">@Localizer[error]</div>
+        }
+        @RenderBody()
+    </main>
+
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/ui.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Theme.@(theme)/vendor/lucide.min.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

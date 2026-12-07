@@ -1,0 +1,62 @@
+@model PortalPage<VendorStockItem>
+@{
+    var query = ViewData["Query"] as VendorListQuery ?? new VendorListQuery();
+    var warehouses = ViewData["Warehouses"] as IList<VendorWarehouse> ?? [];
+    ViewData["Title"] = Localizer["Stock"];
+}
+<h1 class="tw:mb-1 tw:text-2xl tw:font-bold">@Localizer["Stock"]</h1>
+<p class="portal-muted tw:mb-4">@Localizer["Stock in your warehouses. Available = on hand minus what is held for orders."]</p>
+<form method="get" class="tw:mb-3 tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+    <input type="search" name="search" value="@query.Search" class="ui-input tw:max-w-xs" placeholder="@Localizer["Name or SKU"]" />
+    @if (warehouses.Count > 1)
+    {
+        <select name="warehouseId" class="ui-input tw:w-auto" x-data x-on:change="$el.form.requestSubmit()">
+            <option value="">@Localizer["All warehouses"]</option>
+            @foreach (var w in warehouses)
+            {
+                <option value="@w.Id" selected="@(query.WarehouseId == w.Id)">@w.Name</option>
+            }
+        </select>
+    }
+    <label class="tw:flex tw:items-center tw:gap-2"><input type="checkbox" name="lowOnly" value="true" checked="@query.LowOnly" x-data x-on:change="$el.form.requestSubmit()" /> @Localizer["Low stock only"]</label>
+    <button type="submit" class="ui-btn">@Localizer["Search"]</button>
+</form>
+@if (warehouses.Count == 0)
+{
+    <div class="portal-panel tw:text-center portal-muted">@Localizer["The shop has not set up a warehouse for you yet."]</div>
+}
+else if (Model.Items.Count == 0)
+{
+    <div class="portal-panel tw:text-center portal-muted">@Localizer["No stock."]</div>
+}
+else
+{
+    <div class="portal-table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th>@Localizer["Product"]</th>
+                    <th>@Localizer["Warehouse"]</th>
+                    <th class="tw:text-right">@Localizer["On hand"]</th>
+                    <th class="tw:text-right">@Localizer["Held for orders"]</th>
+                    <th class="tw:text-right">@Localizer["Available"]</th>
+                    <th class="tw:text-right">@Localizer["Minimum"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Items)
+                {
+                    <tr>
+                        <td>@s.ProductName<div class="portal-muted tw:text-xs">@s.Sku</div></td>
+                        <td>@s.WarehouseName</td>
+                        <td class="tw:text-right">@s.Quantity</td>
+                        <td class="tw:text-right">@s.ReservedQuantity</td>
+                        <td class="tw:text-right @(s.IsLow ? "tw:text-danger tw:font-semibold" : "")">@s.AvailableQuantity</td>
+                        <td class="tw:text-right">@(s.MinQuantity > 0 ? s.MinQuantity.ToString() : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<partial name="_Pager" model="(Model.Page, Model.Pages, Model.Total)" />

@@ -39,6 +39,8 @@ export type ProductVm = {
   categoryIds: number[]
   brandId: number | null
   taxClassId: number | null
+  /** Seller on the marketplace (null = the store); variants follow the product. */
+  vendorId: number | null
   thumbnailImageUrl: string | null
   productImages: Media[]
   productDocuments: Media[]
@@ -79,6 +81,7 @@ export const EMPTY_PRODUCT: ProductVm = {
   categoryIds: [],
   brandId: null,
   taxClassId: null,
+  vendorId: null,
   thumbnailImageUrl: null,
   productImages: [],
   productDocuments: [],

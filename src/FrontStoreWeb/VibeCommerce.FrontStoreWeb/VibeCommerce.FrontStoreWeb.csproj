@@ -105,6 +105,10 @@
     <ProjectReference Include="..\Modules\VibeCommerce.Module.Search.FrontStoreWeb\VibeCommerce.Module.Search.FrontStoreWeb.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.ShoppingCart.FrontStoreWeb\VibeCommerce.Module.ShoppingCart.FrontStoreWeb.csproj" />
     <ProjectReference Include="..\Modules\VibeCommerce.Module.WishList.FrontStoreWeb\VibeCommerce.Module.WishList.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\..\FrontStore\Modules\VibeCommerce.Module.Shipments.FrontStore\VibeCommerce.Module.Shipments.FrontStore.csproj" />
+    <ProjectReference Include="..\..\FrontStore\Modules\VibeCommerce.Module.Vendors.FrontStore\VibeCommerce.Module.Vendors.FrontStore.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Shipments.FrontStoreWeb\VibeCommerce.Module.Shipments.FrontStoreWeb.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Vendors.FrontStoreWeb\VibeCommerce.Module.Vendors.FrontStoreWeb.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -8,6 +8,7 @@ using VibeCommerce.Module.Core.FrontStoreWeb.ViewModels;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Core.ViewModels;
+using VibeCommerce.Infrastructure.Security;
 
 namespace VibeCommerce.Module.Core.FrontStoreWeb.Controllers;
 
@@ -35,6 +36,7 @@ public class HomeController(ILoggerFactory factory, IStoreWidgetService storeWid
     }
 
     [HttpGet("/Home/ErrorWithCode/{statusCode}")]
+    [AllowAnyAccount]
     public IActionResult ErrorWithCode(int statusCode)
     {
         if (statusCode == 404)
@@ -46,6 +48,7 @@ public class HomeController(ILoggerFactory factory, IStoreWidgetService storeWid
     }
 
     [HttpGet("/Home/Error")]
+    [AllowAnyAccount]
     public IActionResult Error()
     {
         var feature = HttpContext.Features.Get<IExceptionHandlerFeature>();

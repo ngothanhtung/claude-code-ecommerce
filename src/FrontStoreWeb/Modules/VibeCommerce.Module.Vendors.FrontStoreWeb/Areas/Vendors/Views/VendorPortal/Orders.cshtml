@@ -1,0 +1,20 @@
+@using VibeCommerce.Module.Orders.Models
+@model PortalPage<VendorOrderItem>
+@{
+    var query = ViewData["Query"] as VendorListQuery ?? new VendorListQuery();
+    ViewData["Title"] = Localizer["Orders"];
+}
+<h1 class="tw:mb-4 tw:text-2xl tw:font-bold">@Localizer["Orders"]</h1>
+<form method="get" class="tw:mb-3 tw:flex tw:flex-wrap tw:gap-2">
+    <input type="search" name="search" value="@query.Search" class="ui-input tw:max-w-xs" placeholder="@Localizer["Order number or customer"]" />
+    <select name="status" class="ui-input tw:w-auto" x-data x-on:change="$el.form.requestSubmit()">
+        <option value="">@Localizer["All statuses"]</option>
+        @foreach (var status in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@((int)status)" selected="@(query.Status == (int)status)">@Localizer[status.ToString()]</option>
+        }
+    </select>
+    <button type="submit" class="ui-btn">@Localizer["Search"]</button>
+</form>
+<partial name="_OrderTable" model="Model.Items" />
+<partial name="_Pager" model="(Model.Page, Model.Pages, Model.Total)" />

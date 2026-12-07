@@ -35,7 +35,7 @@ public interface IProductAdminService
     Task<Result<ProductVm>> Get(long id);
 
     /// <summary>Creates the product from the form (uploaded files already bound on it) and returns its id.</summary>
-    Task<long> Create(ProductForm model);
+    Task<Result<long>> Create(ProductForm model);
 
     /// <summary>Updates the product; options, variations, links, attributes and categories missing from the form are removed.</summary>
     Task<Result> Update(long id, ProductForm model);
@@ -66,11 +66,10 @@ public class ProductAdminService(
     IRepository<ProductAttributeValue> productAttributeValueRepository,
     IRepository<ProductMedia> productMediaRepository,
     IRepository<Category> categoryRepository,
+    IRepository<Vendor> vendorRepository,
     IBackOfficeContext backOffice,
     ITranslationAdminService translations) : IProductAdminService
 {
-    public const string NoPermission = "You don't have permission to manage this product";
-
     private readonly IMediaService _mediaService = mediaService;
     private readonly IMediaUploadService _mediaUpload = mediaUpload;
     private readonly IRepository<ProductAttributeValue> _productAttributeValueRepository = productAttributeValueRepository;
@@ -81,6 +80,7 @@ public class ProductAdminService(
     private readonly IProductService _productService = productService;
     private readonly IRepository<ProductMedia> _productMediaRepository = productMediaRepository;
     private readonly IRepository<Category> _categoryRepository = categoryRepository;
+    private readonly IRepository<Vendor> _vendorRepository = vendorRepository;
     private readonly IBackOfficeContext _backOffice = backOffice;
     private readonly ITranslationAdminService _translations = translations;
 
@@ -98,11 +98,6 @@ public class ProductAdminService(
     public async Task<SmartTableResult<ProductListItem>> GetGrid(SmartTableParam param)
     {
         var query = _productRepository.Query().Where(x => !x.IsDeleted);
-        if (!_backOffice.IsStoreWide)
-        {
-            var vendorId = await _backOffice.GetVendorScope();
-            query = query.Where(x => x.VendorId == vendorId);
-        }
 
         query = await ApplyFilter(query, param.ReadFilter<ProductGridFilter>());
 
@@ -185,6 +180,7 @@ public class ProductAdminService(
             ThumbnailImageUrl = _mediaService.GetThumbnailUrl(product.ThumbnailImage),
             BrandId = product.BrandId,
             TaxClassId = product.TaxClassId,
+            VendorId = product.VendorId,
             StockTrackingIsEnabled = product.StockTrackingIsEnabled,
             StockQuantity = product.StockQuantity
         };
@@ -259,8 +255,13 @@ public class ProductAdminService(
         return Result.Ok(productVm);
     }
 
-    public async Task<long> Create(ProductForm model)
+    public async Task<Result<long>> Create(ProductForm model)
     {
+        if (await CheckVendor(model.Product.VendorId) is { } vendorProblem)
+        {
+            return Result.Fail<long>(vendorProblem);
+        }
+
         var currentUser = await _backOffice.GetUser();
         var product = new Product
         {
@@ -293,7 +294,7 @@ public class ProductAdminService(
             IsVisibleIndividually = true,
             CreatedBy = currentUser,
             LatestUpdatedBy = currentUser,
-            VendorId = _backOffice.IsStoreWide ? null : currentUser.VendorId
+            VendorId = model.Product.VendorId
         };
 
         var optionIndex = 0;
@@ -324,8 +325,13 @@ public class ProductAdminService(
         product.PriceHistories.Add(CreatePriceHistory(currentUser, product));
 
         await _productService.Create(product);
-        return product.Id;
+        return Result.Ok(product.Id);
     }
+
+    private async Task<string> CheckVendor(long? vendorId) =>
+        vendorId == null || await _vendorRepository.Query().AnyAsync(x => x.Id == vendorId && !x.IsDeleted)
+            ? null
+            : "Người bán không tồn tại.";
 
     public async Task<Result> Update(long id, ProductForm model)
     {
@@ -342,6 +348,11 @@ public class ProductAdminService(
         if (!access.Success)
         {
             return access;
+        }
+
+        if (product.VendorId != model.Product.VendorId && await CheckVendor(model.Product.VendorId) is { } vendorProblem)
+        {
+            return Result.Fail(vendorProblem);
         }
 
         var currentUser = await _backOffice.GetUser();
@@ -368,6 +379,7 @@ public class ProductAdminService(
         product.SpecialPriceEnd = model.Product.SpecialPriceEnd;
         product.BrandId = model.Product.BrandId;
         product.TaxClassId = model.Product.TaxClassId;
+        product.VendorId = model.Product.VendorId;
         product.IsFeatured = model.Product.IsFeatured;
         product.IsPublished = model.Product.IsPublished;
         product.IsCallForPricing = model.Product.IsCallForPricing;
@@ -407,6 +419,7 @@ public class ProductAdminService(
             variation.IsGiftCard = product.IsGiftCard;
             variation.GiftCardType = product.GiftCardType;
             variation.Weight = product.Weight;
+            variation.VendorId = product.VendorId;
         }
 
         await _productService.Update(product);
@@ -505,15 +518,8 @@ public class ProductAdminService(
         return Result.Ok();
     }
 
-    private async Task<Result> CheckAccess(Product product)
-    {
-        if (product == null)
-        {
-            return Result.Fail(ResultErrors.NotFound);
-        }
-
-        return await _backOffice.CanManage(product.VendorId) ? Result.Ok() : Result.Fail(NoPermission);
-    }
+    private static Task<Result> CheckAccess(Product product) =>
+        Task.FromResult(product == null ? Result.Fail(ResultErrors.NotFound) : Result.Ok());
 
     private async Task<IQueryable<Product>> ApplyFilter(IQueryable<Product> query, ProductGridFilter filter)
     {

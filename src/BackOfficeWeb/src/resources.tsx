@@ -249,60 +249,6 @@ export const customerGroups: ResourceConfig = {
   defaults: () => ({ name: "", description: "", isActive: true }),
 }
 
-export const vendors: ResourceConfig = {
-  path: "vendors",
-  permission: "settings.store.manage",
-  title: t("Người bán"),
-  description: t("Người bán trên sàn. Tài khoản người bán chỉ thấy sản phẩm, đơn hàng và kho của mình."),
-  singular: t("người bán"),
-  list: () => "/api/vendors/grid",
-  grid: true,
-  search: "Name",
-  columns: [
-    { key: "name", sortKey: "Name", header: t("Tên"), cell: (r) => <span className="font-medium">{name(r)}</span> },
-    { key: "email", sortKey: "Email", header: "Email", cell: text("email") },
-    { key: "active", sortKey: "IsActive", header: t("Trạng thái"), cell: activeBadge("isActive") },
-    { key: "created", sortKey: "CreatedOn", header: t("Ngày tạo"), className: "text-muted-foreground", cell: (r) => formatDateTime(String(r.createdOn)) },
-  ],
-  rowLabel: name,
-  api: { get: (id) => `/api/vendors/${id}`, create: () => "/api/vendors", update: (id) => `/api/vendors/${id}`, remove: (id) => `/api/vendors/${id}` },
-  groups: [
-    {
-      title: t("Thông tin"),
-      fields: [
-        { name: "name", label: t("Tên người bán"), type: "text", required: true },
-        { name: "slug", label: t("Đường dẫn (slug)"), type: "slug", from: "name", required: true },
-        { name: "email", label: "Email", type: "email", required: true },
-        { name: "isActive", label: t("Đang hoạt động"), type: "switch" },
-        { name: "description", label: t("Giới thiệu"), type: "textarea" },
-        {
-          name: "managers",
-          label: t("Tài khoản quản lý"),
-          type: "custom",
-          hint: t("Các tài khoản người bán gắn với người bán này."),
-          render: ({ value }) => {
-            const list = (value as { userId: number; email: string }[]) ?? []
-            return list.length ? (
-              <ul className="grid gap-1 text-sm">
-                {list.map((m) => (
-                  <li key={m.userId}>
-                    <Link className="text-primary underline-offset-4 hover:underline" to={`/customers/${m.userId}`}>
-                      {m.email}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t("Chưa có tài khoản nào.")}</p>
-            )
-          },
-        },
-      ],
-    },
-  ],
-  defaults: () => ({ name: "", slug: "", email: "", description: "", isActive: true, managers: [] }),
-}
-
 export const countries: ResourceConfig = {
   path: "countries",
   permission: "settings.store.manage",
@@ -430,6 +376,15 @@ export const warehouses: ResourceConfig = {
           type: "switch",
           description: t("Kho ngừng dùng không được tính vào số bán được và không nhận phiếu mới. Không tắt được khi kho còn giữ hàng cho đơn."),
         },
+        {
+          name: "vendorId",
+          label: t("Người bán"),
+          type: "select",
+          numeric: true,
+          emptyLabel: t("Cửa hàng (không có người bán)"),
+          hint: t("Kho của người bán trên sàn chỉ chứa sản phẩm của họ và hiện trong cổng người bán. Không đổi được khi kho đã có hàng."),
+          load: loaders.list("/api/vendors"),
+        },
       ],
     },
     {
@@ -467,7 +422,7 @@ export const warehouses: ResourceConfig = {
       ],
     },
   ],
-  defaults: () => ({ name: "", code: "", priority: 0, isActive: true, contactName: "", phone: "", addressLine1: "", addressLine2: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "", latitude: null, longitude: null }),
+  defaults: () => ({ name: "", code: "", priority: 0, isActive: true, contactName: "", phone: "", addressLine1: "", addressLine2: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "", latitude: null, longitude: null, vendorId: null }),
   toPayload: (f) => ({ ...f, priority: Number(f.priority ?? 0) }),
   rowActions: (r) => (
     <Button variant="ghost" size="sm" render={<Link to={`/warehouses/${r.id}/products`} />}>
@@ -735,7 +690,6 @@ export const RESOURCES = [
   newsCategories,
   contactAreas,
   customerGroups,
-  vendors,
   countries,
   warehouses,
   suppliers,

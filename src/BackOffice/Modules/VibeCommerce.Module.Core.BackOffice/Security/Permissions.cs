@@ -18,6 +18,10 @@ public static class Permissions
     public const string ShipmentsView = "shipments.view";
     public const string ShipmentsManage = "shipments.manage";
 
+    /// <summary>The store's own delivery people (shipper portal accounts).</summary>
+    public const string ShippersView = "shippers.view";
+    public const string ShippersManage = "shippers.manage";
+
     public const string ReturnsView = "returns.view";
     public const string ReturnsManage = "returns.manage";
 
@@ -26,6 +30,10 @@ public static class Permissions
 
     public const string CustomersView = "customers.view";
     public const string CustomersManage = "customers.manage";
+
+    /// <summary>Sellers of the marketplace and their seller portal accounts.</summary>
+    public const string VendorsView = "vendors.view";
+    public const string VendorsManage = "vendors.manage";
 
     public const string RewardPointsManage = "reward-points.manage";
 
@@ -78,6 +86,8 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.OrdersManage, "Đơn hàng", "Tạo đơn, đổi trạng thái, sửa đơn hàng"),
         new(Security.Permissions.ShipmentsView, "Đơn hàng", "Xem vận đơn"),
         new(Security.Permissions.ShipmentsManage, "Đơn hàng", "Tạo và cập nhật vận đơn"),
+        new(Security.Permissions.ShippersView, "Đơn hàng", "Xem người giao hàng"),
+        new(Security.Permissions.ShippersManage, "Đơn hàng", "Thêm, sửa tài khoản người giao hàng"),
         new(Security.Permissions.ReturnsView, "Đơn hàng", "Xem yêu cầu trả hàng"),
         new(Security.Permissions.ReturnsManage, "Đơn hàng", "Xử lý yêu cầu trả hàng, sửa lý do và hướng xử lý"),
         new(Security.Permissions.GiftCardsView, "Đơn hàng", "Xem thẻ quà tặng"),
@@ -86,6 +96,9 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.CustomersView, "Khách hàng", "Xem khách hàng và nhóm khách hàng"),
         new(Security.Permissions.CustomersManage, "Khách hàng", "Thêm, sửa, xoá khách hàng và nhóm khách hàng"),
         new(Security.Permissions.RewardPointsManage, "Khách hàng", "Cộng / trừ điểm thưởng và cài đặt điểm thưởng"),
+
+        new(Security.Permissions.VendorsView, "Người bán", "Xem người bán và tài khoản của họ"),
+        new(Security.Permissions.VendorsManage, "Người bán", "Thêm, sửa người bán và tài khoản cổng người bán"),
 
         new(Security.Permissions.AffiliatesView, "Cộng tác viên", "Xem cộng tác viên, hoa hồng và chi trả"),
         new(Security.Permissions.AffiliatesManage, "Cộng tác viên", "Duyệt, sửa cộng tác viên, hạng, quy tắc hoa hồng và cài đặt"),
@@ -111,7 +124,7 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.ContactsManage, "Nội dung", "Xử lý liên hệ, sửa chủ đề liên hệ"),
 
         new(Security.Permissions.LocalizationManage, "Hệ thống", "Ngôn ngữ, dịch giao diện và bản dịch nội dung"),
-        new(Security.Permissions.StoreSettingsManage, "Hệ thống", "Giao diện, thanh toán, vận chuyển, thuế, quốc gia và người bán"),
+        new(Security.Permissions.StoreSettingsManage, "Hệ thống", "Giao diện, thanh toán, vận chuyển, thuế và quốc gia"),
         new(Security.Permissions.SystemSettingsManage, "Hệ thống", "Cài đặt chung của hệ thống"),
         new(Security.Permissions.SampleData, "Hệ thống", "Nạp lại dữ liệu mẫu (xoá dữ liệu bán hàng)"),
         new(Security.Permissions.StaffView, "Hệ thống", "Xem nhân sự và vai trò"),

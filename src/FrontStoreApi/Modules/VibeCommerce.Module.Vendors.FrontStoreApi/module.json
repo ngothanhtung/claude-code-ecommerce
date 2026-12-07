@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.Vendors.FrontStoreApi",
+  "name": "Vendors FrontStoreApi (vendor portal API)",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStoreApi",
+  "dependsOn": [
+    "VibeCommerce.Module.Core.FrontStoreApi",
+    "VibeCommerce.Module.Vendors",
+    "VibeCommerce.Module.Vendors.FrontStore"
+  ]
+}

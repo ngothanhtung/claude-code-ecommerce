@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Module.Core.Extensions;
 using VibeCommerce.Module.Core.Services;
+using VibeCommerce.Module.Core.Models;
 
 namespace VibeCommerce.Module.Core.FrontStoreWeb.Extensions;
 
@@ -52,6 +53,12 @@ public class AffiliateTrackingFilter(IAffiliateService affiliateService, IWorkCo
         }
 
         var shopper = await _workContext.FindCurrentUser();
+        // Vendor and shipper accounts are not shoppers: a link they follow is kept for nobody.
+        if (shopper != null && shopper.AccountType != AccountType.Customer)
+        {
+            return;
+        }
+
         if (shopper != null)
         {
             await _affiliateService.AssignToCustomer(shopper.Id, affiliateId, followedOn);

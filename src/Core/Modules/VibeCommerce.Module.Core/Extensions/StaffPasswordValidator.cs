@@ -6,8 +6,8 @@ using VibeCommerce.Module.Core.Models;
 namespace VibeCommerce.Module.Core.Extensions;
 
 /// <summary>
-/// Staff and vendor passwords: at least 8 characters with a letter and a digit (customers keep the store's looser rule,
-/// see the Identity options in Hosting).
+/// Staff, vendor and shipper passwords: at least 8 characters with a letter and a digit (customers keep the store's looser
+/// rule, see the Identity options in Hosting).
 /// </summary>
 public class StaffPasswordValidator : IPasswordValidator<User>
 {
@@ -25,7 +25,7 @@ public class StaffPasswordValidator : IPasswordValidator<User>
             return Task.FromResult(IdentityResult.Failed(new IdentityError
             {
                 Code = "StaffPasswordTooWeak",
-                Description = "Mật khẩu nhân sự cần ít nhất 8 ký tự, gồm cả chữ và số."
+                Description = "Mật khẩu cần ít nhất 8 ký tự, gồm cả chữ và số."
             }));
         }
 

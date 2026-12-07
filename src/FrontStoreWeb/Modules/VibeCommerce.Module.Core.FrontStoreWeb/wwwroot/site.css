@@ -323,3 +323,155 @@ textarea {
 .ship-timeline li:first-child::before {
     background: var(--tw-color-action, #0a7c4a);
 }
+
+/* Vendor and shipper portals (_PortalLayout): a plain working layout on the theme's tokens, made for phones first. */
+.portal-body {
+    min-height: 100vh;
+    background: var(--tw-color-page, #f6f6f4);
+}
+
+.portal-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fff;
+    border-bottom: 1px solid var(--tw-color-line, #e7e7e7);
+}
+
+.portal-container {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+.portal-header svg,
+.portal-nav-link svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.portal-nav,
+.portal-tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.portal-nav-link,
+.portal-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--tw-radius-control, 999px);
+    color: var(--tw-color-ink-soft, #555);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.portal-nav-link:hover,
+.portal-tab:hover {
+    background: var(--tw-color-tint, #f0f0f0);
+    color: var(--tw-color-ink, #222);
+    text-decoration: none;
+}
+
+.portal-nav-link[aria-current="page"],
+.portal-tab[aria-current="page"] {
+    background: var(--tw-color-tint, #eef5ee);
+    color: var(--tw-color-action, #0a7c4a);
+    font-weight: 600;
+}
+
+.portal-tab .portal-count {
+    min-width: 1.4rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--tw-color-line, #e7e7e7);
+    color: var(--tw-color-ink, #222);
+    font-size: 0.75rem;
+    line-height: 1.4rem;
+    text-align: center;
+}
+
+.portal-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.75rem;
+}
+
+.portal-stat,
+.portal-panel {
+    background: #fff;
+    border: 1px solid var(--tw-color-line, #e7e7e7);
+    border-radius: var(--tw-radius-box, 8px);
+}
+
+.portal-stat {
+    padding: 0.9rem 1rem;
+}
+
+.portal-panel {
+    padding: 1rem;
+}
+
+.portal-stat-label {
+    color: var(--tw-color-ink-soft, #555);
+    font-size: 0.8125rem;
+}
+
+.portal-stat-value {
+    margin-top: 0.15rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.portal-stat-warn .portal-stat-value {
+    color: var(--tw-color-danger, #c9253c);
+}
+
+.portal-table-wrap {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid var(--tw-color-line, #e7e7e7);
+    border-radius: var(--tw-radius-box, 8px);
+}
+
+.portal-table-wrap .ui-table {
+    margin: 0;
+}
+
+.portal-muted {
+    color: var(--tw-color-ink-soft, #555);
+}
+
+.portal-card {
+    display: block;
+    padding: 0.9rem 1rem;
+    background: #fff;
+    border: 1px solid var(--tw-color-line, #e7e7e7);
+    border-radius: var(--tw-radius-box, 8px);
+    color: inherit;
+    text-decoration: none;
+}
+
+.portal-card:hover {
+    border-color: var(--tw-color-action, #0a7c4a);
+    color: inherit;
+    text-decoration: none;
+}
+
+/* The shipper's step buttons stay at hand at the bottom of the screen on phones. */
+.portal-actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    background: var(--tw-color-page, #f6f6f4);
+}

@@ -35,6 +35,8 @@ services
     {
         options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
         options.Filters.Add<CookieOnlyAutoValidateAntiforgeryTokenAuthorizationFilter>();
+        // Vendor and shipper accounts only reach their own portal (/vendor, /shipper); everything else is for customers.
+        options.Filters.Add<AccountAudienceFilter>();
         // ?affiliateid= / ?affiliate= links make the affiliate the shopper's referrer.
         options.Filters.Add<AffiliateTrackingFilter>();
     })
@@ -52,6 +54,8 @@ services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-XSRF-Token";
     options.Cookie.Name = ".Vibe.Store.Antiforgery";
+    // Not PathBase (the language prefix): one token cookie for every language of the site.
+    options.Cookie.Path = "/";
 });
 services.AddCloudscribePagination();
 

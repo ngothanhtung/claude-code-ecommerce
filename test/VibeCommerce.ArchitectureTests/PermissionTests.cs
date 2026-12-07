@@ -78,6 +78,41 @@ public partial class PermissionTests
         Assert.Empty(used.Where(p => !declared.Contains(p)));
     }
 
+    /// <summary>The only back-office endpoints open without signing in: getting a token, signing in, resetting a password.</summary>
+    private static readonly HashSet<string> AnonymousActions =
+    [
+        "AccountApiController.Antiforgery",
+        "AccountApiController.Login",
+        "AccountApiController.LoginTwoFactor",
+        "AccountApiController.ForgotPassword",
+        "AccountApiController.ResetPassword"
+    ];
+
+    [Fact]
+    public void Every_back_office_endpoint_declares_who_may_call_it()
+    {
+        // The host's fallback policy already closes undeclared endpoints to everyone but staff; declaring it keeps the intent
+        // visible and makes moving a controller to another host safe.
+        var undeclared = Controllers()
+            .SelectMany(c => Actions(c)
+                .Where(m => !c.GetCustomAttributes<AuthorizeAttribute>(inherit: true).Any() && !m.GetCustomAttributes<AuthorizeAttribute>().Any()
+                    && !m.GetCustomAttributes<AllowAnonymousAttribute>().Any())
+                .Select(m => $"{c.Name}.{m.Name}"))
+            .Distinct()
+            .ToList();
+        Assert.True(undeclared.Count == 0, "Declare [Authorize], [RequirePermission] or [AllowAnonymous] on: " + string.Join(", ", undeclared));
+    }
+
+    [Fact]
+    public void Only_sign_in_and_password_reset_are_anonymous()
+    {
+        var anonymous = Controllers()
+            .SelectMany(c => (c.GetCustomAttributes<AllowAnonymousAttribute>(inherit: true).Any() ? Actions(c) : Actions(c).Where(m => m.GetCustomAttributes<AllowAnonymousAttribute>().Any()))
+                .Select(m => $"{c.Name}.{m.Name}"))
+            .ToHashSet();
+        Assert.Equal(AnonymousActions.Order(), anonymous.Order());
+    }
+
     [GeneratedRegex("(grid|export)$")]
     private static partial Regex ReadRoute();
 }

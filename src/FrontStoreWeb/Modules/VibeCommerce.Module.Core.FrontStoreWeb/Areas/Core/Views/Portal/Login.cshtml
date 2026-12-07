@@ -1,0 +1,33 @@
+@model PortalLoginViewModel
+@{
+    var portal = (PortalInfo)ViewData[PortalInfo.ViewDataKey];
+    ViewData["Title"] = Localizer["Log in"];
+}
+<div class="tw:mx-auto tw:max-w-md">
+    <div class="portal-panel tw:p-6">
+        <h1 class="tw:mb-1 tw:text-2xl tw:font-bold">@Localizer["Log in"]</h1>
+        <p class="portal-muted tw:mb-5">@Localizer["Sign in with the account the shop gave you."]</p>
+        <form method="post" action="@Url.Content($"~{portal.HomePath}/login")" asp-antiforgery="true" novalidate>
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            <div asp-validation-summary="ModelOnly" class="tw:mb-3 tw:text-danger"></div>
+            <div class="tw:mb-4">
+                <label asp-for="Email" class="ui-label">@Localizer["Email"]</label>
+                <input asp-for="Email" class="ui-input" autocomplete="username" autofocus />
+                <span asp-validation-for="Email" class="tw:text-danger"></span>
+            </div>
+            <div class="tw:mb-4">
+                <label asp-for="Password" class="ui-label">@Localizer["Password"]</label>
+                <input asp-for="Password" class="ui-input" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="tw:text-danger"></span>
+            </div>
+            <label class="tw:mb-5 tw:flex tw:items-center tw:gap-2">
+                <input asp-for="RememberMe" /> @Localizer["Remember me?"]
+            </label>
+            <button type="submit" class="ui-btn ui-btn-primary tw:w-full">@Localizer["Log in"]</button>
+        </form>
+        <p class="tw:mt-4 tw:mb-0 tw:text-sm"><a href="@Url.Content($"~{portal.HomePath}/forgot-password")">@Localizer["Forgot your password?"]</a></p>
+    </div>
+</div>
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

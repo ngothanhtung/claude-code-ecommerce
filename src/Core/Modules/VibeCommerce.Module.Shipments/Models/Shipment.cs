@@ -42,6 +42,14 @@ public class Shipment : EntityBase
     [StringLength(64)]
     public string CarrierId { get; set; } = "Manual";
 
+    /// <summary>
+    /// The shop's delivery person (account type Shipper) a manual shipment is assigned to: they see it in the shipper portal,
+    /// report its steps and share their position. Null = delivered by someone without an account (or by a carrier).
+    /// </summary>
+    public long? ShipperId { get; set; }
+
+    public User Shipper { get; set; }
+
     /// <summary>Who delivers a manual shipment (e.g. "Grab", "Shop tự giao"); the carrier's service for the others.</summary>
     [StringLength(450)]
     public string ServiceName { get; set; }

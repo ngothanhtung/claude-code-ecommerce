@@ -13,6 +13,7 @@ using VibeCommerce.Module.Core.BackOffice.Security;
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
+[Authorize]
 [Route("api/states-provinces")]
 public class StateOrProvinceApiController(ILocationAdminService locationService) : Controller
 {

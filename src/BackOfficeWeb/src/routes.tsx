@@ -62,6 +62,8 @@ const dialog = (path: string, element: ReactNode, options: { size?: "md" | "lg" 
 const content = () => import("@/pages/content")
 const sales = () => import("@/pages/sales")
 const shipments = () => import("@/pages/shipments")
+const shippers = () => import("@/pages/shippers")
+const vendors = () => import("@/pages/vendors")
 const returns = () => import("@/pages/returns")
 const discounts = () => import("@/pages/discounts")
 const rewardPoints = () => import("@/pages/reward-points")
@@ -217,6 +219,26 @@ export const routes: RouteObject[] = [
               dialog("status", named(shipments, "ShipmentManualStatusPage"), { size: "lg" }),
               dialog("cancel", named(shipments, "ShipmentCancelPage"), { size: "md" }),
               dialog("destination", named(shipments, "ShipmentDestinationPage"), { size: "lg" }),
+              dialog("shipper", named(shipments, "ShipmentShipperPage"), { size: "md" }),
+            ],
+          }),
+        ]),
+      },
+      {
+        path: "shippers",
+        ...withDialogs(named(shippers, "ShipperListPage"), [
+          dialog("new", named(shippers, "ShipperFormPage"), { size: "lg" }),
+          dialog(":id", named(shippers, "ShipperFormPage"), { size: "lg" }),
+        ]),
+      },
+      {
+        path: "vendors",
+        ...withDialogs(named(vendors, "VendorListPage"), [
+          dialog("new", named(vendors, "VendorFormPage")),
+          dialog(":id", named(vendors, "VendorFormPage"), {
+            children: [
+              dialog("accounts/new", named(vendors, "VendorAccountFormPage"), { size: "lg", up: 2 }),
+              dialog("accounts/:accountId", named(vendors, "VendorAccountFormPage"), { size: "lg", up: 2 }),
             ],
           }),
         ]),

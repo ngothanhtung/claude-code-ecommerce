@@ -15,11 +15,13 @@ public class ShipmentCustomModelBuilder : ICustomModelBuilder
             s.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.Restrict);
             s.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
             s.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+            s.HasOne(x => x.Shipper).WithMany().HasForeignKey(x => x.ShipperId).OnDelete(DeleteBehavior.Restrict);
             s.Property(x => x.CarrierId).HasDefaultValue(ShippingCarriers.Manual);
             s.Property(x => x.ShippingCost).HasPrecision(18, 2);
             s.Property(x => x.CodAmount).HasPrecision(18, 2);
             s.HasIndex(x => new { x.CarrierId, x.TrackingNumber });
             s.HasIndex(x => x.Status);
+            s.HasIndex(x => new { x.ShipperId, x.Status });
         });
 
         modelBuilder.Entity<ShipmentEvent>(e =>

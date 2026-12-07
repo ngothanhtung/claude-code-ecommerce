@@ -11,6 +11,7 @@ using VibeCommerce.Module.Core.BackOffice.ViewModels;
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
+[Authorize]
 [Route("api/districts")]
 public class DistrictApiController(ILocationAdminService locationService) : Controller
 {

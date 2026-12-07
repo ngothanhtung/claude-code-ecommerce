@@ -11,6 +11,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<ICustomerAccountService, CustomerAccountService>();
+        services.AddTransient<IPortalAccountService, PortalAccountService>();
         services.AddTransient<IStoreWidgetService, StoreWidgetService>();
     }
 

@@ -22,6 +22,7 @@ import {
   type ProductVm,
 } from "./model"
 import { NumberInput } from "@/components/number-input"
+import { useVendorOptions } from "@/lib/vendors"
 
 /*
   Field groups of the product, one per detail section. The create form stacks them all in Sections;
@@ -218,6 +219,7 @@ export function OrganizeFields({ form, set }: Props) {
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<Category[]>("/api/categories") })
   const brands = useQuery({ queryKey: ["brands"], queryFn: () => api<NamedOption[]>("/api/brands") })
   const taxClasses = useQuery({ queryKey: ["tax-classes"], queryFn: () => api<NamedOption[]>("/api/tax-classes") })
+  const vendors = useVendorOptions()
   const tree = flattenTree(categories.data ?? [])
 
   return (
@@ -242,6 +244,18 @@ export function OrganizeFields({ form, set }: Props) {
           options={(taxClasses.data ?? []).map((tc) => ({ value: tc.id, label: tc.name }))}
         />
       </Field>
+      {vendors.data?.length || form.vendorId ? (
+        <Field label={t("Người bán")} htmlFor="vendor" hint={t("Sản phẩm của người bán trên sàn hiện trong cổng người bán của họ; đơn có sản phẩm này được tách cho họ.")}>
+          <SelectInput
+            id="vendor"
+            className="w-full"
+            value={form.vendorId}
+            onValueChange={(value) => set("vendorId", numberOrNull(value))}
+            clearLabel={t("Cửa hàng (không có người bán)")}
+            options={(vendors.data ?? []).map((v) => ({ value: v.id, label: v.name }))}
+          />
+        </Field>
+      ) : null}
       <FieldSet>
         <FieldLegend variant="label">{t("Danh mục")}</FieldLegend>
         <div className="grid max-h-64 gap-1.5 overflow-y-auto rounded-lg border p-3">

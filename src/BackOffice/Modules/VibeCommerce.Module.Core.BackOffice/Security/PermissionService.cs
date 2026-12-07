@@ -140,7 +140,7 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
         }
 
         return Task.FromResult(_policies.GetOrAdd(policyName, name => new AuthorizationPolicyBuilder()
-            .RequireAuthenticatedUser()
+            .RequireStaff()
             .AddRequirements(new PermissionRequirement(name[PermissionNames.PolicyPrefix.Length..].Split('|', StringSplitOptions.RemoveEmptyEntries)))
             .Build()));
     }

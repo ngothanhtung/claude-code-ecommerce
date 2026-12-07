@@ -11,6 +11,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<IShipmentAdminService, ShipmentAdminService>();
+        services.AddTransient<IShipperAdminService, ShipperAdminService>();
         services.AddTransient<ICarrierSettingsAdminService, CarrierSettingsAdminService>();
     }
 

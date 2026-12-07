@@ -16,6 +16,8 @@ public class ModuleInitializer : IModuleInitializer
         services.AddHttpContextAccessor();
         services.AddScoped<IBackOfficeContext, BackOfficeContext>();
 
+        // Staff only and closed by default: [Authorize], [RequirePermission] and undeclared endpoints all need a staff account.
+        services.Configure<AuthorizationOptions>(BackOfficeAuthorization.Configure);
         // Permissions: [RequirePermission] policies, checked against the staff member's roles.
         services.AddSingleton<IPermissionProvider, StandardPermissionProvider>();
         services.AddScoped<IPermissionService, PermissionService>();
@@ -32,6 +34,8 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IStaffAdminService, StaffAdminService>();
         services.AddTransient<IRoleAdminService, RoleAdminService>();
         services.AddTransient<IStaffAccountEmailService, StaffAccountEmailService>();
+        services.AddTransient<IPortalAccountAdminService, PortalAccountAdminService>();
+        services.AddTransient<IPortalAccountEmailService, PortalAccountEmailService>();
         services.AddTransient<ISecurityAdminService, SecurityAdminService>();
     }
 

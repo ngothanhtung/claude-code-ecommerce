@@ -34,7 +34,7 @@ public class ShipmentEvent : EntityBase
 
     public ShipmentEventSource Source { get; set; }
 
-    /// <summary>Staff member who set a manual status.</summary>
+    /// <summary>Staff member or shipper who set the status (manual shipments).</summary>
     public long? CreatedById { get; set; }
 }
 
@@ -48,5 +48,8 @@ public enum ShipmentEventSource
     /// <summary>We asked the carrier (background sync or the "refresh" button).</summary>
     Sync = 3,
 
-    System = 4
+    System = 4,
+
+    /// <summary>The assigned shipper reported it in the shipper portal.</summary>
+    Shipper = 5
 }

@@ -1,0 +1,22 @@
+@* Shares the phone's position while the shipper has parcels on the road (shipper.js; the choice is kept on the phone). *@
+@{
+    var text = new
+    {
+        on = Localizer["Sharing your position"].Value,
+        off = Localizer["Your position is not shared"].Value,
+        start = Localizer["Share my position"].Value,
+        stop = Localizer["Stop sharing"].Value,
+        denied = Localizer["Allow the browser to use your location."].Value,
+        unsupported = Localizer["This browser cannot share its position."].Value
+    };
+}
+<div class="portal-panel tw:flex tw:flex-wrap tw:items-center tw:gap-3" x-data="shipperLocation" data-location-url="@Url.Content("~/shipper/location")">
+    <i data-lucide="locate-fixed" aria-hidden="true"></i>
+    <div class="tw:flex-1 tw:text-sm">
+        <div class="tw:font-semibold" x-text="sharing ? text.on : text.off">@text.off</div>
+        <div class="portal-muted">@Localizer["While you deliver, the shop and the customer see where you are."]</div>
+        <div class="tw:text-danger" x-show="error" x-text="error" x-cloak></div>
+    </div>
+    <button type="button" class="ui-btn ui-btn-sm" x-bind:class="sharing ? '' : 'ui-btn-primary'" x-on:click="toggle()" x-text="sharing ? text.stop : text.start">@text.start</button>
+    <script type="application/json" data-location-text>@Html.Raw(System.Text.Json.JsonSerializer.Serialize(text).Replace("<", "\\u003c"))</script>
+</div>

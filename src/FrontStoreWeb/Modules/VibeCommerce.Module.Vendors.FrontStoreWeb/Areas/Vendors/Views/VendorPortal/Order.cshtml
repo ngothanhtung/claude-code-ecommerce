@@ -1,0 +1,78 @@
+@model VendorOrderDetail
+@{
+    ViewData["Title"] = Localizer["Order #{0}", Model.Id];
+}
+<p class="tw:mb-2"><a href="@Url.Content("~/vendor/orders")"><i data-lucide="arrow-left" aria-hidden="true"></i> @Localizer["Orders"]</a></p>
+<div class="tw:mb-4 tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+    <h1 class="tw:m-0 tw:text-2xl tw:font-bold">@Localizer["Order #{0}", Model.Id]</h1>
+    <partial name="_OrderStatus" model="(Model.Status, Model.StatusName)" />
+    <span class="portal-muted">@Model.CreatedOn.ToStoreTime().ToString("dd/MM/yyyy HH:mm")</span>
+    @if (Model.ParentId is { } parent)
+    {
+        <span class="portal-muted">· @Localizer["Part of customer order #{0}", parent]</span>
+    }
+</div>
+
+<div class="tw:grid tw:gap-4 tw:lg:grid-cols-3 tw:items-start">
+    <div class="tw:lg:col-span-2 tw:grid tw:gap-4">
+        <div class="portal-table-wrap">
+            <table class="ui-table">
+                <thead>
+                    <tr>
+                        <th>@Localizer["Product"]</th>
+                        <th class="tw:text-right">@Localizer["Price"]</th>
+                        <th class="tw:text-right">@Localizer["Quantity"]</th>
+                        <th class="tw:text-right">@Localizer["Total"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in Model.Items)
+                    {
+                        <tr>
+                            <td>@line.ProductName <div class="portal-muted tw:text-xs">@line.Sku</div></td>
+                            <td class="tw:text-right">@Currency.FormatCurrency(line.UnitPrice)</td>
+                            <td class="tw:text-right">@line.Quantity</td>
+                            <td class="tw:text-right">@Currency.FormatCurrency(line.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="3" class="tw:text-right">@Localizer["Subtotal"]</td><td class="tw:text-right">@Currency.FormatCurrency(Model.SubTotal)</td></tr>
+                    @if (Model.TaxAmount != 0)
+                    {
+                        <tr><td colspan="3" class="tw:text-right">@Localizer["Tax"]</td><td class="tw:text-right">@Currency.FormatCurrency(Model.TaxAmount)</td></tr>
+                    }
+                    @if (Model.DiscountAmount != 0)
+                    {
+                        <tr><td colspan="3" class="tw:text-right">@Localizer["Discount"]</td><td class="tw:text-right">-@Currency.FormatCurrency(Model.DiscountAmount)</td></tr>
+                    }
+                    <tr><th colspan="3" class="tw:text-right">@Localizer["Total"]</th><th class="tw:text-right">@Currency.FormatCurrency(Model.OrderTotal)</th></tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <section>
+            <h2 class="tw:mb-2 tw:text-lg tw:font-semibold">@Localizer["Shipments"]</h2>
+            <partial name="_ShipmentTable" model="Model.Shipments" />
+        </section>
+    </div>
+
+    <section class="portal-panel tw:text-sm">
+        <h2 class="tw:mb-2 tw:text-base tw:font-semibold">@Localizer["Ship to"]</h2>
+        <div class="tw:font-semibold">@Model.ShippingName</div>
+        <div>@Model.ShippingPhone</div>
+        <div>@Model.ShippingAddress</div>
+        @if (!string.IsNullOrEmpty(Model.ShippingMethod))
+        {
+            <p class="tw:mt-3 tw:mb-0"><strong>@Localizer["Shipping method"]:</strong> @Model.ShippingMethod</p>
+        }
+        @if (!string.IsNullOrEmpty(Model.PaymentMethod))
+        {
+            <p class="tw:mt-1 tw:mb-0"><strong>@Localizer["Payment method"]:</strong> @Model.PaymentMethod</p>
+        }
+        @if (!string.IsNullOrEmpty(Model.OrderNote))
+        {
+            <p class="tw:mt-3 tw:mb-0"><strong>@Localizer["Customer's note"]:</strong> @Model.OrderNote</p>
+        }
+    </section>
+</div>

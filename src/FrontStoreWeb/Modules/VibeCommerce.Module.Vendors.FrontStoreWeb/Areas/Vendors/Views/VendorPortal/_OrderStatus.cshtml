@@ -1,0 +1,5 @@
+@model (int Status, string Name)
+@{
+    var tone = Model.Status switch { 60 or 70 or 100 => "ui-badge-accent", 35 or 80 or 90 => "ui-badge-danger", _ => "" };
+}
+<span class="ui-badge @tone">@Localizer[Model.Name]</span>

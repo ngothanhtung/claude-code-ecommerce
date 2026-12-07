@@ -352,12 +352,6 @@ public class OrderAdminService(
     public async Task<byte[]> ExportOrderLines(SmartTableParam param)
     {
         var query = _orderItemRepository.Query();
-        var vendorId = await _backOffice.GetVendorScope();
-        if (!_backOffice.IsStoreWide)
-        {
-            query = query.Where(x => x.Order.VendorId == vendorId);
-        }
-
         var orderIds = ApplyFilter(_orderRepository.Query(), param.ReadFilter<OrderGridFilter>()).Select(o => o.Id);
         query = query.Where(x => orderIds.Contains(x.Order.Id));
 
@@ -501,17 +495,7 @@ public class OrderAdminService(
         return Result.Ok(await _pdfConverter.ConvertAsync(html, cancellationToken));
     }
 
-    private async Task<IQueryable<Order>> VisibleOrders()
-    {
-        var query = _orderRepository.Query();
-        if (!_backOffice.IsStoreWide)
-        {
-            var vendorId = await _backOffice.GetVendorScope();
-            query = query.Where(x => x.VendorId == vendorId);
-        }
-
-        return query;
-    }
+    private Task<IQueryable<Order>> VisibleOrders() => Task.FromResult(_orderRepository.Query());
 
     public async Task<Result<OrderStockInfo>> GetStock(long id)
     {
@@ -520,15 +504,8 @@ public class OrderAdminService(
         return access.Success ? Result.Ok(await _orderStock.GetOrderStock(id)) : Result.Fail<OrderStockInfo>(access.Error);
     }
 
-    private async Task<Result> CheckAccess(Order order)
-    {
-        if (order == null)
-        {
-            return Result.Fail(ResultErrors.NotFound);
-        }
-
-        return await _backOffice.CanManage(order.VendorId) ? Result.Ok() : Result.Fail(BackOfficeContext.NoPermission);
-    }
+    private static Task<Result> CheckAccess(Order order) =>
+        Task.FromResult(order == null ? Result.Fail(ResultErrors.NotFound) : Result.Ok());
 
     private static IQueryable<Order> ApplyFilter(IQueryable<Order> query, OrderGridFilter filter)
     {

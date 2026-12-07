@@ -61,12 +61,11 @@ public class InventoryAdminService(
     IRepository<StockDocument> documentRepository,
     IRepository<Product> productRepository,
     IRepository<ProductComponent> componentRepository,
+    IRepository<Vendor> vendorRepository,
     IInventoryService inventory,
     IBackOfficeContext backOffice,
     ILocationValidator locations) : IInventoryAdminService
 {
-    public const string NoPermission = "You don't have permission to manage this warehouse";
-
     private readonly IRepository<Warehouse> _warehouseRepository = warehouseRepository;
     private readonly IRepository<Address> _addressRepository = addressRepository;
     private readonly IRepository<Stock> _stockRepository = stockRepository;
@@ -74,6 +73,7 @@ public class InventoryAdminService(
     private readonly IRepository<StockDocument> _documentRepository = documentRepository;
     private readonly IRepository<Product> _productRepository = productRepository;
     private readonly IRepository<ProductComponent> _componentRepository = componentRepository;
+    private readonly IRepository<Vendor> _vendorRepository = vendorRepository;
     private readonly IInventoryService _inventory = inventory;
     private readonly IBackOfficeContext _backOffice = backOffice;
     private readonly ILocationValidator _locations = locations;
@@ -123,6 +123,7 @@ public class InventoryAdminService(
             IsActive = warehouse.IsActive,
             Latitude = warehouse.Latitude,
             Longitude = warehouse.Longitude,
+            VendorId = warehouse.VendorId,
             AddressId = address.Id,
             ContactName = address.ContactName,
             AddressLine1 = address.AddressLine1,
@@ -150,11 +151,21 @@ public class InventoryAdminService(
             : "Chọn quốc gia, tỉnh / thành và phường / xã của kho cho khớp nhau.";
     }
 
+    private async Task<string> CheckVendor(long? vendorId) =>
+        vendorId == null || await _vendorRepository.Query().AnyAsync(x => x.Id == vendorId && !x.IsDeleted)
+            ? null
+            : "Người bán không tồn tại.";
+
     public async Task<Result<long>> CreateWarehouse(WarehouseVm model)
     {
         if (await CheckLocation(model) is { } problem)
         {
             return Result.Fail<long>(problem);
+        }
+
+        if (await CheckVendor(model.VendorId) is { } vendorProblem)
+        {
+            return Result.Fail<long>(vendorProblem);
         }
 
         var warehouse = new Warehouse
@@ -165,7 +176,7 @@ public class InventoryAdminService(
             IsActive = model.IsActive,
             Latitude = model.Latitude,
             Longitude = model.Longitude,
-            VendorId = await _backOffice.GetVendorScope(),
+            VendorId = model.VendorId,
             Address = new Address
             {
                 ContactName = model.ContactName,
@@ -199,6 +210,20 @@ public class InventoryAdminService(
             return Result.Fail(problem);
         }
 
+        if (warehouse.VendorId != model.VendorId)
+        {
+            if (await CheckVendor(model.VendorId) is { } vendorProblem)
+            {
+                return Result.Fail(vendorProblem);
+            }
+
+            // Stock rows belong to the seller's products: moving a stocked warehouse to another seller would mix catalogues.
+            if (await _stockRepository.Query().AnyAsync(x => x.WarehouseId == id))
+            {
+                return Result.Fail("Kho đã có hàng tồn nên không đổi được người bán.");
+            }
+        }
+
         if (!model.IsActive && warehouse.IsActive && await _stockRepository.Query().AnyAsync(x => x.WarehouseId == id && x.ReservedQuantity > 0))
         {
             return Result.Fail("Kho đang giữ hàng cho đơn chưa giao: giao hoặc chuyển các đơn đó trước khi ngừng dùng kho.");
@@ -211,6 +236,7 @@ public class InventoryAdminService(
         warehouse.IsActive = model.IsActive;
         warehouse.Latitude = model.Latitude;
         warehouse.Longitude = model.Longitude;
+        warehouse.VendorId = model.VendorId;
         if (warehouse.Address == null)
         {
             warehouse.Address = new Address();
@@ -481,28 +507,11 @@ public class InventoryAdminService(
 
     private static string Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private async Task<IQueryable<Warehouse>> VisibleWarehouses()
-    {
-        var query = _warehouseRepository.Query();
-        if (!_backOffice.IsStoreWide)
-        {
-            var vendorId = await _backOffice.GetVendorScope();
-            query = query.Where(x => x.VendorId == vendorId);
-        }
-
-        return query;
-    }
+    private Task<IQueryable<Warehouse>> VisibleWarehouses() => Task.FromResult(_warehouseRepository.Query());
 
     private async Task<Result> CheckAccess(long warehouseId) =>
         await CheckAccess(await _warehouseRepository.Query().FirstOrDefaultAsync(x => x.Id == warehouseId));
 
-    private async Task<Result> CheckAccess(Warehouse warehouse)
-    {
-        if (warehouse == null)
-        {
-            return Result.Fail(ResultErrors.NotFound);
-        }
-
-        return await _backOffice.CanManage(warehouse.VendorId) ? Result.Ok() : Result.Fail(NoPermission);
-    }
+    private static Task<Result> CheckAccess(Warehouse warehouse) =>
+        Task.FromResult(warehouse == null ? Result.Fail(ResultErrors.NotFound) : Result.Ok());
 }

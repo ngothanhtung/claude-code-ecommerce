@@ -28,6 +28,9 @@ public class ShipmentForm
 
     public string CourierPhone { get; set; }
 
+    /// <summary>Manual shipments: the store's own shipper who delivers it (shipper portal); courier name/phone default to theirs.</summary>
+    public long? ShipperId { get; set; }
+
     /// <summary>Grams and centimetres; empty = estimated from the products.</summary>
     public int? Weight { get; set; }
 
@@ -97,6 +100,18 @@ public sealed class ShipmentCancelForm
 }
 
 /// <summary>Drop-off point of a shipment on the map (both empty = no pin).</summary>
+/// <summary>PUT api/shipments/{id}/shipper: the shipper delivering a manual shipment (null = nobody).</summary>
+public sealed class ShipmentShipperForm
+{
+    public long? ShipperId { get; set; }
+}
+
+/// <summary>PUT api/shipments/{id}/cod-received: the cash collected on delivery reached the store (false = not yet).</summary>
+public sealed class ShipmentCodForm
+{
+    public bool Received { get; set; }
+}
+
 public sealed class ShipmentPointForm
 {
     public double? Latitude { get; set; }

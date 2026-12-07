@@ -1,4 +1,4 @@
-using VibeCommerce.Module.Catalog.Models;
+﻿using VibeCommerce.Module.Catalog.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -93,6 +93,9 @@ public class ProductVm
     public long? BrandId { get; set; }
 
     public long? TaxClassId { get; set; }
+
+    /// <summary>The seller (vendor) of the product on the marketplace; null = the store itself. Variants follow their parent.</summary>
+    public long? VendorId { get; set; }
 
     public List<ProductLinkItemVm> RelatedProducts { get; set; } = [];
 

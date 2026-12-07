@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Net.Http.Headers;
+using VibeCommerce.Infrastructure.Security;
 
 namespace VibeCommerce.FrontStoreWeb;
 
@@ -49,8 +50,22 @@ public static class StorefrontExtensions
             x.LoginPath = new PathString("/login");
             x.Events.OnRedirectToLogin = context => RedirectOrStatus(context, HttpStatusCode.Unauthorized);
             x.Events.OnRedirectToAccessDenied = context => RedirectOrStatus(context, HttpStatusCode.Forbidden);
+            // Sessions from before the cookie path was pinned to "/" sit under a language prefix (/en): drop that copy too.
+            x.Events.OnSigningOut = context =>
+            {
+                if (context.Request.PathBase.HasValue)
+                {
+                    context.Response.Cookies.Delete(context.Options.Cookie.Name, new CookieOptions { Path = context.Request.PathBase });
+                }
+
+                return Task.CompletedTask;
+            };
         });
         services.ConfigureExternalCookie(x => x.Cookie.Name = ".Vibe.Store.External");
+        // The language prefix (/en/…) is moved into PathBase, and cookie authentication scopes its cookies to PathBase
+        // unless a path is set: a sign-in on /en/… would then not be sent to pages of another language. Every sign-in
+        // cookie (application, external, two-factor) covers the whole site.
+        services.PostConfigureAll<CookieAuthenticationOptions>(x => x.Cookie.Path = "/");
         return services;
     }
 
@@ -109,6 +124,14 @@ public static class StorefrontExtensions
         if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
         {
             context.Response.StatusCode = (int)status;
+            return Task.CompletedTask;
+        }
+
+        // A portal page (/vendor/…, /shipper/…) asks for that portal's sign-in, also when a customer is signed in.
+        if (AccountAudiences.PortalOfPath(context.Request.Path) is { } portal)
+        {
+            var returnUrl = context.Request.PathBase + context.Request.Path + context.Request.QueryString;
+            context.Response.Redirect($"{context.Request.PathBase}{AccountAudiences.PortalPath(portal)}/login?returnUrl={Uri.EscapeDataString(returnUrl)}");
             return Task.CompletedTask;
         }
 

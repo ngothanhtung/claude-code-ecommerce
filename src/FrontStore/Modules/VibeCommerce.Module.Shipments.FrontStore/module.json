@@ -1,0 +1,12 @@
+{
+  "id": "VibeCommerce.Module.Shipments.FrontStore",
+  "name": "Shipments FrontStore (shipper portal)",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStore",
+  "dependsOn": [
+    "VibeCommerce.Module.Core",
+    "VibeCommerce.Module.Orders",
+    "VibeCommerce.Module.Shipments"
+  ]
+}

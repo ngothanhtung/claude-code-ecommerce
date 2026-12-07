@@ -1,0 +1,174 @@
+@model ShipperShipmentDetail
+@{
+    ViewData["Title"] = Localizer["Delivery #{0}", Model.Id];
+    var map = ViewData["MapSettings"] as MapSettingsVm;
+    var hasMap = map != null && (Model.Origin != null || Model.Destination != null || Model.Courier != null);
+    var directions = Model.Destination != null
+        ? $"https://www.google.com/maps/dir/?api=1&destination={Model.Destination.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)},{Model.Destination.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}"
+        : $"https://www.google.com/maps/dir/?api=1&destination={Uri.EscapeDataString(Model.Address ?? "")}";
+    var mapData = new
+    {
+        tileUrl = map?.TileUrl,
+        attribution = map?.Attribution,
+        origin = Model.Origin,
+        destination = Model.Destination,
+        courier = Model.Courier,
+        labels = new { origin = Localizer["Shop warehouse"].Value, destination = Localizer["Delivery address"].Value, courier = Localizer["You"].Value }
+    };
+    static string Tone(int status) => status switch { 50 => "ui-badge-accent", >= 60 => "ui-badge-danger", _ => "" };
+    string ActionLabel(string action) => action switch
+    {
+        ShipperActions.PickedUp => Localizer["Picked up"].Value,
+        ShipperActions.OutForDelivery => Localizer["Out for delivery"].Value,
+        ShipperActions.Delivered => Localizer["Delivered"].Value,
+        ShipperActions.Failed => Localizer["Could not deliver"].Value,
+        ShipperActions.Returning => Localizer["Bring back to the shop"].Value,
+        _ => action
+    };
+}
+<p class="tw:mb-2"><a href="@Url.Content("~/shipper")"><i data-lucide="arrow-left" aria-hidden="true"></i> @Localizer["My deliveries"]</a></p>
+<div class="tw:mb-4 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
+    <h1 class="tw:m-0 tw:text-2xl tw:font-bold">@Localizer["Delivery #{0}", Model.Id]</h1>
+    <span class="ui-badge @Tone(Model.Status)">@Localizer[Model.StatusKey]</span>
+</div>
+@if (!string.IsNullOrEmpty(Model.StatusReason) && Model.Status >= 60)
+{
+    <div class="ui-alert ui-alert-warning tw:mb-4">@Model.StatusReason</div>
+}
+
+<div class="tw:grid tw:gap-4 tw:lg:grid-cols-2 tw:items-start">
+    <div class="tw:grid tw:gap-4">
+        <section class="portal-panel">
+            <h2 class="tw:mb-2 tw:text-base tw:font-semibold">@Localizer["Deliver to"]</h2>
+            <div class="tw:font-semibold">@Model.RecipientName</div>
+            @if (!string.IsNullOrEmpty(Model.RecipientPhone))
+            {
+                <a class="ui-btn ui-btn-sm tw:my-2" href="tel:@Model.RecipientPhone"><i data-lucide="phone" aria-hidden="true"></i> @Model.RecipientPhone</a>
+            }
+            <div>@Model.Address</div>
+            <a class="ui-btn ui-btn-sm tw:mt-2" href="@directions" target="_blank" rel="noopener noreferrer"><i data-lucide="navigation" aria-hidden="true"></i> @Localizer["Directions"]</a>
+            @if (!string.IsNullOrEmpty(Model.OrderNote))
+            {
+                <p class="tw:mt-3 tw:mb-0 tw:text-sm"><strong>@Localizer["Customer's note"]:</strong> @Model.OrderNote</p>
+            }
+        </section>
+
+        <section class="portal-panel">
+            <h2 class="tw:mb-2 tw:text-base tw:font-semibold">@Localizer["Cash on delivery"]</h2>
+            @if (Model.CodAmount > 0)
+            {
+                <div class="tw:text-2xl tw:font-bold">@Currency.FormatCurrency(Model.CodAmount)</div>
+                @if (Model.CodTransferredOn != null)
+                {
+                    <div class="portal-muted tw:text-sm">@Localizer["Handed over to the shop."]</div>
+                }
+            }
+            else
+            {
+                <div class="portal-muted">@Localizer["Nothing to collect (already paid)."]</div>
+            }
+        </section>
+
+        <section class="portal-panel">
+            <h2 class="tw:mb-2 tw:text-base tw:font-semibold">@Localizer["Pick up at"]</h2>
+            <div class="tw:font-semibold">@Model.WarehouseName</div>
+            <div class="tw:text-sm">@Model.WarehouseAddress</div>
+            @if (!string.IsNullOrEmpty(Model.WarehousePhone))
+            {
+                <a class="tw:text-sm" href="tel:@Model.WarehousePhone">@Model.WarehousePhone</a>
+            }
+            <h3 class="tw:mt-3 tw:mb-1 tw:text-sm tw:font-semibold">@Localizer["In this parcel"]</h3>
+            <ul class="tw:m-0 tw:pl-5 tw:text-sm">
+                @foreach (var item in Model.Items)
+                {
+                    <li>@item.ProductName × @item.Quantity</li>
+                }
+            </ul>
+            @if (!string.IsNullOrEmpty(Model.Note))
+            {
+                <p class="tw:mt-3 tw:mb-0 tw:text-sm"><strong>@Localizer["Shop's note"]:</strong> @Model.Note</p>
+            }
+        </section>
+    </div>
+
+    <div class="tw:grid tw:gap-4">
+        @if (Model.IsMoving)
+        {
+            <partial name="_LocationSharing" />
+        }
+        @if (hasMap)
+        {
+            <div class="ship-map" data-shipper-map role="img" aria-label="@Localizer["Delivery map"]"></div>
+            <script type="application/json" id="shipper-map-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(mapData, VibeCommerce.Infrastructure.Json.VibeJson.Web).Replace("<", "\\u003c"))</script>
+        }
+        @if (Model.Events.Count > 0)
+        {
+            <section class="portal-panel">
+                <h2 class="tw:mb-3 tw:text-base tw:font-semibold">@Localizer["Journey"]</h2>
+                <ol class="ship-timeline">
+                    @foreach (var e in Model.Events)
+                    {
+                        <li>
+                            <div class="tw:text-sm"><strong>@Localizer[e.StatusKey]</strong> <span class="portal-muted">· @e.OccurredOn.ToStoreTime().ToString("dd/MM HH:mm")</span></div>
+                            @if (!string.IsNullOrEmpty(e.Description))
+                            {
+                                <div class="tw:text-sm">@e.Description</div>
+                            }
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+    </div>
+</div>
+
+@if (Model.Actions.Count > 0)
+{
+    <div class="portal-actions">
+        @foreach (var action in Model.Actions)
+        {
+            var primary = action is ShipperActions.Delivered or ShipperActions.PickedUp || (action == ShipperActions.OutForDelivery && !Model.Actions.Contains(ShipperActions.PickedUp));
+            <button type="button" class="ui-btn @(primary ? "ui-btn-primary" : action is ShipperActions.Failed or ShipperActions.Returning ? "ui-btn-danger" : "")"
+                    data-ui-toggle="modal" data-ui-target="#step-@action">@ActionLabel(action)</button>
+        }
+    </div>
+
+    @foreach (var action in Model.Actions)
+    {
+        <dialog id="step-@action" class="ui-modal">
+            <div class="ui-modal-content">
+                <form method="post" action="@Url.Content($"~/shipper/shipments/{Model.Id}/status")" data-shipper-step>
+                    @Html.AntiForgeryToken()
+                    @* "Action" (not "action"): an input named "action" would hide the form's action property. *@
+                    <input type="hidden" name="Action" value="@action" />
+                    <input type="hidden" name="latitude" />
+                    <input type="hidden" name="longitude" />
+                    <div class="ui-modal-header"><h4 class="ui-modal-title">@ActionLabel(action)</h4></div>
+                    <div class="ui-modal-body">
+                        @if (action == ShipperActions.Delivered && Model.CodAmount > 0)
+                        {
+                            <label class="tw:mb-3 tw:flex tw:items-start tw:gap-2">
+                                <input type="checkbox" name="codCollected" value="true" required />
+                                <span>@Localizer["I collected {0} from the customer.", Currency.FormatCurrency(Model.CodAmount)]</span>
+                            </label>
+                        }
+                        <label class="ui-label" for="note-@action">@(ShipperActions.NeedsReason(action) ? Localizer["Reason"] : Localizer["Note (optional)"])</label>
+                        <textarea id="note-@action" name="note" class="ui-input" rows="3" maxlength="1000" @(ShipperActions.NeedsReason(action) ? "required" : null)></textarea>
+                    </div>
+                    <div class="ui-modal-footer tw:flex tw:justify-end tw:gap-2">
+                        <button type="button" class="ui-btn" data-ui-dismiss="modal">@Localizer["Cancel"]</button>
+                        <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Confirm"]</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+    }
+}
+
+@section scripts {
+    @if (hasMap)
+    {
+        <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/leaflet.min.js"></script>
+    }
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Shipments.FrontStoreWeb/shipper.js"></script>
+}

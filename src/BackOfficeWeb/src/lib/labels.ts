@@ -32,6 +32,7 @@ export const ROLE_LABEL: Record<string, string> = {
   customer: t("Khách hàng"),
   guest: t("Khách vãng lai"),
   vendor: t("Người bán"),
+  shipper: t("Người giao hàng"),
 }
 
 /** Return request statuses (ReturnRequestStatus): label and colour of the status dot. */

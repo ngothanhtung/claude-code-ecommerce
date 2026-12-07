@@ -1,0 +1,12 @@
+@model PortalPage<VendorShipmentItem>
+@{
+    var query = ViewData["Query"] as VendorListQuery ?? new VendorListQuery();
+    ViewData["Title"] = Localizer["Shipments"];
+}
+<h1 class="tw:mb-4 tw:text-2xl tw:font-bold">@Localizer["Shipments"]</h1>
+<form method="get" class="tw:mb-3 tw:flex tw:flex-wrap tw:gap-2">
+    <input type="search" name="search" value="@query.Search" class="ui-input tw:max-w-xs" placeholder="@Localizer["Shipment, order or tracking number"]" />
+    <button type="submit" class="ui-btn">@Localizer["Search"]</button>
+</form>
+<partial name="_ShipmentTable" model="Model.Items" />
+<partial name="_Pager" model="(Model.Page, Model.Pages, Model.Total)" />

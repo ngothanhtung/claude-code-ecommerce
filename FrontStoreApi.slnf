@@ -57,6 +57,8 @@
       "src\\FrontStore\\Modules\\VibeCommerce.Module.Payments.FrontStore\\VibeCommerce.Module.Payments.FrontStore.csproj",
       "src\\FrontStore\\Modules\\VibeCommerce.Module.PaymentStripe.FrontStore\\VibeCommerce.Module.PaymentStripe.FrontStore.csproj",
       "src\\FrontStore\\Modules\\VibeCommerce.Module.ProductComparison.FrontStore\\VibeCommerce.Module.ProductComparison.FrontStore.csproj",
+      "src\\FrontStore\\Modules\\VibeCommerce.Module.Shipments.FrontStore\\VibeCommerce.Module.Shipments.FrontStore.csproj",
+      "src\\FrontStore\\Modules\\VibeCommerce.Module.Vendors.FrontStore\\VibeCommerce.Module.Vendors.FrontStore.csproj",
       "src\\FrontStore\\Modules\\VibeCommerce.Module.WishList.FrontStore\\VibeCommerce.Module.WishList.FrontStore.csproj",
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.Catalog.FrontStoreApi\\VibeCommerce.Module.Catalog.FrontStoreApi.csproj",
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.Checkouts.FrontStoreApi\\VibeCommerce.Module.Checkouts.FrontStoreApi.csproj",
@@ -65,7 +67,9 @@
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.News.FrontStoreApi\\VibeCommerce.Module.News.FrontStoreApi.csproj",
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.Orders.FrontStoreApi\\VibeCommerce.Module.Orders.FrontStoreApi.csproj",
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.Payments.FrontStoreApi\\VibeCommerce.Module.Payments.FrontStoreApi.csproj",
+      "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.Shipments.FrontStoreApi\\VibeCommerce.Module.Shipments.FrontStoreApi.csproj",
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.ShoppingCart.FrontStoreApi\\VibeCommerce.Module.ShoppingCart.FrontStoreApi.csproj",
+      "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.Vendors.FrontStoreApi\\VibeCommerce.Module.Vendors.FrontStoreApi.csproj",
       "src\\FrontStoreApi\\Modules\\VibeCommerce.Module.WishList.FrontStoreApi\\VibeCommerce.Module.WishList.FrontStoreApi.csproj",
       "src\\FrontStoreApi\\VibeCommerce.FrontStoreApi\\VibeCommerce.FrontStoreApi.csproj"
     ]

@@ -20,7 +20,4 @@ public class VendorForm
     public string Description { get; set; }
 
     public bool IsActive { get; set; }
-
-    public IList<VendorManager> Managers { get; set; } = [];
- 
 }
