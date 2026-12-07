@@ -1309,7 +1309,7 @@ partial class _20261206130956_AccountTypesAndRoleScopes
                     {
                         Id = 1L,
                         AddressLine1 = "364 Cong Hoa",
-                        ContactName = "Thien Nguyen",
+                        ContactName = "Tung Ngo",
                         CountryId = "VN",
                         StateOrProvinceId = 79L
                     });

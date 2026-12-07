@@ -14,7 +14,11 @@ public class ShipmentItemVm
 
     public int ShippedQuantity { get; set; }
 
+    /// <summary>Units that can leave the chosen warehouse (stock not held for other orders plus what is held for this one).</summary>
     public int AvailableQuantity { get; set; }
+
+    /// <summary>False when the product's stock is not tracked (no limit).</summary>
+    public bool IsStockTracked { get; set; } = true;
 
     public int QuantityToShip { get; set; }
 }

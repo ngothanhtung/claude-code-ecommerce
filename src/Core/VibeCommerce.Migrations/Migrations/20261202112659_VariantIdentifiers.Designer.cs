@@ -1221,7 +1221,7 @@ partial class _20261202112659_VariantIdentifiers
                     {
                         Id = 1L,
                         AddressLine1 = "364 Cong Hoa",
-                        ContactName = "Thien Nguyen",
+                        ContactName = "Tung Ngo",
                         CountryId = "VN",
                         StateOrProvinceId = 1L
                     });

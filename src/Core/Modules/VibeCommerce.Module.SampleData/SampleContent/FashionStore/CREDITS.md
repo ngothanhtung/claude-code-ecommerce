@@ -40,3 +40,5 @@ All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplas
 | fashionstore-category-thoi-trang-nu.jpg (copy of fashionstore-women-blazer.jpg) | Laura Chouette | https://unsplash.com/photos/woman-in-gray-blazer-and-black-pants-D381E7Lg2J4 |
 | fashionstore-category-tui-phu-kien.jpg (copy of fashionstore-leather-crossbody.jpg) | Aurélia Dubois | https://unsplash.com/photos/brown-leather-sling-bag-on-white-background-xzrJCS4grC4 |
 | fashionstore-category-vay-dam.jpg (copy of fashionstore-floral-dress.jpg) | Oleg Ivanov | https://unsplash.com/photos/woman-standing-in-front-of-white-wall-sg_gRhbYXhc |
+| fashionstore-combo-phu-kien-di-bien.jpg (copy of fashionstore-straw-hat.jpg) | Stephen Hocking | https://unsplash.com/photos/five-brown-straw-nesting-hats-on-white-textile-QxeihtV-5Kk |
+| fashionstore-combo-set-cong-so.jpg (copy of fashionstore-women-blazer.jpg) | Laura Chouette | https://unsplash.com/photos/woman-in-gray-blazer-and-black-pants-D381E7Lg2J4 |

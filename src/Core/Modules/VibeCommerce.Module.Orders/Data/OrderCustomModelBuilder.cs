@@ -11,6 +11,13 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
 {
     public void Build(ModelBuilder modelBuilder)
     {
+        // Stock held / taken out for order lines (Inventory module); orders keep their stock history.
+        modelBuilder.Entity<VibeCommerce.Module.Inventory.Models.StockReservation>(r =>
+        {
+            r.HasOne<Order>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+            r.HasOne<OrderItem>().WithMany().HasForeignKey(x => x.OrderItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<OrderAddress>(x =>
         {
             x.HasOne(d => d.District)

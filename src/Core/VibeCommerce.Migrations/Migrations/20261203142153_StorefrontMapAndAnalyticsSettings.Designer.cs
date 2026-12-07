@@ -1212,7 +1212,7 @@ partial class _20261203142153_StorefrontMapAndAnalyticsSettings
                     {
                         Id = 1L,
                         AddressLine1 = "364 Cong Hoa",
-                        ContactName = "Thien Nguyen",
+                        ContactName = "Tung Ngo",
                         CountryId = "VN",
                         StateOrProvinceId = 79L
                     });

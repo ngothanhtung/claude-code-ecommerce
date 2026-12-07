@@ -62,7 +62,7 @@ public static class CoreSeedData
         );
 
         builder.Entity<Address>().HasData(
-            new Address(1) { AddressLine1 = "364 Cong Hoa", ContactName = "Thien Nguyen", CountryId = "VN", StateOrProvinceId = 79 }
+            new Address(1) { AddressLine1 = "364 Cong Hoa", ContactName = "Tung Ngo", CountryId = "VN", StateOrProvinceId = 79 }
         );
     }
 }

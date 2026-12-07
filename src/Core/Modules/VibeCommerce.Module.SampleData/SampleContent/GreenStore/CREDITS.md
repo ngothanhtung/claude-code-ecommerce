@@ -38,3 +38,5 @@ All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplas
 | greenstore-category-trai-cay-nhap-khau.jpg (copy of greenstore-grapes.jpg) | Andrey Haimin | https://unsplash.com/photos/bunch-of-dark-purple-grapes-qtwlKiu6VHg |
 | greenstore-category-trai-cay-viet.jpg (copy of greenstore-dragon-fruit.jpg) | 大侠 郭 | https://unsplash.com/photos/three-vibrant-red-dragon-fruits-one-cut-on-white-background-M43pIrRSlPs |
 | greenstore-category-trai-cay.jpg (copy of greenstore-mango.jpg) | Alexander Schimmeck | https://unsplash.com/photos/yellow-and-red-fruit-lot-vTXtQ8ZBzvY |
+| greenstore-combo-gio-trai-cay.jpg (copy of greenstore-tropical-fruits.jpg) | Alex Faulkner | https://unsplash.com/photos/a-large-display-of-various-fruits-and-vegetables-hubWG22IEq8 |
+| greenstore-combo-rau-cu.jpg (copy of greenstore-vegetable-harvest-basket.jpg) | Zoe Richardson | https://unsplash.com/photos/harvest-basket-with-tomatoes-and-vegetables-hmoDcZnB7uw |

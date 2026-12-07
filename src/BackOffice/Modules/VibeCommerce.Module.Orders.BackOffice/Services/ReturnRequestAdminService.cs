@@ -8,6 +8,7 @@ using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web;
 using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Catalog.Models;
+using VibeCommerce.Module.Core.BackOffice.Services;
 using VibeCommerce.Module.Core.Services;
 using VibeCommerce.Module.Orders.BackOffice.ViewModels;
 using VibeCommerce.Module.Orders.Models;
@@ -23,7 +24,7 @@ public interface IReturnRequestAdminService
     Task<Result<ReturnRequestDetail>> Get(long id);
 
     /// <summary>
-    /// Saves status, returned quantity (only up; the increase goes back to the product's stock), reason, action
+    /// Saves status, returned quantity (only up; the increase is received into a warehouse), reason, action
     /// and staff notes; emails the customer when the status changed and <see cref="ReturnRequestForm.NotifyCustomer"/>.
     /// </summary>
     Task<Result> Update(long id, ReturnRequestForm form);
@@ -64,8 +65,12 @@ public class ReturnRequestAdminService(
     IReturnRequestService returnRequestService,
     ICurrencyService currencyService,
     IMediaService mediaService,
-    IAffiliateCommissionService affiliateCommissions) : IReturnRequestAdminService
+    IAffiliateCommissionService affiliateCommissions,
+    IOrderStockService orderStock,
+    IBackOfficeContext backOffice) : IReturnRequestAdminService
 {
+    private readonly IOrderStockService _orderStock = orderStock;
+    private readonly IBackOfficeContext _backOffice = backOffice;
     private readonly IAffiliateCommissionService _affiliateCommissions = affiliateCommissions;
     private readonly IRepository<ReturnRequest> _returnRequestRepository = returnRequestRepository;
     private readonly IRepository<ReturnRequestReason> _reasonRepository = reasonRepository;
@@ -177,17 +182,7 @@ public class ReturnRequestAdminService(
             return Result.Fail($"Số lượng đã nhận lại không thể vượt quá số lượng yêu cầu trả ({request.Quantity}).");
         }
 
-        // Units received back go back to stock, like a cancelled order (Product.StockQuantity).
         var returned = form.ReturnedQuantity - request.ReturnedQuantity;
-        if (returned > 0)
-        {
-            var product = await _productRepository.Query().FirstAsync(x => x.Id == request.OrderItem.ProductId);
-            if (product.StockTrackingIsEnabled)
-            {
-                product.StockQuantity += returned;
-            }
-        }
-
         var status = (ReturnRequestStatus)form.Status;
         var statusChanged = status != request.Status;
         request.Status = status;
@@ -196,6 +191,16 @@ public class ReturnRequestAdminService(
         request.RequestedAction = Clean(form.RequestedAction);
         request.StaffNotes = HtmlContent.SanitizeOrNull(form.StaffNotes);
         request.LatestUpdatedOn = DateTimeOffset.UtcNow;
+        if (returned > 0)
+        {
+            // Units received back go into a warehouse (stock ledger: customer return), saved with the request.
+            var received = await _orderStock.Return(request.OrderItemId, returned, form.WarehouseId, request.Id, request.CustomNumber, (await _backOffice.GetUser()).Id);
+            if (!received.Success)
+            {
+                return received;
+            }
+        }
+
         await _returnRequestRepository.SaveChangesAsync();
         await _affiliateCommissions.SyncOrder(request.OrderId);
 

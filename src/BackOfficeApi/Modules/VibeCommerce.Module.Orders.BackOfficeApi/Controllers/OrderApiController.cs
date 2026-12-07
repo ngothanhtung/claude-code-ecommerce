@@ -30,6 +30,10 @@ public class OrderApiController(IOrderAdminService orderService) : Controller
     [HttpGet("{id}")]
     public async Task<IActionResult> Get(long id) => this.ToActionResult(await _orderService.Get(id), model => Json(model));
 
+    /// <summary>Stock held / taken out for the order (warehouses, shortages) and its stock ledger rows.</summary>
+    [HttpGet("{id}/stock")]
+    public async Task<IActionResult> Stock(long id) => this.ToActionResult(await _orderService.GetStock(id), model => Json(model));
+
     [RequirePermission(Permissions.OrdersManage)]
     [HttpPost("change-order-status/{id}")]
     public async Task<IActionResult> ChangeStatus(long id, [FromBody] OrderStatusForm model) =>

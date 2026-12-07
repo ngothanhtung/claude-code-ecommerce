@@ -1,0 +1,107 @@
+@* Stock document converted to PDF (IPdfConverter) by the back office. *@
+@inject VibeCommerce.Module.Core.Services.ICurrencyService Currency
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@Model.Title @Model.Number</title>
+    <style>
+        @@page { size: A4; margin: 14mm 12mm; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222; margin: 0; }
+        h2 { margin: 0 0 4px; }
+        .muted { color: #555; }
+        .center { text-align: center; }
+        .right { text-align: right; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+        thead th { background: #f2f2f2; text-align: left; }
+        .info td { border: 0; padding: 2px 8px 2px 0; }
+        .signs { margin-top: 40px; }
+        .signs td { border: 0; text-align: center; width: 33%; padding-bottom: 70px; }
+    </style>
+</head>
+<body>
+    <div class="center">
+        <h2>@Model.Title</h2>
+        <p class="muted">Số: @Model.Number · Ngày @Model.DocumentDate.ToStoreTime().ToString("dd/MM/yyyy") · @Model.Status</p>
+    </div>
+    <table class="info">
+        <tr><td>Lý do:</td><td>@Model.Reason</td></tr>
+        <tr><td>@(Model.ToWarehouseName != null ? "Kho xuất:" : "Kho:")</td><td>@Model.WarehouseName</td></tr>
+        @if (Model.ToWarehouseName != null)
+        {
+            <tr><td>Kho nhận:</td><td>@Model.ToWarehouseName</td></tr>
+        }
+        @if (Model.SupplierName != null)
+        {
+            <tr><td>Nhà cung cấp:</td><td>@Model.SupplierName</td></tr>
+        }
+        @if (!string.IsNullOrEmpty(Model.Reference))
+        {
+            <tr><td>Chứng từ gốc:</td><td>@Model.Reference</td></tr>
+        }
+        @if (!string.IsNullOrEmpty(Model.Note))
+        {
+            <tr><td>Ghi chú:</td><td>@Model.Note</td></tr>
+        }
+    </table>
+    <br />
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Sản phẩm</th>
+                <th>SKU</th>
+                <th class="right">Số lượng</th>
+                @if (Model.ShowCost)
+                {
+                    <th class="right">Đơn giá</th>
+                    <th class="right">Thành tiền</th>
+                }
+                <th>Ghi chú</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ var index = 0; }
+            @foreach (var item in Model.Items)
+            {
+                index++;
+                <tr>
+                    <td>@index</td>
+                    <td>@item.ProductName</td>
+                    <td>@item.Sku</td>
+                    <td class="right">@item.Quantity.ToString("N0", Currency.CurrencyCulture)</td>
+                    @if (Model.ShowCost)
+                    {
+                        <td class="right">@(item.UnitCost is { } cost ? Currency.FormatCurrency(cost) : "")</td>
+                        <td class="right">@(item.Amount is { } amount ? Currency.FormatCurrency(amount) : "")</td>
+                    }
+                    <td>@item.Note</td>
+                </tr>
+            }
+            <tr>
+                <td></td>
+                <td colspan="2"><strong>Tổng cộng</strong></td>
+                <td class="right"><strong>@Model.Items.Sum(x => x.Quantity).ToString("N0", Currency.CurrencyCulture)</strong></td>
+                @if (Model.ShowCost)
+                {
+                    <td></td>
+                    <td class="right"><strong>@(Model.TotalValue is { } total ? Currency.FormatCurrency(total) : "")</strong></td>
+                }
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="signs">
+        <tr>
+            <td><strong>Người lập phiếu</strong><br /><span class="muted">@Model.CreatedBy</span></td>
+            <td><strong>Thủ kho</strong></td>
+            <td><strong>Người duyệt</strong><br /><span class="muted">@Model.ApprovedBy</span></td>
+        </tr>
+    </table>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired] public StockDocumentPrint Model { get; set; }
+}

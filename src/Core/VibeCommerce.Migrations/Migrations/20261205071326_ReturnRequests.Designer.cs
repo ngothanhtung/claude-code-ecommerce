@@ -1293,7 +1293,7 @@ partial class _20261205071326_ReturnRequests
                     {
                         Id = 1L,
                         AddressLine1 = "364 Cong Hoa",
-                        ContactName = "Thien Nguyen",
+                        ContactName = "Tung Ngo",
                         CountryId = "VN",
                         StateOrProvinceId = 79L
                     });

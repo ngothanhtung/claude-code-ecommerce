@@ -9,6 +9,13 @@ public class WarehouseVm
     [Required(ErrorMessage = "The {0} field is required.")]
     public string Name { get; set; }
 
+    public string Code { get; set; }
+
+    /// <summary>Lower first when stock is reserved for orders.</summary>
+    public int Priority { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
     public long AddressId { get; set; }
 
     public string ContactName { get; set; } 

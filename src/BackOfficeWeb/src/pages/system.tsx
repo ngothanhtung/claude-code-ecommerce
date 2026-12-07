@@ -5,15 +5,15 @@ import { useEffect, useState, type FormEvent } from "react"
 import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { api, fetchGrid } from "@/lib/api"
-import { formatDateTime, useMoney } from "@/lib/format"
+import { useMoney } from "@/lib/format"
 import { ConfirmAction } from "@/components/confirm"
-import { DataTable, useUrlSort, type SortValue } from "@/components/data-table"
+import { DataTable, useUrlSort } from "@/components/data-table"
 import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/checkbox"
-import { DialogForm, DialogLoading, useRouteDialog, DialogView } from "@/components/form-dialog"
+import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
 import { usePageSize } from "@/lib/ui-store"
 import { t } from "@/lib/i18n"
 import { NumberInput } from "@/components/number-input"
@@ -573,55 +573,5 @@ export function WarehouseProductsPage() {
         />
       )}
     </>
-  )
-}
-
-/* =====================================================================
- * Stock history for one product in one warehouse
- * ===================================================================== */
-
-type StockHistory = { id: number; name: string; createdOn: string; fullName: string; adjustedQuantity: number; note: string | null }
-
-export function StockHistoryPage() {
-  const { warehouseId, productId } = useParams()
-  const [page, setPage] = useState(1)
-  // Inside a dialog: sort lives in state, not in the dialog route's URL.
-  const [sort, setSort] = useState<SortValue | undefined>({ predicate: "CreatedOn", reverse: true })
-  const pageSize = usePageSize()
-  const query = useQuery({
-    queryKey: ["stock-history", warehouseId, productId, page, pageSize, sort],
-    queryFn: () => fetchGrid<StockHistory>(`/api/stocks/history/grid?warehouseId=${warehouseId}&productId=${productId}`, { page, pageSize, sort }),
-    placeholderData: keepPreviousData,
-  })
-  const productName = query.data?.items[0]?.name
-  return (
-    <DialogView title={t("Lịch sử tồn kho{0}", [productName ? `: ${productName}` : ""])} description={t("Mỗi lần điều chỉnh số lượng, kèm người thực hiện và ghi chú.")}>
-      {query.error ? (
-        <ErrorState error={query.error} />
-      ) : (
-        <DataTable
-          caption={t("Lịch sử tồn kho")}
-          rows={query.data?.items}
-          isLoading={query.isLoading}
-          getRowKey={(r) => r.id}
-          empty={<EmptyState title={t("Chưa có điều chỉnh nào")} />}
-          page={page}
-          pageCount={query.data?.numberOfPages}
-          total={query.data?.totalRecord}
-          onPageChange={setPage}
-          sort={sort}
-          onSortChange={(next) => {
-            setSort(next)
-            setPage(1)
-          }}
-          columns={[
-            { key: "time", sortKey: "CreatedOn", header: t("Thời gian"), cell: (r) => formatDateTime(r.createdOn) },
-            { key: "qty", sortKey: "AdjustedQuantity", header: t("Thay đổi"), className: "tabular-nums font-medium", cell: (r) => (r.adjustedQuantity > 0 ? `+${r.adjustedQuantity}` : r.adjustedQuantity) },
-            { key: "by", sortKey: "CreatedBy.FullName", header: t("Người thực hiện"), cell: (r) => r.fullName },
-            { key: "note", header: t("Ghi chú"), className: "text-muted-foreground", cell: (r) => r.note ?? "" },
-          ]}
-        />
-      )}
-    </DialogView>
   )
 }

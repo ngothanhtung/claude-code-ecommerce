@@ -160,19 +160,27 @@ export function ShipmentDetailPage() {
   )
 }
 
-type ItemToShip = { productId: number; productName: string; productSku: string | null; orderItemId: number; orderedQuantity: number; shippedQuantity: number; availableQuantity: number; quantityToShip: number }
+type ItemToShip = { productId: number; productName: string; productSku: string | null; orderItemId: number; orderedQuantity: number; shippedQuantity: number; availableQuantity: number; isStockTracked: boolean; quantityToShip: number }
 
 export function ShipmentCreatePage() {
   const { id: orderId } = useParams()
   const { close } = useRouteDialog()
   const queryClient = useQueryClient()
-  const warehouses = useQuery({ queryKey: ["warehouses-list"], queryFn: () => api<Named[]>("/api/warehouses/") })
+  const warehouses = useQuery({ queryKey: ["warehouses"], queryFn: () => api<(Named & { isActive: boolean })[]>("/api/warehouses") })
+  // The warehouse holding the order's stock comes first (stock is held there when the order is placed).
+  const orderStock = useQuery({
+    queryKey: ["order-stock", orderId],
+    queryFn: () => api<{ lines: { warehouseId: number | null; reserved: number }[] }>(`/api/orders/${orderId}/stock`),
+    retry: false,
+  })
   const [warehouseId, setWarehouseId] = useState("")
   const [tracking, setTracking] = useState("")
   const [items, setItems] = useState<ItemToShip[]>([])
   useEffect(() => {
-    if (!warehouseId && warehouses.data?.length) setWarehouseId(String(warehouses.data[0].id))
-  }, [warehouses.data, warehouseId])
+    if (warehouseId || !warehouses.data?.length || orderStock.isPending) return
+    const held = orderStock.data?.lines.find((l) => l.warehouseId && l.reserved > 0)?.warehouseId
+    setWarehouseId(String(held ?? warehouses.data.find((w) => w.isActive)?.id ?? warehouses.data[0].id))
+  }, [warehouses.data, warehouseId, orderStock.data, orderStock.isPending])
   const toShip = useQuery({
     queryKey: ["items-to-ship", orderId, warehouseId],
     queryFn: () => api<{ items: ItemToShip[] }>(`/api/orders/${orderId}/items-to-ship?warehouseId=${warehouseId}`),
@@ -193,6 +201,8 @@ export function ShipmentCreatePage() {
       toast.success(t("Đã tạo vận đơn"))
       queryClient.invalidateQueries({ queryKey: ["order", orderId] })
       queryClient.invalidateQueries({ queryKey: ["shipments"] })
+      queryClient.invalidateQueries({ queryKey: ["order-stock", orderId] })
+      queryClient.invalidateQueries({ queryKey: ["stocks"] })
       close()
     },
   })
@@ -200,7 +210,7 @@ export function ShipmentCreatePage() {
   return (
     <DialogForm
       title={t("Tạo vận đơn cho đơn #{0}", [orderId])}
-      description={t("Chọn kho xuất và số lượng giao lần này. Có thể giao một đơn thành nhiều lần.")}
+      description={t("Chọn kho xuất và số lượng giao lần này; hàng được trừ khỏi kho ngay khi tạo vận đơn. Có thể giao một đơn thành nhiều lần.")}
       onSubmit={(e) => {
         e.preventDefault()
         if (total) create.mutate()
@@ -217,7 +227,7 @@ export function ShipmentCreatePage() {
               className="w-full"
               value={warehouseId}
               onValueChange={setWarehouseId}
-              options={(warehouses.data ?? []).map((w) => ({ value: w.id, label: w.name }))}
+              options={(warehouses.data ?? []).filter((w) => w.isActive || String(w.id) === warehouseId).map((w) => ({ value: w.id, label: w.name }))}
             />
           </Field>
           <Field label={t("Mã vận đơn của đơn vị vận chuyển")} htmlFor="tracking">
@@ -235,7 +245,12 @@ export function ShipmentCreatePage() {
             { key: "name", header: t("Sản phẩm"), cell: (i) => <span className="font-medium">{i.productName}</span> },
             { key: "ordered", header: t("Đã đặt"), className: "text-right", cell: (i) => i.orderedQuantity },
             { key: "shipped", header: t("Đã giao"), className: "text-right", cell: (i) => i.shippedQuantity },
-            { key: "available", header: t("Tồn kho"), className: "text-right", cell: (i) => i.availableQuantity },
+            {
+              key: "available",
+              header: t("Có thể xuất từ kho này"),
+              className: "text-right tabular-nums",
+              cell: (i) => (i.isStockTracked ? i.availableQuantity : <span className="text-muted-foreground">{t("Không theo dõi")}</span>),
+            },
             {
               key: "qty",
               header: t("Giao lần này"),

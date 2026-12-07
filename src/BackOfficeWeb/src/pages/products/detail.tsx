@@ -17,6 +17,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdow
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { ProductVariation } from "./parts"
 import { LinkedProductsPanel } from "./linked-products"
+import { ProductComponentsSection, ProductStockSection } from "./stock"
 import { PriceDiscountRows, ProductDiscountsSection } from "./product-discounts"
 import { NO_FILES, fetchProduct, flattenTree, htmlText, productQueryKey, saveProduct, type Category, type NamedOption, type ProductVm } from "./model"
 
@@ -266,7 +267,7 @@ export default function ProductDetailPage() {
                         <SectionMenu label={v.name}>
                           <EditItem to={`variants/${v.id}`} />
                           <DropdownMenuItem onClick={() => navigate(`/inventory?q=${encodeURIComponent(v.name)}`)}>
-                            <PackageIcon aria-hidden /> {t("Điều chỉnh tồn kho")}
+                            <PackageIcon aria-hidden /> {t("Xem tồn kho")}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem variant="destructive" onClick={() => setDeletingVariant(v)}>
@@ -411,7 +412,7 @@ export default function ProductDetailPage() {
               <>
                 <EditItem to="edit/inventory" />
                 <DropdownMenuItem onClick={() => navigate(inventoryLink)}>
-                  <PackageIcon aria-hidden /> {t("Điều chỉnh tồn kho")}
+                  <PackageIcon aria-hidden /> {t("Xem tồn kho")}
                 </DropdownMenuItem>
               </>
             }
@@ -420,11 +421,13 @@ export default function ProductDetailPage() {
               <DetailRow label={t("Mã SKU")}>{p.sku}</DetailRow>
               <DetailRow label={t("Mã vạch (GTIN)")}>{p.gtin}</DetailRow>
               <DetailRow label={t("Theo dõi tồn kho")}>{yesNo(p.stockTrackingIsEnabled)}</DetailRow>
-              <DetailRow label={t("Tồn kho")} hint={hasVariants ? t("Tổng các biến thể") : undefined}>
+              <DetailRow label={t("Có thể bán")} hint={hasVariants ? t("Tổng các biến thể") : undefined}>
                 <span className="tabular-nums">{stockLabel(p, totalStock)}</span>
               </DetailRow>
             </DetailList>
           </DetailSection>
+          {!hasVariants ? <ProductStockSection productId={p.id} /> : null}
+          {!hasVariants ? <ProductComponentsSection productId={p.id} /> : null}
         </div>
       </div>
     </DialogView>

@@ -144,7 +144,8 @@ public class Product : Content
         product.IsFeatured = IsFeatured;
         product.IsAllowToOrder = IsAllowToOrder;
         product.IsCallForPricing = IsCallForPricing;
-        product.StockQuantity = StockQuantity;
+        // A copy holds no stock in any warehouse yet: its sellable quantity comes from the ledger once stock is received.
+        product.StockQuantity = 0;
         product.BrandId = BrandId;
         product.VendorId = VendorId;
         product.TaxClassId = TaxClassId;

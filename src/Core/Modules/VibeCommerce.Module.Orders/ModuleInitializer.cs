@@ -14,6 +14,8 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<IOrderService, OrderService>();
+        services.AddTransient<IOrderStockService, OrderStockService>();
+        services.AddTransient<VibeCommerce.Module.Inventory.Services.IInventoryCheckProvider, OrderStockCheckProvider>();
         services.AddTransient<IBestSellingProducts, BestSellingProducts>();
         services.AddTransient<IOrderEmailService, OrderEmailService>();
         services.AddTransient<IReturnRequestService, ReturnRequestService>();
@@ -37,6 +39,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IDomainEventHandler<OrderChanged>, OrderGiftCardHandler>();
         services.AddTransient<IDomainEventHandler<OrderCreated>, AffiliateCommissionHandler>();
         services.AddTransient<IDomainEventHandler<OrderChanged>, AffiliateCommissionHandler>();
+        services.AddTransient<IDomainEventHandler<OrderChanged>, OrderStockHandler>();
         //services.AddTransient<IDomainEventHandler<AfterOrderCreated>, AfterOrderCreatedSendEmailHanlder>();
     }
 

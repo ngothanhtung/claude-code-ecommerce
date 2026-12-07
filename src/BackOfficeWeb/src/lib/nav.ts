@@ -1,5 +1,12 @@
 import {
+  ArrowLeftRightIcon,
   AwardIcon,
+  BookOpenIcon,
+  ChartColumnIcon,
+  ClipboardCheckIcon,
+  ClipboardListIcon,
+  PackageMinusIcon,
+  ShieldAlertIcon,
   BadgePercentIcon,
   BlocksIcon,
   ChartLineIcon,
@@ -146,6 +153,26 @@ export const NAV: NavGroup[] = [
     icon: WarehouseIcon,
     items: [
       { to: "/inventory", label: t("Tồn kho"), icon: WarehouseIcon, permission: "inventory.view" },
+      {
+        label: t("Phiếu kho"),
+        icon: ClipboardListIcon,
+        items: [
+          { to: "/stock-receipts", label: t("Phiếu nhập kho"), icon: PackagePlusIcon, permission: "inventory.view" },
+          { to: "/stock-issues", label: t("Phiếu xuất kho"), icon: PackageMinusIcon, permission: "inventory.view" },
+          { to: "/stock-transfers", label: t("Chuyển kho"), icon: ArrowLeftRightIcon, permission: "inventory.view" },
+          { to: "/stock-counts", label: t("Kiểm kê kho"), icon: ClipboardCheckIcon, permission: "inventory.view" },
+        ],
+      },
+      {
+        label: t("Sổ kho và báo cáo"),
+        icon: BookOpenIcon,
+        items: [
+          { to: "/stock-ledger", label: t("Nhật ký kho"), icon: BookOpenIcon, permission: "inventory.view" },
+          { to: "/stock-report", label: t("Nhập – xuất – tồn"), icon: ChartColumnIcon, permission: "inventory.view" },
+          { to: "/inventory-monitor", label: t("Giám sát kho"), icon: ShieldAlertIcon, permission: "inventory.view" },
+        ],
+      },
+      { to: "/suppliers", label: t("Nhà cung cấp"), icon: TruckIcon, permission: "inventory.view" },
       { to: "/warehouses", label: t("Danh sách kho"), icon: BuildingIcon, permission: "inventory.view" },
     ],
   },
@@ -221,7 +248,7 @@ export const NAV: NavGroup[] = [
         ],
       },
       { to: "/countries", label: t("Quốc gia và tỉnh thành"), icon: MapPinIcon, permission: "settings.store.manage" },
-      { to: "/vendors", label: t("Nhà cung cấp"), icon: StoreIcon, permission: "settings.store.manage" },
+      { to: "/vendors", label: t("Người bán"), icon: StoreIcon, permission: "settings.store.manage" },
       {
         label: t("Ngôn ngữ"),
         icon: GlobeIcon,

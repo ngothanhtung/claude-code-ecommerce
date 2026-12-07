@@ -42,6 +42,8 @@ public static class Permissions
 
     public const string InventoryView = "inventory.view";
     public const string InventoryManage = "inventory.manage";
+    public const string InventoryApprove = "inventory.approve";
+    public const string InventoryCost = "inventory.cost";
 
     public const string PagesManage = "cms.pages.manage";
     public const string WidgetsManage = "cms.widgets.manage";
@@ -95,8 +97,10 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.ProductsManage, "Hàng hoá", "Thêm, sửa, xoá sản phẩm, giá và bản dịch"),
         new(Security.Permissions.CategoriesManage, "Hàng hoá", "Sửa danh mục và thương hiệu"),
         new(Security.Permissions.AttributesManage, "Hàng hoá", "Sửa thuộc tính, tuỳ chọn và mẫu sản phẩm"),
-        new(Security.Permissions.InventoryView, "Hàng hoá", "Xem tồn kho và lịch sử kho"),
-        new(Security.Permissions.InventoryManage, "Hàng hoá", "Điều chỉnh tồn kho, sửa kho"),
+        new(Security.Permissions.InventoryView, "Kho hàng", "Xem tồn kho, sổ kho, phiếu kho, kiểm kê và báo cáo"),
+        new(Security.Permissions.InventoryManage, "Kho hàng", "Lập phiếu nhập / xuất / chuyển kho, kiểm kê, sửa kho, nhà cung cấp và combo"),
+        new(Security.Permissions.InventoryApprove, "Kho hàng", "Duyệt và ghi sổ phiếu kho, kiểm kê; điều chỉnh tồn nhanh; huỷ phiếu đã ghi sổ"),
+        new(Security.Permissions.InventoryCost, "Kho hàng", "Xem giá vốn, giá trị tồn kho và giá vốn hàng bán"),
 
         new(Security.Permissions.PagesManage, "Nội dung", "Sửa trang nội dung, chuyên mục trang và menu"),
         new(Security.Permissions.WidgetsManage, "Nội dung", "Sửa widget, vị trí và nhóm widget"),
@@ -107,7 +111,7 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.ContactsManage, "Nội dung", "Xử lý liên hệ, sửa chủ đề liên hệ"),
 
         new(Security.Permissions.LocalizationManage, "Hệ thống", "Ngôn ngữ, dịch giao diện và bản dịch nội dung"),
-        new(Security.Permissions.StoreSettingsManage, "Hệ thống", "Giao diện, thanh toán, vận chuyển, thuế, quốc gia và nhà cung cấp"),
+        new(Security.Permissions.StoreSettingsManage, "Hệ thống", "Giao diện, thanh toán, vận chuyển, thuế, quốc gia và người bán"),
         new(Security.Permissions.SystemSettingsManage, "Hệ thống", "Cài đặt chung của hệ thống"),
         new(Security.Permissions.SampleData, "Hệ thống", "Nạp lại dữ liệu mẫu (xoá dữ liệu bán hàng)"),
         new(Security.Permissions.StaffView, "Hệ thống", "Xem nhân sự và vai trò"),

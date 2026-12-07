@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206140929_StaffSecurityAndAuditLog";
+    public override string LastMigrationId => "20261206183813_InventoryLedger";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1311,7 +1311,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     {
                         Id = 1L,
                         AddressLine1 = "364 Cong Hoa",
-                        ContactName = "Thien Nguyen",
+                        ContactName = "Tung Ngo",
                         CountryId = "VN",
                         StateOrProvinceId = 79L
                     });
@@ -3067,6 +3067,33 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("t_vibecommerce_inventory_product_back_in_stock_subscriptions");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.ProductComponent", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("ComponentId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("ProductId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ComponentId");
+
+                b.HasIndex("ProductId", "ComponentId")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_inventory_product_components");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.Stock", b =>
             {
                 var id = b.Property<long>("Id")
@@ -3075,13 +3102,22 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<decimal>("AverageCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<int>("MinQuantity")
+                    .HasColumnType("integer");
+
                 b.Property<long>("ProductId")
                     .HasColumnType("bigint");
 
                 b.Property<int>("Quantity")
+                    .IsConcurrencyToken()
                     .HasColumnType("integer");
 
                 b.Property<int>("ReservedQuantity")
+                    .IsConcurrencyToken()
                     .HasColumnType("integer");
 
                 b.Property<long>("WarehouseId")
@@ -3091,12 +3127,13 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProductId");
 
-                b.HasIndex("WarehouseId");
+                b.HasIndex("WarehouseId", "ProductId")
+                    .IsUnique();
 
                 b.ToTable("t_vibecommerce_inventory_stocks");
             });
 
-        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockHistory", b =>
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockCount", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -3104,14 +3141,59 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
-                b.Property<long>("AdjustedQuantity")
+                b.Property<long?>("CompletedById")
                     .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("CompletedOn")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<long>("CreatedById")
                     .HasColumnType("bigint");
 
                 b.Property<DateTimeOffset>("CreatedOn")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("Number")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<long>("WarehouseId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompletedById");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("Number")
+                    .IsUnique();
+
+                b.HasIndex("WarehouseId");
+
+                b.ToTable("t_vibecommerce_inventory_stock_counts");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockCountItem", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int?>("CountedQuantity")
+                    .HasColumnType("integer");
 
                 b.Property<string>("Note")
                     .HasMaxLength(1000)
@@ -3120,6 +3202,229 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("ProductId")
                     .HasColumnType("bigint");
 
+                b.Property<long>("StockCountId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("SystemQuantity")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("UnitCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProductId");
+
+                b.HasIndex("StockCountId", "ProductId")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_inventory_stock_count_items");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockDocument", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long?>("ApprovedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("ApprovedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CancelReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<long?>("CancelledById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("CancelledOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("CreatedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("DocumentDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("Number")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<int>("Reason")
+                    .HasColumnType("integer");
+
+                b.Property<long?>("ReceivedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("ReceivedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Reference")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<long?>("SupplierId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("ToWarehouseId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.Property<long>("WarehouseId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ApprovedById");
+
+                b.HasIndex("CancelledById");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("DocumentDate");
+
+                b.HasIndex("Number")
+                    .IsUnique();
+
+                b.HasIndex("ReceivedById");
+
+                b.HasIndex("SupplierId");
+
+                b.HasIndex("ToWarehouseId");
+
+                b.HasIndex("WarehouseId");
+
+                b.HasIndex("Type", "Status");
+
+                b.ToTable("t_vibecommerce_inventory_stock_documents");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockDocumentItem", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<long>("ProductId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("integer");
+
+                b.Property<long>("StockDocumentId")
+                    .HasColumnType("bigint");
+
+                b.Property<decimal>("UnitCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProductId");
+
+                b.HasIndex("StockDocumentId");
+
+                b.ToTable("t_vibecommerce_inventory_stock_document_items");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockMovement", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("AverageCostAfter")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<long?>("BundleProductId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("CreatedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsReversal")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<long?>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("OrderItemId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("ProductId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("integer");
+
+                b.Property<int>("QuantityAfter")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ReservedAfter")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ReservedChange")
+                    .HasColumnType("integer");
+
+                b.Property<long?>("SourceId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("SourceNumber")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("SourceType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("UnitCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<decimal>("Value")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
                 b.Property<long>("WarehouseId")
                     .HasColumnType("bigint");
 
@@ -3127,11 +3432,128 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreatedById");
 
-                b.HasIndex("ProductId");
+                b.HasIndex("CreatedOn");
+
+                b.HasIndex("OrderId");
 
                 b.HasIndex("WarehouseId");
 
-                b.ToTable("t_vibecommerce_inventory_stock_histories");
+                b.HasIndex("SourceType", "SourceId");
+
+                b.HasIndex("ProductId", "WarehouseId", "Id");
+
+                b.ToTable("t_vibecommerce_inventory_stock_movements");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockReservation", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long?>("BundleProductId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("IssuedQuantity")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("OrderItemId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("ProductId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ReturnedQuantity")
+                    .HasColumnType("integer");
+
+                b.Property<int>("UnitsPerItem")
+                    .HasColumnType("integer");
+
+                b.Property<long>("WarehouseId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("WarehouseId");
+
+                b.HasIndex("ProductId", "WarehouseId");
+
+                b.HasIndex("OrderItemId", "ProductId", "WarehouseId")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_inventory_stock_reservations");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.Supplier", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Address")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("ContactName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Email")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("Phone")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("TaxCode")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .IsUnique()
+                    .HasFilter("\"Code\" IS NOT NULL");
+
+                b.ToTable("t_vibecommerce_inventory_suppliers");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.Warehouse", b =>
@@ -3145,10 +3567,20 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("AddressId")
                     .HasColumnType("bigint");
 
+                b.Property<string>("Code")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
+
+                b.Property<int>("Priority")
+                    .HasColumnType("integer");
 
                 b.Property<long?>("VendorId")
                     .HasColumnType("bigint");
@@ -3166,7 +3598,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     {
                         Id = 1L,
                         AddressId = 1L,
-                        Name = "Default warehouse"
+                        IsActive = true,
+                        Name = "Default warehouse",
+                        Priority = 0
                     });
             });
 
@@ -5557,6 +5991,26 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("WidgetZone");
             });
 
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.ProductComponent", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Component")
+                    .WithMany()
+                    .HasForeignKey("ComponentId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Product")
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_inventory_product_components_t_vibecommerce~1");
+
+                b.Navigation("Component");
+
+                b.Navigation("Product");
+            });
+
         modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.Stock", b =>
             {
                 b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Product")
@@ -5576,13 +6030,137 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Warehouse");
             });
 
-        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockHistory", b =>
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockCount", b =>
             {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "CompletedBy")
+                    .WithMany()
+                    .HasForeignKey("CompletedById")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("VibeCommerce.Module.Core.Models.User", "CreatedBy")
                     .WithMany()
                     .HasForeignKey("CreatedById")
                     .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_counts_t_vibecommerce_core_~1");
+
+                b.HasOne("VibeCommerce.Module.Inventory.Models.Warehouse", "Warehouse")
+                    .WithMany()
+                    .HasForeignKey("WarehouseId")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
+
+                b.Navigation("CompletedBy");
+
+                b.Navigation("CreatedBy");
+
+                b.Navigation("Warehouse");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockCountItem", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Product")
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Inventory.Models.StockCount", "StockCount")
+                    .WithMany("Items")
+                    .HasForeignKey("StockCountId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Product");
+
+                b.Navigation("StockCount");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockDocument", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "ApprovedBy")
+                    .WithMany()
+                    .HasForeignKey("ApprovedById")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "CancelledBy")
+                    .WithMany()
+                    .HasForeignKey("CancelledById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_documents_t_vibecommerce_co~1");
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "CreatedBy")
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_documents_t_vibecommerce_co~2");
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "ReceivedBy")
+                    .WithMany()
+                    .HasForeignKey("ReceivedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_documents_t_vibecommerce_co~3");
+
+                b.HasOne("VibeCommerce.Module.Inventory.Models.Supplier", "Supplier")
+                    .WithMany()
+                    .HasForeignKey("SupplierId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("VibeCommerce.Module.Inventory.Models.Warehouse", "ToWarehouse")
+                    .WithMany()
+                    .HasForeignKey("ToWarehouseId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_documents_t_vibecommerce_in~1");
+
+                b.HasOne("VibeCommerce.Module.Inventory.Models.Warehouse", "Warehouse")
+                    .WithMany()
+                    .HasForeignKey("WarehouseId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_documents_t_vibecommerce_in~2");
+
+                b.Navigation("ApprovedBy");
+
+                b.Navigation("CancelledBy");
+
+                b.Navigation("CreatedBy");
+
+                b.Navigation("ReceivedBy");
+
+                b.Navigation("Supplier");
+
+                b.Navigation("ToWarehouse");
+
+                b.Navigation("Warehouse");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockDocumentItem", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Product")
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Inventory.Models.StockDocument", "StockDocument")
+                    .WithMany("Items")
+                    .HasForeignKey("StockDocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_document_items_t_vibecommer~1");
+
+                b.Navigation("Product");
+
+                b.Navigation("StockDocument");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockMovement", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "CreatedBy")
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Product")
                     .WithMany()
@@ -5597,6 +6175,40 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("CreatedBy");
+
+                b.Navigation("Product");
+
+                b.Navigation("Warehouse");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockReservation", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Orders.Models.Order", null)
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.OrderItem", null)
+                    .WithMany()
+                    .HasForeignKey("OrderItemId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_reservations_t_vibecommerce~1");
+
+                b.HasOne("VibeCommerce.Module.Catalog.Models.Product", "Product")
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_reservations_t_vibecommerce~2");
+
+                b.HasOne("VibeCommerce.Module.Inventory.Models.Warehouse", "Warehouse")
+                    .WithMany()
+                    .HasForeignKey("WarehouseId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_t_vibecommerce_inventory_stock_reservations_t_vibecommerce~3");
 
                 b.Navigation("Product");
 
@@ -6377,6 +6989,16 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.WidgetInstance", b =>
             {
                 b.Navigation("Placements");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockCount", b =>
+            {
+                b.Navigation("Items");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Inventory.Models.StockDocument", b =>
+            {
+                b.Navigation("Items");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.News.Models.NewsCategory", b =>

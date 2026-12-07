@@ -1209,7 +1209,7 @@ partial class _20261201204045_MultiLanguage
                     {
                         Id = 1L,
                         AddressLine1 = "364 Cong Hoa",
-                        ContactName = "Thien Nguyen",
+                        ContactName = "Tung Ngo",
                         CountryId = "VN",
                         StateOrProvinceId = 1L
                     });

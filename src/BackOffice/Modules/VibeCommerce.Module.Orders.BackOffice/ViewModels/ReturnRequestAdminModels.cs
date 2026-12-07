@@ -80,6 +80,9 @@ public class ReturnRequestForm
     /// <summary>Units received back; can only grow, and the increase goes back to stock.</summary>
     public int ReturnedQuantity { get; set; }
 
+    /// <summary>Warehouse receiving the newly returned units (null = the one they were shipped from).</summary>
+    public long? WarehouseId { get; set; }
+
     [StringLength(450)]
     public string ReasonForReturn { get; set; }
 

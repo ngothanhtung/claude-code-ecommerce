@@ -52,7 +52,7 @@ public class ShipmentAdminService(
         var items = await _shipmentService.GetItemToShip(orderId, warehouseId);
         foreach (var item in items)
         {
-            item.QuantityToShip = item.OrderedQuantity - item.ShippedQuantity;
+            item.QuantityToShip = Math.Max(0, Math.Min(item.OrderedQuantity - item.ShippedQuantity, item.AvailableQuantity));
         }
 
         return Result.Ok(new ShipmentForm { OrderId = orderId, WarehouseId = warehouseId, Items = items });

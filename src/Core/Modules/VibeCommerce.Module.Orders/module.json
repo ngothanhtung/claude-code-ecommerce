@@ -9,6 +9,7 @@
     "VibeCommerce.Module.Core",
     "VibeCommerce.Module.Pricing",
     "VibeCommerce.Module.ShippingPrices",
-    "VibeCommerce.Module.Checkouts"
+    "VibeCommerce.Module.Checkouts",
+    "VibeCommerce.Module.Inventory"
   ]
 }

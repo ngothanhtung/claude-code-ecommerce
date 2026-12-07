@@ -12,7 +12,7 @@ public class StockGridFilter
     /// <summary>Product name or SKU (the page's search box).</summary>
     public string Search { get; set; }
 
-    /// <summary>Any of "in" (quantity above 0), "out".</summary>
+    /// <summary>Any of "in" (available above 0), "out" (nothing available), "low" (available at or below the reorder level), "reserved" (held for orders).</summary>
     public List<string> Stock { get; set; } = [];
 
     /// <summary>Quantity "min..max".</summary>

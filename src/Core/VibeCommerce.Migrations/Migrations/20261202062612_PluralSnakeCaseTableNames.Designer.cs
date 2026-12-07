@@ -1209,7 +1209,7 @@ partial class _20261202062612_PluralSnakeCaseTableNames
                     {
                         Id = 1L,
                         AddressLine1 = "364 Cong Hoa",
-                        ContactName = "Thien Nguyen",
+                        ContactName = "Tung Ngo",
                         CountryId = "VN",
                         StateOrProvinceId = 1L
                     });

@@ -1,34 +1,36 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
-using VibeCommerce.Module.Inventory.Models;
 using VibeCommerce.Module.Orders.Models;
+using VibeCommerce.Module.Orders.Services;
 using VibeCommerce.Module.Shipments.Models;
 
 namespace VibeCommerce.Module.Shipments.Services;
 
-public class ShipmentService(IRepository<Shipment> shipmentRepository, IRepository<OrderItem> orderItemRepository, IRepository<ShipmentItem> shipmentItemRepository, IRepository<Stock> stockRepository) : IShipmentService
+public class ShipmentService(
+    IRepository<Shipment> shipmentRepository,
+    IRepository<OrderItem> orderItemRepository,
+    IRepository<ShipmentItem> shipmentItemRepository,
+    IOrderStockService orderStock) : IShipmentService
 {
     private readonly IRepository<Shipment> _shipmentRepository = shipmentRepository;
     private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
     private readonly IRepository<ShipmentItem> _shipmentItemRepository = shipmentItemRepository;
-    private readonly IRepository<Stock> _stockRepository = stockRepository;
+    private readonly IOrderStockService _orderStock = orderStock;
 
     public async Task<IList<ShipmentItemVm>> GetItemToShip(long orderId, long warehouseId)
     {
         var itemsToShip = await GetShipmentItem(orderId);
-        var productIdsToShip = itemsToShip.Select(x => x.ProductId);
-        var stocks = await _stockRepository.Query().Where(x => x.WarehouseId == warehouseId && productIdsToShip.Contains(x.ProductId)).ToListAsync();
-        foreach(var item in itemsToShip)
+        var shippable = await _orderStock.GetShippable(orderId, warehouseId);
+        foreach (var item in itemsToShip)
         {
-            var stock = stocks.FirstOrDefault(x => x.ProductId == item.ProductId);
-            if(stock != null)
-            {
-                item.AvailableQuantity = stock.Quantity;
-            }
+            // Untracked products can always be shipped.
+            var available = shippable.FirstOrDefault(x => x.OrderItemId == item.OrderItemId)?.AvailableQuantity;
+            item.IsStockTracked = available != null;
+            item.AvailableQuantity = available ?? item.OrderedQuantity - item.ShippedQuantity;
         }
 
         return itemsToShip;
@@ -48,59 +50,57 @@ public class ShipmentService(IRepository<Shipment> shipmentRepository, IReposito
             })
             .ToListAsync();
 
-        var shippedItems = await _shipmentItemRepository.Query()
+        var shipped = await _shipmentItemRepository.Query()
             .Where(x => x.Shipment.OrderId == orderId)
+            .GroupBy(x => x.OrderItemId)
+            .Select(g => new { OrderItemId = g.Key, Quantity = g.Sum(x => x.Quantity) })
             .ToListAsync();
-
-        if(!shippedItems.Any())
+        foreach (var item in orderedItems)
         {
-            return orderedItems;
-        }
-
-        foreach(var item in orderedItems)
-        {
-            var shippedItemsByProduct = shippedItems.Where(x => x.ProductId == item.ProductId);
-            foreach(var shippedItemByProduct in shippedItemsByProduct)
-            {
-                item.ShippedQuantity = item.ShippedQuantity + shippedItemByProduct.Quantity;
-            }
+            item.ShippedQuantity = shipped.FirstOrDefault(x => x.OrderItemId == item.OrderItemId)?.Quantity ?? 0;
         }
 
         return orderedItems;
     }
 
+    /// <summary>Saves the shipment and takes its units out of the warehouse (stock ledger: sale), in one transaction.</summary>
     public async Task<Result> CreateShipment(Shipment shipment)
     {
         if (!shipment.Items.Any())
         {
-            return Result.Fail($"No item to ship");
+            return Result.Fail("Chưa có sản phẩm nào để giao.");
         }
 
         var orderedItems = await GetShipmentItem(shipment.OrderId);
         foreach (var item in shipment.Items)
         {
             var orderedItem = orderedItems.FirstOrDefault(x => x.OrderItemId == item.OrderItemId);
-            if(orderedItem == null)
+            if (orderedItem == null)
             {
-                return Result.Fail($"Order item {item.OrderItemId} is not found");
+                return Result.Fail($"Không tìm thấy dòng hàng {item.OrderItemId} trong đơn.");
             }
 
-            if(item.Quantity > orderedItem.OrderedQuantity - orderedItem.ShippedQuantity)
+            if (item.Quantity > orderedItem.OrderedQuantity - orderedItem.ShippedQuantity)
             {
-                return Result.Fail($"Quantity to ship cannot be larger than ordered quantity + shipped quantity");
+                return Result.Fail($"Số lượng giao của {orderedItem.ProductName} vượt quá số còn phải giao ({orderedItem.OrderedQuantity - orderedItem.ShippedQuantity}).");
             }
 
-            var stock = await _stockRepository.Query().Where(x => x.ProductId == item.ProductId && x.WarehouseId == shipment.WarehouseId).FirstOrDefaultAsync();
-            if(stock == null || stock.Quantity < item.Quantity)
-            {
-                return Result.Fail($"The product {item.ProductId} is out of stock in warehouse {shipment.WarehouseId}");
-            }
-
-            stock.Quantity = stock.Quantity - item.Quantity;
+            item.ProductId = orderedItem.ProductId;
         }
 
+        using var transaction = _shipmentRepository.BeginTransaction();
         _shipmentRepository.Add(shipment);
         await _shipmentRepository.SaveChangesAsync();
+
+        var shipped = await _orderStock.Ship(shipment.OrderId, shipment.WarehouseId,
+            [.. shipment.Items.Select(x => new ShipLine(x.OrderItemId, x.Quantity))], shipment.Id, shipment.CreatedById);
+        if (!shipped.Success)
+        {
+            // Rolled back with the transaction (the shipment row too).
+            return shipped;
+        }
+
+        await transaction.CommitAsync();
         return Result.Ok();
     }
 }

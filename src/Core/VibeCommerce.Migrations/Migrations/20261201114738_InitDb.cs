@@ -2318,7 +2318,7 @@ public partial class _20261201114738_InitDb : Migration
         migrationBuilder.InsertData(
             table: "Core_Address",
             columns: new[] { "Id", "AddressLine1", "AddressLine2", "City", "ContactName", "CountryId", "DistrictId", "Phone", "StateOrProvinceId", "ZipCode" },
-            values: new object[] { 1L, "364 Cong Hoa", null, null, "Thien Nguyen", "VN", null, null, 1L, null });
+            values: new object[] { 1L, "364 Cong Hoa", null, null, "Tung Ngo", "VN", null, null, 1L, null });
 
         migrationBuilder.InsertData(
             table: "Core_District",

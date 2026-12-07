@@ -36,7 +36,8 @@ public class OrderService(IRepository<Order> orderRepository,
     IProductPricingService productPricingService,
     IRewardPointsService rewardPointsService,
     IGiftCardService giftCardService,
-    IAffiliateService affiliateService) : IOrderService
+    IAffiliateService affiliateService,
+    IOrderStockService orderStock) : IOrderService
 {
     /// <summary>Error of CreateOrder when the checkout already produced an order.</summary>
     public const string CheckoutAlreadyOrdered = "checkout-already-ordered";
@@ -55,6 +56,7 @@ public class OrderService(IRepository<Order> orderRepository,
     private readonly IRewardPointsService _rewardPointsService = rewardPointsService;
     private readonly IGiftCardService _giftCardService = giftCardService;
     private readonly IAffiliateService _affiliateService = affiliateService;
+    private readonly IOrderStockService _orderStock = orderStock;
 
     public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, OrderStatus orderStatus = OrderStatus.New)
     {
@@ -287,10 +289,6 @@ public class OrderService(IRepository<Order> orderRepository,
             }
 
             order.AddOrderItem(orderItem);
-            if (checkoutItem.Product.StockTrackingIsEnabled)
-            {
-                checkoutItem.Product.StockQuantity = checkoutItem.Product.StockQuantity - checkoutItem.Quantity;
-            }
         }
 
         order.OrderStatus = orderStatus;
@@ -371,6 +369,14 @@ public class OrderService(IRepository<Order> orderRepository,
         }
 
         await _orderRepository.SaveChangesAsync();
+
+        // Holds the stock in the warehouses (first by priority that has it all); a product sold out meanwhile stops the order.
+        var reserved = await _orderStock.Reserve(order);
+        if (!reserved.Success)
+        {
+            return Result.Fail<Order>(reserved.Error);
+        }
+
         if (redemption.Points > 0)
         {
             var redeemed = await _rewardPointsService.Redeem(checkout.CustomerId, redemption.Points, redemption.Amount, order.Id);
@@ -419,19 +425,11 @@ public class OrderService(IRepository<Order> orderRepository,
         return settings.Redemption(balance.Balance, totalBeforePoints);
     }
 
+    /// <summary>Marks the order canceled; the stock held for it is released by OrderStockHandler on the OrderChanged event.</summary>
     public void CancelOrder(Order order)
     {
         order.OrderStatus = OrderStatus.Canceled;
         order.LatestUpdatedOn = DateTimeOffset.UtcNow;
-
-        var orderItems = _orderItemRepository.Query().Include(x => x.Product).Where(x => x.Order.Id == order.Id);
-        foreach (var item in orderItems)
-        {
-            if (item.Product.StockTrackingIsEnabled)
-            {
-                item.Product.StockQuantity = item.Product.StockQuantity + item.Quantity;
-            }
-        }
     }
 
     public async Task<decimal> GetTax(Guid checkoutId, string countryId, long stateOrProvinceId, string zipCode)

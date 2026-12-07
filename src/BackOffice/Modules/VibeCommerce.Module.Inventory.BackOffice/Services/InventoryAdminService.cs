@@ -1,3 +1,5 @@
+using System;
+using VibeCommerce.Module.Core.BackOffice.Security;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -29,21 +31,23 @@ public interface IInventoryAdminService
 
     Task<Result> UpdateWarehouse(long id, WarehouseVm model);
 
-    /// <summary>Fails while the warehouse is referenced (stock, orders…).</summary>
+    /// <summary>Fails while the warehouse has stock, history or documents (deactivate it instead).</summary>
     Task<Result> DeleteWarehouse(long id);
 
     Task<Result<SmartTableResult<StockGridItem>>> GetStockGrid(long warehouseId, SmartTableParam param);
 
-    /// <summary>Applies the non-zero adjustments (each recorded in the stock history).</summary>
+    /// <summary>Quick adjustments (each one a ledger row "adjustment"); a reason is required.</summary>
     Task<Result> AdjustStock(long warehouseId, IList<StockVm> items);
 
-    /// <summary>Stock changes of one product in one warehouse, one page at a time (default: newest first).</summary>
-    Task<Result<SmartTableResult<StockHistoryItem>>> GetStockHistory(long warehouseId, long productId, SmartTableParam param);
+    Task<Result> SetMinQuantities(long warehouseId, IList<StockMinForm> items);
+
+    /// <summary>Stock of a product in every warehouse.</summary>
+    Task<IList<ProductStockRow>> GetProductStock(long productId);
 
     /// <summary>The vendor's simple products, with their quantity in the warehouse (null when not stocked there).</summary>
     Task<Result<SmartTableResult<MangeWarehouseProductItemVm>>> GetWarehouseProducts(long warehouseId, SmartTableParam param);
 
-    /// <summary>Starts stocking the products in the warehouse (quantity 0); products already there are skipped.</summary>
+    /// <summary>Starts stocking the products in the warehouse (quantity 0); products already there and combos are skipped.</summary>
     Task<Result> AddProducts(long warehouseId, IList<long> productIds);
 
     Task<Result> AddAllProducts(long warehouseId);
@@ -53,25 +57,29 @@ public class InventoryAdminService(
     IRepository<Warehouse> warehouseRepository,
     IRepository<Address> addressRepository,
     IRepository<Stock> stockRepository,
-    IRepository<StockHistory> stockHistoryRepository,
+    IRepository<StockMovement> movementRepository,
+    IRepository<StockDocument> documentRepository,
     IRepository<Product> productRepository,
-    IStockService stockService,
+    IRepository<ProductComponent> componentRepository,
+    IInventoryService inventory,
     IBackOfficeContext backOffice,
     ILocationValidator locations) : IInventoryAdminService
 {
-    private readonly ILocationValidator _locations = locations;
     public const string NoPermission = "You don't have permission to manage this warehouse";
 
     private readonly IRepository<Warehouse> _warehouseRepository = warehouseRepository;
     private readonly IRepository<Address> _addressRepository = addressRepository;
     private readonly IRepository<Stock> _stockRepository = stockRepository;
-    private readonly IRepository<StockHistory> _stockHistoryRepository = stockHistoryRepository;
+    private readonly IRepository<StockMovement> _movementRepository = movementRepository;
+    private readonly IRepository<StockDocument> _documentRepository = documentRepository;
     private readonly IRepository<Product> _productRepository = productRepository;
-    private readonly IStockService _stockService = stockService;
+    private readonly IRepository<ProductComponent> _componentRepository = componentRepository;
+    private readonly IInventoryService _inventory = inventory;
     private readonly IBackOfficeContext _backOffice = backOffice;
+    private readonly ILocationValidator _locations = locations;
 
     public async Task<IList<WarehouseOption>> GetWarehouses() =>
-        await (await VisibleWarehouses()).Select(x => new WarehouseOption(x.Id, x.Name)).ToListAsync();
+        await (await VisibleWarehouses()).OrderBy(x => x.Priority).ThenBy(x => x.Id).Select(x => new WarehouseOption(x.Id, x.Name, x.IsActive)).ToListAsync();
 
     public async Task<SmartTableResult<WarehouseListItem>> GetWarehouseGrid(SmartTableParam param)
     {
@@ -82,7 +90,18 @@ public class InventoryAdminService(
             query = query.WhereContainsText(x => x.Name, search.Name);
         }
 
-        return query.ToSmartTableResult(param, x => new WarehouseListItem(x.Id, x.Name, x.Vendor.Name));
+        var cost = await _backOffice.Can(Permissions.InventoryCost);
+        var stocks = _stockRepository.Query();
+        if (param.Sort?.Predicate == null)
+        {
+            param.Sort = new Sort { Predicate = nameof(Warehouse.Priority), Reverse = false };
+        }
+
+        return query.ToSmartTableResult(param, x => new WarehouseListItem(x.Id, x.Name, x.Code, x.Priority, x.IsActive, x.Vendor.Name,
+            stocks.Count(s => s.WarehouseId == x.Id),
+            stocks.Where(s => s.WarehouseId == x.Id).Sum(s => s.Quantity),
+            stocks.Where(s => s.WarehouseId == x.Id).Sum(s => s.ReservedQuantity),
+            cost ? stocks.Where(s => s.WarehouseId == x.Id).Sum(s => s.Quantity * s.AverageCost) : null));
     }
 
     public async Task<Result<WarehouseVm>> GetWarehouse(long id)
@@ -99,6 +118,9 @@ public class InventoryAdminService(
         {
             Id = warehouse.Id,
             Name = warehouse.Name,
+            Code = warehouse.Code,
+            Priority = warehouse.Priority,
+            IsActive = warehouse.IsActive,
             AddressId = address.Id,
             ContactName = address.ContactName,
             AddressLine1 = address.AddressLine1,
@@ -128,6 +150,9 @@ public class InventoryAdminService(
         var warehouse = new Warehouse
         {
             Name = model.Name,
+            Code = Clean(model.Code),
+            Priority = model.Priority,
+            IsActive = model.IsActive,
             VendorId = await _backOffice.GetVendorScope(),
             Address = new Address
             {
@@ -162,7 +187,16 @@ public class InventoryAdminService(
             return Result.Fail(problem);
         }
 
+        if (!model.IsActive && warehouse.IsActive && await _stockRepository.Query().AnyAsync(x => x.WarehouseId == id && x.ReservedQuantity > 0))
+        {
+            return Result.Fail("Kho đang giữ hàng cho đơn chưa giao: giao hoặc chuyển các đơn đó trước khi ngừng dùng kho.");
+        }
+
+        var availabilityChanged = warehouse.IsActive != model.IsActive;
         warehouse.Name = model.Name;
+        warehouse.Code = Clean(model.Code);
+        warehouse.Priority = model.Priority;
+        warehouse.IsActive = model.IsActive;
         if (warehouse.Address == null)
         {
             warehouse.Address = new Address();
@@ -171,12 +205,22 @@ public class InventoryAdminService(
 
         warehouse.Address.ContactName = model.ContactName;
         warehouse.Address.Phone = model.Phone;
+        warehouse.Address.AddressLine1 = model.AddressLine1;
+        warehouse.Address.AddressLine2 = model.AddressLine2;
+        warehouse.Address.City = model.City;
         warehouse.Address.ZipCode = model.ZipCode;
         warehouse.Address.StateOrProvinceId = model.StateOrProvinceId;
         warehouse.Address.CountryId = model.CountryId;
         warehouse.Address.DistrictId = model.DistrictId;
 
         await _warehouseRepository.SaveChangesAsync();
+        if (availabilityChanged)
+        {
+            // Its stock starts / stops counting as sellable.
+            var productIds = await _stockRepository.Query().Where(x => x.WarehouseId == id).Select(x => x.ProductId).ToListAsync();
+            return await _inventory.Refresh(productIds);
+        }
+
         return Result.Ok();
     }
 
@@ -189,8 +233,15 @@ public class InventoryAdminService(
             return access;
         }
 
+        if (await _movementRepository.Query().AnyAsync(x => x.WarehouseId == id)
+            || await _documentRepository.Query().AnyAsync(x => x.WarehouseId == id || x.ToWarehouseId == id))
+        {
+            return Result.Fail($"Kho {warehouse.Name} đã có sổ kho hoặc phiếu kho nên không xoá được. Hãy chuyển kho sang \"Ngừng dùng\".");
+        }
+
         try
         {
+            _stockRepository.Query().Where(x => x.WarehouseId == id).ToList().ForEach(_stockRepository.Remove);
             _warehouseRepository.Remove(warehouse);
             if (warehouse.Address != null)
             {
@@ -201,7 +252,7 @@ public class InventoryAdminService(
         }
         catch (DbUpdateException)
         {
-            return Result.Fail($"The warehouse {warehouse.Name} can't not be deleted because it is referenced by other tables");
+            return Result.Fail($"Kho {warehouse.Name} đang được dùng ở nơi khác (vận đơn, đơn hàng…) nên không xoá được. Hãy chuyển kho sang \"Ngừng dùng\".");
         }
 
         return Result.Ok();
@@ -215,7 +266,8 @@ public class InventoryAdminService(
             return Result.Fail<SmartTableResult<StockGridItem>>(access.Error);
         }
 
-        var query = _stockRepository.Query().Where(x => x.WarehouseId == warehouseId && !x.Product.HasOptions && !x.Product.IsDeleted);
+        var kits = _componentRepository.Query().Select(c => c.ProductId);
+        var query = _stockRepository.Query().Where(x => x.WarehouseId == warehouseId && !x.Product.HasOptions && !x.Product.IsDeleted && !kits.Contains(x.ProductId));
         var filter = param.ReadFilter<StockGridFilter>();
         if (!string.IsNullOrWhiteSpace(filter.ProductName))
         {
@@ -238,7 +290,12 @@ public class InventoryAdminService(
         {
             var inStock = filter.Stock.Contains("in");
             var outOfStock = filter.Stock.Contains("out");
-            query = query.Where(x => (inStock && x.Quantity > 0) || (outOfStock && x.Quantity <= 0));
+            var low = filter.Stock.Contains("low");
+            var reserved = filter.Stock.Contains("reserved");
+            query = query.Where(x => (inStock && x.Quantity - x.ReservedQuantity > 0)
+                || (outOfStock && x.Quantity - x.ReservedQuantity <= 0)
+                || (low && x.MinQuantity > 0 && x.Quantity - x.ReservedQuantity <= x.MinQuantity)
+                || (reserved && x.ReservedQuantity > 0));
         }
 
         if (filter.Kind.Count > 0)
@@ -250,7 +307,10 @@ public class InventoryAdminService(
 
         query = query.WhereInNumberRange(x => (decimal)x.Quantity, filter.Quantity);
 
-        return Result.Ok(query.ToSmartTableResult(param, x => new StockGridItem(x.Id, x.ProductId, x.Product.Name, x.Product.Sku, x.Quantity, 0)));
+        var cost = await _backOffice.Can(Permissions.InventoryCost);
+        return Result.Ok(query.ToSmartTableResult(param, x => new StockGridItem(x.Id, x.ProductId, x.Product.Name, x.Product.Sku, !x.Product.IsVisibleIndividually,
+            x.Quantity, x.ReservedQuantity, x.Quantity - x.ReservedQuantity, x.MinQuantity,
+            cost ? x.AverageCost : null, cost ? x.Quantity * x.AverageCost : null)));
     }
 
     public async Task<Result> AdjustStock(long warehouseId, IList<StockVm> items)
@@ -261,33 +321,58 @@ public class InventoryAdminService(
             return access;
         }
 
-        var currentUser = await _backOffice.GetUser();
-        foreach (var item in items.Where(x => x.AdjustedQuantity != 0))
+        var changes = items.Where(x => x.AdjustedQuantity != 0).ToList();
+        if (changes.Any(x => string.IsNullOrWhiteSpace(x.Note)))
         {
-            await _stockService.UpdateStock(new StockUpdateRequest
-            {
-                WarehouseId = warehouseId,
-                ProductId = item.ProductId,
-                AdjustedQuantity = item.AdjustedQuantity,
-                Note = item.Note,
-                UserId = currentUser.Id
-            });
+            return Result.Fail("Nhập lý do cho mỗi điều chỉnh tồn kho.");
         }
 
-        return Result.Ok();
+        var kits = await KitIds(changes.Select(x => x.ProductId));
+        if (kits.Count > 0)
+        {
+            return Result.Fail("Combo không có tồn riêng: hãy điều chỉnh các thành phần của nó.");
+        }
+
+        var user = await _backOffice.GetUser();
+        return await _inventory.Post([.. changes.Select(x => new StockMove
+        {
+            WarehouseId = warehouseId,
+            ProductId = x.ProductId,
+            Type = StockMovementType.Adjustment,
+            Quantity = x.AdjustedQuantity,
+            SourceType = StockSources.Adjustment,
+            UserId = user.Id,
+            Note = x.Note.Trim()
+        })]);
     }
 
-    public async Task<Result<SmartTableResult<StockHistoryItem>>> GetStockHistory(long warehouseId, long productId, SmartTableParam param)
+    public async Task<Result> SetMinQuantities(long warehouseId, IList<StockMinForm> items)
     {
         var access = await CheckAccess(warehouseId);
         if (!access.Success)
         {
-            return Result.Fail<SmartTableResult<StockHistoryItem>>(access.Error);
+            return access;
         }
 
-        return Result.Ok(_stockHistoryRepository.Query()
-            .Where(x => x.WarehouseId == warehouseId && x.ProductId == productId)
-            .ToSmartTableResult(param, x => new StockHistoryItem(x.Id, x.Product.Name, x.CreatedOn, x.CreatedBy.FullName, x.AdjustedQuantity, x.Note)));
+        var ids = items.Select(x => x.ProductId).ToList();
+        var stocks = await _stockRepository.Query().Where(x => x.WarehouseId == warehouseId && ids.Contains(x.ProductId)).ToListAsync();
+        foreach (var stock in stocks)
+        {
+            stock.MinQuantity = Math.Max(0, items.First(x => x.ProductId == stock.ProductId).MinQuantity);
+        }
+
+        await _stockRepository.SaveChangesAsync();
+        return Result.Ok();
+    }
+
+    public async Task<IList<ProductStockRow>> GetProductStock(long productId)
+    {
+        var cost = await _backOffice.Can(Permissions.InventoryCost);
+        return await _stockRepository.Query().Where(x => x.ProductId == productId)
+            .OrderBy(x => x.Warehouse.Priority).ThenBy(x => x.WarehouseId)
+            .Select(x => new ProductStockRow(x.WarehouseId, x.Warehouse.Name, x.Warehouse.IsActive, x.Quantity, x.ReservedQuantity, x.Quantity - x.ReservedQuantity,
+                x.MinQuantity, cost ? x.AverageCost : null))
+            .ToListAsync();
     }
 
     public async Task<Result<SmartTableResult<MangeWarehouseProductItemVm>>> GetWarehouseProducts(long warehouseId, SmartTableParam param)
@@ -299,8 +384,9 @@ public class InventoryAdminService(
             return Result.Fail<SmartTableResult<MangeWarehouseProductItemVm>>(access.Error);
         }
 
+        var kits = _componentRepository.Query().Select(c => c.ProductId);
         var query = _productRepository.Query()
-            .Where(x => !x.HasOptions && x.VendorId == warehouse.VendorId)
+            .Where(x => !x.HasOptions && !x.IsDeleted && x.VendorId == warehouse.VendorId && !kits.Contains(x.Id))
             .GroupJoin(
                 _stockRepository.Query().Where(x => x.WarehouseId == warehouseId),
                 product => product.Id, stock => stock.ProductId,
@@ -340,13 +426,14 @@ public class InventoryAdminService(
             return access;
         }
 
-        var requested = productIds.ToArray();
+        var requested = productIds.Distinct().ToArray();
+        var kits = await KitIds(requested);
         var existing = (await _stockRepository.Query()
             .Where(x => x.WarehouseId == warehouseId && requested.Contains(x.ProductId))
             .Select(x => x.ProductId)
             .ToListAsync()).ToHashSet();
 
-        _stockRepository.AddRange(requested.Distinct().Where(id => !existing.Contains(id))
+        _stockRepository.AddRange(requested.Where(id => !existing.Contains(id) && !kits.Contains(id))
             .Select(id => new Stock { ProductId = id, WarehouseId = warehouseId, Quantity = 0 }));
         await _stockRepository.SaveChangesAsync();
         return Result.Ok();
@@ -361,9 +448,24 @@ public class InventoryAdminService(
             return access;
         }
 
-        await _stockService.AddAllProduct(warehouse);
+        var kits = _componentRepository.Query().Select(c => c.ProductId);
+        var stocked = _stockRepository.Query().Where(x => x.WarehouseId == warehouseId).Select(x => x.ProductId);
+        var productIds = await _productRepository.Query()
+            .Where(x => !x.HasOptions && !x.IsDeleted && x.VendorId == warehouse.VendorId && !kits.Contains(x.Id) && !stocked.Contains(x.Id))
+            .Select(x => x.Id)
+            .ToListAsync();
+        _stockRepository.AddRange(productIds.Select(id => new Stock { ProductId = id, WarehouseId = warehouseId, Quantity = 0 }));
+        await _stockRepository.SaveChangesAsync();
         return Result.Ok();
     }
+
+    private async Task<HashSet<long>> KitIds(IEnumerable<long> productIds)
+    {
+        var ids = productIds.ToArray();
+        return [.. await _componentRepository.Query().Where(x => ids.Contains(x.ProductId)).Select(x => x.ProductId).Distinct().ToListAsync()];
+    }
+
+    private static string Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private async Task<IQueryable<Warehouse>> VisibleWarehouses()
     {

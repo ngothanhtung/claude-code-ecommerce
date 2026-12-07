@@ -69,8 +69,13 @@ const affiliates = () => import("@/pages/affiliates")
 const affiliateProgram = () => import("@/pages/affiliate-program")
 const affiliateRates = () => import("@/pages/affiliate-rates")
 const system = () => import("@/pages/system")
+const stockDocuments = () => import("@/pages/stock/documents")
+const stockCounts = () => import("@/pages/stock/counts")
+const stockLedger = () => import("@/pages/stock/ledger")
+const stockMonitor = () => import("@/pages/stock/monitor")
 const catalog = () => import("@/pages/catalog-extra")
 const productEditors = () => import("@/pages/products/edit")
+const productStock = () => import("@/pages/products/stock")
 type ProductEditor = Exclude<keyof Awaited<ReturnType<typeof productEditors>>, "VariantEditPage">
 const productEdit = (section: string, name: ProductEditor, size: "md" | "lg" | "xl") =>
   dialog(`edit/${section}`, named(productEditors, name), { size, up: 2 })
@@ -113,6 +118,7 @@ export const routes: RouteObject[] = [
               productEdit("pricing", "EditPricingPage", "lg"),
               productEdit("organize", "EditOrganizePage", "lg"),
               productEdit("inventory", "EditInventoryPage", "lg"),
+              dialog("edit/components", named(productStock, "EditComponentsPage"), { size: "lg", up: 2 }),
               dialog("variants/new", named(productEditors, "VariantEditPage"), { size: "lg", up: 2 }),
               dialog("variants/:variantId", named(productEditors, "VariantEditPage"), { size: "lg", up: 2 }),
               dialog("clone", named(catalog, "ProductClonePage"), { size: "md" }),
@@ -173,7 +179,23 @@ export const routes: RouteObject[] = [
       },
       {
         path: "inventory",
-        ...withDialogs(page(() => import("@/pages/inventory")), [dialog("history/:warehouseId/:productId", named(system, "StockHistoryPage"), { size: "lg", up: 3 })]),
+        ...withDialogs(page(() => import("@/pages/inventory")), [dialog("card/:warehouseId/:productId", named(stockLedger, "StockCardPage"), { size: "full", up: 3 })]),
+      },
+      { path: "stock-receipts", ...withDialogs(named(stockDocuments, "StockReceiptListPage"), [dialog(":id", named(stockDocuments, "StockReceiptPage"), { size: "full" })]) },
+      { path: "stock-issues", ...withDialogs(named(stockDocuments, "StockIssueListPage"), [dialog(":id", named(stockDocuments, "StockIssuePage"), { size: "full" })]) },
+      { path: "stock-transfers", ...withDialogs(named(stockDocuments, "StockTransferListPage"), [dialog(":id", named(stockDocuments, "StockTransferPage"), { size: "full" })]) },
+      {
+        path: "stock-counts",
+        ...withDialogs(named(stockCounts, "StockCountListPage"), [
+          dialog("new", named(stockCounts, "StockCountCreatePage"), { size: "lg" }),
+          dialog(":id", named(stockCounts, "StockCountPage"), { size: "full" }),
+        ]),
+      },
+      { path: "stock-ledger", element: named(stockLedger, "StockLedgerPage") },
+      { path: "stock-report", element: named(stockLedger, "StockReportPage") },
+      {
+        path: "inventory-monitor",
+        ...withDialogs(named(stockMonitor, "InventoryMonitorPage"), [dialog("settings", named(stockMonitor, "InventorySettingsPage"), { size: "md" })]),
       },
       { path: "themes", element: page(() => import("@/pages/themes")) },
       { path: "settings", element: page(() => import("@/pages/settings")) },

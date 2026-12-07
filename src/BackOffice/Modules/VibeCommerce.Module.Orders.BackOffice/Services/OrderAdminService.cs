@@ -59,6 +59,9 @@ public interface IOrderAdminService
 
     /// <summary>The invoice of an order as a PDF.</summary>
     Task<Result<byte[]>> RenderInvoice(long id, CancellationToken cancellationToken);
+
+    /// <summary>Stock held / taken out for the order and its stock ledger rows.</summary>
+    Task<Result<OrderStockInfo>> GetStock(long id);
 }
 
 public class OrderAdminService(
@@ -75,8 +78,10 @@ public class OrderAdminService(
     IPdfConverter pdfConverter,
     IRewardPointsService rewardPointsService,
     IGiftCardService giftCardService,
-    IRepository<AffiliateCommission> commissionRepository) : IOrderAdminService
+    IRepository<AffiliateCommission> commissionRepository,
+    IOrderStockService orderStock) : IOrderAdminService
 {
+    private readonly IOrderStockService _orderStock = orderStock;
     private readonly IRepository<AffiliateCommission> _commissionRepository = commissionRepository;
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IRepository<OrderItem> _orderItemRepository = orderItemRepository;
@@ -505,6 +510,13 @@ public class OrderAdminService(
         }
 
         return query;
+    }
+
+    public async Task<Result<OrderStockInfo>> GetStock(long id)
+    {
+        var order = await _orderRepository.Query().FirstOrDefaultAsync(x => x.Id == id);
+        var access = await CheckAccess(order);
+        return access.Success ? Result.Ok(await _orderStock.GetOrderStock(id)) : Result.Fail<OrderStockInfo>(access.Error);
     }
 
     private async Task<Result> CheckAccess(Order order)

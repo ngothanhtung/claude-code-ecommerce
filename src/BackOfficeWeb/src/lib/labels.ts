@@ -31,7 +31,7 @@ export const ROLE_LABEL: Record<string, string> = {
   admin: t("Quản trị viên"),
   customer: t("Khách hàng"),
   guest: t("Khách vãng lai"),
-  vendor: t("Nhà cung cấp"),
+  vendor: t("Người bán"),
 }
 
 /** Return request statuses (ReturnRequestStatus): label and colour of the status dot. */

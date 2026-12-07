@@ -1,21 +1,33 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { ClipboardListIcon, PackagePlusIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
-import { toast } from "sonner"
-import { api, fetchGrid } from "@/lib/api"
-import { DataTable, useUrlSort } from "@/components/data-table"
+import { fetchGrid } from "@/lib/api"
+import { useMoney } from "@/lib/format"
+import { t } from "@/lib/i18n"
+import { useUrlFilters, type FilterDef } from "@/lib/filters"
+import { usePageSize } from "@/lib/ui-store"
+import { Can, useCan } from "@/lib/session"
+import { DataTable, useUrlSort, type Column } from "@/components/data-table"
 import { EmptyState, ErrorState, PageHeader, SelectInput } from "@/components/common"
 import { FilterBar, SearchInput } from "@/components/data-filter"
-import { useUrlFilters, type FilterDef } from "@/lib/filters"
+import { StatusDot } from "@/components/status"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { usePageSize } from "@/lib/ui-store"
-import { locale, t } from "@/lib/i18n"
-import { NumberInput } from "@/components/number-input"
+import { qty, useWarehouses } from "@/pages/stock/shared"
 
-type Warehouse = { id: number; name: string }
-type StockRow = { id: number; productId: number; productName: string; productSku: string | null; quantity: number }
-type Adjustment = { adjustedQuantity: string; note: string }
+type StockRow = {
+  id: number
+  productId: number
+  productName: string
+  productSku: string | null
+  isVariant: boolean
+  quantity: number
+  reservedQuantity: number
+  availableQuantity: number
+  minQuantity: number
+  averageCost: number | null
+  stockValue: number | null
+}
 
 /** Filters of the stock list (server-side, see StockGridFilter). */
 const STOCK_FILTERS: FilterDef[] = [
@@ -27,9 +39,11 @@ const STOCK_FILTERS: FilterDef[] = [
     options: [
       { value: "in", label: t("Còn hàng") },
       { value: "out", label: t("Hết hàng") },
+      { value: "low", label: t("Dưới mức tối thiểu") },
+      { value: "reserved", label: t("Đang giữ cho đơn") },
     ],
   },
-  { key: "quantity", field: "Quantity", label: t("Số lượng"), type: "range" },
+  { key: "quantity", field: "Quantity", label: t("Tồn thực tế"), type: "range" },
   {
     key: "kind",
     field: "Kind",
@@ -42,39 +56,30 @@ const STOCK_FILTERS: FilterDef[] = [
   },
 ]
 
+function availability(s: StockRow) {
+  if (s.availableQuantity <= 0) return <StatusDot tone="red">{qty(s.availableQuantity)}</StatusDot>
+  if (s.minQuantity > 0 && s.availableQuantity <= s.minQuantity) return <StatusDot tone="amber">{qty(s.availableQuantity)}</StatusDot>
+  return <StatusDot tone="green">{qty(s.availableQuantity)}</StatusDot>
+}
+
 export default function InventoryPage() {
-  const queryClient = useQueryClient()
+  const money = useMoney()
+  const can = useCan()
   const [params, setParams] = useSearchParams()
   const page = Number(params.get("page") ?? 1)
   const q = params.get("q") ?? ""
   const filters = useUrlFilters(STOCK_FILTERS)
-  const [adjustments, setAdjustments] = useState<Record<number, Adjustment>>({})
-
-  const warehouses = useQuery({ queryKey: ["warehouses"], queryFn: () => api<Warehouse[]>("/api/warehouses") })
+  const warehouses = useWarehouses()
   const warehouseId = Number(params.get("warehouse") ?? warehouses.data?.[0]?.id ?? 0)
-
   const [sort, setSort] = useUrlSort()
   const pageSize = usePageSize()
+  const canSeeCost = can("inventory.cost")
 
   const stock = useQuery({
     queryKey: ["stocks", warehouseId, page, pageSize, sort, q, filters.search],
     queryFn: () => fetchGrid<StockRow>(`/api/stocks/grid?warehouseId=${warehouseId}`, { page, pageSize, sort, search: { Search: q || undefined, ...filters.search } }),
     enabled: warehouseId > 0,
     placeholderData: keepPreviousData,
-  })
-
-  const changes = Object.entries(adjustments)
-    .map(([productId, a]) => ({ productId: Number(productId), adjustedQuantity: Number(a.adjustedQuantity), note: a.note || null }))
-    .filter((a) => Number.isInteger(a.adjustedQuantity) && a.adjustedQuantity !== 0)
-
-  const save = useMutation({
-    mutationFn: () => api(`/api/stocks?warehouseId=${warehouseId}`, { method: "PUT", json: changes }),
-    onSuccess: () => {
-      toast.success(t("Đã cập nhật tồn kho {0} sản phẩm", [changes.length]))
-      setAdjustments({})
-      queryClient.invalidateQueries({ queryKey: ["stocks"] })
-      queryClient.invalidateQueries({ queryKey: ["products"] })
-    },
   })
 
   const update = (next: Record<string, string | number | undefined>) => {
@@ -86,18 +91,55 @@ export default function InventoryPage() {
     setParams(merged)
   }
 
-  const setAdjustment = (productId: number, patch: Partial<Adjustment>) =>
-    setAdjustments((all) => ({ ...all, [productId]: { ...(all[productId] ?? { adjustedQuantity: "", note: "" }), ...patch } }))
+  const columns: Column<StockRow>[] = [
+    {
+      key: "name",
+      sortKey: "Product.Name",
+      header: t("Sản phẩm"),
+      cell: (s) => (
+        <div className="grid">
+          <Link to={`/inventory/card/${warehouseId}/${s.productId}`} className="font-medium hover:underline">
+            {s.productName}
+          </Link>
+          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+            {s.productSku ?? ""}
+            {s.isVariant ? <Badge variant="outline">{t("Biến thể")}</Badge> : null}
+          </span>
+        </div>
+      ),
+    },
+    { key: "qty", sortKey: "Quantity", header: t("Tồn thực tế"), className: "text-right tabular-nums", cell: (s) => qty(s.quantity) },
+    {
+      key: "reserved",
+      sortKey: "ReservedQuantity",
+      header: t("Đang giữ cho đơn"),
+      className: "text-right tabular-nums",
+      cell: (s) => (s.reservedQuantity ? qty(s.reservedQuantity) : <span className="text-muted-foreground">0</span>),
+    },
+    { key: "available", header: t("Có thể bán"), className: "text-right tabular-nums", cell: availability },
+    { key: "min", sortKey: "MinQuantity", header: t("Tối thiểu"), className: "text-right tabular-nums text-muted-foreground", cell: (s) => (s.minQuantity ? qty(s.minQuantity) : "—") },
+    ...(canSeeCost
+      ? [
+          { key: "cost", sortKey: "AverageCost", header: t("Giá vốn BQ"), className: "text-right tabular-nums", cell: (s: StockRow) => money(s.averageCost) } satisfies Column<StockRow>,
+          { key: "value", header: t("Giá trị tồn"), className: "text-right tabular-nums", cell: (s: StockRow) => money(s.stockValue) } satisfies Column<StockRow>,
+        ]
+      : []),
+  ]
 
   return (
     <>
       <PageHeader
-        title={t("Kho hàng")}
-        description={t("Nhập số lượng tăng (ví dụ 50) hoặc giảm (ví dụ -3) rồi bấm Lưu. Mỗi điều chỉnh được ghi vào lịch sử kho.")}
+        title={t("Tồn kho")}
+        description={t("Tồn thực tế, phần đang giữ cho đơn chưa giao và số có thể bán của từng sản phẩm trong kho. Bấm vào một dòng để xem thẻ kho, đặt mức tồn tối thiểu hoặc điều chỉnh.")}
         actions={
-          <Button disabled={!changes.length || save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? t("Đang lưu…") : changes.length ? t("Lưu {0} điều chỉnh", [changes.length]) : t("Lưu điều chỉnh")}
-          </Button>
+          <Can permission="inventory.manage">
+            <Button variant="outline" render={<Link to="/stock-counts/new" />} nativeButton={false}>
+              <ClipboardListIcon aria-hidden /> {t("Kiểm kê")}
+            </Button>
+            <Button render={<Link to="/stock-receipts/new" />} nativeButton={false}>
+              <PackagePlusIcon aria-hidden /> {t("Nhập kho")}
+            </Button>
+          </Can>
         }
       />
       <div className="mb-4">
@@ -108,7 +150,7 @@ export default function InventoryPage() {
             className="w-52"
             value={warehouseId || ""}
             onValueChange={(value) => update({ warehouse: value, page: 1 })}
-            options={(warehouses.data ?? []).map((w) => ({ value: w.id, label: w.name }))}
+            options={(warehouses.data ?? []).map((w) => ({ value: w.id, label: w.isActive ? w.name : t("{0} (ngừng dùng)", [w.name]) }))}
           />
           <SearchInput label={t("Tìm theo tên hoặc SKU")} placeholder={t("Tên sản phẩm hoặc SKU…")} value={q} onChange={(value) => update({ q: value, page: 1 })} />
         </FilterBar>
@@ -127,61 +169,19 @@ export default function InventoryPage() {
           pageCount={stock.data?.numberOfPages ?? 1}
           total={stock.data?.totalRecord}
           onPageChange={(next) => update({ page: next })}
-          empty={<EmptyState title={t("Kho chưa có sản phẩm")} description={t("Thêm sản phẩm vào kho ở mục Kho.")} action={<Button variant="outline" render={<Link to={`/warehouses/${warehouseId}/products`} />}>{t("Thêm sản phẩm vào kho")}</Button>} />}
-          columns={[
-            {
-              key: "name", sortKey: "Product.Name",
-              header: t("Sản phẩm"),
-              cell: (s) => (
-                <div className="grid">
-                  <span className="font-medium">{s.productName}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {s.productSku ? `${s.productSku}, ` : ""}
-                    <Link className="text-primary hover:underline" to={`/inventory/history/${warehouseId}/${s.productId}`}>
-                      {t("Xem lịch sử")}
-                    </Link>
-                  </span>
-                </div>
-              ),
-            },
-            { key: "qty", sortKey: "Quantity", header: t("Tồn hiện tại"), className: "text-right tabular-nums", cell: (s) => s.quantity.toLocaleString(locale) },
-            {
-              key: "adjust",
-              header: t("Điều chỉnh"),
-              className: "w-36",
-              cell: (s) => (
-                <NumberInput
-                  decimals={0}
-                  allowNegative
-                  aria-label={t("Điều chỉnh tồn kho {0}", [s.productName])}
-                  placeholder="0"
-                  value={adjustments[s.productId]?.adjustedQuantity ? Number(adjustments[s.productId]?.adjustedQuantity) : null}
-                  onValueChange={(v) => setAdjustment(s.productId, { adjustedQuantity: v === null ? "" : String(v) })}
-                />
-              ),
-            },
-            {
-              key: "after",
-              header: t("Sau điều chỉnh"),
-              className: "text-right tabular-nums text-muted-foreground",
-              cell: (s) => {
-                const delta = Number(adjustments[s.productId]?.adjustedQuantity || 0)
-                return Number.isFinite(delta) && delta !== 0 ? (s.quantity + delta).toLocaleString(locale) : "—"
-              },
-            },
-            {
-              key: "note",
-              header: t("Ghi chú"),
-              cell: (s) => (
-                <Input
-                  aria-label={t("Ghi chú điều chỉnh {0}", [s.productName])}
-                  placeholder={t("Ví dụ: nhập hàng sáng nay")}
-                  value={adjustments[s.productId]?.note ?? ""}
-                  onChange={(e) => setAdjustment(s.productId, { note: e.target.value })}
-                />
-              ),
-            },
-          ]}
+          rowHref={(s) => `/inventory/card/${warehouseId}/${s.productId}`}
+          empty={
+            <EmptyState
+              title={t("Kho chưa có sản phẩm")}
+              description={t("Nhập hàng bằng phiếu nhập, hoặc thêm sản phẩm vào kho với số lượng 0.")}
+              action={
+                <Button variant="outline" render={<Link to={`/warehouses/${warehouseId}/products`} />} nativeButton={false}>
+                  {t("Thêm sản phẩm vào kho")}
+                </Button>
+              }
+            />
+          }
+          columns={columns}
         />
       )}
     </>

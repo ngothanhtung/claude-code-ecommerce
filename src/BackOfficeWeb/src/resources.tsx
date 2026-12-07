@@ -1,11 +1,12 @@
 import { MapPinnedIcon, PackagePlusIcon } from "lucide-react"
 import { Link } from "react-router"
 import { api } from "@/lib/api"
-import { formatDateTime } from "@/lib/format"
+import { formatDateTime, useMoney } from "@/lib/format"
 import { loaders, type FormState, type Option, type ResourceConfig } from "@/components/resource"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { t } from "@/lib/i18n"
+import { FlagDot } from "@/components/status"
+import { locale, t } from "@/lib/i18n"
 
 /* Config for the simple admin entities rendered by ResourceListPage / ResourceFormPage. */
 
@@ -15,6 +16,12 @@ const name = (row: Row) => String(row.name ?? "")
 /** Client-side sort value for plain (non-grid) lists. */
 const field = (key: string) => (row: Row) => row[key] as string | number | boolean | null | undefined
 const activeBadge = (key: string, on = t("Đang dùng"), offLabel = t("Tắt")) => (row: Row) => (row[key] ? <Badge>{on}</Badge> : <Badge variant="outline">{offLabel}</Badge>)
+
+/** Money of a grid row (null = hidden without the inventory.cost permission). */
+function MoneyCell({ value }: { value: number | null | undefined }) {
+  const money = useMoney()
+  return <>{money(value)}</>
+}
 
 const countryOptions = async (): Promise<Option[]> => (await api<Row[]>("/api/countries")).map((c) => ({ value: String(c.id), label: String(c.name) }))
 const stateOptions = async (form: FormState): Promise<Option[]> =>
@@ -241,9 +248,9 @@ export const customerGroups: ResourceConfig = {
 export const vendors: ResourceConfig = {
   path: "vendors",
   permission: "settings.store.manage",
-  title: t("Nhà cung cấp"),
-  description: t("Người bán trên sàn. Tài khoản có vai trò vendor chỉ thấy sản phẩm và đơn của nhà cung cấp mình."),
-  singular: t("nhà cung cấp"),
+  title: t("Người bán"),
+  description: t("Người bán trên sàn. Tài khoản người bán chỉ thấy sản phẩm, đơn hàng và kho của mình."),
+  singular: t("người bán"),
   list: () => "/api/vendors/grid",
   grid: true,
   search: "Name",
@@ -259,7 +266,7 @@ export const vendors: ResourceConfig = {
     {
       title: t("Thông tin"),
       fields: [
-        { name: "name", label: t("Tên nhà cung cấp"), type: "text", required: true },
+        { name: "name", label: t("Tên người bán"), type: "text", required: true },
         { name: "slug", label: t("Đường dẫn (slug)"), type: "slug", from: "name", required: true },
         { name: "email", label: "Email", type: "email", required: true },
         { name: "isActive", label: t("Đang hoạt động"), type: "switch" },
@@ -268,7 +275,7 @@ export const vendors: ResourceConfig = {
           name: "managers",
           label: t("Tài khoản quản lý"),
           type: "custom",
-          hint: t("Gán tài khoản cho nhà cung cấp trong mục Khách hàng (trường Nhà cung cấp)."),
+          hint: t("Các tài khoản người bán gắn với người bán này."),
           render: ({ value }) => {
             const list = (value as { userId: number; email: string }[]) ?? []
             return list.length ? (
@@ -382,13 +389,46 @@ export const warehouses: ResourceConfig = {
   grid: true,
   search: "Name",
   columns: [
-    { key: "name", sortKey: "Name", header: t("Tên kho"), cell: (r) => <span className="font-medium">{name(r)}</span> },
-    { key: "vendor", sortKey: "Vendor.Name", header: t("Nhà cung cấp"), cell: text("vendorName") },
+    {
+      key: "name",
+      sortKey: "Name",
+      header: t("Tên kho"),
+      cell: (r) => (
+        <span className="grid">
+          <span className="font-medium">{name(r)}</span>
+          {r.code ? <span className="text-xs text-muted-foreground">{String(r.code)}</span> : null}
+        </span>
+      ),
+    },
+    { key: "priority", sortKey: "Priority", header: t("Ưu tiên"), className: "text-right tabular-nums", cell: (r) => String(r.priority ?? 0) },
+    { key: "active", sortKey: "IsActive", header: t("Trạng thái"), cell: (r) => <FlagDot on={Boolean(r.isActive)} onLabel={t("Đang dùng")} offLabel={t("Ngừng dùng")} /> },
+    { key: "vendor", sortKey: "Vendor.Name", header: t("Người bán"), cell: text("vendorName") },
+    { key: "products", header: t("Sản phẩm"), className: "text-right tabular-nums", cell: (r) => Number(r.productCount ?? 0).toLocaleString(locale) },
+    {
+      key: "qty",
+      header: t("Tồn / đang giữ"),
+      className: "text-right tabular-nums",
+      cell: (r) => `${Number(r.quantity ?? 0).toLocaleString(locale)} / ${Number(r.reservedQuantity ?? 0).toLocaleString(locale)}`,
+    },
+    { key: "value", header: t("Giá trị tồn"), className: "text-right tabular-nums", cell: (r) => <MoneyCell value={r.stockValue as number | null} /> },
   ],
   rowLabel: name,
   api: { get: (id) => `/api/warehouses/${id}`, create: () => "/api/warehouses", update: (id) => `/api/warehouses/${id}`, remove: (id) => `/api/warehouses/${id}` },
   groups: [
-    { title: t("Kho hàng"), fields: [{ name: "name", label: t("Tên kho"), type: "text", required: true }] },
+    {
+      title: t("Kho hàng"),
+      fields: [
+        { name: "name", label: t("Tên kho"), type: "text", required: true },
+        { name: "code", label: t("Mã kho"), type: "text", hint: t("Mã ngắn in trên phiếu kho, ví dụ HCM1.") },
+        { name: "priority", label: t("Thứ tự ưu tiên"), type: "number", hint: t("Khi khách đặt hàng, hàng được giữ ở kho có số nhỏ nhất còn đủ hàng; không kho nào đủ thì lấy lần lượt theo thứ tự này.") },
+        {
+          name: "isActive",
+          label: t("Đang dùng"),
+          type: "switch",
+          description: t("Kho ngừng dùng không được tính vào số bán được và không nhận phiếu mới. Không tắt được khi kho còn giữ hàng cho đơn."),
+        },
+      ],
+    },
     {
       title: t("Địa chỉ"),
       fields: [
@@ -404,12 +444,76 @@ export const warehouses: ResourceConfig = {
       ],
     },
   ],
-  defaults: () => ({ name: "", contactName: "", phone: "", addressLine1: "", addressLine2: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "" }),
+  defaults: () => ({ name: "", code: "", priority: 0, isActive: true, contactName: "", phone: "", addressLine1: "", addressLine2: "", countryId: "VN", stateOrProvinceId: null, districtId: null, city: "", zipCode: "" }),
+  toPayload: (f) => ({ ...f, priority: Number(f.priority ?? 0) }),
   rowActions: (r) => (
     <Button variant="ghost" size="sm" render={<Link to={`/warehouses/${r.id}/products`} />}>
       <PackagePlusIcon aria-hidden /> {t("Sản phẩm")}
     </Button>
   ),
+}
+
+export const suppliers: ResourceConfig = {
+  path: "suppliers",
+  permission: "inventory.manage",
+  title: t("Nhà cung cấp"),
+  description: t("Nơi cửa hàng mua hàng. Phiếu nhập mua hàng và phiếu xuất trả nhà cung cấp chọn từ danh sách này."),
+  singular: t("nhà cung cấp"),
+  list: () => "/api/suppliers/grid",
+  grid: true,
+  search: "Search",
+  columns: [
+    {
+      key: "name",
+      sortKey: "Name",
+      header: t("Nhà cung cấp"),
+      cell: (r) => (
+        <span className="grid">
+          <span className="font-medium">{name(r)}</span>
+          {r.code ? <span className="text-xs text-muted-foreground">{String(r.code)}</span> : null}
+        </span>
+      ),
+    },
+    { key: "tax", sortKey: "TaxCode", header: t("Mã số thuế"), cell: text("taxCode") },
+    {
+      key: "contact",
+      sortKey: "ContactName",
+      header: t("Liên hệ"),
+      cell: (r) => (
+        <span className="grid">
+          <span>{String(r.contactName ?? "") || "—"}</span>
+          <span className="text-xs text-muted-foreground">{[r.phone, r.email].filter(Boolean).join(" · ")}</span>
+        </span>
+      ),
+    },
+    { key: "receipts", header: t("Phiếu nhập"), className: "text-right tabular-nums", cell: (r) => String(r.receiptCount ?? 0) },
+    { key: "active", sortKey: "IsActive", header: t("Trạng thái"), cell: (r) => <FlagDot on={Boolean(r.isActive)} onLabel={t("Đang giao dịch")} offLabel={t("Ngừng giao dịch")} /> },
+  ],
+  rowLabel: name,
+  api: { get: (id) => `/api/suppliers/${id}`, create: () => "/api/suppliers", update: (id) => `/api/suppliers/${id}`, remove: (id) => `/api/suppliers/${id}` },
+  groups: [
+    {
+      title: t("Nhà cung cấp"),
+      fields: [
+        { name: "name", label: t("Tên"), type: "text", required: true },
+        { name: "code", label: t("Mã"), type: "text" },
+        { name: "taxCode", label: t("Mã số thuế"), type: "text" },
+        { name: "isActive", label: t("Đang giao dịch"), type: "switch", description: t("Nhà cung cấp ngừng giao dịch không hiện khi lập phiếu mới.") },
+      ],
+    },
+    {
+      title: t("Liên hệ"),
+      fields: [
+        { name: "contactName", label: t("Người liên hệ"), type: "text" },
+        { name: "phone", label: t("Điện thoại"), type: "text" },
+        { name: "email", label: "Email", type: "email" },
+        { name: "address", label: t("Địa chỉ"), type: "textarea" },
+        { name: "note", label: t("Ghi chú"), type: "textarea" },
+      ],
+    },
+  ],
+  defaults: () => ({ name: "", code: "", taxCode: "", contactName: "", phone: "", email: "", address: "", note: "", isActive: true }),
+  deleteDescription: t("Nhà cung cấp đã có phiếu nhập thì không xoá được: hãy chuyển sang ngừng giao dịch."),
 }
 
 export const widgetCategories: ResourceConfig = {
@@ -611,6 +715,7 @@ export const RESOURCES = [
   vendors,
   countries,
   warehouses,
+  suppliers,
   widgetCategories,
   pageCategories,
   pageGroups,

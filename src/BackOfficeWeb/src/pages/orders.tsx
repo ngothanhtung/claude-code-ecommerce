@@ -4,6 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { OrderStockSection } from "@/pages/stock/order-stock"
 import {
   CopyIcon,
   DownloadIcon,
@@ -993,6 +994,7 @@ export function OrderDetailPage() {
 
           <OrderReturnRequests orderId={o.id} />
           <OrderGiftCards cards={o.purchasedGiftCards} />
+          <OrderStockSection orderId={o.id} />
 
           {o.isMasterOrder && o.subOrderIds?.length ? (
             <DetailSection title={t("Đơn con theo nhà bán")}>

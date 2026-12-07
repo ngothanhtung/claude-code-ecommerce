@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useWarehouses } from "@/pages/stock/shared"
 import { ImageIcon, MailIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
@@ -223,9 +224,11 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
   const queryClient = useQueryClient()
   const reasons = useQuery({ queryKey: ["return-request-reasons-options"], queryFn: () => api<ListOption[]>("/api/return-request-reasons") })
   const actions = useQuery({ queryKey: ["return-request-actions-options"], queryFn: () => api<ListOption[]>("/api/return-request-actions") })
+  const warehouses = useWarehouses()
   const [form, setForm] = useState({
     status: statusId,
     returnedQuantity: r.returnedQuantity,
+    warehouseId: null as number | null,
     reasonForReturn: r.reasonForReturn ?? "",
     requestedAction: r.requestedAction ?? "",
     staffNotes: noteHtml(r.staffNotes),
@@ -235,6 +238,8 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["return-requests"] })
     queryClient.invalidateQueries({ queryKey: ["return-request", String(id)] })
+    queryClient.invalidateQueries({ queryKey: ["stocks"] })
+    queryClient.invalidateQueries({ queryKey: ["order-stock"] })
   }
   const save = useMutation({
     mutationFn: () => api(`/api/return-requests/${id}`, { method: "PUT", json: form }),
@@ -354,6 +359,18 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
               onValueChange={(v) => set("returnedQuantity", v ?? 0)}
             />
           </Field>
+          {form.returnedQuantity > r.returnedQuantity ? (
+            <Field label={t("Nhập lại vào kho")} htmlFor="return-warehouse" hint={t("Hàng trả về được nhập lại kho với giá vốn lúc xuất bán.")}>
+              <SelectInput
+                id="return-warehouse"
+                className="w-full"
+                value={form.warehouseId ?? ""}
+                onValueChange={(value) => set("warehouseId", value ? Number(value) : null)}
+                clearLabel={t("Kho đã xuất hàng")}
+                options={(warehouses.data ?? []).filter((w) => w.isActive).map((w) => ({ value: w.id, label: w.name }))}
+              />
+            </Field>
+          ) : null}
           <Field label={t("Lý do")} htmlFor="return-reason">
             <SelectInput
               id="return-reason"
