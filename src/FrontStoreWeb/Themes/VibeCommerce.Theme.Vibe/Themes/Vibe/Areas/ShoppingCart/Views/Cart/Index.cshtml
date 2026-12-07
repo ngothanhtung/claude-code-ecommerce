@@ -1,0 +1,130 @@
+@{
+    ViewData["Title"] = Localizer["Cart"];
+}
+
+@*
+    Next.js app/cart (page.tsx + cart-view.tsx) over the Alpine component "shoppingCart" (shopping-cart.js): lines with
+    quantity pill and remove, order summary card with coupon, totals and checkout.
+*@
+
+<h1 class="tw:m-0 tw:text-4xl tw:font-semibold">@Localizer["Cart"]</h1>
+
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CartTop })
+
+<div x-data="shoppingCart" data-error="@Localizer["Something went wrong. Please try again."]">
+    <div x-show="loaded && !hasItems" x-cloak class="vb-card tw:mt-8 tw:flex tw:flex-col tw:items-center tw:gap-4 tw:px-6 tw:py-20 tw:text-center">
+        <i data-lucide="shopping-bag" class="tw:size-12! tw:text-stone-300" aria-hidden="true"></i>
+        <p class="tw:m-0 tw:text-muted">@Localizer["Your cart is empty."]</p>
+        <a href="~/search" class="vb-btn vb-btn-primary">@Localizer["Continue shopping"]</a>
+    </div>
+
+    <div x-show="hasItems" x-cloak class="tw:mt-8 tw:grid tw:gap-10 tw:lg:grid-cols-[1fr_24rem]">
+        <div>
+            <ul class="tw:m-0 tw:list-none tw:divide-y tw:divide-line tw:border-y tw:border-line tw:p-0" x-bind:aria-busy="busy">
+                <template x-for="item in cart.items" x-bind:key="item.id">
+                    <li class="tw:flex tw:gap-4 tw:py-6" x-bind:class="busy && 'tw:opacity-60'">
+                        <div class="tw:relative tw:flex tw:size-24 tw:shrink-0 tw:items-center tw:justify-center tw:overflow-hidden tw:rounded-xl tw:bg-stone-100 tw:sm:size-28">
+                            <template x-if="item.productImage">
+                                <img x-bind:src="item.productImage" alt="" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+                            </template>
+                            <template x-if="!item.productImage">
+                                <i data-lucide="image-off" class="tw:size-8! tw:text-stone-300" aria-hidden="true"></i>
+                            </template>
+                        </div>
+                        <div class="tw:flex tw:flex-1 tw:flex-col">
+                            <div class="tw:flex tw:justify-between tw:gap-4">
+                                <div>
+                                    <p class="tw:m-0 tw:font-medium" x-text="item.productName"></p>
+                                    <p class="tw:mt-1 tw:mb-0 tw:text-sm tw:text-muted" x-show="item.variationOptions?.length" x-text="(item.variationOptions || []).map(o => o.optionName + ': ' + o.value).join(' · ')"></p>
+                                    <p class="tw:mt-1 tw:mb-0 tw:text-sm">
+                                        <span x-text="item.calculatedProductPrice.priceString"></span>
+                                        <del class="tw:ml-1 tw:text-muted" x-show="item.calculatedProductPrice.oldPrice > item.calculatedProductPrice.price" x-text="item.calculatedProductPrice.oldPriceString"></del>
+                                    </p>
+                                    <p class="tw:mt-1 tw:mb-0 tw:text-sm tw:text-danger" x-show="!item.isProductAvailabeToOrder || (item.productStockTrackingIsEnabled && item.productStockQuantity < item.quantity)">@Localizer["This product no longer has enough stock."]</p>
+                                    <template x-if="item.isGiftCard">
+                                        <details class="tw:mt-2 tw:text-sm">
+                                            <summary class="tw:flex tw:cursor-pointer tw:items-center tw:gap-1.5 tw:hover:underline">
+                                                <i data-lucide="gift" class="tw:size-4!" aria-hidden="true"></i>
+                                                <span x-show="item.giftCardType === 0">@Localizer["E-gift card"]</span><span x-show="item.giftCardType !== 0">@Localizer["Physical gift card"]</span>:
+                                                <span x-text="item.giftCard?.recipientName || item.giftCard?.recipientEmail || '@Localizer["For me"]'"></span>
+                                            </summary>
+                                            <form class="tw:mt-3 tw:grid tw:gap-2 tw:sm:grid-cols-2" x-on:submit.prevent="saveGiftCard(item, $event.target)">
+                                                <input type="text" class="vb-input" name="recipientName" maxlength="450" x-bind:value="item.giftCard?.recipientName" placeholder="@Localizer["Recipient's name"]" aria-label="@Localizer["Recipient's name"]" />
+                                                <input type="email" class="vb-input" name="recipientEmail" maxlength="450" x-show="item.giftCardType === 0" x-bind:value="item.giftCard?.recipientEmail" placeholder="@Localizer["Recipient's email"]" aria-label="@Localizer["Recipient's email"]" />
+                                                <input type="text" class="vb-input" name="senderName" maxlength="450" x-bind:value="item.giftCard?.senderName" placeholder="@Localizer["Your name"]" aria-label="@Localizer["Your name"]" />
+                                                <input type="email" class="vb-input" name="senderEmail" maxlength="450" x-show="item.giftCardType === 0" x-bind:value="item.giftCard?.senderEmail" placeholder="@Localizer["Your email"]" aria-label="@Localizer["Your email"]" />
+                                                <textarea class="vb-input tw:sm:col-span-2" name="message" rows="2" maxlength="2000" x-bind:value="item.giftCard?.message" placeholder="@Localizer["Gift message"]" aria-label="@Localizer["Gift message"]"></textarea>
+                                                <p class="tw:m-0 tw:text-xs tw:text-muted tw:sm:col-span-2">@Localizer["Left empty, the gift card is for you. Each unit is one gift card."]</p>
+                                                <div class="tw:sm:col-span-2"><button type="submit" class="vb-btn vb-btn-outline" x-bind:disabled="busy">@Localizer["Save"]</button></div>
+                                            </form>
+                                        </details>
+                                    </template>
+                                </div>
+                                <p class="tw:m-0 tw:font-semibold" x-text="item.totalString"></p>
+                            </div>
+                            <div class="tw:mt-auto tw:flex tw:items-center tw:justify-between tw:pt-3">
+                                <div class="tw:flex tw:items-center tw:rounded-full tw:border tw:border-line tw:bg-white">
+                                    <button type="button" class="tw:p-2.5" x-bind:disabled="busy" x-on:click="item.quantity <= 1 ? remove(item) : changeQuantity(item, -1)" aria-label="@Localizer["Decrease"]"><i data-lucide="minus" class="tw:size-3.5!" aria-hidden="true"></i></button>
+                                    <span class="tw:w-8 tw:text-center tw:text-sm" x-text="item.quantity"></span>
+                                    <button type="button" class="tw:p-2.5" x-bind:disabled="busy" x-on:click="changeQuantity(item, 1)" aria-label="@Localizer["Increase"]"><i data-lucide="plus" class="tw:size-3.5!" aria-hidden="true"></i></button>
+                                </div>
+                                <button type="button" class="tw:flex tw:items-center tw:gap-1.5 tw:text-sm tw:text-muted tw:hover:text-danger" x-bind:disabled="busy" x-on:click="remove(item)">
+                                    <i data-lucide="trash-2" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Remove"]
+                                </button>
+                            </div>
+                        </div>
+                    </li>
+                </template>
+            </ul>
+        </div>
+
+        <aside class="vb-card tw:h-fit tw:p-6 tw:lg:sticky tw:lg:top-24">
+            <h2 class="tw:m-0 tw:text-xl tw:font-semibold">@Localizer["Order summary"]</h2>
+
+            <form class="tw:mt-5 tw:mb-0" x-on:submit.prevent="applyCoupon()">
+                <label class="vb-label" for="coupon">@Localizer["Coupon code"]</label>
+                <div class="tw:flex tw:gap-2">
+                    <input id="coupon" type="text" class="vb-input" name="couponCode" x-model="couponCode" placeholder="@Localizer["Enter code"]" />
+                    <button type="submit" class="vb-btn vb-btn-outline tw:shrink-0" x-bind:disabled="busy">@Localizer["Apply"]</button>
+                </div>
+                <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-danger" x-show="couponError || cart.couponValidationErrorMessage" x-text="couponError || cart.couponValidationErrorMessage"></p>
+                <p class="tw:mt-2 tw:mb-0 tw:flex tw:items-center tw:gap-1.5 tw:text-sm tw:text-emerald-700" x-show="appliedCoupon && !couponError">
+                    <i data-lucide="tag" class="tw:size-4!" aria-hidden="true"></i> <span x-text="appliedCoupon"></span>
+                </p>
+            </form>
+
+            <dl class="tw:mt-6 tw:mb-0 tw:space-y-3 tw:border-t tw:border-line tw:pt-5 tw:text-sm">
+                <div class="tw:flex tw:justify-between">
+                    <dt class="tw:text-muted">@Localizer["Subtotal"]</dt>
+                    <dd class="tw:m-0" x-text="cart.subTotalString"></dd>
+                </div>
+                <div class="tw:flex tw:justify-between tw:text-emerald-700" x-show="cart.discount > 0">
+                    <dt>@Localizer["Discount"] <small class="tw:block tw:text-xs tw:opacity-80" x-show="cart.discountNames" x-text="cart.discountNames"></small></dt>
+                    <dd class="tw:m-0">−<span x-text="cart.discountString"></span></dd>
+                </div>
+                <div class="tw:flex tw:justify-between tw:text-muted">
+                    <dt>@Localizer["Shipping"]</dt>
+                    <dd class="tw:m-0">@Localizer["Calculated at checkout"]</dd>
+                </div>
+                <div class="tw:flex tw:justify-between tw:border-t tw:border-line tw:pt-3 tw:text-base tw:font-semibold">
+                    <dt>@Localizer["Total"]</dt>
+                    <dd class="tw:m-0" x-text="cart.subTotalWithDiscountString"></dd>
+                </div>
+            </dl>
+
+            <form asp-area="Checkouts" asp-controller="Checkout" asp-action="Create" method="POST" class="tw:m-0">
+                <input type="hidden" name="CouponCode" x-bind:value="appliedCoupon" />
+                <button type="submit" x-bind:disabled="!cart.isValid" class="btn-order vb-btn vb-btn-primary tw:mt-6 tw:w-full tw:py-3!">
+                    @Localizer["Checkout"] <i data-lucide="arrow-right" class="tw:size-4!" aria-hidden="true"></i>
+                </button>
+            </form>
+            <p class="tw:mt-3 tw:mb-0 tw:text-sm tw:text-danger" x-show="loaded && !cart.isValid">@Localizer["Please adjust the products that no longer have enough stock."]</p>
+        </aside>
+    </div>
+</div>
+
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CartBottom })
+
+@section scripts {
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/shopping-cart.js"></script>
+}

@@ -42,27 +42,27 @@ public class SearchController(IRepository<Product> productRepository,
     [HttpGet("search")]
     public IActionResult Index(SearchOption searchOption)
     {
-        // Case no query
-        if (string.IsNullOrWhiteSpace(searchOption.Query))
+        // No query = every product ("all products", like the headless storefront's /search).
+        var hasQuery = !string.IsNullOrWhiteSpace(searchOption.Query);
+        Brand includedBrand = null;
+        if (hasQuery)
         {
-            return Redirect("~/");
-        }
+            // Case searching for specific brand
+            var brand = _brandRepository.Query().FirstOrDefault(x => x.Name.ToLower() == searchOption.Query.ToLower() && x.IsPublished);
+            if (brand != null)
+            {
+                return Redirect(string.Format("~/{0}", brand.Slug));
+            }
 
-        // Case searching for specific brand
-        var brand = _brandRepository.Query().FirstOrDefault(x => x.Name.ToLower() == searchOption.Query.ToLower() && x.IsPublished);
-        if (brand != null)
-        {
-            return Redirect(string.Format("~/{0}", brand.Slug));
-        }
+            // Case brand included in the query
+            includedBrand = _brandRepository.Query().FirstOrDefault(x => searchOption.Query.Contains(x.Name) && x.IsPublished);
+            if (includedBrand != null)
+            {
+                searchOption.Query = searchOption.Query.Replace(includedBrand.Name, "", StringComparison.OrdinalIgnoreCase);
+            }
 
-        // Case brand included in the query
-        var includedBrand = _brandRepository.Query().FirstOrDefault(x => searchOption.Query.Contains(x.Name) && x.IsPublished);
-        if (includedBrand != null)
-        {
-            searchOption.Query = searchOption.Query.Replace(includedBrand.Name, "", StringComparison.OrdinalIgnoreCase);
+            searchOption.Query = searchOption.Query.Trim();
         }
-
-        searchOption.Query = searchOption.Query.Trim();
 
         var model = new SearchResult
         {
@@ -70,20 +70,23 @@ public class SearchController(IRepository<Product> productRepository,
             FilterOption = new FilterOption()
         };
 
-        var pattern = TextSearch.Contains(searchOption.Query);
-        var matchedLocalizedProductIds = _localizedContentPropertyRepository.Query().Where(x => x.EntityType == nameof(Product)
-        && EF.Functions.ILike(EF.Functions.Unaccent(x.Value), EF.Functions.Unaccent(pattern)))
-            .Select(x => x.EntityId)
-            .Distinct()
-            .ToList();
+        var query = _productRepository.Query().Where(x => x.IsPublished && x.IsVisibleIndividually);
+        if (hasQuery)
+        {
+            var pattern = TextSearch.Contains(searchOption.Query);
+            var matchedLocalizedProductIds = _localizedContentPropertyRepository.Query().Where(x => x.EntityType == nameof(Product)
+            && EF.Functions.ILike(EF.Functions.Unaccent(x.Value), EF.Functions.Unaccent(pattern)))
+                .Select(x => x.EntityId)
+                .Distinct()
+                .ToList();
 
-        var query = _productRepository.Query().Where(x =>
-        x.IsPublished && x.IsVisibleIndividually &&
-        (matchedLocalizedProductIds.Contains(x.Id)
-        || EF.Functions.ILike(EF.Functions.Unaccent(x.Name), EF.Functions.Unaccent(pattern))
-        || EF.Functions.ILike(EF.Functions.Unaccent(x.ShortDescription), EF.Functions.Unaccent(pattern))
-        || EF.Functions.ILike(EF.Functions.Unaccent(x.Description), EF.Functions.Unaccent(pattern))
-        || EF.Functions.ILike(EF.Functions.Unaccent(x.Specification), EF.Functions.Unaccent(pattern))));
+            query = query.Where(x =>
+            matchedLocalizedProductIds.Contains(x.Id)
+            || EF.Functions.ILike(EF.Functions.Unaccent(x.Name), EF.Functions.Unaccent(pattern))
+            || EF.Functions.ILike(EF.Functions.Unaccent(x.ShortDescription), EF.Functions.Unaccent(pattern))
+            || EF.Functions.ILike(EF.Functions.Unaccent(x.Description), EF.Functions.Unaccent(pattern))
+            || EF.Functions.ILike(EF.Functions.Unaccent(x.Specification), EF.Functions.Unaccent(pattern)));
+        }
 
         if (!query.Any())
         {
@@ -128,7 +131,10 @@ public class SearchController(IRepository<Product> productRepository,
             offset = (_pageSize * currentPageNum) - _pageSize;
         }
 
-        SaveSearchQuery(searchOption, model);
+        if (hasQuery)
+        {
+            SaveSearchQuery(searchOption, model);
+        }
 
         query = AppySort(searchOption, query);
 
@@ -159,10 +165,16 @@ public class SearchController(IRepository<Product> productRepository,
         switch (sortBy.ToLower())
         {
             case "price-desc":
-                query = query.OrderByDescending(x => x.Price);
+                query = query.OrderByDescending(x => x.Price).ThenBy(x => x.Id);
+                break;
+            case "name":
+                query = query.OrderBy(x => x.Name).ThenBy(x => x.Id);
+                break;
+            case "newest":
+                query = query.OrderByDescending(x => x.CreatedOn).ThenByDescending(x => x.Id);
                 break;
             default:
-                query = query.OrderBy(x => x.Price);
+                query = query.OrderBy(x => x.Price).ThenBy(x => x.Id);
                 break;
         }
 

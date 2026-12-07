@@ -1,0 +1,169 @@
+@using System.Globalization
+@using Microsoft.EntityFrameworkCore
+@using VibeCommerce.Infrastructure.Data
+@using VibeCommerce.Module.Cms.Models
+@inject IRepository<Menu> MenuRepository
+@inject UserManager<VibeCommerce.Module.Core.Models.User> UserManager
+
+@*
+    Same page frame as the Next.js storefront (src/components/site-header.tsx, mobile-menu.tsx, site-footer.tsx).
+    Pages are put in the page container (py-10) unless they set ViewData["vb:fullWidth"] = true (home page bands).
+*@
+@{
+    var fullWidth = ViewData["vb:fullWidth"] is true;
+    // Pages set the title as text or as a localized string.
+    var pageTitle = ViewData["Title"] switch
+    {
+        Microsoft.Extensions.Localization.LocalizedString s => s.Value,
+        Microsoft.AspNetCore.Mvc.Localization.LocalizedHtmlString h => h.Value,
+        { } other => other.ToString(),
+        null => null,
+    };
+    // Account pages (their _AccountMenu sets the flag while the page renders, before this layout): greeting above them.
+    var accountUser = Context.Items.ContainsKey("vb:accountPage") ? await UserManager.GetUserAsync(User) : null;
+    var footerMenus = await MenuRepository.Query().Where(x => x.IsPublished).OrderBy(x => x.Name).Select(x => new { x.Id, x.Name }).ToListAsync();
+}
+
+<!doctype html>
+<html lang="@CultureInfo.CurrentUICulture.Name.ToLowerInvariant()">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1f4d3a">
+    <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "VibeCommerce" : $"{pageTitle} | VibeCommerce")</title>
+    <meta name="description" content="@Localizer["Online store"]" />
+    @RenderSection("additionalMeta", false)
+    <partial name="_LanguageAlternates" />
+    @* Language prefix of this page ("/en" or ""), for scripts that build URLs by hand. *@
+    <script>window.vibeBasePath = @Json.Serialize(Context.Request.PathBase.Value ?? "");</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:wght@100..900&display=swap">
+
+    <link vibe-append-version="true" rel="stylesheet" href="~/_content/VibeCommerce.Theme.Vibe/site.css" />
+
+    @* Alpine.js (deferred: page scripts register their components on "alpine:init" before it starts). *@
+    <script defer vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/vendor/alpine.min.js"></script>
+
+    @RenderSection("head", required: false)
+</head>
+<body>
+    <a href="#main" class="tw:sr-only tw:focus:not-sr-only tw:focus:absolute tw:focus:left-4 tw:focus:top-4 tw:focus:z-50 tw:focus:rounded-full tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-white">@Localizer["Skip to content"]</a>
+
+    <header class="tw:sticky tw:top-0 tw:z-40 tw:border-b tw:border-line tw:bg-white/90 tw:backdrop-blur">
+        <div class="vb-container tw:flex tw:h-16 tw:items-center tw:gap-4">
+            @* Mobile menu: a drawer with the category tree, account and wishlist (vibe.js). *@
+            <div class="tw:lg:hidden">
+                <button type="button" class="vb-btn vb-btn-ghost tw:-ml-3" data-vb-drawer-open aria-controls="vb-drawer" aria-expanded="false" aria-label="@Localizer["Open menu"]">
+                    <i data-lucide="menu" aria-hidden="true"></i>
+                </button>
+                <div id="vb-drawer" class="vb-drawer tw:fixed tw:inset-0 tw:z-50">
+                    <div class="tw:absolute tw:inset-0 tw:bg-black/30" data-vb-drawer-close></div>
+                    <div class="tw:absolute tw:inset-y-0 tw:left-0 tw:flex tw:w-80 tw:max-w-[85%] tw:flex-col tw:bg-white tw:shadow-xl" role="dialog" aria-modal="true" aria-label="@Localizer["Categories"]">
+                        <div class="tw:flex tw:h-16 tw:items-center tw:justify-between tw:border-b tw:border-line tw:px-4">
+                            <span class="tw:font-medium">@Localizer["Categories"]</span>
+                            <button type="button" class="vb-btn vb-btn-ghost" data-vb-drawer-close aria-label="@Localizer["Close"]">
+                                <i data-lucide="x" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <nav class="tw:flex-1 tw:overflow-y-auto tw:p-2" aria-label="@Localizer["Categories"]">
+                            @{ ViewData["vb:menu"] = "drawer"; }
+                            @await Component.InvokeAsync("CategoryMenu")
+                            @{ ViewData.Remove("vb:menu"); }
+                        </nav>
+                        <div class="tw:grid tw:grid-cols-2 tw:gap-2 tw:border-t tw:border-line tw:p-3">
+                            <partial name="_LoginPartial" />
+                            <a href="~/user/wishlist" class="vb-btn vb-btn-outline">
+                                <i data-lucide="heart" aria-hidden="true"></i> @Localizer["Wishlist"]
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <a href="~/" class="tw:font-display tw:text-2xl tw:font-semibold tw:tracking-tight tw:text-brand tw:hover:text-brand tw:hover:no-underline">VibeCommerce</a>
+
+            <nav class="tw:ml-6 tw:hidden tw:items-center tw:gap-1 tw:lg:flex" aria-label="@Localizer["Categories"]">
+                @await Component.InvokeAsync("CategoryMenu")
+            </nav>
+
+            <div class="tw:ml-auto tw:flex tw:items-center tw:gap-1">
+                <div class="tw:hidden tw:md:block">
+                    @await Component.InvokeAsync("SearchForm")
+                </div>
+                <partial name="_SelectLanguagePartial" />
+                <a href="@(User.Identity?.IsAuthenticated == true ? Url.Content("~/user") : Url.Content("~/login"))" class="vb-btn vb-btn-ghost tw:hidden tw:sm:inline-flex" aria-label="@Localizer["Account"]">
+                    <i data-lucide="user" aria-hidden="true"></i>
+                </a>
+                <a href="~/user/wishlist" class="vb-btn vb-btn-ghost tw:hidden tw:sm:inline-flex" aria-label="@Localizer["Wishlist"]">
+                    <i data-lucide="heart" aria-hidden="true"></i>
+                </a>
+                @await Component.InvokeAsync("CartBadge")
+            </div>
+        </div>
+        <div class="vb-container tw:pb-3 tw:md:hidden">
+            @await Component.InvokeAsync("SearchForm")
+        </div>
+    </header>
+
+    <partial name="_CookieConsentPartial" />
+
+    <main id="main" class="tw:flex-1">
+        @RenderSection("featured", false)
+
+        @if (fullWidth)
+        {
+            @RenderBody()
+        }
+        else
+        {
+            <div class="vb-container tw:py-10">
+                @if (accountUser != null)
+                {
+                    <p class="tw:m-0 tw:text-sm tw:text-muted">@Localizer["Hello,"]</p>
+                    <h1 class="tw:mt-0 tw:mb-10 tw:text-4xl tw:font-semibold">@(string.IsNullOrWhiteSpace(accountUser.FullName) ? accountUser.Email : accountUser.FullName)</h1>
+                }
+                @RenderBody()
+            </div>
+        }
+    </main>
+
+    @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.FooterTop, containerClass = "vb-container" })
+
+    <footer class="tw:mt-20 tw:border-t tw:border-line tw:bg-white">
+        <div class="vb-container tw:grid tw:gap-10 tw:py-12 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
+            <div class="tw:lg:col-span-2">
+                <p class="tw:m-0 tw:font-display tw:text-2xl tw:font-semibold tw:text-brand">VibeCommerce</p>
+                <p class="tw:mt-3 tw:mb-0 tw:max-w-sm tw:text-sm tw:leading-6 tw:text-muted">@Localizer["Easy shopping, delivered to your door anywhere in the country."]</p>
+                <a href="~/news" class="tw:mt-4 tw:inline-block tw:text-sm tw:font-medium tw:text-brand tw:hover:underline">@Localizer["News"]</a>
+            </div>
+            @foreach (var menu in footerMenus)
+            {
+                <div>
+                    <p class="tw:m-0 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-wider tw:text-muted">@menu.Name</p>
+                    <vc:menu menu-id="menu.Id"></vc:menu>
+                </div>
+            }
+        </div>
+        <div class="tw:border-t tw:border-line tw:py-5 tw:text-center tw:text-xs tw:text-muted">
+            &copy; @DateTime.Now.Year VibeCommerce
+        </div>
+    </footer>
+
+    @* Shared dialog for "added to cart", wishlist and comparison results (opened with vibeUi.showModal). *@
+    <dialog id="shopModal" class="ui-modal ui-modal-sm" aria-label="@Localizer["Notification"]">
+        <div class="ui-modal-content"></div>
+    </dialog>
+
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/ui.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Theme.Vibe/vendor/lucide.min.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Theme.Vibe/vibe.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ShoppingCart.FrontStoreWeb/add-to-cart.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.ProductComparison.FrontStoreWeb/product-comparison.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.WishList.FrontStoreWeb/wishlist.js"></script>
+    @RenderSection("scripts", required: false)
+
+    <partial name="_AnalyticsScript" />
+</body>
+</html>

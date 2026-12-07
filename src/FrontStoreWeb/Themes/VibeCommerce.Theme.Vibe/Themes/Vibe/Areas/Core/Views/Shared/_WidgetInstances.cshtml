@@ -1,0 +1,15 @@
+@model IEnumerable<VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.WidgetInstanceViewModel>
+
+@* Widgets of a zone in display order. Raw HTML blocks get the rich-text styles (Next.js widget-zone.tsx HtmlWidget);
+   home page zones (no "ZoneKey") put them in the page container. *@
+@foreach (var widgetInstance in Model)
+{
+    if (widgetInstance.WidgetId == "HtmlWidget")
+    {
+        <section class="@(ViewData["ZoneKey"] == null ? "vb-container " : "")vb-prose tw:py-10">@Html.Raw(widgetInstance.HtmlData)</section>
+    }
+    else
+    {
+        @await Component.InvokeAsync(widgetInstance.ViewComponentName, new { widgetInstance = widgetInstance })
+    }
+}

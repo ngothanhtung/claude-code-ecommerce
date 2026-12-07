@@ -1,0 +1,42 @@
+@model VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels.ProductsByCategory
+@using VibeCommerce.Module.Core.Models
+
+@* Next.js [slug]/category-view.tsx: breadcrumbs, title, category-top zone, listing, category-bottom zone. *@
+@{
+    ViewBag.Title = Model.CategoryMetaTitle ?? Model.CategoryName;
+    var listing = (Url.Content("~/" + Model.CategorySlug), Model.FilterOption, Model.FilterOption.Categories, true, Model.CurrentSearchOption, Model.Products, Model.TotalProduct);
+}
+
+@section additionalMeta {
+    <meta name="title" content="@ViewBag.Title" />
+    <meta name="keywords" content="@Model.CategoryMetaKeywords" />
+    <meta name="description" content="@Model.CategoryMetaDescription" />
+}
+
+<nav aria-label="@Localizer["Breadcrumb"]" class="tw:text-sm tw:text-muted">
+    <ol class="tw:m-0 tw:flex tw:list-none tw:flex-wrap tw:items-center tw:gap-1.5 tw:p-0">
+        <li class="tw:flex tw:items-center tw:gap-1.5"><a href="~/" class="tw:text-muted tw:hover:text-ink tw:hover:no-underline">@Localizer["Home"]</a></li>
+        @if (Model.ParentCategorId.HasValue)
+        {
+            @await Component.InvokeAsync("CategoryBreadcrumb", new { categoryId = Model.ParentCategorId.Value })
+        }
+        <li class="tw:flex tw:items-center tw:gap-1.5" aria-current="page">
+            <i data-lucide="chevron-right" class="tw:size-3.5!" aria-hidden="true"></i>
+            <span class="tw:text-ink">@Model.CategoryName</span>
+        </li>
+    </ol>
+</nav>
+<h1 class="tw:mt-4 tw:mb-0 tw:text-4xl tw:font-semibold">@Model.CategoryName</h1>
+
+@await Component.InvokeAsync("WidgetZone", new { key = WidgetZoneKeys.CategoryTop })
+
+<div class="tw:mt-10">
+    <partial name="/Themes/Vibe/Views/Shared/_VibeListing.cshtml"
+             model="listing" />
+</div>
+
+@await Component.InvokeAsync("WidgetZone", new { key = WidgetZoneKeys.CategoryBottom })
+
+@section scripts {
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Catalog.FrontStoreWeb/product-filter.js"></script>
+}

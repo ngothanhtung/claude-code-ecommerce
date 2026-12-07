@@ -108,7 +108,7 @@ public class AccountController(
         ViewData["ReturnUrl"] = returnUrl;
         if (ModelState.IsValid)
         {
-            var (result, user) = await _customerAccountService.Register(model.Email, model.Password, model.FullName);
+            var (result, user) = await _customerAccountService.Register(model.Email, model.Password, model.FullName, model.PhoneNumber);
             if (result.Succeeded)
             {
                 await _signInManager.SignInAsync(user, isPersistent: false);

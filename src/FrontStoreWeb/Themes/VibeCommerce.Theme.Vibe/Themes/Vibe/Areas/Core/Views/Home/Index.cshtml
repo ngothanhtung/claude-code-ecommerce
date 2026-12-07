@@ -1,0 +1,138 @@
+@model VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.HomeViewModel
+@using VibeCommerce.Infrastructure.Data
+@using VibeCommerce.Module.Catalog.Models
+@using VibeCommerce.Module.Catalog.ViewModels
+@using VibeCommerce.Module.Catalog.FrontStore.Services
+@inject IStoreWidgetCatalogService WidgetCatalog
+@inject IRepository<Category> CategoryRepository
+
+@*
+    Next.js src/app/page.tsx: built-in hero + feature strip unless a HeroWidget / SpaceBarWidget takes their place, then the
+    three home zones; a store with no other widget gets built-in sections (featured categories, new arrivals, on sale).
+*@
+@{
+    ViewData["vb:fullWidth"] = true;
+    ViewData["Title"] = null;
+
+    var widgets = Model.WidgetInstances;
+    var hasHero = widgets.Any(x => x.WidgetId == "HeroWidget");
+    var hasSpaceBar = widgets.Any(x => x.WidgetId == "SpaceBarWidget");
+    var hasOtherWidgets = widgets.Any(x => x.WidgetId != "HeroWidget");
+
+    var newest = WidgetCatalog.GetWidgetProducts(new ProductWidgetSetting { NumberOfProducts = 8, OrderBy = ProductWidgetOrderBy.Newest });
+    var menuCategories = CategoryRepository.Query()
+        .Where(x => !x.IsDeleted && x.IncludeInMenu && x.IsPublished && x.ParentId == null)
+        .OrderByDescending(x => x.DisplayOrder).Select(x => x.Id).Take(4).ToList()
+        .Select(WidgetCatalog.GetCategory).Where(x => x != null).ToList();
+    var heroImage = newest.FirstOrDefault(x => !string.IsNullOrEmpty(x.ThumbnailUrl))?.ThumbnailUrl;
+}
+
+@functions {
+    private IEnumerable<VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.WidgetInstanceViewModel> Zone(string key) =>
+        Model.WidgetInstances.Where(x => x.WidgetZoneKey == key);
+}
+
+@if (!hasHero)
+{
+    <section class="tw:border-b tw:border-line tw:bg-brand-soft">
+        <div class="vb-container tw:grid tw:items-center tw:gap-10 tw:py-14 tw:md:grid-cols-2 tw:md:py-20">
+            <div>
+                <p class="tw:m-0 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-[0.2em] tw:text-brand">VibeCommerce</p>
+                <h1 class="tw:mt-4 tw:mb-0 tw:text-4xl tw:font-semibold tw:sm:text-5xl tw:lg:text-6xl">@Localizer["The new collection has arrived"]</h1>
+                <p class="tw:mt-5 tw:mb-0 tw:max-w-md tw:text-lg tw:leading-8 tw:text-stone-600">@Localizer["Pick your favourites, check out in a minute and get them delivered to your door."]</p>
+                <div class="tw:mt-8 tw:flex tw:flex-wrap tw:gap-3">
+                    <a href="~/search?sort=newest" class="vb-btn vb-btn-primary tw:px-7! tw:py-3!">@Localizer["Shop now"] <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                    @if (menuCategories.Count > 0)
+                    {
+                        <a href="@Url.Content("~/" + menuCategories[0].Slug)" class="vb-btn vb-btn-outline tw:px-7! tw:py-3!">@menuCategories[0].Name</a>
+                    }
+                </div>
+            </div>
+            @if (heroImage != null)
+            {
+                <div class="tw:relative tw:aspect-[4/3] tw:overflow-hidden tw:rounded-3xl tw:bg-white tw:shadow-sm tw:md:aspect-square tw:lg:aspect-[4/3]">
+                    <img src="@heroImage" alt="" fetchpriority="high" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+                </div>
+            }
+        </div>
+    </section>
+    if (!hasSpaceBar)
+    {
+        <partial name="_VibeFeatureStrip" />
+    }
+}
+
+@if (hasOtherWidgets)
+{
+    <partial name="_WidgetInstances" model="Zone(WidgetZoneKeys.HomeFeatured)" />
+    @if (hasHero && !hasSpaceBar)
+    {
+        <partial name="_VibeFeatureStrip" />
+    }
+    <div id="products" class="tw:scroll-mt-24">
+        <partial name="_WidgetInstances" model="Zone(WidgetZoneKeys.HomeMain)" />
+    </div>
+    <partial name="_WidgetInstances" model="Zone(WidgetZoneKeys.HomeAfterMain)" />
+}
+else
+{
+    @if (hasHero)
+    {
+        <partial name="_WidgetInstances" model="widgets" />
+        @if (!hasSpaceBar)
+        {
+            <partial name="_VibeFeatureStrip" />
+        }
+    }
+
+    @if (menuCategories.Count > 0)
+    {
+        <section class="vb-container tw:py-14">
+            <h2 class="tw:m-0 tw:text-3xl tw:font-semibold">@Localizer["Featured categories"]</h2>
+            <div class="tw:mt-8 tw:grid tw:grid-cols-2 tw:gap-4 tw:lg:grid-cols-4">
+                @foreach (var category in menuCategories)
+                {
+                    var hasImage = !string.IsNullOrEmpty(category.ThumbnailUrl);
+                    <a href="@Url.Content("~/" + category.Slug)" class="tw:group tw:relative tw:flex tw:aspect-[4/3] tw:items-end tw:overflow-hidden tw:rounded-2xl tw:p-5 tw:hover:no-underline @(hasImage ? "tw:bg-stone-200" : "tw:bg-brand tw:hover:bg-brand-hover")">
+                        @if (hasImage)
+                        {
+                            <img src="@category.ThumbnailUrl" alt="" loading="lazy" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover tw:transition-transform tw:duration-500 tw:group-hover:scale-105" />
+                            <div class="tw:absolute tw:inset-0 tw:bg-gradient-to-t tw:from-black/50 tw:to-transparent"></div>
+                        }
+                        <span class="tw:relative tw:flex tw:items-center tw:gap-2 tw:text-lg tw:font-semibold tw:text-white">
+                            @category.Name <i data-lucide="arrow-right" class="tw:size-4! tw:transition-transform tw:group-hover:translate-x-1" aria-hidden="true"></i>
+                        </span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="vb-container tw:py-6">
+        <div class="tw:mb-8 tw:flex tw:items-end tw:justify-between">
+            <h2 class="tw:m-0 tw:text-3xl tw:font-semibold">@Localizer["New arrivals"]</h2>
+            <a href="~/search?sort=newest" class="tw:text-sm tw:font-medium tw:text-brand tw:hover:underline">@Localizer["See all"]</a>
+        </div>
+        <div class="product-list tw:grid tw:grid-cols-2 tw:gap-x-4 tw:gap-y-8 tw:sm:grid-cols-3 tw:lg:grid-cols-4">
+            @foreach (var product in newest)
+            {
+                <partial name="/Themes/Vibe/Areas/Catalog/Views/Shared/_ProductThumbnail.cshtml" model="product" />
+            }
+        </div>
+    </section>
+
+    var onSale = WidgetCatalog.GetWidgetProducts(new ProductWidgetSetting { NumberOfProducts = 4, OrderBy = ProductWidgetOrderBy.Discount })
+        .Where(x => x.CalculatedProductPrice.PercentOfSaving > 0).ToList();
+    @if (onSale.Count > 0)
+    {
+        <section class="vb-container tw:py-14">
+            <h2 class="tw:mt-0 tw:mb-8 tw:text-3xl tw:font-semibold">@Localizer["On sale"]</h2>
+            <div class="product-list tw:grid tw:grid-cols-2 tw:gap-x-4 tw:gap-y-8 tw:sm:grid-cols-3 tw:lg:grid-cols-4">
+                @foreach (var product in onSale)
+                {
+                    <partial name="/Themes/Vibe/Areas/Catalog/Views/Shared/_ProductThumbnail.cshtml" model="product" />
+                }
+            </div>
+        </section>
+    }
+}

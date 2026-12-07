@@ -6,7 +6,7 @@ VibeCommerce là hệ thống thương mại điện tử dạng *modular monoli
 
 | Host | Thư mục | Vai trò | Cổng khi dev |
 |---|---|---|---|
-| **FrontStoreWeb** | `src/FrontStoreWeb/VibeCommerce.FrontStoreWeb` | Cửa hàng (MVC + Razor, theme Green Store / Fashion Store) | https://localhost:7100 |
+| **FrontStoreWeb** | `src/FrontStoreWeb/VibeCommerce.FrontStoreWeb` | Cửa hàng (MVC + Razor, theme Green Store / Fashion Store / Vibe) | https://localhost:7100 |
 | **BackOfficeApi** | `src/BackOfficeApi/VibeCommerce.BackOfficeApi` | API JSON cho trang quản trị | https://localhost:7200 |
 | **BackOfficeWeb** | `src/BackOfficeWeb` | Frontend React quản trị | http://localhost:5173 |
 | **FrontStoreApi** | `src/FrontStoreApi/VibeCommerce.FrontStoreApi` | API cửa hàng dạng headless (`/store/v1`) cho Next.js, app di động… | https://localhost:7300 |
@@ -136,6 +136,8 @@ Database mới chưa có sản phẩm. Dữ liệu mẫu chỉ nạp được tr
 > Nạp dữ liệu mẫu **xoá toàn bộ** danh mục, sản phẩm, đơn hàng và nội dung hiện có. Chỉ dùng trên môi trường thử nghiệm.
 
 Đổi theme ở **Hệ thống > Giao diện cửa hàng**. Danh sách theme do cửa hàng ghi vào database mỗi lần khởi động (các setting `Theme.Installed.*`), nên cần chạy FrontStoreWeb ít nhất một lần. Nút **Xem thử** mở cửa hàng với `?previewTheme=<Tên>` (lưu trong cookie 1 giờ, `?previewTheme=` để tắt).
+
+Theme **Vibe** có giao diện giống bản Next.js (`src/HeadlessWebClients/FrontStoreWebNextjs`), dùng được với bộ dữ liệu mẫu nào cũng được.
 
 ### Sửa trang quản trị hoặc CSS theme
 

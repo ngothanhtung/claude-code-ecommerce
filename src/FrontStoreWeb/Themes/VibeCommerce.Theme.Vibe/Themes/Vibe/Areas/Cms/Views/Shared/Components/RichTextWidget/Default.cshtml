@@ -1,0 +1,19 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.RichTextWidgetViewComponentVm
+
+@* Next.js widget-zone.tsx RichTextWidget: optional title, narrow or wide column, centred, highlighted box. *@
+@{
+    // Home page zones (no "ZoneKey") are full-width bands; a zone inside a page (WidgetZone component) is already in the page container.
+    var wrap = ViewData["ZoneKey"] == null ? "vb-container" : "";
+    var column = (Model.Wide ? "" : "tw:mx-auto tw:max-w-3xl") + (Model.Centered ? " tw:text-center tw:[&_p]:mx-auto" : "");
+}
+<section class="@wrap tw:py-10">
+    <div class="@(Model.Highlight ? "tw:rounded-2xl tw:bg-brand-soft tw:px-6 tw:py-8 tw:sm:px-10" : "")">
+        <div class="@column">
+            @if (Model.Title != null)
+            {
+                <h2 class="tw:mt-0 tw:mb-4 tw:text-3xl tw:font-semibold">@Model.Title</h2>
+            }
+            <div class="vb-prose tw:[&>:last-child]:mb-0">@Html.Raw(Model.Html)</div>
+        </div>
+    </div>
+</section>

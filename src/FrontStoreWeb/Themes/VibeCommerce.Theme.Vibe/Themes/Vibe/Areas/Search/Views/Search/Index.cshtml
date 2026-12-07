@@ -1,0 +1,19 @@
+@model VibeCommerce.Module.Search.FrontStoreWeb.ViewModels.SearchResult
+
+@* Next.js app/search/page.tsx: "Results for …" or every product, with the listing filters. *@
+@{
+    ViewBag.Title = Localizer["Search"];
+    var query = Model.CurrentSearchOption.Query?.Trim();
+    var crumbs = new List<(string, string)> { (Localizer["Home"].Value, Url.Content("~/")), (Localizer["Search"].Value, null) };
+    var listing = (Url.Content("~/search"), Model.FilterOption, Model.FilterOption.Categories, true, Model.CurrentSearchOption, Model.Products, Model.TotalProduct);
+}
+
+<partial name="/Themes/Vibe/Views/Shared/_VibeBreadcrumbs.cshtml" model="crumbs" />
+<h1 class="tw:mt-4 tw:mb-10 tw:text-4xl tw:font-semibold">@(string.IsNullOrEmpty(query) ? Localizer["All products"] : Localizer["Results for “{0}”", query])</h1>
+
+<partial name="/Themes/Vibe/Views/Shared/_VibeListing.cshtml"
+         model="listing" />
+
+@section scripts {
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Catalog.FrontStoreWeb/product-filter.js"></script>
+}

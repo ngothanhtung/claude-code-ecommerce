@@ -1,0 +1,48 @@
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+
+@*
+    Next.js app/account/account-nav.tsx: icon links (current page tinted), sign out at the bottom. Icon names stay literal
+    so the theme's icon bundle includes them.
+*@
+@{
+    // The layout (rendered after the page) shows the "Hello, name" heading of the Next.js account layout above the page.
+    Context.Items["vb:accountPage"] = true;
+    var path = Context.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() ?? "";
+    string Css(string href, bool exact = false)
+    {
+        var active = exact ? path == href : path == href || path.StartsWith(href + "/");
+        return "tw:flex tw:shrink-0 tw:items-center tw:gap-3 tw:rounded-xl tw:px-4 tw:py-2.5 tw:text-sm tw:hover:no-underline "
+            + (active ? "tw:bg-brand-soft tw:font-medium tw:text-brand tw:hover:text-brand" : "tw:text-stone-700 tw:hover:bg-stone-100 tw:hover:text-stone-700");
+    }
+}
+
+<nav class="vb-account-nav tw:flex tw:gap-1 tw:overflow-x-auto tw:lg:flex-col" aria-label="@Localizer["Your account"]">
+    <a href="~/user" class="@Css("/user", exact: true)"><i data-lucide="user-round" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Personal information"]</a>
+    <a href="~/user/orders" class="@Css("/user/orders")"><i data-lucide="package" class="tw:size-4!" aria-hidden="true"></i> @Localizer["My orders"]</a>
+    @if (Configuration.GetValue("Orders.ReturnRequestsEnabled", true))
+    {
+        <a href="~/user/returns" class="@Css("/user/returns")"><i data-lucide="undo-2" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Return requests"]</a>
+    }
+    @if (Configuration.GetValue("RewardPoints.Enabled", true))
+    {
+        <a href="~/user/reward-points" class="@Css("/user/reward-points")"><i data-lucide="gift" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Reward points"]</a>
+    }
+    @if (Configuration.GetValue("Affiliates.Enabled", true))
+    {
+        <a href="~/user/affiliate" class="@Css("/user/affiliate")"><i data-lucide="handshake" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Affiliate program"]</a>
+    }
+    <a href="~/user/address" class="@Css("/user/address")"><i data-lucide="map-pin" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Address Book"]</a>
+    <a href="~/user/wishlist" class="@Css("/user/wishlist")"><i data-lucide="heart" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Wishlist"]</a>
+    @if (Configuration.GetValue("GiftCards.AllowCheckBalance", true))
+    {
+        <a href="~/gift-card-balance" class="@Css("/gift-card-balance")"><i data-lucide="ticket" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Gift card balance"]</a>
+    }
+    <a href="~/user/settings" class="@Css("/user/settings")"><i data-lucide="settings" class="tw:size-4!" aria-hidden="true"></i> @Localizer["My Settings"]</a>
+    <a href="~/user/change-password" class="@Css("/user/change-password")"><i data-lucide="key-round" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Change password"]</a>
+    <form asp-area="Core" asp-controller="Account" asp-action="LogOff" method="post" class="tw:m-0">
+        <button type="submit" class="tw:flex tw:w-full tw:shrink-0 tw:items-center tw:gap-3 tw:rounded-xl tw:px-4 tw:py-2.5 tw:text-left tw:text-sm tw:text-stone-700 tw:hover:bg-stone-100">
+            <i data-lucide="log-out" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Log out"]
+        </button>
+    </form>
+</nav>

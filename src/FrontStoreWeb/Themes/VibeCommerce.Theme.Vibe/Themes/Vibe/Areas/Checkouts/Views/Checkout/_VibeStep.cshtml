@@ -1,0 +1,6 @@
+@model (int Number, string Title)
+@* Numbered section title of the Next.js checkout (checkout-form.tsx Section). *@
+<h2 class="tw:m-0 tw:flex tw:items-center tw:gap-3 tw:font-sans tw:text-lg tw:font-semibold tw:tracking-normal">
+    <span class="tw:flex tw:size-7 tw:items-center tw:justify-center tw:rounded-full tw:bg-brand tw:text-sm tw:text-white">@Model.Number</span>
+    @Model.Title
+</h2>

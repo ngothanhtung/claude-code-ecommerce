@@ -1,0 +1,17 @@
+@model IndexViewModel
+
+@* Next.js app/account (layout.tsx + page.tsx): account menu, then the profile form. The "Hello, name" heading comes from
+   the layout (see _AccountMenu). *@
+@{
+    ViewData["Title"] = Localizer["Account"];
+    var profile = (new UserInfoVm { Email = Model.Email, FullName = Model.FullName, PhoneNumber = Model.PhoneNumber }, ViewData["StatusMessage"] as string);
+}
+
+<div class="tw:flex tw:flex-col">
+    <div class="tw:w-full">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full">
+        <partial name="_VibeProfileForm" model="profile" />
+    </div>
+</div>

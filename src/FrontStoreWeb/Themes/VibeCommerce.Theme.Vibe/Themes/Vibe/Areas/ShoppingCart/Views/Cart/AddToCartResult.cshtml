@@ -1,0 +1,33 @@
+@model VibeCommerce.Module.ShoppingCart.FrontStoreWeb.ViewModels.AddToCartResultVm
+
+@* "Added to cart" dialog (add-to-cart.js shows it in #shopModal), in the Next.js card style. *@
+<div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:border-b tw:border-line tw:px-6 tw:py-4">
+    <p class="tw:m-0 tw:flex tw:items-center tw:gap-2 tw:font-medium tw:text-emerald-700"><i data-lucide="check" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Added to cart."]</p>
+    <button type="button" class="vb-btn vb-btn-ghost tw:p-2!" data-ui-dismiss="modal" aria-label="@Localizer["Close"]"><i data-lucide="x" aria-hidden="true"></i></button>
+</div>
+<div class="tw:flex tw:gap-4 tw:px-6 tw:py-5">
+    <div class="tw:relative tw:size-20 tw:shrink-0 tw:overflow-hidden tw:rounded-xl tw:bg-stone-100">
+        @if (!string.IsNullOrEmpty(Model.ProductImage))
+        {
+            <img alt="" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" src="@Model.ProductImage">
+        }
+    </div>
+    <div class="tw:flex-1">
+        <p class="tw:m-0 tw:font-medium">@Model.ProductName</p>
+        @if (!string.IsNullOrEmpty(Model.VariationName))
+        {
+            <p class="tw:mt-1 tw:mb-0 tw:text-sm tw:text-muted">@Model.VariationName</p>
+        }
+        <p class="tw:mt-1 tw:mb-0 tw:text-sm">@Model.Quantity × @Model.CalculatedProductPrice.PriceString</p>
+    </div>
+</div>
+<div class="tw:flex tw:justify-between tw:border-t tw:border-line tw:px-6 tw:py-3 tw:text-sm">
+    <span class="tw:text-muted">@Localizer["{0} products in your cart", Model.CartItemCount]</span>
+    <span class="tw:font-semibold">@Model.CartAmountString</span>
+    @* Plain count for add-to-cart.js (updates the cart badges). *@
+    <span class="cart-item-count" hidden>@Model.CartItemCount</span>
+</div>
+<div class="tw:flex tw:flex-wrap tw:justify-end tw:gap-2 tw:border-t tw:border-line tw:px-6 tw:py-4">
+    <button type="button" class="vb-btn vb-btn-outline" data-ui-dismiss="modal">@Localizer["Continue shopping"]</button>
+    <a href="~/cart" class="vb-btn vb-btn-primary">@Localizer["View cart"]</a>
+</div>

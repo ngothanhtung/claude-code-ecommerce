@@ -1,0 +1,51 @@
+@model VibeCommerce.Module.Catalog.ViewModels.ProductThumbnail
+
+@* Next.js product-card.tsx (ProductCard): 4:5 image, discount and out-of-stock pills, name, price, rating. *@
+<a href="@Url.Content("~/" + Model.Slug)" class="tw:group tw:block tw:text-inherit tw:hover:text-inherit tw:hover:no-underline">
+    <div class="tw:relative tw:aspect-[4/5] tw:overflow-hidden tw:rounded-2xl tw:bg-stone-100">
+        <div class="tw:size-full tw:transition-transform tw:duration-500 tw:group-hover:scale-105">
+            @if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+            {
+                <img src="@Model.ThumbnailUrl" alt="@Model.Name" loading="lazy" class="tw:size-full tw:object-cover" />
+            }
+            else
+            {
+                <div class="tw:flex tw:size-full tw:items-center tw:justify-center tw:text-stone-300"><i data-lucide="image-off" class="tw:size-10!" aria-hidden="true"></i></div>
+            }
+        </div>
+        @if (!Model.IsCallForPricing && Model.CalculatedProductPrice.PercentOfSaving > 0)
+        {
+            <span class="tw:absolute tw:left-3 tw:top-3 tw:rounded-full tw:bg-accent tw:px-2.5 tw:py-1 tw:text-xs tw:font-semibold tw:text-white">-@(Model.CalculatedProductPrice.PercentOfSaving)%</span>
+        }
+        @if (!Model.IsAllowToOrder)
+        {
+            <span class="tw:absolute tw:bottom-3 tw:left-3 tw:rounded-full tw:bg-white/90 tw:px-2.5 tw:py-1 tw:text-xs tw:font-medium tw:text-ink">@Localizer["Out of stock"]</span>
+        }
+    </div>
+    <div class="tw:mt-3 tw:space-y-1">
+        <h3 class="tw:mt-0 tw:line-clamp-2 tw:font-sans tw:text-sm tw:font-medium tw:tracking-normal tw:text-stone-800 tw:group-hover:text-brand">@Model.Name</h3>
+        <div class="tw:text-sm">
+            @if (Model.IsCallForPricing)
+            {
+                <span class="tw:font-medium tw:text-brand">@Localizer["Call for price"]</span>
+            }
+            else
+            {
+                <span class="tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2">
+                    <span class="tw:font-semibold tw:text-ink">@Model.CalculatedProductPrice.PriceString</span>
+                    @if (Model.CalculatedProductPrice.PercentOfSaving > 0 && Model.CalculatedProductPrice.OldPrice.HasValue)
+                    {
+                        <span class="tw:text-sm tw:text-muted tw:line-through">@Model.CalculatedProductPrice.OldPriceString</span>
+                    }
+                </span>
+            }
+        </div>
+        @if (Model.ReviewsCount > 0 && Model.RatingAverage.HasValue)
+        {
+            <div class="tw:flex tw:items-center tw:gap-1 tw:text-xs tw:text-muted">
+                <i data-lucide="star" class="tw:size-3.5! tw:fill-amber-400 tw:text-amber-400" aria-hidden="true"></i>
+                @Model.RatingAverage.Value.ToString("0.0") (@Model.ReviewsCount)
+            </div>
+        }
+    </div>
+</a>

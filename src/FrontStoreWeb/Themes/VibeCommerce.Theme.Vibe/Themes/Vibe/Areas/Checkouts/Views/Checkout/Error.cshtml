@@ -1,0 +1,19 @@
+@model long
+
+@{
+    ViewBag.Title = Localizer["Payment failed"];
+}
+
+<div class="tw:mx-auto tw:flex tw:max-w-xl tw:flex-col tw:items-center tw:py-10 tw:text-center">
+    <i data-lucide="circle-alert" class="tw:size-16! tw:text-danger" style="stroke-width: 1.5" aria-hidden="true"></i>
+    <h1 class="tw:mt-6 tw:mb-0 tw:text-4xl tw:font-semibold">@Localizer["Payment failed"]</h1>
+    @if (TempData["Error"] != null)
+    {
+        <p class="tw:mt-4 tw:mb-0 tw:text-danger">@TempData["Error"]</p>
+    }
+    <p class="tw:mt-4 tw:mb-0 tw:text-muted">@Localizer["We could not complete your order. You can try again from your order."]</p>
+    <div class="tw:mt-8 tw:flex tw:flex-wrap tw:justify-center tw:gap-3">
+        <a href="~/user/orders/@Model" class="vb-btn vb-btn-primary">@Localizer["View order"]</a>
+        <a href="~/cart" class="vb-btn vb-btn-outline">@Localizer["Back to cart"]</a>
+    </div>
+</div>

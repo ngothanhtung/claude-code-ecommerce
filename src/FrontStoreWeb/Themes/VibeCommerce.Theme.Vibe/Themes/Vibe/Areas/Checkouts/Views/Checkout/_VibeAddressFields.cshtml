@@ -1,0 +1,72 @@
+@model (string Prefix, VibeCommerce.Module.Checkouts.ViewModels.DeliveryInformationVm Form, bool Billing)
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@*
+    New-address fields of the delivery step, in the order of the Next.js address-fields.tsx: recipient + phone, street,
+    country (only when there are several; Vietnam first) + province, ward, then city / postal code for countries using
+    them. address-form.js hooks: data-address-country|state|district, data-address-group; vibe.js loads the provinces
+    of the preselected country.
+*@
+@{
+    var form = Model.Billing ? Model.Form.NewBillingAddressForm : Model.Form.NewAddressForm;
+    var lists = Model.Form.NewAddressForm;
+    var countries = lists.ShipableContries ?? new List<SelectListItem>();
+    var states = lists.StateOrProvinces ?? new List<SelectListItem>();
+    var districts = lists.Districts ?? new List<SelectListItem>();
+    var countryId = form?.CountryId
+        ?? countries.FirstOrDefault(x => x.Value == "VN")?.Value
+        ?? countries.FirstOrDefault()?.Value;
+    string Id(string name) => $"{Model.Prefix}_{name}";
+    string Name(string name) => $"{Model.Prefix}.{name}";
+}
+<div class="tw:grid tw:gap-4 tw:sm:grid-cols-2">
+    <div>
+        <label class="vb-label" for="@Id("ContactName")">@Localizer["Recipient name"]</label>
+        <input id="@Id("ContactName")" name="@Name("ContactName")" value="@form?.ContactName" type="text" class="vb-input" autocomplete="name">
+    </div>
+    <div>
+        <label class="vb-label" for="@Id("Phone")">@Localizer["Phone number"]</label>
+        <input id="@Id("Phone")" name="@Name("Phone")" value="@form?.Phone" type="tel" class="vb-input" autocomplete="tel">
+    </div>
+    <div class="tw:sm:col-span-2">
+        <label class="vb-label" for="@Id("AddressLine1")">@Localizer["Address"]</label>
+        <input id="@Id("AddressLine1")" name="@Name("AddressLine1")" value="@form?.AddressLine1" type="text" class="vb-input" autocomplete="address-line1" placeholder="@Localizer["House number, street"]">
+    </div>
+    <div hidden="@(countries.Count <= 1)">
+        <label class="vb-label" for="@Id("CountryId")">@Localizer["Country"]</label>
+        <select id="@Id("CountryId")" name="@Name("CountryId")" class="vb-input" data-address-country>
+            @foreach (var item in countries)
+            {
+                <option value="@item.Value" selected="@(item.Value == countryId)">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label class="vb-label" for="@Id("StateOrProvinceId")">@Localizer["Province / state"]</label>
+        <select id="@Id("StateOrProvinceId")" name="@Name("StateOrProvinceId")" class="vb-input" data-address-state>
+            <option value="">@Localizer["Choose…"]</option>
+            @foreach (var item in states)
+            {
+                <option value="@item.Value" selected="@(item.Value == form?.StateOrProvinceId.ToString())">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div data-address-group="district">
+        <label class="vb-label" for="@Id("DistrictId")">@Localizer["Ward / commune"]</label>
+        <select id="@Id("DistrictId")" name="@Name("DistrictId")" class="vb-input" data-address-district>
+            <option value="">@Localizer["Choose…"]</option>
+            @foreach (var item in districts)
+            {
+                <option value="@item.Value" selected="@(item.Value == form?.DistrictId?.ToString())">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div data-address-group="city">
+        <label class="vb-label" for="@Id("City")">@Localizer["City"]</label>
+        <input id="@Id("City")" name="@Name("City")" value="@form?.City" type="text" class="vb-input" autocomplete="address-level2">
+    </div>
+    <div data-address-group="zip">
+        <label class="vb-label" for="@Id("ZipCode")">@Localizer["Postal code"]</label>
+        <input id="@Id("ZipCode")" name="@Name("ZipCode")" value="@form?.ZipCode" type="text" class="vb-input" autocomplete="postal-code">
+    </div>
+</div>

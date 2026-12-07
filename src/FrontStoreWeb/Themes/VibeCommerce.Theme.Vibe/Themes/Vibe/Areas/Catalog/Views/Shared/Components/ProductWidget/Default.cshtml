@@ -1,0 +1,18 @@
+@model VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels.ProductWidgetComponentVm
+
+@* Next.js widget-zone.tsx product widgets: title + ProductGrid (2 / 3 / 4 columns). *@
+@{
+    var wrap = ViewData["ZoneKey"] == null ? "vb-container" : "";
+}
+@if (Model.Products.Any())
+{
+    <section class="@wrap tw:py-10" aria-label="@Model.WidgetName">
+        <h2 class="tw:mt-0 tw:mb-8 tw:text-3xl tw:font-semibold">@Model.WidgetName</h2>
+        <div class="product-list tw:grid tw:grid-cols-2 tw:gap-x-4 tw:gap-y-8 tw:sm:grid-cols-3 tw:lg:grid-cols-4">
+            @foreach (var product in Model.Products)
+            {
+                <partial name="/Themes/Vibe/Areas/Catalog/Views/Shared/_ProductThumbnail.cshtml" model="product" />
+            }
+        </div>
+    </section>
+}

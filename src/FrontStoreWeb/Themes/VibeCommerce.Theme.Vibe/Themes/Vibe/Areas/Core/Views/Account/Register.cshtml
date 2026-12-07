@@ -1,0 +1,50 @@
+@model RegisterViewModel
+
+@* Next.js app/(auth)/register. *@
+@{
+    ViewData["Title"] = Localizer["Register"];
+}
+
+<div class="tw:flex tw:justify-center tw:py-6">
+    <div class="vb-card tw:w-full tw:max-w-md tw:p-8 tw:sm:p-10">
+        <h1 class="tw:m-0 tw:text-3xl tw:font-semibold">@Localizer["Create an account"]</h1>
+        <form asp-area="Core" asp-controller="Account" asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post" class="tw:mt-8 tw:mb-0 tw:flex tw:flex-col tw:gap-5">
+            <div asp-validation-summary="All" class="vb-validation"></div>
+            <div>
+                <label asp-for="FullName" class="vb-label">@Localizer["Full name"]</label>
+                <input asp-for="FullName" class="vb-input" autocomplete="name" />
+                <span asp-validation-for="FullName" class="tw:text-sm tw:text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Email" class="vb-label">@Localizer["Email"]</label>
+                <input asp-for="Email" class="vb-input" autocomplete="email" />
+                <span asp-validation-for="Email" class="tw:text-sm tw:text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="PhoneNumber" class="vb-label">@Localizer["Phone number"]</label>
+                <input asp-for="PhoneNumber" class="vb-input" autocomplete="tel" />
+                <span asp-validation-for="PhoneNumber" class="tw:text-sm tw:text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Password" class="vb-label">@Localizer["Password"]</label>
+                <input asp-for="Password" class="vb-input" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="tw:text-sm tw:text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="ConfirmPassword" class="vb-label">@Localizer["Confirm password"]</label>
+                <input asp-for="ConfirmPassword" class="vb-input" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="tw:text-sm tw:text-danger"></span>
+            </div>
+            <button type="submit" class="vb-btn vb-btn-primary tw:w-full">@Localizer["Register"]</button>
+        </form>
+        <partial name="_VibeExternalLogins" />
+        <p class="tw:mt-8 tw:mb-0 tw:text-center tw:text-sm tw:text-muted">
+            @Localizer["Already have an account?"]
+            <a asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" class="tw:font-medium tw:text-brand tw:hover:underline">@Localizer["Log in"]</a>
+        </p>
+    </div>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,38 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.SpaceBarWidgetComponentVm
+@using System.Text.RegularExpressions
+
+@* Next.js widget-zone.tsx SpaceBar: "why shop here" strip; the icon is the lucide name found in the admin's icon HTML. *@
+@{
+    // Home page zones (no "ZoneKey") are full-width bands; a zone inside a page (WidgetZone component) is already in the page container.
+    var wrap = ViewData["ZoneKey"] == null ? "vb-container" : "";
+}
+<section class="@wrap tw:py-8" aria-label="@Model.WidgetName">
+    <ul class="tw:m-0 tw:grid tw:list-none tw:gap-6 tw:border-y tw:border-line tw:p-0 tw:py-8 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
+        @foreach (var item in Model.Items)
+        {
+            var icon = Regex.Match(item.IconHtml ?? "", "data-lucide=[\"']([a-z0-9-]+)[\"']", RegexOptions.IgnoreCase);
+            <li class="tw:flex tw:items-center tw:gap-4">
+                @if (icon.Success)
+                {
+                    <span class="tw:flex tw:size-11 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-brand-soft tw:text-brand">
+                        <i data-lucide="@icon.Groups[1].Value.ToLowerInvariant()" aria-hidden="true"></i>
+                    </span>
+                }
+                else if (!string.IsNullOrEmpty(item.ImageUrl))
+                {
+                    <img src="@item.ImageUrl" alt="" width="44" height="44" class="tw:size-11 tw:shrink-0 tw:rounded-full tw:object-cover" />
+                }
+                <div>
+                    @if (!string.IsNullOrEmpty(item.Title))
+                    {
+                        <p class="tw:m-0 tw:text-sm tw:font-semibold">@item.Title</p>
+                    }
+                    @if (!string.IsNullOrEmpty(item.Description))
+                    {
+                        <p class="tw:m-0 tw:text-sm tw:text-muted">@item.Description</p>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+</section>

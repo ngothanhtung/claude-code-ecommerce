@@ -1,0 +1,46 @@
+@model (string BasePath, Dictionary<string, string> Query, int Page, int PageSize, int Total)
+
+@* Next.js components/pagination.tsx: round page cells (current = ink), first/last + neighbours, other query values kept. *@
+@{
+    var pages = Model.PageSize > 0 ? (int)Math.Ceiling(Model.Total / (double)Model.PageSize) : 0;
+    var page = Math.Clamp(Model.Page, 1, Math.Max(pages, 1));
+    string Href(int n)
+    {
+        var parts = Model.Query.Where(x => x.Key != "page" && !string.IsNullOrEmpty(x.Value))
+            .Select(x => $"{Uri.EscapeDataString(x.Key)}={Uri.EscapeDataString(x.Value)}").ToList();
+        if (n > 1) { parts.Add("page=" + n); }
+        return Model.BasePath + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
+    }
+    var numbers = Enumerable.Range(1, Math.Max(pages, 0)).Where(n => n == 1 || n == pages || Math.Abs(n - page) <= 1).ToList();
+    const string cell = "tw:flex tw:size-10 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:text-ink tw:hover:no-underline";
+}
+
+@if (pages > 1)
+{
+    <nav class="tw:mt-12 tw:flex tw:items-center tw:justify-center tw:gap-1" aria-label="@Localizer["Pagination"]">
+        @if (page > 1)
+        {
+            <a href="@Href(page - 1)" class="@cell tw:hover:bg-stone-100 tw:hover:text-ink" aria-label="@Localizer["Previous"]"><i data-lucide="chevron-left" class="tw:size-4!" aria-hidden="true"></i></a>
+        }
+        @for (var i = 0; i < numbers.Count; i++)
+        {
+            var n = numbers[i];
+            if (i > 0 && n - numbers[i - 1] > 1)
+            {
+                <span class="tw:px-1 tw:text-muted">…</span>
+            }
+            if (n == page)
+            {
+                <a href="@Href(n)" aria-current="page" class="@cell tw:bg-ink tw:font-medium tw:text-white! tw:hover:text-white">@n</a>
+            }
+            else
+            {
+                <a href="@Href(n)" class="@cell tw:hover:bg-stone-100 tw:hover:text-ink">@n</a>
+            }
+        }
+        @if (page < pages)
+        {
+            <a href="@Href(page + 1)" class="@cell tw:hover:bg-stone-100 tw:hover:text-ink" aria-label="@Localizer["Next"]"><i data-lucide="chevron-right" class="tw:size-4!" aria-hidden="true"></i></a>
+        }
+    </nav>
+}

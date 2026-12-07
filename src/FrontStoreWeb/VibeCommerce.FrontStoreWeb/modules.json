@@ -375,6 +375,11 @@
     "version": "1.0.0"
   },
   {
+    "id": "VibeCommerce.Theme.Vibe",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
     "id": "VibeCommerce.Module.Shipments.FrontStore",
     "isBundledWithHost": true,
     "version": "1.0.0"

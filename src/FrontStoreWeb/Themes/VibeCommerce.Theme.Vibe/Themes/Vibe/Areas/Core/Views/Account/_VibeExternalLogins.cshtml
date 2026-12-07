@@ -1,0 +1,19 @@
+@inject SignInManager<User> SignInManager
+@using Microsoft.AspNetCore.Authentication.OpenIdConnect
+
+@* Facebook / Google buttons, only when the store has configured them. *@
+@{
+    var providers = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Where(x => x.DisplayName != OpenIdConnectDefaults.AuthenticationScheme).ToList();
+}
+@if (providers.Count > 0)
+{
+    <div class="tw:mt-8 tw:flex tw:items-center tw:gap-3 tw:text-xs tw:uppercase tw:tracking-wider tw:text-muted">
+        <span class="tw:h-px tw:flex-1 tw:bg-line"></span>@Localizer["or"]<span class="tw:h-px tw:flex-1 tw:bg-line"></span>
+    </div>
+    <form asp-area="Core" asp-controller="Account" asp-action="ExternalLogin" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post" class="tw:mt-6 tw:mb-0 tw:grid tw:gap-2">
+        @foreach (var provider in providers)
+        {
+            <button type="submit" class="vb-btn vb-btn-outline tw:w-full" name="provider" value="@provider.Name">@Localizer["Continue with {0}", provider.DisplayName ?? provider.Name]</button>
+        }
+    </form>
+}

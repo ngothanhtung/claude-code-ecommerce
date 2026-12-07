@@ -1,0 +1,86 @@
+@model VibeCommerce.Module.Checkouts.ViewModels.CheckoutVm
+
+@*
+    Next.js checkout-form.tsx "Your order" card. Ids updated by checkout.js are kept: orderSummaryShipping,
+    orderSummaryShippingDiscount(Row), orderSummaryTax, orderSummaryDiscount(Names), orderSummaryRewardPoints(Row),
+    orderSummaryGiftCards(Row), orderSummaryGiftCardCodes, orderTotal.
+*@
+<aside class="vb-card tw:p-6">
+    <h2 class="tw:m-0 tw:font-sans tw:text-lg tw:font-semibold tw:tracking-normal">@Localizer["Your order"]</h2>
+    <ul class="tw:mt-5 tw:mb-0 tw:list-none tw:space-y-4 tw:p-0">
+        @foreach (var item in Model.Items)
+        {
+            <li class="tw:flex tw:gap-3">
+                <div class="tw:relative tw:flex tw:size-16 tw:shrink-0 tw:items-center tw:justify-center tw:overflow-hidden tw:rounded-lg tw:bg-stone-100">
+                    @if (!string.IsNullOrEmpty(item.ProductImage))
+                    {
+                        <img src="@item.ProductImage" alt="" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+                    }
+                    else
+                    {
+                        <i data-lucide="image-off" class="tw:size-5! tw:text-stone-300" aria-hidden="true"></i>
+                    }
+                    <span class="tw:absolute tw:right-0.5 tw:top-0.5 tw:flex tw:size-5 tw:items-center tw:justify-center tw:rounded-full tw:bg-ink tw:text-[11px] tw:text-white">@item.Quantity</span>
+                </div>
+                <div class="tw:flex-1 tw:text-sm">
+                    <p class="tw:m-0 tw:font-medium">@item.ProductName</p>
+                    @if (item.IsGiftCard)
+                    {
+                        var kind = item.GiftCardType == VibeCommerce.Module.Catalog.Models.GiftCardType.Virtual ? Localizer["E-gift card"] : Localizer["Physical gift card"];
+                        var recipient = item.GiftCard?.RecipientName ?? item.GiftCard?.RecipientEmail;
+                        <p class="tw:m-0 tw:text-muted">@kind@(string.IsNullOrEmpty(recipient) ? "" : ": " + recipient)</p>
+                    }
+                    @if (item.VariationOptions.Any())
+                    {
+                        <p class="tw:m-0 tw:text-muted">@string.Join(" · ", item.VariationOptions.Select(o => $"{o.OptionName}: {o.Value}"))</p>
+                    }
+                </div>
+                <p class="tw:m-0 tw:text-sm">@item.TotalString</p>
+            </li>
+        }
+    </ul>
+
+    <dl class="tw:mt-6 tw:mb-0 tw:space-y-3 tw:border-t tw:border-line tw:pt-5 tw:text-sm">
+        <div class="tw:flex tw:justify-between">
+            <dt class="tw:text-muted">@Localizer["Subtotal"]</dt>
+            <dd class="tw:m-0">@Model.SubTotalString<input type="hidden" id="orderSubtotal" value="@Model.SubTotal" /></dd>
+        </div>
+        <div class="tw:flex tw:justify-between tw:text-emerald-700" hidden="@(Model.Discount <= 0)">
+            <dt>@Localizer["Discount"] <small id="orderSummaryDiscountNames" class="tw:block tw:text-xs tw:opacity-80">@Model.DiscountNames</small></dt>
+            <dd class="tw:m-0">−<span id="orderSummaryDiscount">@Model.DiscountString</span></dd>
+        </div>
+        <div class="tw:flex tw:justify-between">
+            <dt class="tw:text-muted">@Localizer["Shipping"]</dt>
+            <dd class="tw:m-0" id="orderSummaryShipping">@Model.ShippingAmountString</dd>
+        </div>
+        <div id="orderSummaryShippingDiscountRow" class="tw:flex tw:justify-between tw:text-emerald-700" hidden="@(Model.ShippingDiscount <= 0)">
+            <dt>@Localizer["Shipping discount"]</dt>
+            <dd class="tw:m-0" id="orderSummaryShippingDiscount">-@Model.ShippingDiscountString</dd>
+        </div>
+        @if (!Model.IsProductPriceIncludeTax)
+        {
+            <div class="tw:flex tw:justify-between">
+                <dt class="tw:text-muted">@Localizer["Tax"]</dt>
+                <dd class="tw:m-0" id="orderSummaryTax">@Model.TaxAmountString</dd>
+            </div>
+        }
+        <div id="orderSummaryRewardPointsRow" class="tw:flex tw:justify-between tw:text-emerald-700" hidden="@(Model.RedeemedRewardPoints <= 0)">
+            <dt>@Localizer["Reward points"] <small class="tw:block tw:text-xs tw:opacity-80">@Localizer["{0} points used", Model.RedeemedRewardPoints.ToString("N0")]</small></dt>
+            <dd class="tw:m-0" id="orderSummaryRewardPoints">-@Model.RedeemedRewardPointsAmountString</dd>
+        </div>
+        <div id="orderSummaryGiftCardsRow" class="tw:flex tw:justify-between tw:text-emerald-700" hidden="@(Model.GiftCardAmount <= 0)">
+            <dt>@Localizer["Gift cards"] <small id="orderSummaryGiftCardCodes" class="tw:block tw:text-xs tw:opacity-80">@string.Join(", ", Model.AppliedGiftCards.Where(x => x.Amount > 0).Select(x => x.Code))</small></dt>
+            <dd class="tw:m-0" id="orderSummaryGiftCards">-@Model.GiftCardAmountString</dd>
+        </div>
+        <div class="tw:flex tw:justify-between tw:border-t tw:border-line tw:pt-3 tw:text-base tw:font-semibold">
+            <dt>@Localizer["Total"]@if (Model.IsProductPriceIncludeTax) {<span class="tw:ml-1 tw:text-xs tw:font-normal tw:text-muted">(@Localizer["VAT included"])</span>}</dt>
+            <dd class="tw:m-0" id="orderTotal">@Model.OrderTotalString</dd>
+        </div>
+    </dl>
+    @if (Model.RewardPointsToEarn > 0)
+    {
+        <p class="tw:mt-3 tw:mb-0 tw:flex tw:items-center tw:gap-1.5 tw:text-sm tw:text-muted">
+            <i data-lucide="gift" class="tw:size-4!" aria-hidden="true"></i> @Localizer["You will earn {0} reward points with this order.", Model.RewardPointsToEarn.Value.ToString("N0")]
+        </p>
+    }
+</aside>

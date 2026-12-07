@@ -1,0 +1,17 @@
+@model (bool CanOrder, bool Tracked, int Quantity)
+
+@* Stock line of Next.js product-purchase.tsx. *@
+<p class="tw:mt-6 tw:mb-0 tw:text-sm">
+    @if (!Model.CanOrder)
+    {
+        <span class="tw:font-medium tw:text-danger">@Localizer["Out of stock"]</span>
+    }
+    else if (Model.Tracked)
+    {
+        <span class="tw:flex tw:items-center tw:gap-1.5 tw:text-emerald-700"><i data-lucide="check" class="tw:size-4!" aria-hidden="true"></i> @Localizer["{0} in stock", Model.Quantity]</span>
+    }
+    else
+    {
+        <span class="tw:flex tw:items-center tw:gap-1.5 tw:text-emerald-700"><i data-lucide="check" class="tw:size-4!" aria-hidden="true"></i> @Localizer["In stock"]</span>
+    }
+</p>

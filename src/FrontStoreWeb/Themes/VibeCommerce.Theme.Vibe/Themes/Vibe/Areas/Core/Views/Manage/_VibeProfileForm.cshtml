@@ -1,0 +1,30 @@
+@model (UserInfoVm Form, string Saved)
+
+@* Next.js app/account/page.tsx + profile-form.tsx: the "Personal information" card. Posts to /user/info, which comes back
+   to the account home with a "saved" message (backToAccount). *@
+<section class="vb-card tw:p-6 tw:sm:p-8">
+    <h2 class="tw:m-0 tw:font-sans tw:text-lg tw:font-semibold tw:tracking-normal">@Localizer["Personal information"]</h2>
+    <form asp-area="Core" asp-controller="Manage" asp-action="UserInfo" method="post" class="tw:mt-6 tw:mb-0 tw:flex tw:max-w-lg tw:flex-col tw:gap-5">
+        <input type="hidden" name="backToAccount" value="true" />
+        @if (!string.IsNullOrEmpty(Model.Saved))
+        {
+            <p class="ui-alert ui-alert-success tw:m-0">@Localizer[Model.Saved]</p>
+        }
+        <div asp-validation-summary="All" class="vb-validation"></div>
+        <div>
+            <label for="Email" class="vb-label">@Localizer["Email"]</label>
+            <input id="Email" name="Email" value="@Model.Form.Email" readonly class="vb-input" />
+        </div>
+        <div>
+            <label for="FullName" class="vb-label">@Localizer["Full name"]</label>
+            <input id="FullName" name="FullName" value="@Model.Form.FullName" required autocomplete="name" class="vb-input" />
+        </div>
+        <div>
+            <label for="PhoneNumber" class="vb-label">@Localizer["Phone number"]</label>
+            <input id="PhoneNumber" name="PhoneNumber" type="tel" value="@Model.Form.PhoneNumber" autocomplete="tel" class="vb-input" />
+        </div>
+        <div>
+            <button type="submit" class="vb-btn vb-btn-primary">@Localizer["Save changes"]</button>
+        </div>
+    </form>
+</section>

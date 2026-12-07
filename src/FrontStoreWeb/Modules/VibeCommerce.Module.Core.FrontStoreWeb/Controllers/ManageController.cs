@@ -41,6 +41,7 @@ ISettingService settingService) : Controller
             : message == ManageMessageId.Error ? "An error has occurred."
             : message == ManageMessageId.AddPhoneSuccess ? "Your phone number was added."
             : message == ManageMessageId.RemovePhoneSuccess ? "Your phone number was removed."
+            : message == ManageMessageId.ProfileSaved ? "Changes saved."
             : "";
 
         var user = await GetCurrentUserAsync();
@@ -61,12 +62,13 @@ ISettingService settingService) : Controller
     public async Task<IActionResult> UserInfo()
     {
         var user = await GetCurrentUserAsync();
-        var model = new UserInfoVm { Email = user.Email, FullName = user.FullName };
+        var model = new UserInfoVm { Email = user.Email, FullName = user.FullName, PhoneNumber = user.PhoneNumber };
         return View(model);
     }
 
+    // backToAccount: the form on the account home page (Vibe theme) returns there with a "saved" message.
     [HttpPost("user/info")]
-    public async Task<IActionResult> UserInfo(UserInfoVm model)
+    public async Task<IActionResult> UserInfo(UserInfoVm model, bool backToAccount = false)
     {
         if (!ModelState.IsValid)
         {
@@ -75,8 +77,9 @@ ISettingService settingService) : Controller
 
         var user = await GetCurrentUserAsync();
         user.FullName = model.FullName;
+        user.PhoneNumber = string.IsNullOrWhiteSpace(model.PhoneNumber) ? null : model.PhoneNumber.Trim();
         await _userManager.UpdateAsync(user);
-        return RedirectToAction("UserInfo");
+        return backToAccount ? RedirectToAction("Index", new { message = ManageMessageId.ProfileSaved }) : RedirectToAction("UserInfo");
     }
 
 
@@ -258,6 +261,7 @@ ISettingService settingService) : Controller
         SetPasswordSuccess,
         RemoveLoginSuccess,
         RemovePhoneSuccess,
+        ProfileSaved,
         Error
     }
 

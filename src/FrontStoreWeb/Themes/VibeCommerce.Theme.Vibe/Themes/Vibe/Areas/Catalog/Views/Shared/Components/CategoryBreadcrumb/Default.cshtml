@@ -1,0 +1,10 @@
+@model IEnumerable<VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.BreadcrumbViewModel>
+
+@* Parent categories inside the page's breadcrumb list (Next.js components/breadcrumbs.tsx). *@
+@foreach (var item in Model)
+{
+    <li class="tw:flex tw:items-center tw:gap-1.5">
+        <i data-lucide="chevron-right" class="tw:size-3.5!" aria-hidden="true"></i>
+        <a href="~/@item.Url" class="tw:text-muted tw:hover:text-ink tw:hover:no-underline">@item.Text</a>
+    </li>
+}

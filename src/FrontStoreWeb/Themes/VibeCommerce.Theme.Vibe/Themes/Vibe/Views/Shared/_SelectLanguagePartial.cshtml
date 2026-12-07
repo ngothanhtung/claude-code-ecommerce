@@ -1,0 +1,21 @@
+@using VibeCommerce.Module.Localization.FrontStoreWeb.Extensions
+
+@{
+    var current = StorefrontCulture.CurrentCulture(Context);
+}
+
+@if (GlobalConfiguration.Cultures.Count > 1)
+{
+    @* Each language has its own URL (/en/…, the default language none): vibe.js opens the picked option's URL. *@
+    <label class="tw:relative tw:m-0 tw:hidden tw:items-center tw:sm:flex">
+        <span class="tw:sr-only">@Localizer["Language"]</span>
+        <i data-lucide="globe" class="tw:pointer-events-none tw:absolute tw:left-3 tw:size-4! tw:text-muted" aria-hidden="true"></i>
+        <select data-vb-language class="tw:cursor-pointer tw:appearance-none tw:rounded-full tw:border-0 tw:bg-transparent tw:py-2 tw:pl-9 tw:pr-3 tw:text-sm tw:font-medium tw:text-ink tw:hover:bg-stone-100 tw:focus:outline-none">
+            @foreach (var culture in GlobalConfiguration.Cultures)
+            {
+                var isCurrent = string.Equals(culture.Id, current, StringComparison.OrdinalIgnoreCase);
+                <option value="@StorefrontCulture.UrlFor(Context, culture.Id)" lang="@culture.Id" selected="@isCurrent">@culture.Name</option>
+            }
+        </select>
+    </label>
+}

@@ -1,0 +1,18 @@
+@model long
+
+@* Next.js app/checkout/complete/[orderId]. *@
+@{
+    ViewBag.Title = Localizer["Order placed"];
+}
+
+<div class="tw:mx-auto tw:flex tw:max-w-xl tw:flex-col tw:items-center tw:py-10 tw:text-center">
+    <i data-lucide="circle-check" class="tw:size-16! tw:text-brand" style="stroke-width: 1.5" aria-hidden="true"></i>
+    <h1 class="tw:mt-6 tw:mb-0 tw:text-4xl tw:font-semibold">@Localizer["Thank you for your order!"]</h1>
+    <p class="tw:mt-4 tw:mb-0 tw:text-muted">@Localizer["Order #{0} has been received. We will contact you soon about the delivery.", Model]</p>
+    <div class="tw:mt-8 tw:flex tw:flex-wrap tw:justify-center tw:gap-3">
+        <a href="~/user/orders/@Model" class="vb-btn vb-btn-primary">@Localizer["View order"]</a>
+        <a href="~/" class="vb-btn vb-btn-outline">@Localizer["Continue shopping"]</a>
+    </div>
+</div>
+
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CheckoutSuccess })

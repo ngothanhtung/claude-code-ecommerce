@@ -1,0 +1,20 @@
+@model VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels.ProductsByBrand
+
+@* Next.js [slug]/brand-view.tsx. *@
+@{
+    ViewBag.Title = Model.BrandName;
+    var crumbs = new List<(string, string)> { (Localizer["Home"].Value, Url.Content("~/")), (Localizer["Brands"].Value, null), (Model.BrandName, null) };
+    var listing = (Url.Content("~/" + Model.BrandSlug), Model.FilterOption, Model.FilterOption.Categories, false, Model.CurrentSearchOption, Model.Products, Model.TotalProduct);
+}
+
+<partial name="/Themes/Vibe/Views/Shared/_VibeBreadcrumbs.cshtml" model="crumbs" />
+<h1 class="tw:mt-4 tw:mb-0 tw:text-4xl tw:font-semibold">@Model.BrandName</h1>
+
+<div class="tw:mt-10">
+    <partial name="/Themes/Vibe/Views/Shared/_VibeListing.cshtml"
+             model="listing" />
+</div>
+
+@section scripts {
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Catalog.FrontStoreWeb/product-filter.js"></script>
+}

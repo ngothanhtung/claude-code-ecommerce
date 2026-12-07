@@ -19,6 +19,9 @@ Themes/
     sample-data/                  generator of the matching sample data set
 ```
 
+Bundled themes: `GreenStore` (default seed), `FashionStore` and `Vibe` (the look of the Next.js storefront in
+`src/HeadlessWebClients/FrontStoreWebNextjs`, page for page; it has no sample data set of its own).
+
 - Views keep the path `/Themes/<Name>/...` inside the project, so `ThemeableViewLocationExpander` finds them
   before the module views. Override only the views the theme changes; other pages use the module views,
   styled by `theme-kit/ui.css` with the theme's semantic tokens (`--tw-color-action`, `accent`, `line`, ...).

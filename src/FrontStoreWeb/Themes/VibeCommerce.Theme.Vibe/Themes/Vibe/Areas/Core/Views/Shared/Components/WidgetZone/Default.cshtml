@@ -1,0 +1,12 @@
+@model IList<VibeCommerce.Module.Core.FrontStoreWeb.ViewModels.WidgetInstanceViewModel>
+
+@{
+    var containerClass = ViewData["ContainerClass"] as string;
+}
+
+@if (Model.Any())
+{
+    <div class="@containerClass" data-widget-zone="@ViewData["ZoneKey"]">
+        <partial name="/Themes/Vibe/Areas/Core/Views/Shared/_WidgetInstances.cshtml" model="Model" />
+    </div>
+}

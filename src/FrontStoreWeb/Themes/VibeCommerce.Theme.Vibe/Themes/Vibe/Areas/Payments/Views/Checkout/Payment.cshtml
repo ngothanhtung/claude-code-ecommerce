@@ -1,0 +1,127 @@
+@model VibeCommerce.Module.Payments.FrontStoreWeb.ViewModels.CheckoutPaymentForm
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+
+@*
+    Payment step in the Next.js checkout look: reward points / gift card boxes, payment method cards (each gateway's landing
+    view component inside a .payment-method card), order card on the side.
+*@
+@{
+    ViewBag.Title = Localizer["Payment"];
+}
+
+<h1 class="tw:m-0 tw:text-4xl tw:font-semibold">@Localizer["Payment"]</h1>
+
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CheckoutTop })
+
+<div class="tw:mt-8 tw:grid tw:gap-10 tw:lg:grid-cols-[1fr_26rem]">
+    <div class="tw:space-y-6">
+        @if (TempData["Error"] != null)
+        {
+            <div class="ui-alert ui-alert-danger" role="alert">@TempData["Error"]</div>
+        }
+        <div id="paymentError" class="ui-alert ui-alert-danger tw:hidden" role="alert"></div>
+
+        @if (Model.Checkout is { RewardPointsEnabled: true } points)
+        {
+            <section class="tw:rounded-xl tw:border tw:border-line tw:bg-white tw:p-4 tw:text-sm">
+                <p class="tw:m-0 tw:flex tw:items-center tw:gap-1.5 tw:font-medium"><i data-lucide="gift" class="tw:size-4! tw:text-brand" aria-hidden="true"></i> @Localizer["Reward points"]</p>
+                <p class="tw:mt-0.5 tw:mb-0 tw:text-muted">@Localizer["Your balance: {0} points.", points.RewardPointsBalance.ToString("N0")]</p>
+                @if (points.RewardPointsUsable > 0)
+                {
+                    <form method="post" asp-area="Payments" asp-controller="Checkout" asp-action="RewardPoints" asp-route-checkoutId="@Model.CheckoutId"
+                          class="tw:mt-3 tw:mb-0 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
+                        <input type="hidden" name="use" value="@(points.UseRewardPoints ? "false" : "true")" />
+                        @if (points.UseRewardPoints)
+                        {
+                            <span>@Localizer["{0} points (-{1}) are used for this order.", points.RedeemedRewardPoints.ToString("N0"), points.RedeemedRewardPointsAmountString]</span>
+                            <button type="submit" class="vb-btn vb-btn-outline tw:py-2!">@Localizer["Don't use points"]</button>
+                        }
+                        else
+                        {
+                            <span>@Localizer["Use {0} points to take {1} off this order.", points.RewardPointsUsable.ToString("N0"), points.RewardPointsUsableAmountString]</span>
+                            <button type="submit" class="vb-btn vb-btn-primary tw:py-2!">@Localizer["Use reward points"]</button>
+                        }
+                    </form>
+                }
+                else if (points.RewardPointsMinimumToUse > 0 && points.RewardPointsBalance < points.RewardPointsMinimumToUse)
+                {
+                    <p class="tw:mt-0.5 tw:mb-0 tw:text-muted">@Localizer["You need at least {0} points to use them.", points.RewardPointsMinimumToUse.ToString("N0")]</p>
+                }
+            </section>
+        }
+
+        @if (Model.Checkout is { GiftCardBoxEnabled: true } || Model.Checkout?.AppliedGiftCards.Count > 0)
+        {
+            <section class="gift-card-box tw:rounded-xl tw:border tw:border-line tw:bg-white tw:p-4 tw:text-sm">
+                <p class="tw:m-0 tw:flex tw:items-center tw:gap-1.5 tw:font-medium"><i data-lucide="ticket" class="tw:size-4! tw:text-brand" aria-hidden="true"></i> @Localizer["Gift cards"]</p>
+                @if (TempData["GiftCardError"] != null)
+                {
+                    <p class="tw:mt-2 tw:mb-0 tw:text-danger" role="alert">@TempData["GiftCardError"]</p>
+                }
+                @foreach (var card in Model.Checkout!.AppliedGiftCards)
+                {
+                    <form method="post" asp-area="Payments" asp-controller="Checkout" asp-action="RemoveGiftCard" asp-route-checkoutId="@Model.CheckoutId"
+                          class="tw:mt-2 tw:mb-0 tw:flex tw:items-start tw:justify-between tw:gap-3">
+                        <input type="hidden" name="code" value="@card.Code" />
+                        <span>
+                            <span class="tw:font-mono">@card.Code</span>: −@card.AmountString
+                            <span class="tw:block tw:text-muted">@Localizer["Balance after this order: {0}", card.RemainingAfterString]</span>
+                        </span>
+                        <button type="submit" class="tw:text-muted tw:hover:text-danger" aria-label="@Localizer["Remove"]"><i data-lucide="x" class="tw:size-4!" aria-hidden="true"></i></button>
+                    </form>
+                }
+                @if (Model.Checkout.GiftCardBoxEnabled)
+                {
+                    <form method="post" asp-area="Payments" asp-controller="Checkout" asp-action="ApplyGiftCard" asp-route-checkoutId="@Model.CheckoutId" class="tw:mt-3 tw:mb-0 tw:flex tw:gap-2">
+                        <input type="text" class="vb-input" name="code" required maxlength="64" autocomplete="off" aria-label="@Localizer["Gift card code"]" placeholder="@Localizer["Enter gift card code"]" />
+                        <button type="submit" class="vb-btn vb-btn-outline tw:shrink-0">@Localizer["Apply"]</button>
+                    </form>
+                }
+                @if (Configuration.GetValue("GiftCards.AllowCheckBalance", true))
+                {
+                    <p class="tw:mt-2 tw:mb-0"><a href="~/gift-card-balance" target="_blank" class="tw:text-brand tw:hover:underline">@Localizer["Check a gift card balance"]</a></p>
+                }
+            </section>
+        }
+
+        <section class="vb-card tw:p-6">
+            <h2 class="tw:m-0 tw:flex tw:items-center tw:gap-3 tw:font-sans tw:text-lg tw:font-semibold tw:tracking-normal">
+                <span class="tw:flex tw:size-7 tw:items-center tw:justify-center tw:rounded-full tw:bg-brand tw:text-sm tw:text-white">3</span>
+                @Localizer["Payment method"]
+            </h2>
+            @if (Model.Checkout is { PaymentRequired: false })
+            {
+                <p class="tw:mt-5 tw:mb-0 tw:flex tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-line tw:p-4 tw:text-sm">
+                    <i data-lucide="ticket" class="tw:size-5! tw:text-brand" aria-hidden="true"></i> @Localizer["Your gift cards and reward points cover this order. No payment is needed."]
+                </p>
+                <form method="post" asp-area="Payments" asp-controller="Checkout" asp-action="PlaceOrderWithoutPayment" asp-route-checkoutId="@Model.CheckoutId" class="tw:mt-5 tw:mb-0">
+                    <button type="submit" class="btn-order vb-btn vb-btn-primary tw:w-full tw:py-3!"><i data-lucide="lock" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Place order"]</button>
+                </form>
+            }
+            else if (!Model.PaymentProviders.Any())
+            {
+                <p class="ui-alert ui-alert-danger tw:mt-5 tw:mb-0">@Localizer["No payment method is available yet."]</p>
+            }
+            else
+            {
+                <div class="vb-payment-methods tw:mt-5 tw:space-y-3">
+                    @foreach (var paymentProvider in Model.PaymentProviders)
+                    {
+                        <div class="payment-method paymentProvider-@paymentProvider.Id">
+                            @if (!string.IsNullOrWhiteSpace(paymentProvider.LandingViewComponentName))
+                            {
+                                @await Component.InvokeAsync(paymentProvider.LandingViewComponentName, Model.CheckoutId)
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <div class="tw:h-fit tw:space-y-6 tw:lg:sticky tw:lg:top-24">
+        @await Component.InvokeAsync("OrderSummary", Model.CheckoutId)
+        @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CheckoutSidebar })
+    </div>
+</div>

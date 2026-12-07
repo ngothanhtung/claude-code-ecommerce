@@ -1,0 +1,7 @@
+@model int
+
+@* Next.js site-header.tsx cart link; add-to-cart.js updates `.cart-badge .badge` after each add (vibe.js hides it at 0). *@
+<a href="~/cart" class="cart-badge vb-btn vb-btn-ghost tw:relative" aria-label="@Localizer["Cart"]">
+    <i data-lucide="shopping-bag" aria-hidden="true"></i>
+    <span class="badge tw:absolute tw:-right-0.5 tw:-top-0.5 tw:flex tw:size-5 tw:items-center tw:justify-center tw:rounded-full tw:bg-accent tw:text-[11px] tw:font-semibold tw:leading-none tw:text-white" hidden="@(Model <= 0)">@(Model > 99 ? "99+" : Model.ToString())</span>
+</a>

@@ -1,0 +1,25 @@
+@* Next.js src/app/page.tsx FeatureStrip: shown when the store has no SpaceBarWidget of its own. Icon names stay literal
+   (data-lucide="…") so the theme's icon bundle includes them. *@
+<section class="vb-container tw:grid tw:gap-6 tw:border-b tw:border-line tw:py-8 tw:sm:grid-cols-3">
+    <div class="tw:flex tw:items-center tw:gap-4">
+        <span class="tw:flex tw:size-11 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-brand-soft tw:text-brand"><i data-lucide="truck" aria-hidden="true"></i></span>
+        <div>
+            <p class="tw:m-0 tw:text-sm tw:font-semibold">@Localizer["Nationwide delivery"]</p>
+            <p class="tw:m-0 tw:text-sm tw:text-muted">@Localizer["Track your orders in your account"]</p>
+        </div>
+    </div>
+    <div class="tw:flex tw:items-center tw:gap-4">
+        <span class="tw:flex tw:size-11 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-brand-soft tw:text-brand"><i data-lucide="rotate-ccw" aria-hidden="true"></i></span>
+        <div>
+            <p class="tw:m-0 tw:text-sm tw:font-semibold">@Localizer["Easy returns"]</p>
+            <p class="tw:m-0 tw:text-sm tw:text-muted">@Localizer["Free size exchange within 7 days"]</p>
+        </div>
+    </div>
+    <div class="tw:flex tw:items-center tw:gap-4">
+        <span class="tw:flex tw:size-11 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-brand-soft tw:text-brand"><i data-lucide="shield-check" aria-hidden="true"></i></span>
+        <div>
+            <p class="tw:m-0 tw:text-sm tw:font-semibold">@Localizer["Secure payment"]</p>
+            <p class="tw:m-0 tw:text-sm tw:text-muted">@Localizer["Cash on delivery, MoMo, Ngân Lượng…"]</p>
+        </div>
+    </div>
+</section>

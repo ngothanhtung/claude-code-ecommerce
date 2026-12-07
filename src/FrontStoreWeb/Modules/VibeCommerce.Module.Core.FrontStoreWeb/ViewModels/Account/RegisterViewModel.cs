@@ -13,6 +13,11 @@ public class RegisterViewModel
     [Display(Name = "Name")]
     public string FullName { get; set; }
 
+    [Phone(ErrorMessage = "The {0} field is not a valid phone number.")]
+    [StringLength(450, ErrorMessage = "The {0} must be at most {1} characters long.")]
+    [Display(Name = "Phone number")]
+    public string PhoneNumber { get; set; }
+
     [Required(ErrorMessage = "The {0} field is required.")]
     [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 4)]
     [DataType(DataType.Password)]

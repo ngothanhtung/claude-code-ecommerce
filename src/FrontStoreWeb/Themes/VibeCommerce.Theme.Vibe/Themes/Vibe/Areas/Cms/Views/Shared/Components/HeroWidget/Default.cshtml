@@ -1,0 +1,54 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.HeroWidgetViewComponentVm
+
+@* Next.js widget-zone.tsx HeroBanner: brand-soft band; the first hero of the page gets the h1. Inside a page that already
+   has its container (category, product, cart: the zone sets "ZoneKey"), the band adds none of its own. *@
+@{
+    // Home page zones (no "ZoneKey") are full-width bands; a zone inside a page (WidgetZone component) is already in the page container.
+    var wrap = ViewData["ZoneKey"] == null ? "vb-container" : "";
+    var first = Context.Items["vb:hero-h1"] == null;
+    Context.Items["vb:hero-h1"] = true;
+    var heading = first ? "h1" : "h2";
+}
+<section class="tw:border-b tw:border-line tw:bg-brand-soft">
+    <div class="@wrap tw:grid tw:items-center tw:gap-10 tw:py-14 tw:md:py-20 @(Model.ImageUrl != null ? "tw:md:grid-cols-2" : "")">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.Kicker))
+            {
+                <p class="tw:m-0 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-[0.2em] tw:text-brand">@Model.Kicker</p>
+            }
+            @if (first)
+            {
+                <h1 class="tw:mt-4 tw:mb-0 tw:text-4xl tw:font-semibold tw:sm:text-5xl tw:lg:text-6xl">@Model.Title</h1>
+            }
+            else
+            {
+                <h2 class="tw:mt-4 tw:mb-0 tw:text-4xl tw:font-semibold tw:sm:text-5xl tw:lg:text-6xl">@Model.Title</h2>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="tw:mt-5 tw:mb-0 tw:max-w-md tw:whitespace-pre-line tw:text-lg tw:leading-8 tw:text-stone-600">@Model.Description</p>
+            }
+            @if (Model.Buttons.Any())
+            {
+                <div class="tw:mt-8 tw:flex tw:flex-wrap tw:gap-3">
+                    @for (var i = 0; i < Model.Buttons.Count; i++)
+                    {
+                        <a href="@Model.Buttons[i].Url" class="vb-btn @(i == 0 ? "vb-btn-primary" : "vb-btn-outline") tw:px-7! tw:py-3!">
+                            @Model.Buttons[i].Text
+                            @if (i == 0)
+                            {
+                                <i data-lucide="arrow-right" aria-hidden="true"></i>
+                            }
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+        @if (Model.ImageUrl != null)
+        {
+            <div class="tw:relative tw:aspect-[4/3] tw:overflow-hidden tw:rounded-3xl tw:bg-white tw:shadow-sm tw:md:aspect-square tw:lg:aspect-[4/3]">
+                <img src="@Model.ImageUrl" alt="" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" fetchpriority="@(first ? "high" : null)" />
+            </div>
+        }
+    </div>
+</section>

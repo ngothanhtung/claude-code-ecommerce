@@ -1,0 +1,24 @@
+@model List<(string Label, string Href)>
+
+@* Next.js components/breadcrumbs.tsx. *@
+<nav aria-label="@Localizer["Breadcrumb"]" class="tw:text-sm tw:text-muted">
+    <ol class="tw:m-0 tw:flex tw:list-none tw:flex-wrap tw:items-center tw:gap-1.5 tw:p-0">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            <li class="tw:flex tw:items-center tw:gap-1.5">
+                @if (i > 0)
+                {
+                    <i data-lucide="chevron-right" class="tw:size-3.5!" aria-hidden="true"></i>
+                }
+                @if (Model[i].Href != null)
+                {
+                    <a href="@Model[i].Href" class="tw:text-muted tw:hover:text-ink tw:hover:no-underline">@Model[i].Label</a>
+                }
+                else
+                {
+                    <span class="tw:text-ink">@Model[i].Label</span>
+                }
+            </li>
+        }
+    </ol>
+</nav>

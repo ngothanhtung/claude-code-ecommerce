@@ -1,0 +1,145 @@
+@using VibeCommerce.Module.Catalog.FrontStore.ViewModels
+@using VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels
+@using VibeCommerce.Module.Catalog.ViewModels
+@inject VibeCommerce.Module.Core.Services.ICurrencyService Currency
+@model (string BasePath, FilterOption Filters, IList<FilterCategory> Categories, bool ShowBrands, SearchOption Current, IList<ProductThumbnail> Products, int Total)
+
+@*
+    Products of a category / brand / search (Next.js product-listing.tsx + listing-filters.tsx): filters on the left
+    (categories, brands, price range), count + sort, 3-column grid, pager. Every choice is in the URL; checkboxes and the
+    sort select reload through product-filter.js (#collapse-category, #collapse-brand, .sort-by select).
+*@
+@{
+    var current = Model.Current;
+    var filters = Model.Filters;
+    var hasFilters = !string.IsNullOrEmpty(current.Category) || !string.IsNullOrEmpty(current.Brand) || current.MinPrice.HasValue || current.MaxPrice.HasValue;
+    var clearUrl = Model.BasePath + (string.IsNullOrWhiteSpace(current.Query) ? "" : "?query=" + Uri.EscapeDataString(current.Query))
+        + (string.IsNullOrEmpty(current.Sort) ? "" : (string.IsNullOrWhiteSpace(current.Query) ? "?" : "&") + "sort=" + Uri.EscapeDataString(current.Sort));
+    var sorts = new[]
+    {
+        ("price-asc", Localizer["Price: low to high"].Value),
+        ("price-desc", Localizer["Price: high to low"].Value),
+        ("newest", Localizer["Newest"].Value),
+        ("name", Localizer["Name A–Z"].Value),
+    };
+    var currentSort = string.IsNullOrEmpty(current.Sort) ? "price-asc" : current.Sort;
+    var number = filters.Price.MaxPrice > filters.Price.MinPrice;
+
+    // Categories as a tree (parents first, their sub-categories indented below them).
+    var shown = Model.Categories.Select(x => x.Id).ToHashSet();
+    var tree = new List<(FilterCategory Category, int Depth)>();
+    void Add(long? parentId, int depth)
+    {
+        foreach (var c in Model.Categories.Where(x => depth == 0 ? x.ParentId == null || !shown.Contains(x.ParentId.Value) : x.ParentId == parentId))
+        {
+            tree.Add((c, depth));
+            Add(c.Id, depth + 1);
+        }
+    }
+    Add(null, 0);
+}
+
+<div class="tw:grid tw:gap-10 tw:lg:grid-cols-[15rem_1fr]">
+    <aside>
+        <button type="button" class="vb-btn vb-btn-outline tw:w-full tw:lg:hidden" data-ui-toggle="collapse" data-ui-target="#vb-filters" aria-controls="vb-filters" aria-expanded="false">
+            <i data-lucide="sliders-horizontal" aria-hidden="true"></i> @Localizer["Filters"]
+        </button>
+        <div id="vb-filters" class="ui-collapse tw:mt-4 tw:space-y-8 tw:lg:mt-0 tw:lg:block!">
+            @if (hasFilters)
+            {
+                <a href="@clearUrl" class="tw:flex tw:items-center tw:gap-1 tw:text-sm tw:text-accent tw:hover:text-accent tw:hover:underline">
+                    <i data-lucide="x" class="tw:size-4!" aria-hidden="true"></i> @Localizer["Clear filters"]
+                </a>
+            }
+
+            @if (Model.Categories.Any())
+            {
+                <fieldset class="tw:border-0 tw:p-0">
+                    <legend class="tw:mb-3 tw:p-0 tw:text-sm tw:font-semibold">@Localizer["Categories"]</legend>
+                    <div id="collapse-category" class="tw:space-y-2">
+                        @foreach (var (category, _) in tree)
+                        {
+                            <label class="tw:mt-0 tw:flex tw:cursor-pointer tw:items-center tw:gap-2.5 tw:text-sm tw:text-stone-700">
+                                <input type="checkbox" name="category" value="@category.Slug" class="tw:size-4 tw:accent-brand" checked="@current.GetCategories().Contains(category.Slug)" />
+                                <span class="tw:flex-1">@category.Name</span>
+                                <span class="tw:text-xs tw:text-muted">@category.Count</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
+
+            @if (Model.ShowBrands && filters.Brands.Any())
+            {
+                <fieldset class="tw:border-0 tw:p-0">
+                    <legend class="tw:mb-3 tw:p-0 tw:text-sm tw:font-semibold">@Localizer["Brands"]</legend>
+                    <div id="collapse-brand" class="tw:space-y-2">
+                        @foreach (var brand in filters.Brands)
+                        {
+                            <label class="tw:mt-0 tw:flex tw:cursor-pointer tw:items-center tw:gap-2.5 tw:text-sm tw:text-stone-700">
+                                <input type="checkbox" name="brand" value="@brand.Slug" class="tw:size-4 tw:accent-brand" checked="@current.GetBrands().Contains(brand.Slug)" />
+                                <span class="tw:flex-1">@brand.Name</span>
+                                <span class="tw:text-xs tw:text-muted">@brand.Count</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
+
+            @if (number)
+            {
+                <form method="get" action="@Model.BasePath" class="tw:mt-0">
+                    @foreach (var (key, value) in current.ToDictionary().Where(x => x.Key is not ("minPrice" or "maxPrice")))
+                    {
+                        <input type="hidden" name="@key" value="@value" />
+                    }
+                    <p class="tw:mb-1 tw:text-sm tw:font-semibold">@Localizer["Price range"]</p>
+                    <p class="tw:mt-0 tw:mb-3 tw:text-xs tw:text-muted">@Currency.FormatCurrency(filters.Price.MinPrice) – @Currency.FormatCurrency(filters.Price.MaxPrice)</p>
+                    <div class="tw:flex tw:items-center tw:gap-2">
+                        <input name="minPrice" type="number" min="0" inputmode="numeric" placeholder="@Localizer["From"]" value="@current.MinPrice" class="vb-input tw:px-2.5! tw:py-2!" />
+                        <span class="tw:text-muted">–</span>
+                        <input name="maxPrice" type="number" min="0" inputmode="numeric" placeholder="@Localizer["To"]" value="@current.MaxPrice" class="vb-input tw:px-2.5! tw:py-2!" />
+                    </div>
+                    <button type="submit" class="vb-btn vb-btn-outline tw:mt-3 tw:w-full tw:py-2!">@Localizer["Apply"]</button>
+                </form>
+            }
+        </div>
+    </aside>
+
+    <div>
+        <div class="tw:mb-6 tw:flex tw:items-center tw:justify-between tw:gap-4">
+            <p class="tw:m-0 tw:text-sm tw:text-muted">@Localizer["{0} products", Model.Total]</p>
+            <label class="sort-by tw:m-0 tw:flex tw:items-center tw:gap-2 tw:text-sm">
+                <span class="tw:text-muted">@Localizer["Sort by"]</span>
+                <select class="vb-input tw:w-auto! tw:appearance-auto! tw:bg-none! tw:py-2! tw:pr-3.5!">
+                    @foreach (var (value, text) in sorts)
+                    {
+                        <option value="@value" selected="@(value == currentSort)">@text</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        @if (Model.Products.Any())
+        {
+            <div class="product-list tw:grid tw:grid-cols-2 tw:gap-x-4 tw:gap-y-8 tw:sm:grid-cols-3">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="/Themes/Vibe/Areas/Catalog/Views/Shared/_ProductThumbnail.cshtml" model="product" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="vb-card tw:flex tw:flex-col tw:items-center tw:gap-3 tw:px-6 tw:py-16 tw:text-center tw:text-muted">
+                <i data-lucide="package-search" class="tw:size-10!" aria-hidden="true"></i>
+                <p class="tw:m-0">@Localizer["No products match."]</p>
+            </div>
+        }
+
+        <partial name="_VibePager" model="(Model.BasePath, current.ToDictionary(), current.Page <= 0 ? 1 : current.Page, current.PageSize, Model.Total)" />
+    </div>
+</div>
+
+@* Data for product-filter.js (checkbox and sort changes reload the page with the new query). *@
+<script type="application/json" id="product-filter-data">{ "currentSearchOption": @Html.Raw(current.ToJson()), "priceSetting": { "min": @filters.Price.MinPrice.ToString("F0"), "max": @filters.Price.MaxPrice.ToString("F0"), "currentMin": @((current.MinPrice ?? filters.Price.MinPrice).ToString("F0")), "currentMax": @((current.MaxPrice ?? filters.Price.MaxPrice).ToString("F0")) } }</script>

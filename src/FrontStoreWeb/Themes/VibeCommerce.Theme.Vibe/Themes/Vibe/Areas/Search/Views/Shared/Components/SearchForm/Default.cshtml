@@ -1,0 +1,11 @@
+@model VibeCommerce.Module.Search.FrontStoreWeb.ViewModels.SearchForm
+
+@* Next.js search-box.tsx: round field with a search icon. *@
+<form method="get" action="@Url.Content("~/search")" role="search" class="tw:m-0">
+    <label class="tw:relative tw:m-0 tw:block">
+        <span class="tw:sr-only">@Localizer["Search"]</span>
+        <i data-lucide="search" class="tw:pointer-events-none tw:absolute tw:left-3 tw:top-1/2 tw:size-4! tw:-translate-y-1/2 tw:text-muted" aria-hidden="true"></i>
+        <input type="search" name="query" value="@Model.Query" autocomplete="off" placeholder="@Localizer["Search products…"]"
+               class="vb-input tw:rounded-full! tw:py-2! tw:pl-9! tw:md:w-64" />
+    </label>
+</form>

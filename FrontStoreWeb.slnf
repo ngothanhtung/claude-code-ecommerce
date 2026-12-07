@@ -88,6 +88,7 @@
       "src\\FrontStoreWeb\\Modules\\VibeCommerce.Module.WishList.FrontStoreWeb\\VibeCommerce.Module.WishList.FrontStoreWeb.csproj",
       "src\\FrontStoreWeb\\Themes\\VibeCommerce.Theme.FashionStore\\VibeCommerce.Theme.FashionStore.csproj",
       "src\\FrontStoreWeb\\Themes\\VibeCommerce.Theme.GreenStore\\VibeCommerce.Theme.GreenStore.csproj",
+      "src\\FrontStoreWeb\\Themes\\VibeCommerce.Theme.Vibe\\VibeCommerce.Theme.Vibe.csproj",
       "src\\FrontStoreWeb\\VibeCommerce.FrontStoreWeb\\VibeCommerce.FrontStoreWeb.csproj",
       "test\\VibeCommerce.Infrastructure.Tests\\VibeCommerce.Infrastructure.Tests.csproj",
       "test\\VibeCommerce.Module.Cms.Tests\\VibeCommerce.Module.Cms.Tests.csproj",

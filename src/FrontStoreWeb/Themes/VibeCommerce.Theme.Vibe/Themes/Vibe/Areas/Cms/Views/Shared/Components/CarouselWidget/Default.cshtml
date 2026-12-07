@@ -1,0 +1,37 @@
+@model VibeCommerce.Module.Cms.FrontStoreWeb.ViewModels.CarouselWidgetViewComponentVm
+
+@* Next.js widget-zone.tsx Carousel: lookbook panels, swipeable on phones (scroll-snap), three across on desktops. *@
+@{
+    // Home page zones (no "ZoneKey") are full-width bands; a zone inside a page (WidgetZone component) is already in the page container.
+    var wrap = ViewData["ZoneKey"] == null ? "vb-container" : "";
+}
+@if (Model.Items.Any())
+{
+    <section class="@wrap tw:py-10" aria-label="@Localizer["Offers"]">
+        <ul class="tw:-mx-4 tw:m-0 tw:flex tw:list-none tw:snap-x tw:snap-mandatory tw:gap-4 tw:overflow-x-auto tw:px-4 tw:pb-2 tw:sm:mx-0 tw:sm:px-0">
+            @foreach (var item in Model.Items)
+            {
+                <li class="tw:relative tw:w-[85%] tw:shrink-0 tw:snap-start tw:overflow-hidden tw:rounded-2xl tw:bg-ink tw:md:w-[calc(50%-0.5rem)] tw:lg:w-[calc(33.333%-0.667rem)]">
+                    <img src="@item.Image" alt="" loading="lazy" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover" />
+                    <div class="tw:absolute tw:inset-0 tw:bg-gradient-to-t tw:from-black/75 tw:via-black/20 tw:to-transparent" aria-hidden="true"></div>
+                    <div class="tw:relative tw:flex tw:min-h-[26rem] tw:flex-col tw:justify-end tw:gap-2 tw:p-6 tw:text-white">
+                        @if (!string.IsNullOrWhiteSpace(item.SubCaption))
+                        {
+                            <p class="tw:m-0 tw:text-sm tw:text-white/85">@item.SubCaption</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Caption))
+                        {
+                            <h2 class="tw:m-0 tw:max-w-[14ch] tw:text-4xl tw:font-semibold tw:text-white">@item.Caption</h2>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.TargetUrl))
+                        {
+                            <a href="@item.TargetUrl" class="vb-btn tw:mt-3 tw:self-start tw:bg-white tw:text-ink tw:hover:bg-brand-soft tw:hover:text-ink">
+                                @(string.IsNullOrWhiteSpace(item.LinkText) ? Localizer["See the collection"].Value : item.LinkText)
+                            </a>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+}

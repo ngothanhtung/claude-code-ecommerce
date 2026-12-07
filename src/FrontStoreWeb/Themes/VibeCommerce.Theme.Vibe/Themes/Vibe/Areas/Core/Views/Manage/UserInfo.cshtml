@@ -1,0 +1,16 @@
+@model UserInfoVm
+
+@* Shown again when the profile form has errors (the form lives on the account home page). *@
+@{
+    ViewData["Title"] = Localizer["Account"];
+    var profile = (Model, (string)null);
+}
+
+<div class="tw:flex tw:flex-col">
+    <div class="tw:w-full">
+        <partial name="_AccountMenu" />
+    </div>
+    <div class="tw:w-full">
+        <partial name="_VibeProfileForm" model="profile" />
+    </div>
+</div>

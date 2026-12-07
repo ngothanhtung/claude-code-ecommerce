@@ -1,0 +1,87 @@
+@model VibeCommerce.Module.Checkouts.ViewModels.DeliveryInformationVm
+
+@*
+    Delivery step in the Next.js checkout look (checkout-form.tsx): numbered cards with choice cards, order card on the
+    side. Hooks of checkout.js / address-form.js are kept: #checkout-delivery-address, #checkoutId, ShippingAddressId radios,
+    .create-shipping-address (ui-collapse), #shippingMethods (filled with ShippingMethod radios), .btn-order, NewAddressForm_* ids.
+*@
+@{
+    ViewBag.Title = Localizer["Checkout"];
+    var step1 = (1, Localizer["Shipping address"].Value);
+    var step2 = (2, Localizer["Shipping method"].Value);
+    var shippingFields = ("NewAddressForm", Model, false);
+}
+
+<h1 class="tw:m-0 tw:text-4xl tw:font-semibold">@Localizer["Checkout"]</h1>
+
+@await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CheckoutTop })
+
+<div class="tw:mt-8 tw:grid tw:gap-10 tw:lg:grid-cols-[1fr_26rem]">
+    <form asp-area="Checkouts" asp-controller="Checkout" asp-action="Shipping" method="POST" id="checkout-delivery-address" class="tw:m-0 tw:flex tw:flex-col tw:gap-6">
+        <input type="hidden" value="@Model.CheckoutId" name="CheckoutId" id="checkoutId" />
+        @if (ViewData.ModelState[string.Empty]?.Errors is { Count: > 0 } formErrors)
+        {
+            <div class="ui-alert ui-alert-danger" role="alert">
+                @foreach (var error in formErrors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <section class="vb-card tw:p-6">
+            <partial name="_VibeStep" model="step1" />
+            <div class="tw:mt-5 tw:space-y-3">
+                @foreach (var address in Model.ExistingShippingAddresses)
+                {
+                    <label class="vb-choice tw:items-start">
+                        <input type="radio" name="ShippingAddressId" value="@address.UserAddressId" checked="@(Model.ShippingAddressId == address.UserAddressId)" class="tw:mt-1 tw:accent-brand">
+                        <span class="tw:text-sm">
+                            <span class="tw:font-medium">@address.ContactName</span>@if (!string.IsNullOrEmpty(address.Phone)) {<span class="tw:text-muted"> · @address.Phone</span>}
+                            <span class="tw:mt-0.5 tw:flex tw:items-start tw:gap-1.5 tw:text-muted">
+                                <i data-lucide="map-pin" class="tw:mt-0.5 tw:size-3.5! tw:shrink-0" aria-hidden="true"></i>
+                                @string.Join(", ", new[] { address.AddressLine1, address.AddressLine2 }.Where(x => !string.IsNullOrWhiteSpace(x)))
+                            </span>
+                        </span>
+                    </label>
+                }
+                <label class="vb-choice">
+                    <input type="radio" name="ShippingAddressId" value="0" checked="@(Model.ShippingAddressId == 0)" class="tw:accent-brand" />
+                    <span class="tw:flex tw:items-center tw:gap-1.5 tw:text-sm tw:font-medium"><i data-lucide="plus" class="tw:size-4!" aria-hidden="true"></i> @Localizer["New address"]</span>
+                </label>
+                <div class="create-shipping-address ui-collapse tw:pt-2" data-address-form>
+                    <partial name="_VibeAddressFields" model="shippingFields" />
+                </div>
+            </div>
+        </section>
+
+        <section class="vb-card tw:p-6">
+            <partial name="_VibeStep" model="step2" />
+            <div id="shippingMethods" class="vb-shipping-methods tw:mt-5 tw:space-y-3" data-no-shipping="@Localizer["Sorry, these items can't be shipped to your selected address"]">
+                <p class="tw:m-0 tw:text-sm tw:text-muted">@Localizer["Enter a delivery address to see the shipping fee."]</p>
+            </div>
+            <label class="vb-label tw:mt-6" for="OrderNote">@Localizer["Order note"]</label>
+            <textarea id="OrderNote" name="OrderNote" maxlength="1000" class="vb-input tw:min-h-24" placeholder="@Localizer["E.g. deliver during office hours"]">@Model.OrderNote</textarea>
+        </section>
+
+        @* Like the Next.js checkout: no billing step, the shipping address is the billing address. *@
+        <input type="hidden" name="UseShippingAddressAsBillingAddress" value="true" />
+
+        <div class="tw:flex tw:justify-end">
+            <button type="submit" class="btn-order vb-btn vb-btn-primary tw:w-full tw:py-3! tw:sm:w-auto tw:sm:px-10!" disabled>
+                @Localizer["Continue to payment"] <i data-lucide="arrow-right" class="tw:size-4!" aria-hidden="true"></i>
+            </button>
+        </div>
+    </form>
+
+    <div class="tw:h-fit tw:space-y-6 tw:lg:sticky tw:lg:top-24">
+        @await Component.InvokeAsync("OrderSummary", Model.CheckoutId)
+        @await Component.InvokeAsync("WidgetZone", new { key = VibeCommerce.Module.Core.Models.WidgetZoneKeys.CheckoutSidebar })
+    </div>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Core.FrontStoreWeb/address-form.js"></script>
+    <script vibe-append-version="true" src="~/_content/VibeCommerce.Module.Orders.FrontStoreWeb/checkout.js"></script>
+}

@@ -1,0 +1,14 @@
+@model VibeCommerce.Module.Orders.Models.OrderStatus
+
+@* Next.js components/order-status.tsx: status pill, colour by meaning. *@
+@{
+    var tone = Model switch
+    {
+        VibeCommerce.Module.Orders.Models.OrderStatus.OnHold or VibeCommerce.Module.Orders.Models.OrderStatus.PendingPayment => "tw:bg-amber-50 tw:text-amber-700",
+        VibeCommerce.Module.Orders.Models.OrderStatus.PaymentReceived or VibeCommerce.Module.Orders.Models.OrderStatus.Complete => "tw:bg-emerald-50 tw:text-emerald-700",
+        VibeCommerce.Module.Orders.Models.OrderStatus.PaymentFailed => "tw:bg-red-50 tw:text-red-700",
+        VibeCommerce.Module.Orders.Models.OrderStatus.Canceled or VibeCommerce.Module.Orders.Models.OrderStatus.Refunded or VibeCommerce.Module.Orders.Models.OrderStatus.Closed => "tw:bg-stone-100 tw:text-stone-600",
+        _ => "tw:bg-sky-50 tw:text-sky-700",
+    };
+}
+<span class="tw:inline-flex tw:rounded-full tw:px-2.5 tw:py-1 tw:text-xs tw:font-medium @tone">@Localizer[Model.ToString()]</span>

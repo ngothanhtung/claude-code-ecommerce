@@ -1,0 +1,25 @@
+@model (long ProductId, bool CanOrder)
+
+@* Quantity pill, add to cart and wishlist (Next.js product-purchase.tsx). Markup contract with add-to-cart.js,
+   product-detail.js (quantity buttons), wishlist.js and product-comparison.js. *@
+<div class="add-to-cart tw:mt-6">
+    <form class="tw:m-0 tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+        <input type="hidden" name="productId" value="@Model.ProductId" />
+        <div class="vb-qty tw:flex tw:items-center tw:rounded-full tw:border tw:border-line tw:bg-white" role="group" aria-label="@Localizer["Quantity"]">
+            <button type="button" class="quantity-button tw:p-3 tw:disabled:opacity-40" name="subtract" value="-" disabled aria-label="@Localizer["Decrease quantity"]"><i data-lucide="minus" class="tw:size-4!" aria-hidden="true"></i></button>
+            <input type="text" class="quantity-field tw:w-12 tw:border-0 tw:bg-transparent tw:text-center tw:text-sm tw:outline-none" readonly="readonly" name="qty" value="1" aria-label="@Localizer["Quantity"]">
+            <button type="button" class="quantity-button tw:p-3" name="add" value="+" aria-label="@Localizer["Increase quantity"]"><i data-lucide="plus" class="tw:size-4!" aria-hidden="true"></i></button>
+        </div>
+        <button type="button" disabled="@(!Model.CanOrder)" class="btn-add-cart vb-btn vb-btn-primary tw:flex-1 tw:py-3! tw:sm:flex-none tw:sm:px-10!">
+            <i data-lucide="shopping-bag" class="tw:size-4!" aria-hidden="true"></i>
+            @Localizer["Add to cart"]
+        </button>
+        <button type="button" class="add-to-wishlist vb-btn vb-btn-outline tw:p-3!" aria-label="@Localizer["Add to wishlist"]" title="@Localizer["Add to wishlist"]">
+            <i data-lucide="heart" class="tw:size-5!" aria-hidden="true"></i>
+        </button>
+        <a href="#" class="add-to-comparison tw:inline-flex tw:items-center tw:gap-1.5 tw:text-sm tw:text-muted tw:hover:text-ink tw:hover:no-underline">
+            <i data-lucide="git-compare" class="tw:size-4!" aria-hidden="true"></i>
+            @Localizer["Compare"]
+        </a>
+    </form>
+</div>

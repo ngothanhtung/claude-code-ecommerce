@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Themes\VibeCommerce.Theme.FashionStore\VibeCommerce.Theme.FashionStore.csproj" />
     <ProjectReference Include="..\Themes\VibeCommerce.Theme.GreenStore\VibeCommerce.Theme.GreenStore.csproj" />
+    <ProjectReference Include="..\Themes\VibeCommerce.Theme.Vibe\VibeCommerce.Theme.Vibe.csproj" />
   </ItemGroup>
 
   <ItemGroup>

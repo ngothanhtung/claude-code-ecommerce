@@ -1,0 +1,9 @@
+@* Account button of the mobile menu drawer (Next.js mobile-menu.tsx). Signing out lives on the account pages. *@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a href="~/user" class="vb-btn vb-btn-outline"><i data-lucide="user" aria-hidden="true"></i> @Localizer["Account"]</a>
+}
+else
+{
+    <a href="~/login" class="vb-btn vb-btn-outline"><i data-lucide="user" aria-hidden="true"></i> @Localizer["Log in"]</a>
+}

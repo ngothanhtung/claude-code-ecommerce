@@ -29,6 +29,13 @@
                         </div>
                     </div>
                     <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
+                        <label asp-for="PhoneNumber" class="tw:w-full tw:px-3 tw:md:w-2/12 ui-label tw:pt-2.5">@Localizer["Phone number"]</label>
+                        <div class="tw:w-full tw:px-3 tw:md:w-10/12">
+                            <input asp-for="PhoneNumber" class="ui-input" autocomplete="tel" />
+                            <span asp-validation-for="PhoneNumber" class="tw:text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="tw:mb-4 tw:flex tw:flex-wrap tw:-mx-3">
                         <div class="tw:md:ml-[16.6667%] tw:w-full tw:px-3 tw:md:w-10/12">
                             <button type="submit" class="ui-btn ui-btn-primary">@Localizer["Save"]</button>
                         </div>

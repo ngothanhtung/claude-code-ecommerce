@@ -1,0 +1,55 @@
+@model VibeCommerce.Module.News.FrontStoreWeb.ViewModels.NewsItemVm
+
+@{
+    ViewData["Title"] = Model.MetaTitle ?? Model.Name;
+    var published = Model.PublishedOn.ToStoreTime();
+    // Medium date like the Next.js storefront (Intl dateStyle "medium"): "Dec 4, 2026" / "4 thg 12, 2026".
+    var dateFormat = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "vi" ? "d 'thg' M, yyyy" : "MMM d, yyyy";
+    var description = Model.MetaDescription ?? VibeCommerce.Infrastructure.Web.HtmlContent.ToPlainText(Model.ShortContent);
+    // Editor HTML: readable spacing, responsive images and tables without a theme prose class.
+    var rich = "tw:[&_p]:my-0 tw:[&_p+*]:mt-4 tw:[&_*+p]:mt-4 tw:[&_img]:h-auto tw:[&_img]:max-w-full tw:[&_img]:rounded-box tw:[&_h2]:mt-8 tw:[&_h3]:mt-6 tw:[&_a]:text-action tw:[&_a]:underline tw:[&_table]:block tw:[&_table]:overflow-x-auto tw:[&>:first-child]:mt-0";
+}
+
+@section additionalMeta {
+    <meta name="description" content="@(description.Length > 160 ? description[..160] : description)" />
+}
+
+<article class="tw:mx-auto tw:max-w-3xl">
+    <nav aria-label="@Localizer["Breadcrumb"]">
+        <ol class="ui-breadcrumb tw:text-sm">
+            <li><a href="~/">@Localizer["Home"]</a></li>
+            <li><a href="~/news">@Localizer["News"]</a></li>
+            <li aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <h1 class="tw:m-0">@Model.Name</h1>
+    <div class="tw:mt-4 tw:flex tw:flex-wrap tw:items-center tw:gap-3 tw:text-sm tw:text-ink-soft">
+        <time datetime="@published.ToString("yyyy-MM-dd")">@published.ToString(dateFormat)</time>
+        @foreach (var category in Model.Categories)
+        {
+            <a href="~/@category.Slug" class="tw:rounded-full tw:bg-tint tw:px-3 tw:py-0.5 tw:text-xs tw:font-medium tw:text-ink tw:no-underline tw:hover:text-action">@category.Name</a>
+        }
+    </div>
+
+    @if (Model.ThumbnailImageUrl != null)
+    {
+        <div class="tw:mt-8 tw:aspect-video tw:overflow-hidden tw:rounded-box tw:bg-tint">
+            <img src="@Model.ThumbnailImageUrl" alt="" class="tw:size-full tw:object-cover" />
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ShortContent))
+    {
+        @* Summary = lead paragraph (editor HTML, sanitised on save). *@
+        <div class="tw:mt-8 tw:text-lg tw:leading-8 tw:text-ink-soft @rich">@Html.Raw(Model.ShortContent)</div>
+    }
+
+    <div class="tw:mt-6 tw:leading-7 @rich">@Html.Raw(Model.FullContent)</div>
+
+    <p class="tw:mt-12 tw:mb-0 tw:border-0 tw:border-t tw:border-solid tw:border-line tw:pt-6">
+        <a href="~/news" class="tw:inline-flex tw:items-center tw:gap-2 tw:font-medium tw:text-action tw:no-underline">
+            <i data-lucide="arrow-left" aria-hidden="true"></i> @Localizer["All news"]
+        </a>
+    </p>
+</article>

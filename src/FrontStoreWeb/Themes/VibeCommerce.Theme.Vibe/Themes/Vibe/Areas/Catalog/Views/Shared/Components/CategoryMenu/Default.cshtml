@@ -1,0 +1,43 @@
+@model IEnumerable<VibeCommerce.Module.Catalog.FrontStoreWeb.ViewModels.CategoryMenuItem>
+
+@* Header categories (Next.js site-header.tsx); the layout invokes it a second time with ViewData["vb:menu"] = "drawer"
+   for the mobile menu (mobile-menu.tsx). *@
+@if (ViewData["vb:menu"] as string == "drawer")
+{
+    foreach (var item in Model)
+    {
+        <div>
+            <a href="@Url.Content("~/" + item.Slug)" class="tw:block tw:rounded-lg tw:px-3 tw:py-2.5 tw:font-medium tw:text-ink tw:hover:bg-stone-100 tw:hover:text-ink tw:hover:no-underline">@item.Name</a>
+            @foreach (var child in item.ChildItems)
+            {
+                <a href="@Url.Content("~/" + child.Slug)" class="tw:block tw:rounded-lg tw:py-2 tw:pl-7 tw:pr-3 tw:text-sm tw:text-stone-600 tw:hover:bg-stone-100 tw:hover:text-stone-600 tw:hover:no-underline">@child.Name</a>
+            }
+        </div>
+    }
+}
+else
+{
+    foreach (var item in Model)
+    {
+        <div class="vb-nav-item">
+            <a href="@Url.Content("~/" + item.Slug)" class="tw:flex tw:items-center tw:gap-1 tw:rounded-full tw:px-3 tw:py-2 tw:text-sm tw:font-medium tw:text-stone-700 tw:hover:bg-stone-100 tw:hover:text-ink tw:hover:no-underline">
+                @item.Name
+                @if (item.ChildItems.Any())
+                {
+                    <i data-lucide="chevron-down" class="tw:size-3.5! tw:opacity-60" aria-hidden="true"></i>
+                }
+            </a>
+            @if (item.ChildItems.Any())
+            {
+                <div class="vb-submenu tw:absolute tw:left-0 tw:top-full tw:z-50 tw:min-w-52 tw:pt-2">
+                    <div class="vb-card tw:p-2 tw:shadow-lg">
+                        @foreach (var child in item.ChildItems)
+                        {
+                            <a href="@Url.Content("~/" + child.Slug)" class="tw:block tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:text-ink tw:hover:bg-stone-100 tw:hover:text-ink tw:hover:no-underline">@child.Name</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
