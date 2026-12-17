@@ -40,12 +40,13 @@
     </div>
 
     <header class="tw:sticky tw:top-0 tw:z-30 tw:border-b tw:border-line tw:bg-wash/95 tw:backdrop-blur">
-        <div class="gs-container tw:flex tw:items-center tw:gap-4 tw:py-3 tw:lg:gap-8">
+        @* Below 360px the logo is only its name, smaller, so it and the three 44px buttons fit (320px and up). *@
+        <div class="gs-container tw:flex tw:items-center tw:gap-2 tw:py-3 tw:sm:gap-4 tw:lg:gap-8">
             <a href="~/" class="tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:text-ink tw:no-underline tw:hover:text-ink tw:hover:no-underline" aria-label="@Localizer["Green Store home page"]">
-                <span class="tw:grid tw:size-10 tw:place-items-center tw:rounded-full tw:bg-leaf tw:text-white">
+                <span class="tw:hidden tw:size-10 tw:place-items-center tw:rounded-full tw:bg-leaf tw:text-white tw:min-[22.5rem]:grid">
                     <i data-lucide="sprout" aria-hidden="true"></i>
                 </span>
-                <span class="tw:text-xl tw:font-extrabold tw:tracking-tight">Green Store</span>
+                <span class="tw:text-lg tw:font-extrabold tw:tracking-tight tw:min-[22.5rem]:text-xl">Green Store</span>
             </a>
 
             <div class="tw:hidden tw:flex-1 tw:md:block">

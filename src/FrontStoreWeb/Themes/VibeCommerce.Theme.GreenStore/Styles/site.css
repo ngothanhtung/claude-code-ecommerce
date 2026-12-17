@@ -21,6 +21,9 @@
 /* Module views and scripts, and the host partials, also use tw: utilities. */
 @source "../../../Modules";
 @source "../../../VibeCommerce.FrontStoreWeb/Views";
+/* Container-query utilities: Razor needs their "@" written "@@", which Tailwind does not read, so they are listed here
+   (product card price tag, Areas/Catalog/Views/Shared/_ProductThumbnail.cshtml). */
+@source inline("tw:@container tw:@max-[11rem]:pr-2 tw:@max-[11rem]:pl-5 tw:@min-[11rem]:text-lg tw:@min-[11rem]:text-xl");
 
 @theme {
   --color-ink: #1b2e22;
@@ -145,6 +148,7 @@
     display: inline-flex;
     align-items: baseline;
     gap: 0.4rem;
+    max-width: 100%; /* a long price wraps inside the tag instead of leaving the card */
     padding: 0.2rem 0.75rem 0.25rem 1.5rem;
     border-radius: var(--tw-radius-tag);
     clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
