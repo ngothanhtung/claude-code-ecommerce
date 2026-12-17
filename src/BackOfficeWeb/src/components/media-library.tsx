@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react"
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, ExternalLinkIcon, PencilIcon, SearchIcon, Trash2Icon, UploadIcon } from "lucide-react"
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, EyeIcon, PencilIcon, SearchIcon, Trash2Icon, UploadIcon } from "lucide-react"
 import { toast } from "sonner"
 import { EmptyState, ErrorState, SelectInput } from "@/components/common"
+import { Lightbox, type LightboxItem } from "@/components/lightbox"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -35,6 +36,15 @@ export type MediaBrowserProps = {
   onDelete?: (item: MediaItem) => void
 }
 
+/** Native drop events already handled (see `onDrop` in `MediaBrowser`). */
+const handledDrops = new WeakSet<Event>()
+
+type MediaPreview = LightboxItem & { item: MediaItem }
+
+function toPreview(item: MediaItem): MediaPreview {
+  return { src: item.url, title: item.title, alt: item.alt, description: `${formatFileSize(item.fileSize)} · ${MEDIA_SOURCES[item.source] ?? item.source}`, item }
+}
+
 /**
  * Browse, search and upload library images (server-side paging, newest first). Files can also be dropped onto it.
  * Used by `MediaLibraryDialog` (editor picker) and the library page.
@@ -46,6 +56,8 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0])
   const [dragging, setDragging] = useState(false)
+  // The image being viewed, kept as the item that was clicked (not its position): the page may change behind the viewer.
+  const [preview, setPreview] = useState<MediaPreview | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -93,10 +105,17 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
     }
   }
 
+  // Files dropped on a dialog opened from here (the lightbox) reach these handlers through the React tree only:
+  // they are not uploaded, but the browser must still not open the file instead of the admin.
+  const fromOwnArea = (e: DragEvent) => e.currentTarget.contains(e.target as Node)
+
   const onDrop = (e: DragEvent) => {
     e.preventDefault()
     setDragging(false)
-    if (e.dataTransfer.files.length) void uploadFiles([...e.dataTransfer.files])
+    // React can deliver one native drop twice when it comes through nested portals (this browser inside a dialog).
+    if (handledDrops.has(e.nativeEvent)) return
+    handledDrops.add(e.nativeEvent)
+    if (fromOwnArea(e) && e.dataTransfer.files.length) void uploadFiles([...e.dataTransfer.files])
   }
 
   const items = query.data?.items ?? []
@@ -109,7 +128,8 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return
         e.preventDefault()
-        setDragging(true)
+        if (fromOwnArea(e)) setDragging(true)
+        else e.dataTransfer.dropEffect = "none"
       }}
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false)
@@ -169,7 +189,9 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
                       <img src={item.url} alt={item.alt ?? item.title} loading="lazy" className="size-full object-contain" />
                     </button>
                   ) : (
-                    <img src={item.url} alt={item.alt ?? item.title} loading="lazy" className="size-full object-contain" />
+                    <button type="button" className="size-full cursor-zoom-in" aria-label={t("Xem ảnh {0}", [item.title])} onClick={() => setPreview(toPreview(item))}>
+                      <img src={item.url} alt={item.alt ?? item.title} loading="lazy" className="size-full object-contain" />
+                    </button>
                   )}
                   {isSelected ? (
                     <span className="pointer-events-none absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -186,15 +208,8 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
                   </p>
                 </div>
                 <div className="flex items-center gap-0.5 border-t px-1.5 py-1">
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    title={t("Xem ảnh gốc")}
-                    aria-label={t("Xem ảnh gốc")}
-                    nativeButton={false}
-                    render={<a href={item.url} target="_blank" rel="noreferrer" />}
-                  >
-                    <ExternalLinkIcon />
+                  <Button type="button" variant="ghost" size="icon-sm" title={t("Xem ảnh")} aria-label={t("Xem ảnh")} onClick={() => setPreview(toPreview(item))}>
+                    <EyeIcon />
                   </Button>
                   <Button type="button" variant="ghost" size="icon-sm" title={t("Sao chép đường dẫn")} aria-label={t("Sao chép đường dẫn")} onClick={() => void copyUrl(item)}>
                     <CopyIcon />
@@ -215,6 +230,57 @@ export function MediaBrowser({ mode, uploadSource = "library", multiple = false,
           })}
         </ul>
       )}
+
+      <Lightbox
+        image={preview}
+        onClose={() => setPreview(null)}
+        actions={({ item }) => {
+          const isSelected = selectedIds.has(item.id)
+          return (
+            <>
+              {mode === "pick" ? (
+                <Button type="button" size="sm" variant={isSelected ? "secondary" : "default"} onClick={() => toggle(item)}>
+                  <CheckIcon />
+                  {isSelected ? t("Bỏ chọn") : t("Chọn ảnh")}
+                </Button>
+              ) : null}
+              <Button type="button" variant="ghost" size="icon-sm" title={t("Sao chép đường dẫn")} aria-label={t("Sao chép đường dẫn")} onClick={() => void copyUrl(item)}>
+                <CopyIcon />
+              </Button>
+              {onEdit ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  title={t("Sửa thông tin")}
+                  aria-label={t("Sửa thông tin")}
+                  onClick={() => {
+                    setPreview(null)
+                    onEdit(item)
+                  }}
+                >
+                  <PencilIcon />
+                </Button>
+              ) : null}
+              {onDelete ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  title={t("Xoá khỏi thư viện")}
+                  aria-label={t("Xoá khỏi thư viện")}
+                  onClick={() => {
+                    setPreview(null)
+                    onDelete(item)
+                  }}
+                >
+                  <Trash2Icon />
+                </Button>
+              ) : null}
+            </>
+          )
+        }}
+      />
 
       {total > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

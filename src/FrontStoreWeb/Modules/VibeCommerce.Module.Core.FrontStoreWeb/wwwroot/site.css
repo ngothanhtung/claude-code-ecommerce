@@ -1,4 +1,11 @@
-﻿/* Set widths on the form inputs since otherwise they're 100% wide */
+﻿/* Images never grow wider than their container (Tailwind preflight does this; the themes have no preflight).
+   First rule of the vendor layer: any more specific vendor rule and every later layer still win. */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Set widths on the form inputs since otherwise they're 100% wide */
 html {
     height: 100%;
 }
@@ -164,6 +171,7 @@ textarea {
 
     .cart-list .product-image img {
         width: 120px;
+        max-width: none; /* a percentage max-width lets the auto-layout table cell collapse the image */
     }
 
 .cart-list .quantity-button {

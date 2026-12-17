@@ -2726,7 +2726,6 @@
   "Không có ảnh phù hợp.": "No matching images.",
   "Thư viện chưa có ảnh.": "The library has no images yet.",
   "Tải ảnh lên hoặc kéo thả ảnh vào đây.": "Upload images or drop them here.",
-  "Xem ảnh gốc": "View original",
   "Sao chép đường dẫn": "Copy URL",
   "Sửa thông tin": "Edit details",
   "Xoá khỏi thư viện": "Delete from library",
@@ -2763,5 +2762,10 @@
   "Chưa dùng ở đâu": "Not used anywhere",
   "Có thể xoá ảnh này khỏi thư viện.": "This image can be deleted from the library.",
   "Chèn ảnh từ thư viện": "Insert image from library",
-  "Sửa thông tin, tạo bản thu nhỏ và xoá ảnh trong thư viện ảnh": "Edit, resize and delete images of the image library"
+  "Sửa thông tin, tạo bản thu nhỏ và xoá ảnh trong thư viện ảnh": "Edit, resize and delete images of the image library",
+  "Phóng to 100%": "Zoom to 100%",
+  "Mở ảnh gốc": "Open original",
+  "Xem ảnh {0}": "View image {0}",
+  "Xem ảnh": "View image",
+  "Bỏ chọn": "Deselect"
 }

@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router"
-import { ExternalLinkIcon, ScalingIcon } from "lucide-react"
+import { EyeIcon, ScalingIcon } from "lucide-react"
 import { toast } from "sonner"
 import { EmptyState, Field, PageHeader, Section } from "@/components/common"
 import { DialogForm, DialogLoading, useRouteDialog } from "@/components/form-dialog"
+import { Lightbox, type LightboxItem } from "@/components/lightbox"
 import { MediaBrowser } from "@/components/media-library"
 import { NumberInput } from "@/components/number-input"
 import {
@@ -137,6 +138,7 @@ export function MediaEditPage() {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
   const [width, setWidth] = useState<number | null>(null)
   const [resizing, setResizing] = useState(false)
+  const [preview, setPreview] = useState<LightboxItem | null>(null)
 
   const data = item.data
   useEffect(() => {
@@ -154,6 +156,7 @@ export function MediaEditPage() {
 
   const value = draft ?? { title: data.title, alt: data.alt ?? "" }
   const canResize = !!size && !!width && width >= 16 && width < size.width
+  const openPreview = () => setPreview({ src: data.url, title: value.title || data.title, alt: value.alt, description: formatFileSize(data.fileSize) })
 
   const makeCopy = async () => {
     if (!width) return
@@ -191,13 +194,14 @@ export function MediaEditPage() {
     >
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="grid gap-2">
-          <a href={data.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border bg-muted/40">
+          <button type="button" className="block cursor-zoom-in overflow-hidden rounded-lg border bg-muted/40" aria-label={t("Xem ảnh {0}", [data.title])} onClick={openPreview}>
             <img src={data.url} alt={value.alt || value.title} className="max-h-96 w-full object-contain" />
-          </a>
-          <Button variant="outline" size="sm" className="justify-self-start" nativeButton={false} render={<a href={data.url} target="_blank" rel="noreferrer" />}>
-            <ExternalLinkIcon />
-            {t("Xem ảnh gốc")}
+          </button>
+          <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={openPreview}>
+            <EyeIcon />
+            {t("Xem ảnh")}
           </Button>
+          <Lightbox image={preview} onClose={() => setPreview(null)} />
         </div>
         <div className="grid content-start gap-4">
           <Section title={t("Thông tin")}>

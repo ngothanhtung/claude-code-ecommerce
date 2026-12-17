@@ -6,8 +6,9 @@
 
 <div class="tw:flex tw:flex-wrap tw:-mx-3 cart-list" x-data="shoppingCart" data-error="@Localizer["Something went wrong. Please try again."]">
     <div class="tw:w-full tw:px-3 tw:md:w-8/12">
-        <table class="ui-table ui-table-striped cart-items" x-bind:aria-busy="busy">
-            <thead>
+        @* Below md every row is a grid (image | name, price, quantity | remove): five columns do not fit a phone. *@
+        <table class="ui-table ui-table-striped cart-items tw:max-md:block" x-bind:aria-busy="busy">
+            <thead class="tw:max-md:hidden">
                 <tr>
                     <th colspan="2">@Localizer["Product"]</th>
                     <th class="tw:text-right">@Localizer["Price"]</th>
@@ -15,11 +16,11 @@
                     <th><span class="tw:sr-only">@Localizer["Remove"]</span></th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="tw:max-md:block">
                 <template x-for="item in cart.items" x-bind:key="item.id">
-                    <tr>
-                        <td class="product-image"><img x-bind:src="item.productImage" x-bind:alt="item.productName" /></td>
-                        <td>
+                    <tr class="tw:max-md:grid tw:max-md:grid-cols-[5rem_minmax(0,1fr)_auto] tw:max-md:gap-x-3 tw:max-md:gap-y-2 tw:max-md:[border-top:1px_solid_var(--tw-color-line)] tw:max-md:p-3 tw:max-md:[&>td]:border-0 tw:max-md:[&>td]:p-0">
+                        <td class="product-image tw:max-md:row-span-3 tw:max-md:w-auto"><img class="tw:max-md:w-20" x-bind:src="item.productImage" x-bind:alt="item.productName" /></td>
+                        <td class="tw:max-md:col-start-2 tw:max-md:row-start-1">
                             <h6 x-text="item.productName"></h6>
                             <ul class="tw:list-none tw:pl-0">
                                 <template x-for="option in item.variationOptions">
@@ -49,25 +50,25 @@
                                 @Localizer["Not enough stock. Available:"] <span x-text="item.productStockQuantity"></span>
                             </span>
                         </td>
-                        <td class="tw:text-right">
+                        <td class="tw:text-right tw:max-md:col-start-2 tw:max-md:row-start-2 tw:max-md:text-left">
                             <span x-text="item.calculatedProductPrice.priceString"></span>
                             <br />
                             <del x-show="item.calculatedProductPrice.oldPrice > item.calculatedProductPrice.price" x-text="item.calculatedProductPrice.oldPriceString"></del>
                         </td>
-                        <td class="tw:text-center tw:whitespace-nowrap">
+                        <td class="tw:text-center tw:whitespace-nowrap tw:max-md:col-start-2 tw:max-md:row-start-3 tw:max-md:text-left">
                             <button type="button" class="quantity-button" x-on:click="changeQuantity(item, -1)" x-bind:disabled="busy || item.quantity <= 1" aria-label="@Localizer["Decrease"]">-</button>
                             <input type="text" class="quantity-field" x-bind:value="item.quantity" readonly aria-label="@Localizer["Quantity"]" />
                             <button type="button" class="quantity-button" x-on:click="changeQuantity(item, 1)" x-bind:disabled="busy" aria-label="@Localizer["Increase"]">+</button>
                         </td>
-                        <td class="tw:text-right">
+                        <td class="tw:text-right tw:max-md:col-start-3 tw:max-md:row-start-1">
                             <button type="button" class="ui-btn ui-btn-link" x-on:click="remove(item)" x-bind:disabled="busy" aria-label="@Localizer["Remove"]">
                                 <i data-lucide="x" aria-hidden="true"></i>
                             </button>
                         </td>
                     </tr>
                 </template>
-                <tr x-show="loaded && !hasItems" x-cloak>
-                    <td colspan="5" class="tw:text-center">
+                <tr x-show="loaded && !hasItems" x-cloak class="tw:max-md:block">
+                    <td colspan="5" class="tw:text-center tw:max-md:block">
                         @Localizer["There are no items in this cart."] <a href="~/">@Localizer["Go to shopping"]</a>
                     </td>
                 </tr>
