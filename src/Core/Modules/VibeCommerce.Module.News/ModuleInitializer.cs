@@ -12,6 +12,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<INewsItemService, NewsItemService>();
+        services.AddTransient<VibeCommerce.Module.Core.Services.IMediaUsageProvider, NewsMediaUsageProvider>();
         services.AddTransient<INewsCategoryService, NewsCategoryService>();
     }
 

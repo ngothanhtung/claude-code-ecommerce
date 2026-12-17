@@ -951,14 +951,14 @@ export function WidgetFormPage() {
   } else if (type === "HtmlWidget") {
     body = (
       <Section title={t("Nội dung")}>
-        <RichTextEditor id="w-html" minHeight="16rem" value={form.htmlContent ?? ""} onChange={(v) => set("htmlContent", v)} />
+        <RichTextEditor id="w-html" mediaSource="widgets" minHeight="16rem" value={form.htmlContent ?? ""} onChange={(v) => set("htmlContent", v)} />
       </Section>
     )
   } else if (type === "RichTextWidget") {
     body = (
       <>
         <Section title={t("Nội dung")}>
-          <RichTextEditor id="w-rich" minHeight="20rem" value={form.htmlContent ?? ""} onChange={(v) => set("htmlContent", v)} />
+          <RichTextEditor id="w-rich" mediaSource="widgets" minHeight="20rem" value={form.htmlContent ?? ""} onChange={(v) => set("htmlContent", v)} />
           {errors.htmlContent && <FieldError>{errors.htmlContent}</FieldError>}
         </Section>
         <Section title={t("Trình bày")} description={t("Nội dung dùng kiểu chữ của giao diện cửa hàng.")}>
@@ -1773,10 +1773,10 @@ export function NewsFormPage() {
               />
             </Field>
             <Field label={t("Tóm tắt")} htmlFor="n-short" required error={errors.shortContent}>
-              <RichTextEditor id="n-short" minHeight="6rem" value={form.shortContent} onChange={(v) => set("shortContent", v)} />
+              <RichTextEditor id="n-short" mediaSource="news" minHeight="6rem" value={form.shortContent} onChange={(v) => set("shortContent", v)} />
             </Field>
             <Field label={t("Nội dung")} htmlFor="n-full" required error={errors.fullContent}>
-              <RichTextEditor id="n-full" minHeight="20rem" value={form.fullContent} onChange={(v) => set("fullContent", v)} />
+              <RichTextEditor id="n-full" mediaSource="news" minHeight="20rem" value={form.fullContent} onChange={(v) => set("fullContent", v)} />
             </Field>
           </Section>
         </div>

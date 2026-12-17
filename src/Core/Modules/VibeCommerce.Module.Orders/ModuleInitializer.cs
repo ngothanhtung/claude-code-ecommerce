@@ -14,6 +14,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<IOrderService, OrderService>();
+        services.AddTransient<VibeCommerce.Module.Core.Services.IMediaUsageProvider, OrdersMediaUsageProvider>();
         services.AddTransient<IOrderStockService, OrderStockService>();
         services.AddTransient<VibeCommerce.Module.Inventory.Services.IInventoryCheckProvider, OrderStockCheckProvider>();
         services.AddTransient<IBestSellingProducts, BestSellingProducts>();

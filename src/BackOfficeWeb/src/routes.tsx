@@ -60,6 +60,7 @@ const dialog = (path: string, element: ReactNode, options: { size?: "md" | "lg" 
 })
 
 const content = () => import("@/pages/content")
+const media = () => import("@/pages/media")
 const sales = () => import("@/pages/sales")
 const shipments = () => import("@/pages/shipments")
 const shippers = () => import("@/pages/shippers")
@@ -273,6 +274,7 @@ export const routes: RouteObject[] = [
 
       // Content
       { path: "widgets", ...withDialogs(named(content, "WidgetListPage"), [dialog(":type/:id", named(content, "WidgetFormPage"), { size: "full", up: 2 })]) },
+      { path: "media", ...withDialogs(named(media, "MediaLibraryPage"), [dialog(":id", named(media, "MediaEditPage"), { size: "xl" })]) },
       { path: "widget-zones", ...withDialogs(named(content, "WidgetZoneListPage"), [dialog(":id", named(content, "WidgetZoneFormPage"), { size: "md" })]) },
       { path: "menus", ...withDialogs(named(content, "MenuListPage"), [dialog(":id", named(content, "MenuFormPage"), { size: "full" })]) },
       { path: "news", ...withDialogs(named(content, "NewsListPage"), [dialog(":id", named(content, "NewsFormPage"), { size: "full" })]) },

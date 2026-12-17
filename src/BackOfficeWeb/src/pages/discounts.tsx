@@ -357,7 +357,7 @@ function CartRuleEditor({ initial, isNew }: { initial: CartRuleForm; isNew: bool
               <Input id="cr-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
             </Field>
             <Field label={t("Ghi chú nội bộ")} htmlFor="cr-desc">
-              <RichTextEditor id="cr-desc" minHeight="6rem" value={form.description ?? ""} onChange={(v) => set("description", v)} />
+              <RichTextEditor id="cr-desc" mediaSource="discounts" minHeight="6rem" value={form.description ?? ""} onChange={(v) => set("description", v)} />
             </Field>
             <SwitchField id="cr-active" label={t("Đang bật")} checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} />
             <Field label={t("Bắt đầu")} htmlFor="cr-start" hint={t("Để trống để áp dụng ngay.")}>

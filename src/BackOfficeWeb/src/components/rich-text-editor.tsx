@@ -28,7 +28,8 @@ import {
 } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from "react"
 import { toast } from "sonner"
-import { api } from "@/lib/api"
+import { MediaLibraryDialog } from "@/components/media-library"
+import type { MediaItem, MediaSource } from "@/lib/media"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { InputGroupTextarea } from "@/components/ui/input-group"
@@ -43,6 +44,9 @@ import { t } from "@/lib/i18n"
  * not know (scripts, inline event handlers, iframes, style attributes) is dropped on load and on
  * every edit, including text pasted in from other sites or typed into the HTML view. Links only
  * accept http(s), mailto and tel. The server sanitises HTML again on save.
+ *
+ * Images come from the image library (`MediaLibraryDialog`: pick or upload, saved under `mediaSource`). Dragging a
+ * corner resizes an image (ratio kept); only `width` is stored, so images still shrink on narrow screens.
  */
 
 const SAFE_PROTOCOLS = ["http", "https", "mailto", "tel"]
@@ -58,12 +62,39 @@ export function isSafeUrl(url: string) {
   }
 }
 
-async function uploadImage(file: File) {
-  if (!file.type.startsWith("image/")) throw new Error(t("Chỉ tải lên được file ảnh."))
-  const form = new FormData()
-  form.append("file", file)
-  return api<string>("/api/common/upload", { method: "POST", form })
-}
+/**
+ * Content image: drag one of the 4 corners to resize (ratio kept). Only `width` is written to the HTML, never `height`,
+ * so the image keeps shrinking to fit narrow screens without being distorted. The file itself is not changed.
+ */
+const ContentImage = Image.extend({
+  addAttributes() {
+    return { ...this.parent?.(), height: { default: null, parseHTML: () => null, renderHTML: () => ({}) } }
+  },
+  // Tiptap's node view only sizes the image when it is created; when `width` changes from outside (undo, other
+  // content loaded at the same position) re-apply the size after every update.
+  addNodeView() {
+    const create = this.parent?.()
+    if (!create) return null
+    return (props) => {
+      const view = create(props)
+      const update = view.update?.bind(view)
+      if (!update) return view
+      view.update = (node, ...rest) => {
+        const ok = update(node, ...rest)
+        const img = (view.dom as HTMLElement).querySelector("img")
+        if (ok && img) {
+          img.style.width = node.attrs.width ? `${node.attrs.width}px` : ""
+          img.style.height = node.attrs.width && node.attrs.height ? `${node.attrs.height}px` : ""
+        }
+        return ok
+      }
+      return view
+    }
+  },
+}).configure({
+  allowBase64: false,
+  resize: { enabled: true, directions: ["top-left", "top-right", "bottom-left", "bottom-right"], minWidth: 60, minHeight: 40, alwaysPreserveAspectRatio: true },
+})
 
 /**
  * Formatting buttons are shadcn Toggles (pressed = active mark/block); one-shot actions
@@ -101,9 +132,8 @@ function Divider() {
   return <Separator orientation="vertical" className="mx-1 h-5" />
 }
 
-function Toolbar({ editor, sourceMode, onToggleSource }: { editor: Editor; sourceMode: boolean; onToggleSource: () => void }) {
-  const fileRef = useRef<HTMLInputElement>(null)
-  const [uploading, setUploading] = useState(false)
+function Toolbar({ editor, sourceMode, onToggleSource, mediaSource }: { editor: Editor; sourceMode: boolean; onToggleSource: () => void; mediaSource: MediaSource }) {
+  const [libraryOpen, setLibraryOpen] = useState(false)
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -145,18 +175,13 @@ function Toolbar({ editor, sourceMode, onToggleSource }: { editor: Editor; sourc
     chain().extendMarkRange("link").setLink({ href: url.trim() }).run()
   }
 
-  const onPickImage = async (file: File | undefined) => {
-    if (!file) return
-    setUploading(true)
-    try {
-      const src = await uploadImage(file)
-      chain().setImage({ src, alt: file.name.replace(/\.[^.]+$/, "") }).run()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("Không tải được ảnh."))
-    } finally {
-      setUploading(false)
-      if (fileRef.current) fileRef.current.value = ""
-    }
+  // Inserts the picked images where the caret was before the picker opened.
+  const insertFromLibrary = (items: MediaItem[]) => {
+    setLibraryOpen(false)
+    if (items.length === 0) return
+    chain()
+      .insertContent(items.map((item) => ({ type: "image", attrs: { src: item.url, alt: item.alt || item.title } })))
+      .run()
   }
 
   return (
@@ -220,10 +245,10 @@ function Toolbar({ editor, sourceMode, onToggleSource }: { editor: Editor; sourc
       <ToolButton label={t("Bỏ liên kết")} disabled={off || !state.link} onClick={() => chain().unsetLink().run()}>
         <UnlinkIcon />
       </ToolButton>
-      <ToolButton label={uploading ? t("Đang tải ảnh…") : t("Chèn ảnh")} disabled={off || uploading} onClick={() => fileRef.current?.click()}>
+      <ToolButton label={t("Chèn ảnh từ thư viện")} disabled={off} onClick={() => setLibraryOpen(true)}>
         <ImageIcon />
       </ToolButton>
-      <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => onPickImage(e.target.files?.[0])} />
+      <MediaLibraryDialog open={libraryOpen} onOpenChange={setLibraryOpen} uploadSource={mediaSource} multiple onSelect={insertFromLibrary} />
       <ToolButton
         label={state.table ? t("Xoá bảng") : t("Chèn bảng")}
         active={state.table}
@@ -246,6 +271,7 @@ export function RichTextEditor({
   onChange,
   placeholder,
   minHeight = "12rem",
+  mediaSource = "editor",
   "aria-invalid": invalid,
 }: {
   id?: string
@@ -253,6 +279,8 @@ export function RichTextEditor({
   onChange: (html: string) => void
   placeholder?: string
   minHeight?: string
+  /** Image library source new uploads from this editor are saved under (the picker still shows every image). */
+  mediaSource?: MediaSource
   "aria-invalid"?: boolean
 }) {
   const [sourceMode, setSourceMode] = useState(false)
@@ -271,7 +299,7 @@ export function RichTextEditor({
           HTMLAttributes: { rel: "noopener noreferrer nofollow", target: null },
         },
       }),
-      Image.configure({ allowBase64: false }),
+      ContentImage,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       TableKit.configure({ table: { resizable: false } }),
     ],
@@ -323,7 +351,7 @@ export function RichTextEditor({
         invalid && "border-destructive"
       )}
     >
-      <Toolbar editor={editor} sourceMode={sourceMode} onToggleSource={toggleSource} />
+      <Toolbar editor={editor} sourceMode={sourceMode} onToggleSource={toggleSource} mediaSource={mediaSource} />
       {sourceMode ? (
         <InputGroupTextarea
           aria-label={t("Mã HTML")}

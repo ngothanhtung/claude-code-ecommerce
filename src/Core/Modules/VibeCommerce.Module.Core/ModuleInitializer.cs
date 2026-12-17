@@ -20,6 +20,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         serviceCollection.AddTransient<IEntityService, EntityService>();
         serviceCollection.AddTransient<IMediaService, MediaService>();
+        serviceCollection.AddTransient<IMediaUsageProvider, CoreMediaUsageProvider>();
         serviceCollection.AddTransient<IThemeService, ThemeService>();
         if (GlobalConfiguration.HostKind == ModuleKind.FrontStoreWeb)
         {

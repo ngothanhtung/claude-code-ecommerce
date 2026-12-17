@@ -697,7 +697,7 @@ function AffiliateEditor({ affiliate }: { affiliate?: AffiliateDetail }) {
 
           <Section title={t("Ghi chú nội bộ")} description={t("Chỉ người quản trị thấy, ví dụ thoả thuận riêng với cộng tác viên.")}>
             <Field label={t("Ghi chú")} htmlFor="af-comment">
-              <RichTextEditor id="af-comment" minHeight="8rem" value={form.adminComment} onChange={(v) => set("adminComment", v)} />
+              <RichTextEditor id="af-comment" mediaSource="affiliates" minHeight="8rem" value={form.adminComment} onChange={(v) => set("adminComment", v)} />
             </Field>
           </Section>
         </div>

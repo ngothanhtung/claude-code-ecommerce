@@ -15,6 +15,7 @@ public class ModuleInitializer : IModuleInitializer
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddTransient<ICouponService, CouponService>();
+        services.AddTransient<VibeCommerce.Module.Core.Services.IMediaUsageProvider, PricingMediaUsageProvider>();
         services.AddTransient<IRewardPointsService, RewardPointsService>();
         services.AddTransient<IGiftCardService, GiftCardService>();
         services.AddTransient<IDomainEventHandler<CustomerRegistered>, CustomerRegisteredRewardPointsHandler>();

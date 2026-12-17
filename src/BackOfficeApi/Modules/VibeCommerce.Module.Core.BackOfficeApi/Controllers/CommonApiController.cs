@@ -4,21 +4,27 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VibeCommerce.Infrastructure.Web;
-using VibeCommerce.Infrastructure.Web.SmartTable;
 using VibeCommerce.Module.Core.BackOffice.Services;
-using VibeCommerce.Module.Core.BackOffice.ViewModels;
 
 namespace VibeCommerce.Module.Core.BackOfficeApi.Controllers;
 
 [Area("Core")]
 [Authorize]
 [Route("api/common")]
-public class CommonApiController(IMediaUploadService mediaUpload) : Controller
+public class CommonApiController(IMediaLibraryAdminService mediaLibrary) : Controller
 {
-    private readonly IMediaUploadService _mediaUpload = mediaUpload;
+    private const long MaxUploadBytes = 210L * 1024 * 1024;
 
-    /// <summary>An image inserted from a rich-text editor (PNG, JPG, GIF, WebP up to 10 MB); returns its URL.</summary>
+    private readonly IMediaLibraryAdminService _mediaLibrary = mediaLibrary;
+
+    /// <summary>
+    /// Images for the rich-text editors, saved into the image library (any staff member who edits rich text may upload):
+    /// up to 20 PNG, JPG, GIF or WebP files of ≤ 10 MB in form field <c>files</c>; <c>source</c> = the editor's library
+    /// source (see <c>MediaLibrarySources</c>). Returns the new library items.
+    /// </summary>
     [HttpPost("upload")]
-    public async Task<IActionResult> UploadFile(IFormFile file) =>
-        this.ToActionResult(await _mediaUpload.SaveEditorImage(file), url => Ok(url));
+    [RequestSizeLimit(MaxUploadBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadBytes)]
+    public async Task<IActionResult> Upload([FromForm] List<IFormFile> files, [FromQuery] string source) =>
+        this.ToActionResult(await _mediaLibrary.Upload(files, source), items => Ok(items));
 }

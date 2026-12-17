@@ -97,6 +97,13 @@ public class CoreCustomModelBuilder : ICustomModelBuilder
             a.HasIndex(x => new { x.UserId, x.CreatedOn });
         });
 
+        modelBuilder.Entity<MediaLibraryItem>(m =>
+        {
+            m.HasIndex(x => x.FileName).IsUnique();
+            m.HasIndex(x => new { x.Source, x.CreatedOn });
+            m.HasIndex(x => x.CreatedOn);
+        });
+
         modelBuilder.Entity<Affiliate>(a =>
         {
             a.HasOne(x => x.Address).WithMany().HasForeignKey(x => x.AddressId).OnDelete(DeleteBehavior.Restrict);

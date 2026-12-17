@@ -24,6 +24,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionHandler>();
         services.AddTransient<IMediaUploadService, MediaUploadService>();
+        services.AddTransient<IMediaLibraryAdminService, MediaLibraryAdminService>();
         services.AddTransient<ITranslationAdminService, TranslationAdminService>();
         services.AddTransient<ILocationAdminService, LocationAdminService>();
         services.AddTransient<ICustomerGroupAdminService, CustomerGroupAdminService>();

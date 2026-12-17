@@ -17,6 +17,7 @@ public class ModuleInitializer : IModuleInitializer
     {
         services.AddTransient<IDomainEventHandler<UserSignedIn>, UserSignedInHandler>();
         services.AddTransient<IContentLocalizationService, ContentLocalizationService>();
+        services.AddTransient<IMediaUsageProvider, TranslationMediaUsageProvider>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

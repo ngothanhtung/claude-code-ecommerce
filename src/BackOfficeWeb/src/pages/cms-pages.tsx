@@ -295,7 +295,7 @@ export function PageFormPage() {
             />
           </Field>
           <Field label={t("Nội dung trang")} htmlFor="body" required error={errors.body}>
-            <RichTextEditor id="body" minHeight="22rem" value={form.body} aria-invalid={!!errors.body} onChange={(v) => set("body", v)} />
+            <RichTextEditor id="body" mediaSource="pages" minHeight="22rem" value={form.body} aria-invalid={!!errors.body} onChange={(v) => set("body", v)} />
           </Field>
         </Section>
         <div className="grid content-start gap-6">

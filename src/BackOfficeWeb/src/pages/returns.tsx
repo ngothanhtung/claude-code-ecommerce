@@ -392,7 +392,7 @@ function ReturnRequestEditor({ r, statusId, statuses }: { r: ReturnDetail; statu
             />
           </Field>
           <Field label={t("Ghi chú nội bộ")} htmlFor="return-notes" hint={t("Chỉ hiện trong trang quản trị.")}>
-            <RichTextEditor id="return-notes" minHeight="8rem" value={form.staffNotes} onChange={(v) => set("staffNotes", v)} />
+            <RichTextEditor id="return-notes" mediaSource="returns" minHeight="8rem" value={form.staffNotes} onChange={(v) => set("staffNotes", v)} />
           </Field>
           {statusChanged ? (
             <CheckboxField label={t("Gửi email báo trạng thái mới cho khách")} checked={form.notifyCustomer} onCheckedChange={(checked) => set("notifyCustomer", checked)} />

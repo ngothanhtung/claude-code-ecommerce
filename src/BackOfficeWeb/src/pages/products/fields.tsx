@@ -65,13 +65,13 @@ export function GeneralFields({
         />
       </Field>
       <Field label={t("Mô tả ngắn")} htmlFor="short" hint={t("Hiện cạnh giá trên trang sản phẩm.")}>
-        <RichTextEditor id="short" minHeight="6rem" value={form.shortDescription ?? ""} onChange={(v) => set("shortDescription", v || null)} />
+        <RichTextEditor id="short" mediaSource="products" minHeight="6rem" value={form.shortDescription ?? ""} onChange={(v) => set("shortDescription", v || null)} />
       </Field>
       <Field label={t("Mô tả chi tiết")} htmlFor="desc">
-        <RichTextEditor id="desc" minHeight="14rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />
+        <RichTextEditor id="desc" mediaSource="products" minHeight="14rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />
       </Field>
       <Field label={t("Thông số")} htmlFor="spec" hint={t("Ví dụ bảng xuất xứ, chất liệu, cách bảo quản.")}>
-        <RichTextEditor id="spec" minHeight="8rem" value={form.specification ?? ""} onChange={(v) => set("specification", v || null)} />
+        <RichTextEditor id="spec" mediaSource="products" minHeight="8rem" value={form.specification ?? ""} onChange={(v) => set("specification", v || null)} />
       </Field>
     </>
   )

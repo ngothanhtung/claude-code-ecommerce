@@ -19,7 +19,7 @@ balances and holds (documents, counts, sales, returns…): those are real histor
 Run (dev database in the docker container used by the project):
   python3 src/FrontStoreWeb/Themes/theme-kit/apply_inventory_sample.py              # writes the SQL only (dry run)
   python3 src/FrontStoreWeb/Themes/theme-kit/apply_inventory_sample.py --apply      # writes and runs it
-Options: --psql "<command reading SQL on stdin>" (default: docker exec -i simpl-fpp-pg psql -U postgres -d vibe_fpp),
+Options: --psql "<command reading SQL on stdin>" (default: docker exec -i vibecommerce-server psql -U postgres -d vibe_fpp),
          --media-dir <Storage:LocalPath> (default: <repo>/.data/user-content), --out <file>.
 """
 import argparse
@@ -72,7 +72,7 @@ def none(value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--psql", default="docker exec -i simpl-fpp-pg psql -U postgres -d vibe_fpp")
+    parser.add_argument("--psql", default="docker exec -i vibecommerce-server psql -U postgres -d vibe_fpp")
     parser.add_argument("--media-dir", default=str(REPO / ".data" / "user-content"))
     parser.add_argument("--out", default="/tmp/vibe_inventory_sample.sql")
     parser.add_argument("--apply", action="store_true", help="run the SQL (otherwise only write it)")

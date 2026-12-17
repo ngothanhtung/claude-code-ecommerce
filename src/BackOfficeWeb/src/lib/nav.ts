@@ -36,6 +36,7 @@ import {
   PackagePlusIcon,
   PaletteIcon,
   PanelsTopLeftIcon,
+  ImagesIcon,
   PercentIcon,
   ReceiptTextIcon,
   Undo2Icon,
@@ -199,6 +200,7 @@ export const NAV: NavGroup[] = [
         ],
       },
       { to: "/menus", label: "Menu", icon: MenuIcon, permission: "cms.pages.manage" },
+      { to: "/media", label: t("Thư viện ảnh"), icon: ImagesIcon },
       {
         label: "Widget",
         icon: BlocksIcon,

@@ -1264,7 +1264,7 @@ export function AffiliateSettingsPage() {
 
         <Section title={t("Điều khoản")} description={t("Khách phải đồng ý điều khoản khi đăng ký. Để trống thì không hỏi.")} className="xl:col-span-2">
           <Field label={t("Điều khoản chương trình")} htmlFor="af-terms">
-            <RichTextEditor id="af-terms" minHeight="12rem" value={form.terms} onChange={(value) => set("terms", value)} />
+            <RichTextEditor id="af-terms" mediaSource="affiliates" minHeight="12rem" value={form.terms} onChange={(value) => set("terms", value)} />
           </Field>
         </Section>
       </div>

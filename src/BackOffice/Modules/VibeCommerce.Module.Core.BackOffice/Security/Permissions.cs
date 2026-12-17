@@ -57,6 +57,9 @@ public static class Permissions
     public const string WidgetsManage = "cms.widgets.manage";
     public const string NewsManage = "news.manage";
 
+    /// <summary>Rename and delete images of the editors' image library (browsing and uploading is open to every staff member who edits rich text).</summary>
+    public const string MediaManage = "media.manage";
+
     public const string ReviewsView = "reviews.view";
     public const string ReviewsManage = "reviews.manage";
 
@@ -118,6 +121,7 @@ public class StandardPermissionProvider : IPermissionProvider
         new(Security.Permissions.PagesManage, "Nội dung", "Sửa trang nội dung, chuyên mục trang và menu"),
         new(Security.Permissions.WidgetsManage, "Nội dung", "Sửa widget, vị trí và nhóm widget"),
         new(Security.Permissions.NewsManage, "Nội dung", "Viết và sửa tin tức"),
+        new(Security.Permissions.MediaManage, "Nội dung", "Sửa thông tin, tạo bản thu nhỏ và xoá ảnh trong thư viện ảnh"),
         new(Security.Permissions.ReviewsView, "Nội dung", "Xem đánh giá và bình luận"),
         new(Security.Permissions.ReviewsManage, "Nội dung", "Duyệt, trả lời đánh giá và bình luận"),
         new(Security.Permissions.ContactsView, "Nội dung", "Xem liên hệ của khách"),

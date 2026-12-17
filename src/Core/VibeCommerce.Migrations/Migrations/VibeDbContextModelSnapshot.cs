@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207100203_ShipperPortal";
+    public override string LastMigrationId => "20261217095521_AddMediaLibrary";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2364,6 +2364,66 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("t_vibecommerce_core_media");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Core.Models.MediaLibraryItem", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Alt")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<long?>("CreatedById")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("CreatedByName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<long>("FileSize")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("MimeType")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("OriginalName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedOn");
+
+                b.HasIndex("FileName")
+                    .IsUnique();
+
+                b.HasIndex("Source", "CreatedOn");
+
+                b.ToTable("t_vibecommerce_core_media_library_items");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Core.Models.Role", b =>

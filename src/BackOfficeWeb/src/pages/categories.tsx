@@ -252,7 +252,7 @@ export function CategoryFormPage() {
               />
             </Field>
             <Field label={t("Mô tả")} htmlFor="description" hint={t("Hiện ở đầu trang danh mục.")}>
-              <RichTextEditor id="description" minHeight="8rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />
+              <RichTextEditor id="description" mediaSource="categories" minHeight="8rem" value={form.description ?? ""} onChange={(v) => set("description", v || null)} />
             </Field>
           </Section>
           {!isNew ? <CategoryProducts categoryId={form.id} /> : null}

@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, Field, PageHeader, Section, SelectInput, Switch
 import { DatePicker, DateTimePicker } from "@/components/date-picker"
 import { cn } from "cn"
 import { RichTextEditor } from "@/components/rich-text-editor"
+import type { MediaSource } from "@/lib/media"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -50,7 +51,7 @@ export type FieldDef =
       numeric?: boolean
       emptyLabel?: string
     })
-  | (BaseField & { type: "richtext"; minHeight?: string })
+  | (BaseField & { type: "richtext"; minHeight?: string; mediaSource?: MediaSource })
   | (BaseField & {
       type: "custom"
       render: (ctx: { value: unknown; set: (value: unknown) => void; form: FormState; setForm: (patch: FormState) => void; params: Params }) => ReactNode
@@ -138,7 +139,7 @@ export function FieldInput({ field, form, setForm, params, errors }: { field: Fi
       control = <Textarea id={id} value={(value as string) ?? ""} aria-invalid={!!error} placeholder={field.placeholder} onChange={(e) => set(e.target.value)} />
       break
     case "richtext":
-      control = <RichTextEditor id={id} value={(value as string) ?? ""} onChange={set} minHeight={field.minHeight} aria-invalid={!!error} />
+      control = <RichTextEditor id={id} value={(value as string) ?? ""} onChange={set} minHeight={field.minHeight} mediaSource={field.mediaSource} aria-invalid={!!error} />
       break
     case "select":
       control = <SelectField field={field} form={form} params={params} value={value} onChange={set} invalid={!!error} />
