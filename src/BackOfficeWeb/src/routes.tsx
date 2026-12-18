@@ -64,6 +64,9 @@ const media = () => import("@/pages/media")
 const sales = () => import("@/pages/sales")
 const shipments = () => import("@/pages/shipments")
 const shippers = () => import("@/pages/shippers")
+const pos = () => import("@/pages/pos")
+const posShifts = () => import("@/pages/pos-shifts")
+const posSettings = () => import("@/pages/pos-settings")
 const vendors = () => import("@/pages/vendors")
 const returns = () => import("@/pages/returns")
 const discounts = () => import("@/pages/discounts")
@@ -225,6 +228,23 @@ export const routes: RouteObject[] = [
           }),
         ]),
       },
+      {
+        path: "pos-registers",
+        ...withDialogs(named(pos, "PosRegisterListPage"), [
+          dialog("new", named(pos, "PosRegisterFormPage"), { size: "lg" }),
+          dialog(":id", named(pos, "PosRegisterFormPage"), { size: "xl" }),
+        ]),
+      },
+      {
+        path: "pos-shifts",
+        ...withDialogs(named(posShifts, "PosShiftListPage"), [
+          dialog(":id", named(posShifts, "PosShiftReportPage"), {
+            size: "xl",
+            children: [dialog("close", named(posShifts, "PosShiftClosePage"), { size: "md" })],
+          }),
+        ]),
+      },
+      { path: "pos-settings", element: named(posSettings, "PosSettingsPage") },
       {
         path: "shippers",
         ...withDialogs(named(shippers, "ShipperListPage"), [

@@ -150,6 +150,21 @@
     "version": "1.0.0"
   },
   {
+    "id": "VibeCommerce.Module.Pos",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Pos.BackOffice",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
+    "id": "VibeCommerce.Module.Pos.BackOfficeApi",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
     "id": "VibeCommerce.Module.Orders.BackOffice",
     "isBundledWithHost": true,
     "version": "1.0.0"

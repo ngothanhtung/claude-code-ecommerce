@@ -1,0 +1,33 @@
+$kind: http-request
+name: Bán chuyển khoản
+method: POST
+url: '{{pos_url}}/pos/v1/sales'
+order: 2000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientSaleId": "{{$guid}}",
+      "lines": [{ "productId": {{product_id}}, "quantity": 1 }],
+      "payment": { "method": "vietqr" }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Đơn chờ thanh toán kèm chuỗi VietQR', () => {
+        pm.response.to.have.status(201);
+        const sale = pm.response.json();
+        pm.expect(sale.status).to.eql(20);
+        const qr = sale.vietQr;
+        pm.expect(qr.payload.startsWith('000201010212')).to.eql(true);
+        pm.expect(qr.payload).to.include('A000000727');
+        pm.expect(qr.payload).to.include(qr.accountNumber);
+        pm.expect(qr.content.endsWith(String(sale.orderId))).to.eql(true);
+        pm.expect(qr.payload).to.include(qr.content);
+        pm.expect(qr.amount).to.eql(sale.total);
+        pm.environment.set('transfer_order_id', sale.orderId);
+      });

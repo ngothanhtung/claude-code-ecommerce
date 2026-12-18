@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -105,6 +105,16 @@ public class OrderStockService(
             Rows.Where(x => x.OrderItemId == item.Id && x.ProductId == part.ProductId);
     }
 
+    /// <summary>
+    /// Warehouses the order may hold and take a product from: only its set warehouse when it has one (a cash register's,
+    /// <see cref="Order.StockWarehouseId"/>), else the seller's active warehouses by priority.
+    /// </summary>
+    private static IReadOnlyList<Warehouse> SourceWarehouses(StockBatch batch, Context context, long? vendorId)
+    {
+        var warehouses = batch.SalesWarehouses(vendorId);
+        return context.Order.StockWarehouseId is long only ? [.. warehouses.Where(w => w.Id == only)] : warehouses;
+    }
+
     public async Task<Result> Reserve(Order order)
     {
         if (order.ParentId != null)
@@ -141,13 +151,13 @@ public class OrderStockService(
         var whole = needs.GroupBy(x => batch.Product(x.part.ProductId).VendorId).ToDictionary(g => g.Key ?? 0, g =>
         {
             var totals = g.GroupBy(x => x.part.ProductId).Select(p => (ProductId: p.Key, Quantity: p.Sum(x => x.need))).ToList();
-            return batch.SalesWarehouses(g.Key).FirstOrDefault(w => totals.All(t => batch.Available(w.Id, t.ProductId) >= t.Quantity));
+            return SourceWarehouses(batch, context, g.Key).FirstOrDefault(w => totals.All(t => batch.Available(w.Id, t.ProductId) >= t.Quantity));
         });
 
         foreach (var (item, part, need) in needs)
         {
             var product = batch.Product(part.ProductId);
-            var warehouses = batch.SalesWarehouses(product.VendorId);
+            var warehouses = SourceWarehouses(batch, context, product.VendorId);
             // Else the first warehouse that has the whole line; otherwise take it from several, in priority order.
             var single = whole.GetValueOrDefault(product.VendorId ?? 0)
                 ?? warehouses.FirstOrDefault(w => batch.Available(w.Id, part.ProductId) >= need);
@@ -252,7 +262,7 @@ public class OrderStockService(
 
                 // …and what was never held is taken from what is available, as far as it goes.
                 var missing = item.Quantity * part.Units - context.RowsOf(item, part).Sum(x => x.IssuedQuantity);
-                foreach (var warehouse in batch.SalesWarehouses(batch.Product(part.ProductId).VendorId))
+                foreach (var warehouse in SourceWarehouses(batch, context, batch.Product(part.ProductId).VendorId))
                 {
                     if (missing <= 0)
                     {
@@ -538,7 +548,7 @@ public class OrderStockService(
         {
             var target = warehouseId
                 ?? context.RowsOf(item, part).OrderByDescending(x => x.IssuedQuantity - x.ReturnedQuantity).Select(x => (long?)x.WarehouseId).FirstOrDefault()
-                ?? batch.SalesWarehouses(batch.Product(part.ProductId).VendorId).FirstOrDefault()?.Id;
+                ?? SourceWarehouses(batch, context, batch.Product(part.ProductId).VendorId).FirstOrDefault()?.Id;
             if (target == null)
             {
                 return Result.Fail("Không có kho để nhận hàng trả về.");

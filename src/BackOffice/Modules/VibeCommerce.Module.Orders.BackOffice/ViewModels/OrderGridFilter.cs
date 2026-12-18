@@ -22,4 +22,7 @@ public class OrderGridFilter
     public string Total { get; set; }
 
     public List<string> PaymentMethods { get; set; } = [];
+
+    /// <summary>Sales channels: "pos" (cash registers) and/or "online".</summary>
+    public List<string> Channels { get; set; } = [];
 }

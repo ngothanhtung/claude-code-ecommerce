@@ -1,0 +1,22 @@
+$kind: http-request
+name: Danh mục và chọn sản phẩm
+method: GET
+url: '{{pos_url}}/pos/v1/catalog?limit=500'
+order: 1000
+queryParams:
+  - key: limit
+    value: '500'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Danh mục có sản phẩm còn hàng ở kho của máy', () => {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.products).to.be.an('array');
+        // Four units are sold below (2 cash, 1 transfer confirmed, 1 transfer cancelled).
+        const product = body.products.find((p) => p.available === null || p.available >= 5);
+        pm.expect(product, 'Cần một sản phẩm còn ít nhất 5 ở kho của máy').to.be.an('object');
+        pm.environment.set('product_id', product.id);
+        pm.environment.set('product_price', product.currentPrice);
+      });

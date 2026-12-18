@@ -1,0 +1,15 @@
+$kind: http-request
+name: Phương thức thanh toán
+method: GET
+url: '{{pos_url}}/pos/v1/sales/payment-methods'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Luôn có tiền mặt', () => {
+        pm.response.to.have.status(200);
+        const methods = pm.response.json().map((m) => m.method);
+        pm.expect(methods).to.include('cash');
+        pm.environment.set('vietqr_enabled', methods.includes('vietqr') ? 'true' : 'false');
+      });

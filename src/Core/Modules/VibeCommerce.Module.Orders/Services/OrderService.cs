@@ -1,4 +1,4 @@
-using VibeCommerce.Infrastructure.Json;
+﻿using VibeCommerce.Infrastructure.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -146,8 +146,9 @@ public class OrderService(IRepository<Order> orderRepository,
         return await CreateOrder(checkoutId, paymentMethod, paymentFeeAmount, shippingData.ShippingMethod, billingAddress, shippingAddress, orderStatus);
     }
 
-    public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, string shippingMethodName, Address billingAddress, Address shippingAddress, OrderStatus orderStatus = OrderStatus.New)
+    public async Task<Result<Order>> CreateOrder(Guid checkoutId, string paymentMethod, decimal paymentFeeAmount, string shippingMethodName, Address billingAddress, Address shippingAddress, OrderStatus orderStatus = OrderStatus.New, OrderCreateOptions options = null)
     {
+        options ??= OrderCreateOptions.Online;
         var checkout = await _checkoutRepository
             .Query()
             .Include(c => c.CheckoutItems).ThenInclude(x => x.Product)
@@ -165,13 +166,20 @@ public class OrderService(IRepository<Order> orderRepository,
             return Result.Fail<Order>(CheckoutAlreadyOrdered);
         }
 
-        var validateShippingMethodResult = await ValidateShippingMethod(shippingMethodName, shippingAddress, checkout);
-        if (!validateShippingMethodResult.Success)
+        // Goods handed over at the counter have no shipping method to look up and cost nothing to ship.
+        string shippingName = OrderCreateOptions.InStoreShippingMethod;
+        decimal shippingPrice = 0;
+        if (!options.InStoreShipping)
         {
-            return Result.Fail<Order>(validateShippingMethodResult.Error);
-        }
+            var validateShippingMethodResult = await ValidateShippingMethod(shippingMethodName, shippingAddress, checkout);
+            if (!validateShippingMethodResult.Success)
+            {
+                return Result.Fail<Order>(validateShippingMethodResult.Error);
+            }
 
-        var shippingMethod = validateShippingMethodResult.Value;
+            shippingName = validateShippingMethodResult.Value.Name;
+            shippingPrice = validateShippingMethodResult.Value.Price;
+        }
 
         // Discounts at the selling prices and with the chosen shipping fee. An entered coupon that cannot be used
         // stops the order; one beaten by a better automatic discount does not.
@@ -183,7 +191,7 @@ public class OrderService(IRepository<Order> orderRepository,
                 Quantity = x.Quantity,
                 Price = _productPricingService.CalculateProductPrice(x.Product).Price
             })],
-            ShippingAmount = shippingMethod.Price
+            ShippingAmount = shippingPrice
         });
         if (!checkingDiscountResult.Succeeded && !checkingDiscountResult.CouponOutranked)
         {
@@ -228,7 +236,9 @@ public class OrderService(IRepository<Order> orderRepository,
             PaymentMethod = paymentMethod,
             PaymentFeeAmount = paymentFeeAmount,
             // Orders of a referred customer inside the attribution window are the affiliate's, while it is active.
-            AffiliateId = await _affiliateService.AffiliateForOrder(checkout.Customer)
+            AffiliateId = options.AttachAffiliate ? await _affiliateService.AffiliateForOrder(checkout.Customer) : null,
+            SalesChannel = options.SalesChannel,
+            StockWarehouseId = options.StockWarehouseId
         };
         foreach (var checkoutItem in checkout.CheckoutItems)
         {
@@ -237,7 +247,8 @@ public class OrderService(IRepository<Order> orderRepository,
                 return Result.Fail<Order>($"The product {checkoutItem.Product.Name} is not available any more");
             }
 
-            if (checkoutItem.Product.StockTrackingIsEnabled && checkoutItem.Product.StockQuantity < checkoutItem.Quantity)
+            // With a set warehouse the reservation below checks that warehouse; the store-wide figure would mislead.
+            if (!options.StockWarehouseId.HasValue && checkoutItem.Product.StockTrackingIsEnabled && checkoutItem.Product.StockQuantity < checkoutItem.Quantity)
             {
                 return Result.Fail<Order>($"There are only {checkoutItem.Product.StockQuantity} items available for {checkoutItem.Product.Name}");
             }
@@ -245,7 +256,7 @@ public class OrderService(IRepository<Order> orderRepository,
 
         // One transaction from claiming the checkout to the saved order: a second request for the same
         // checkout (double click, client retry) waits on the row lock, then finds it claimed. Any failure
-        // rolls back the claim and the stock.
+        // rolls back the claim and the stock. Inside a caller's transaction (cash register sale) the caller commits.
         using var transaction = _orderRepository.BeginTransaction();
         var claimed = await _checkoutRepository.Query()
             .Where(x => x.Id == checkout.Id && x.OrderedOn == null)
@@ -297,8 +308,8 @@ public class OrderService(IRepository<Order> orderRepository,
         order.CouponRuleName = checkingDiscountResult.CouponRuleName;
         // Item discounts hold the sale savings and the product-level discounts; the order-total discount comes on top.
         order.DiscountAmount = checkingDiscountResult.OrderDiscountAmount + order.OrderItems.Sum(x => x.DiscountAmount);
-        order.ShippingFeeAmount = shippingMethod.Price - checkingDiscountResult.ShippingDiscountAmount;
-        order.ShippingMethod = shippingMethod.Name;
+        order.ShippingFeeAmount = shippingPrice - checkingDiscountResult.ShippingDiscountAmount;
+        order.ShippingMethod = shippingName;
         order.TaxAmount = order.OrderItems.Sum(x => x.TaxAmount);
         order.SubTotal = order.OrderItems.Sum(x => x.ProductPrice * x.Quantity);
         order.SubTotalWithDiscount = order.SubTotal - order.DiscountAmount;
@@ -332,7 +343,8 @@ public class OrderService(IRepository<Order> orderRepository,
                 BillingAddress = orderBillingAddress,
                 ShippingAddress = orderShippingAddress,
                 VendorId = vendorId,
-                Parent = order
+                Parent = order,
+                SalesChannel = options.SalesChannel
             };
 
             foreach (var cartItem in checkout.CheckoutItems.Where(x => x.Product.VendorId == vendorId))
@@ -403,7 +415,10 @@ public class OrderService(IRepository<Order> orderRepository,
         await _orderRepository.SaveChangesAsync();
         transaction.Commit();
 
-        await _events.Publish(new AfterOrderCreated(order));
+        if (!options.DeferAfterCreated)
+        {
+            await _events.Publish(new AfterOrderCreated(order));
+        }
 
         return Result.Ok(order);
     }

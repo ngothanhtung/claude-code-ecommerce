@@ -1,0 +1,8 @@
+<Project>
+  <!-- module.json is embedded (Directory.Build.props); keep it out of the content/publish output.
+       Done here because the Razor SDK adds its default Content items after Directory.Build.props. -->
+  <ItemGroup>
+    <Content Remove="module.json" />
+    <None Remove="module.json" />
+  </ItemGroup>
+</Project>

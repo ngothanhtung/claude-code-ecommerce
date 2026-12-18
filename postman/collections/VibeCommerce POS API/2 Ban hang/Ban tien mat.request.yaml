@@ -1,0 +1,36 @@
+$kind: http-request
+name: Bán tiền mặt
+method: POST
+url: '{{pos_url}}/pos/v1/sales'
+order: 3000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientSaleId": "{{cash_sale_id}}",
+      "lines": [{ "productId": {{product_id}}, "quantity": 2 }],
+      "payment": { "method": "cash", "tendered": {{cash_tendered}} }
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      // One id per sale, kept so the next request can send the same sale again.
+      pm.environment.set('cash_sale_id', pm.variables.replaceIn('{{$guid}}'));
+      pm.environment.set('cash_tendered', Number(pm.variables.get('quote_total')) + 50000);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Đơn hoàn tất, tiền thối đúng', () => {
+        pm.response.to.have.status(201);
+        const sale = pm.response.json();
+        pm.expect(sale.status).to.eql(70);
+        pm.expect(sale.paymentMethod).to.eql('PosCash');
+        pm.expect(sale.total).to.eql(Number(pm.variables.get('quote_total')));
+        pm.expect(sale.change).to.eql(50000);
+        pm.expect(sale.replayed).to.eql(false);
+        pm.environment.set('cash_order_id', sale.orderId);
+      });

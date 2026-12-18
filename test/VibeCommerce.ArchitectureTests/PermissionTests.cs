@@ -65,7 +65,8 @@ public partial class PermissionTests
     [Fact]
     public void Every_required_permission_is_declared()
     {
-        var declared = Assemblies("BackOffice").SelectMany(a => a.GetTypes())
+        // Declared by BackOffice modules, or by Core modules for areas the cash register host shares (POS).
+        var declared = Assemblies("Core").Concat(Assemblies("BackOffice")).SelectMany(a => a.GetTypes())
             .Where(t => typeof(IPermissionProvider).IsAssignableFrom(t) && !t.IsAbstract && t.GetConstructor(Type.EmptyTypes) != null)
             .SelectMany(t => ((IPermissionProvider)Activator.CreateInstance(t)!).Permissions.Select(p => p.Name))
             .ToHashSet();

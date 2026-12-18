@@ -1,0 +1,19 @@
+$kind: http-request
+name: In hoá đơn
+method: GET
+url: '{{pos_url}}/pos/v1/sales/{{cash_order_id}}/receipt'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Hoá đơn có số đơn, tiền khách đưa và tiền thối', () => {
+        pm.response.to.have.status(200);
+        const receipt = pm.response.json();
+        pm.expect(receipt.orderId).to.eql(Number(pm.variables.get('cash_order_id')));
+        pm.expect(receipt.paymentMethodName).to.eql('Tiền mặt');
+        pm.expect(receipt.change).to.eql(50000);
+        pm.expect(receipt.lines).to.have.lengthOf(1);
+        pm.expect(receipt.isReprint).to.eql(false);
+        pm.expect(receipt.printCount).to.eql(1);
+      });

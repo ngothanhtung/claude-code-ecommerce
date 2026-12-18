@@ -1,0 +1,24 @@
+$kind: http-request
+name: Xác nhận lần hai
+method: POST
+url: '{{pos_url}}/pos/v1/sales/{{transfer_order_id}}/confirm-transfer'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "reference": "FT-POSTMAN-{{transfer_order_id}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Xác nhận lần hai không ghi thêm khoản thanh toán', () => {
+        pm.response.to.have.status(200);
+        const sale = pm.response.json();
+        pm.expect(sale.status).to.eql(70);
+        pm.expect(sale.replayed).to.eql(true);
+      });

@@ -1,0 +1,11 @@
+{
+  "id": "VibeCommerce.Module.Pos.FrontStorePosApi",
+  "name": "Pos FrontStorePosApi",
+  "isBundledWithHost": true,
+  "version": "1.0.0",
+  "kind": "FrontStorePosApi",
+  "dependsOn": [
+    "VibeCommerce.Module.Core.FrontStorePosApi",
+    "VibeCommerce.Module.Pos"
+  ]
+}

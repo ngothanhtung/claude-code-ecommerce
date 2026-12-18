@@ -1,0 +1,19 @@
+[package]
+name = "tauri-plugin-vibe-printer"
+version = "0.1.0"
+description = "ESC/POS receipt printing and cash drawer for the VibeCommerce point of sale"
+authors = ["VibeCommerce"]
+license = "Apache-2.0"
+edition = "2024"
+links = "tauri-plugin-vibe-printer"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Printing"] }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

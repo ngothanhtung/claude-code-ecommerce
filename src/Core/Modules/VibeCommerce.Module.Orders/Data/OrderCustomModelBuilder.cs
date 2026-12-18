@@ -64,6 +64,14 @@ public class OrderCustomModelBuilder : ICustomModelBuilder
             o.HasIndex(x => x.AffiliateId);
         });
 
+        // Orders sold at a cash register hold and take their stock from its warehouse.
+        modelBuilder.Entity<Order>(o =>
+        {
+            o.HasOne<VibeCommerce.Module.Inventory.Models.Warehouse>().WithMany().HasForeignKey(x => x.StockWarehouseId).OnDelete(DeleteBehavior.Restrict);
+            o.HasIndex(x => x.StockWarehouseId);
+            o.HasIndex(x => x.SalesChannel);
+        });
+
         // One commission per order (plus its adjustments); deleting an order (sample data reset) removes them.
         modelBuilder.Entity<AffiliateCommission>(c =>
         {

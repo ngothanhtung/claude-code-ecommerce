@@ -15,6 +15,7 @@
       "src\\Core\\Modules\\VibeCommerce.Module.Localization\\VibeCommerce.Module.Localization.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.News\\VibeCommerce.Module.News.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.Orders\\VibeCommerce.Module.Orders.csproj",
+      "src\\Core\\Modules\\VibeCommerce.Module.Pos\\VibeCommerce.Module.Pos.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.PaymentBraintree\\VibeCommerce.Module.PaymentBraintree.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.PaymentCashfree\\VibeCommerce.Module.PaymentCashfree.csproj",
       "src\\Core\\Modules\\VibeCommerce.Module.PaymentCoD\\VibeCommerce.Module.PaymentCoD.csproj",

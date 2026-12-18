@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pos-image"
+description = "Enables the pos_image command without any pre-configured scope."
+commands.allow = ["pos_image"]
+
+[[permission]]
+identifier = "deny-pos-image"
+description = "Denies the pos_image command without any pre-configured scope."
+commands.deny = ["pos_image"]

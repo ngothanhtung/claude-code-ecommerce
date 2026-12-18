@@ -2,7 +2,7 @@
 
 VibeCommerce là hệ thống thương mại điện tử dạng *modular monolith* viết bằng ASP.NET Core 11 và Entity Framework Core 11 (`net11.0`), dùng **PostgreSQL**, chạy trên **Linux** (macOS/Windows dùng để phát triển).
 
-Ứng dụng gồm ba web host dùng chung một database:
+Ứng dụng gồm các web host dùng chung một database:
 
 | Host | Thư mục | Vai trò | Cổng khi dev |
 |---|---|---|---|
@@ -10,6 +10,8 @@ VibeCommerce là hệ thống thương mại điện tử dạng *modular monoli
 | **BackOfficeApi** | `src/BackOfficeApi/VibeCommerce.BackOfficeApi` | API JSON cho trang quản trị | https://localhost:7200 |
 | **BackOfficeWeb** | `src/BackOfficeWeb` | Frontend React quản trị | http://localhost:5173 |
 | **FrontStoreApi** | `src/FrontStoreApi/VibeCommerce.FrontStoreApi` | API cửa hàng dạng headless (`/store/v1`) cho Next.js, app di động… | https://localhost:7300 |
+| **FrontStorePosApi** | `src/FrontStorePosApi/VibeCommerce.FrontStorePosApi` | API máy bán hàng tại quầy (`/pos/v1`) cho app desktop POS | https://localhost:7400 |
+| **FrontStorePos** | `src/FrontStorePos` | App desktop máy bán hàng (Tauri 2 + React; Windows, macOS, Linux) | cửa sổ app (Vite ở cổng 1420) |
 
 Ngoài ra có **VibeCommerce.Migrations** (`src/Core/VibeCommerce.Migrations`): chương trình console áp migration vào database, chạy trước khi khởi động các host.
 
@@ -17,13 +19,14 @@ Mã nguồn chia theo lớp module (mỗi host nạp module qua `modules.json`):
 
 | Thư mục | Lớp | Nạp bởi |
 |---|---|---|
-| `src/Core/Modules` | Core: entity, dữ liệu, nghiệp vụ chung | cả ba host |
+| `src/Core/Modules` | Core: entity, dữ liệu, nghiệp vụ chung | mọi host |
 | `src/BackOffice/Modules` | BackOffice: nghiệp vụ trang quản trị (service, view model), không controller | BackOfficeApi |
 | `src/BackOfficeApi/Modules` | BackOfficeApi: controller API mỏng cho trang quản trị, gọi service của BackOffice | BackOfficeApi |
 | `src/FrontStore/Modules` | FrontStore: nghiệp vụ phía khách mua hàng dùng chung (catalog, tài khoản khách, cổng thanh toán, wishlist, so sánh) | FrontStoreWeb và FrontStoreApi |
 | `src/FrontStoreWeb/Modules` | FrontStoreWeb: controller MVC, view, view component | FrontStoreWeb |
 | `src/FrontStoreWeb/Themes` | Theme: mỗi theme một project `VibeCommerce.Theme.<Tên>` (view, CSS, JS, ảnh xem trước) | FrontStoreWeb |
 | `src/FrontStoreApi/Modules` | FrontStoreApi: controller API headless | FrontStoreApi |
+| `src/FrontStorePosApi/Modules` | FrontStorePosApi: controller API máy bán hàng (thiết bị, thu ngân, bán, ca, hoá đơn) | FrontStorePosApi |
 
 ---
 
@@ -107,6 +110,7 @@ Mở một terminal cho mỗi host cần chạy:
 dotnet run --project src/FrontStoreWeb/VibeCommerce.FrontStoreWeb    # https://localhost:7100
 dotnet run --project src/BackOfficeApi/VibeCommerce.BackOfficeApi    # https://localhost:7200
 dotnet run --project src/FrontStoreApi/VibeCommerce.FrontStoreApi # https://localhost:7300 (chỉ cần khi làm client headless)
+dotnet run --project src/FrontStorePosApi/VibeCommerce.FrontStorePosApi # https://localhost:7400 (chỉ cần khi làm máy bán hàng)
 ```
 
 Chạy frontend quản trị trong terminal riêng với `cd src/BackOfficeWeb && npm ci && npm run dev`.
@@ -163,13 +167,40 @@ cd src/HeadlessWebClients/FrontStoreWebNextjs && npm install && npm run dev   # 
 
 Cấu hình (`.env.local`, mẫu ở `.env.example`) và kiến trúc: xem `README.md` của project. Khi dev, `appsettings.Development.json` của FrontStoreApi đã đặt `FrontStoreApi:PasswordResetUrl` = `http://localhost:3000/reset-password` nên link quên mật khẩu mở trang của web này; production đặt `FrontStoreApi__PasswordResetUrl` theo tên miền thật.
 
+### Máy bán hàng (POS)
+
+App desktop `src/FrontStorePos` (Tauri 2 + React) dùng ở quầy: quét mã vạch, giỏ hàng, thu tiền mặt hoặc chuyển khoản VietQR, in hoá đơn ra máy in nhiệt, mở két, màn hình cho khách. App chỉ nói chuyện với host **FrontStorePosApi**, không vào trang quản trị.
+
+**Cài một lần trên máy dev:** Node 22, Rust (`rustup`, bản stable) và phần cần cho Tauri của hệ điều hành: macOS cần Xcode Command Line Tools; Windows cần "Desktop development with C++" (MSVC) và WebView2 (có sẵn trên Windows 10/11); Linux cần `libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf`. App gọi `https://localhost:7400` bằng code Rust, nên chứng chỉ dev phải được tin: `dotnet dev-certs https --trust`.
+
+```bash
+dotnet run --project src/FrontStorePosApi/VibeCommerce.FrontStorePosApi   # https://localhost:7400 (tài liệu API ở /docs, chỉ khi chạy dev)
+cd src/FrontStorePos && npm install && npm run tauri dev                  # mở cửa sổ app (lần đầu build Rust mất vài phút)
+```
+
+1. **Trang quản trị:** cấp quyền "Đăng nhập máy bán hàng, mở / đóng ca của mình và bán hàng" (`pos.sell`, nhóm "Bán tại quầy") cho vai trò thu ngân (**Hệ thống > Nhân sự > Vai trò và quyền**; admin có sẵn). Tạo máy ở **Bán hàng > Bán tại quầy > Máy bán hàng**: mã, tên, **kho** (máy bán và trừ tồn ở kho này). Mở máy > tạo mã ghép: mã 8 ký tự, dùng một lần, hết hạn sau 10 phút, hiện kèm địa chỉ máy chủ (`PosApi:PublicUrl` của BackOfficeApi; khi dev là `https://localhost:7400`).
+2. **App:** nhập địa chỉ máy chủ, mã ghép và tên máy. Khoá của thiết bị nằm trong Keychain / Credential Manager / Secret Service, không bao giờ hiện ra. Thu hồi thiết bị ở trang quản trị thì app quay về màn hình ghép ngay ở lệnh kế tiếp.
+3. **Đăng nhập** bằng tài khoản nhân sự có `pos.sell` (có 2FA thì nhập mã), **mở ca** với số tiền đầu ca, rồi bán: quét mã vạch hoặc gõ tên/mã, F4 chọn khách (Khách lẻ nếu không chọn), F8 tiền mặt, F9 VietQR (cần cài tài khoản nhận tiền ở **Bán tại quầy > Cài đặt**), F10 in lại, Ctrl+Delete huỷ giỏ. Menu "⋮": Thu / chi tiền mặt, Mở két, Đóng ca (đếm tiền, ghi chú khi lệch, in báo cáo ca).
+4. **Mất mạng:** banner đỏ hiện sau tối đa 10 giây, vẫn quét được hàng có trong danh mục trên máy, thanh toán bị khoá. Lệnh bán đang gửi mà mất mạng thì chuyển sang "Đang xác nhận" và tự gửi lại cùng mã khi có mạng, nên không tạo đơn trùng. Giỏ hàng lưu trên máy, tắt app mở lại vẫn còn.
+
+**Máy in hoá đơn và két** (menu "⋮" > Cài đặt máy, lưu riêng cho từng máy tính): máy in nhiệt ESC/POS khổ 80 mm hoặc 58 mm.
+- Máy in mạng: nhập IP (cổng 9100 mặc định, ví dụ `192.168.1.50` hoặc `192.168.1.50:9100`).
+- Máy in USB: cài máy in trong hệ điều hành rồi chọn trong danh sách. macOS/Linux thêm máy in trong CUPS (System Settings > Printers, hoặc `lpadmin -p XP80 -E -v usb://… -m raw`); app gửi lệnh thô (`lp -o raw`). Windows dùng driver của hãng; app gửi kiểu RAW qua spooler.
+- Két nối vào cổng két của máy in; đổi "Chân mở két" sang 5 nếu két không mở. "In thử" in chữ tiếng Việt có dấu, viền giấy và một mã QR.
+- Logo và mã QR cuối hoá đơn đặt ở **Bán tại quầy > Cài đặt** (logo chọn trong Thư viện ảnh; đường dẫn QR có thể chứa `{orderId}`), cùng dòng đầu, dòng cuối và mã số thuế.
+- In lỗi (máy in tắt, hết giấy) không làm hỏng đơn: app báo lỗi, đơn vẫn còn, in lại ở "Đơn trong ca" hoặc F10.
+
+**Màn hình cho khách:** máy có từ hai màn hình thì chọn màn hình phụ trong Cài đặt máy; app mở một cửa sổ toàn màn hình ở đó, hiện giỏ hàng và tổng tiền, mã VietQR khi chuyển khoản, lời cảm ơn và tiền thối khi xong. Máy một màn hình thì mã VietQR hiện ở màn hình chính.
+
+Kiểm tra: `npm run typecheck && npm run lint && npm test && npm run check:i18n` trong `src/FrontStorePos`; `cargo test` trong `src/FrontStorePos/src-tauri` và `src/FrontStorePos/src-tauri/plugins/printer`. Thử in không cần máy in thật: chạy một chương trình nhận TCP ở `127.0.0.1:9100` (trình giả lập ESC/POS) và đặt máy in mạng `127.0.0.1`.
+
 ---
 
 ## 6. Test
 
 ```bash
 dotnet test VibeCommerce.sln
-dotnet test test/VibeCommerce.ArchitectureTests          # luật tách Core / BackOffice / FrontStore / FrontStoreWeb / FrontStoreApi
+dotnet test test/VibeCommerce.ArchitectureTests          # luật tách Core / BackOffice / FrontStore / FrontStoreWeb / FrontStoreApi / FrontStorePosApi
 dotnet test test/VibeCommerce.Module.Core.Tests --filter "FullyQualifiedName~TenClass.TenMethod"
 ```
 
@@ -187,16 +218,21 @@ Mô hình: một VPS Linux x64 chạy PostgreSQL, các service systemd (Kestrel 
    sudo chown -R vibecommerce: /var/lib/vibecommerce
    ```
 3. **Cấu hình:** chép `deploy/vibecommerce.env.example` thành `/etc/vibecommerce/vibecommerce.env`, điền chuỗi kết nối và tên miền (`chmod 640`, owner `root:vibecommerce`).
-4. **Build** (trên máy dev hoặc CI): `./deploy/publish.sh` tạo `artifacts/backoffice`, `artifacts/backoffice-web`, `artifacts/frontstore`, `artifacts/storeapi`, `artifacts/migrations` cho `linux-x64`. Chép các thư mục này vào `/opt/vibecommerce/`.
+4. **Build** (trên máy dev hoặc CI): `./deploy/publish.sh` tạo `artifacts/backoffice`, `artifacts/backoffice-web`, `artifacts/frontstore`, `artifacts/storeapi`, `artifacts/posapi`, `artifacts/migrations` cho `linux-x64`. Chép các thư mục này vào `/opt/vibecommerce/`.
 5. **Áp migration** (mỗi lần cập nhật phiên bản, trước khi khởi động lại):
    ```bash
    cd /opt/vibecommerce/migrations
    sudo -u vibecommerce bash -c 'set -a; . /etc/vibecommerce/vibecommerce.env; set +a; dotnet VibeCommerce.Migrations.dll'
    ```
    Bước này cũng nạp chuỗi giao diện đi kèm mã nguồn (chỉ thêm dòng còn thiếu, không ghi đè bản dịch đã sửa trong quản trị). PostgreSQL cần có ICU (collation `vi-VN-x-icu`, có sẵn trong gói PostgreSQL thông thường) để sắp xếp tiếng Việt.
-6. **Service:** chép `deploy/systemd/*.service` vào `/etc/systemd/system/`, rồi `sudo systemctl enable --now vibecommerce-frontstore vibecommerce-backoffice` (thêm `vibecommerce-storeapi` nếu dùng API headless; cửa hàng có thể giới hạn origin bằng `FrontStoreApi__AllowedOrigins__0=…` trong file env).
-7. **Reverse proxy:** chép `deploy/Caddyfile` vào `/etc/caddy/Caddyfile` (sửa tên miền), `sudo systemctl reload caddy`. Caddy phục vụ frontend quản trị từ `/opt/vibecommerce/backoffice-web` và proxy `/api/*`, `/user-content/*` về BackOfficeApi cùng origin. Caddy tự lấy chứng chỉ HTTPS (API headless ở tên miền riêng, ví dụ `api.example.vn`).
+6. **Service:** chép `deploy/systemd/*.service` vào `/etc/systemd/system/`, rồi `sudo systemctl enable --now vibecommerce-frontstore vibecommerce-backoffice` (thêm `vibecommerce-storeapi` nếu dùng API headless; cửa hàng có thể giới hạn origin bằng `FrontStoreApi__AllowedOrigins__0=…` trong file env; thêm `vibecommerce-posapi` nếu dùng máy bán hàng, cổng 5400, và đặt `PosApi__PublicUrl=https://pos.example.vn` trong file env để trang quản trị hiện địa chỉ này cạnh mã ghép).
+7. **Reverse proxy:** chép `deploy/Caddyfile` vào `/etc/caddy/Caddyfile` (sửa tên miền), `sudo systemctl reload caddy`. Caddy phục vụ frontend quản trị từ `/opt/vibecommerce/backoffice-web` và proxy `/api/*`, `/user-content/*` về BackOfficeApi cùng origin. Caddy tự lấy chứng chỉ HTTPS (API headless ở tên miền riêng, ví dụ `api.example.vn`; máy bán hàng ở `pos.example.vn`: `/pos/v1/*` và `/user-content/*` về FrontStorePosApi, `/releases/*` là bản cập nhật của app POS).
 8. **Backup:** `pg_dump` hằng ngày và thư mục `/var/lib/vibecommerce/user-content`, đẩy ra ngoài VPS. Firewall chỉ mở 80/443 (và SSH).
+
+**Phát hành app máy bán hàng.** Workflow `.github/workflows/pos-release.yml` build bản cài Windows (`.msi`, `.exe`), macOS Apple silicon và Intel (`.dmg`) và Linux (`.deb`, `.AppImage`, `.rpm`) khi đẩy tag `pos-vX.Y.Z` (bản nháp trên GitHub Releases), hoặc chạy tay (bản cài nằm trong artifact của lần chạy).
+- **Cập nhật tự động** cần một cặp khoá ký: `cd src/FrontStorePos && npm run tauri signer generate -- -w ~/.tauri/vibe-pos.key`. Lưu khoá riêng vào secret `TAURI_SIGNING_PRIVATE_KEY` (mật khẩu vào `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`), khoá công khai vào biến `POS_UPDATER_PUBKEY`, và `POS_UPDATER_ENDPOINT=https://pos.example.vn/releases/latest.json`. Mất khoá riêng thì các máy đã cài không nhận được bản mới nữa (phải cài lại bằng tay): cất một bản sao an toàn.
+- Mỗi tag có artifact `pos-releases-pos-vX.Y.Z` (`releases/latest.json` + `releases/X.Y.Z/*`); giải nén vào `/opt/vibecommerce/` trên máy chủ. App kiểm tra bản mới khi mở và sau khi đóng ca (không hỏi khi đang có giỏ hàng hay lệnh bán chờ), tải về, kiểm chữ ký rồi khởi động lại. Gói bị sửa (chữ ký không khớp) bị từ chối.
+- Ký mã: macOS cần chứng chỉ Developer ID và notarize (secret `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`); thiếu thì bản cài vẫn chạy nhưng macOS hỏi xác nhận khi mở lần đầu (chuột phải > Open). Windows chưa ký thì SmartScreen cảnh báo ("More info" > "Run anyway").
 
 Ngôn ngữ của cửa hàng quản lý ở **Quản trị > Hệ thống > Ngôn ngữ**: ngôn ngữ mặc định (tiếng Việt) có địa chỉ không kèm mã, mỗi ngôn ngữ khác có địa chỉ riêng như `/en/`. Thêm, tắt hay đổi ngôn ngữ mặc định có hiệu lực ngay ở mọi host, không cần khởi động lại.
 

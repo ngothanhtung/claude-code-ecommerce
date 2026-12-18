@@ -6,6 +6,7 @@ using VibeCommerce.Infrastructure.Modules;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.BackOffice.Security;
 using VibeCommerce.Module.Core.BackOffice.Services;
+using VibeCommerce.Module.Core.Security;
 
 namespace VibeCommerce.Module.Core.BackOffice;
 
@@ -20,9 +21,7 @@ public class ModuleInitializer : IModuleInitializer
         services.Configure<AuthorizationOptions>(BackOfficeAuthorization.Configure);
         // Permissions: [RequirePermission] policies, checked against the staff member's roles.
         services.AddSingleton<IPermissionProvider, StandardPermissionProvider>();
-        services.AddScoped<IPermissionService, PermissionService>();
-        services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
-        services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+        services.AddVibePermissions();
         services.AddTransient<IMediaUploadService, MediaUploadService>();
         services.AddTransient<IMediaLibraryAdminService, MediaLibraryAdminService>();
         services.AddTransient<ITranslationAdminService, TranslationAdminService>();

@@ -99,6 +99,15 @@ public class Order : EntityBase
 
     public Affiliate Affiliate { get; set; }
 
+    /// <summary>Where the order was placed (online by default; POS for cash register sales).</summary>
+    public SalesChannel SalesChannel { get; set; } = SalesChannel.Online;
+
+    /// <summary>
+    /// Warehouse the order's stock must be held in and taken from (a cash register's warehouse). Null = the usual choice
+    /// by warehouse priority.
+    /// </summary>
+    public long? StockWarehouseId { get; set; }
+
     public IList<Order> Children { get; protected set; } = [];
 
     public void AddOrderItem(OrderItem item)

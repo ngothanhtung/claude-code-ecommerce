@@ -16,7 +16,7 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217095521_AddMediaLibrary";
+    public override string LastMigrationId => "20261217182022_AddPos";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4177,6 +4177,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("RedeemedRewardPointsAmount")
                     .HasColumnType("numeric");
 
+                b.Property<int>("SalesChannel")
+                    .HasColumnType("integer");
+
                 b.Property<long>("ShippingAddressId")
                     .HasColumnType("bigint");
 
@@ -4186,6 +4189,9 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ShippingMethod")
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
+
+                b.Property<long?>("StockWarehouseId")
+                    .HasColumnType("bigint");
 
                 b.Property<decimal>("SubTotal")
                     .HasColumnType("numeric");
@@ -4213,7 +4219,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ParentId");
 
+                b.HasIndex("SalesChannel");
+
                 b.HasIndex("ShippingAddressId");
+
+                b.HasIndex("StockWarehouseId");
 
                 b.ToTable("t_vibecommerce_orders_orders");
             });
@@ -4594,6 +4604,301 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                         LandingViewComponentName = "StripeLanding",
                         Name = "Stripe"
                     });
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosCashMovement", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<long>("ShiftId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.Property<long>("UserId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ShiftId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("t_vibecommerce_pos_cash_movements");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosDevice", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("LastSeenIp")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset?>("LastSeenOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<long>("PairedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("PairedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("RegisterId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("RevokedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("RevokedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("SecretHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PairedById");
+
+                b.HasIndex("RegisterId");
+
+                b.HasIndex("RevokedById");
+
+                b.ToTable("t_vibecommerce_pos_devices");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosPairingCode", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("CodeHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<long>("CreatedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long?>("DeviceId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("ExpiresOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("RegisterId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("UsedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CodeHash");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("RegisterId");
+
+                b.ToTable("t_vibecommerce_pos_pairing_codes");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosRegister", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("LatestUpdatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<long>("WarehouseId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .IsUnique();
+
+                b.HasIndex("WarehouseId");
+
+                b.ToTable("t_vibecommerce_pos_registers");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosSale", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("CashierId")
+                    .HasColumnType("bigint");
+
+                b.Property<decimal?>("Change")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<Guid>("ClientSaleId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("DeviceId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("OrderId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("PrintCount")
+                    .HasColumnType("integer");
+
+                b.Property<long>("RegisterId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("RequestHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<long>("ShiftId")
+                    .HasColumnType("bigint");
+
+                b.Property<decimal?>("Tendered")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CashierId");
+
+                b.HasIndex("DeviceId");
+
+                b.HasIndex("OrderId")
+                    .IsUnique();
+
+                b.HasIndex("ShiftId");
+
+                b.HasIndex("RegisterId", "ClientSaleId")
+                    .IsUnique();
+
+                b.ToTable("t_vibecommerce_pos_sales");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosShift", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("CashierId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("CloseNote")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<long?>("ClosedById")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("ClosedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal?>("CountedCash")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<decimal?>("Difference")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<decimal?>("ExpectedCash")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<DateTimeOffset>("OpenedOn")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("OpeningCash")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<long>("RegisterId")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CashierId");
+
+                b.HasIndex("ClosedById");
+
+                b.HasIndex("OpenedOn");
+
+                b.HasIndex("RegisterId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" = 1");
+
+                b.HasIndex("RegisterId", "OpenedOn");
+
+                b.ToTable("t_vibecommerce_pos_shifts");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRule", b =>
@@ -6752,6 +7057,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasConstraintName("FK_t_vibecommerce_orders_orders_t_vibecommerce_orders_order_a~1");
 
+                b.HasOne("VibeCommerce.Module.Inventory.Models.Warehouse", null)
+                    .WithMany()
+                    .HasForeignKey("StockWarehouseId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.Navigation("Affiliate");
 
                 b.Navigation("BillingAddress");
@@ -6866,6 +7176,150 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Order");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosCashMovement", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Pos.Models.PosShift", "Shift")
+                    .WithMany("CashMovements")
+                    .HasForeignKey("ShiftId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Shift");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosDevice", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "PairedBy")
+                    .WithMany()
+                    .HasForeignKey("PairedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Pos.Models.PosRegister", "Register")
+                    .WithMany()
+                    .HasForeignKey("RegisterId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "RevokedBy")
+                    .WithMany()
+                    .HasForeignKey("RevokedById")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("PairedBy");
+
+                b.Navigation("Register");
+
+                b.Navigation("RevokedBy");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosPairingCode", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "CreatedBy")
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Pos.Models.PosRegister", "Register")
+                    .WithMany()
+                    .HasForeignKey("RegisterId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("CreatedBy");
+
+                b.Navigation("Register");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosRegister", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Inventory.Models.Warehouse", "Warehouse")
+                    .WithMany()
+                    .HasForeignKey("WarehouseId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Warehouse");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosSale", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "Cashier")
+                    .WithMany()
+                    .HasForeignKey("CashierId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Pos.Models.PosDevice", "Device")
+                    .WithMany()
+                    .HasForeignKey("DeviceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Orders.Models.Order", "Order")
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Pos.Models.PosRegister", "Register")
+                    .WithMany()
+                    .HasForeignKey("RegisterId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Pos.Models.PosShift", "Shift")
+                    .WithMany()
+                    .HasForeignKey("ShiftId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Cashier");
+
+                b.Navigation("Device");
+
+                b.Navigation("Order");
+
+                b.Navigation("Register");
+
+                b.Navigation("Shift");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosShift", b =>
+            {
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "Cashier")
+                    .WithMany()
+                    .HasForeignKey("CashierId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("VibeCommerce.Module.Core.Models.User", "ClosedBy")
+                    .WithMany()
+                    .HasForeignKey("ClosedById")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("VibeCommerce.Module.Pos.Models.PosRegister", "Register")
+                    .WithMany()
+                    .HasForeignKey("RegisterId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Cashier");
+
+                b.Navigation("ClosedBy");
+
+                b.Navigation("Register");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRuleBrand", b =>
@@ -7429,6 +7883,11 @@ partial class VibeDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Children");
 
                 b.Navigation("OrderItems");
+            });
+
+        modelBuilder.Entity("VibeCommerce.Module.Pos.Models.PosShift", b =>
+            {
+                b.Navigation("CashMovements");
             });
 
         modelBuilder.Entity("VibeCommerce.Module.Pricing.Models.CartRule", b =>

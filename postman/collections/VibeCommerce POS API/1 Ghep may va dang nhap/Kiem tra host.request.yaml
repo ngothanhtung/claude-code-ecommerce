@@ -1,0 +1,17 @@
+$kind: http-request
+name: Kiểm tra host
+method: GET
+url: '{{pos_url}}/pos/v1/health'
+order: 1000
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Host trả 200 và giờ máy chủ', () => {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.status).to.eql('ok');
+        pm.expect(Date.parse(body.serverTime)).to.be.a('number').and.not.NaN;
+      });

@@ -1,0 +1,18 @@
+$kind: http-request
+name: In lại hoá đơn
+method: GET
+url: '{{pos_url}}/pos/v1/sales/{{cash_order_id}}/receipt?reprint=true'
+order: 6000
+queryParams:
+  - key: reprint
+    value: 'true'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Bản in lại được đánh dấu và đếm', () => {
+        pm.response.to.have.status(200);
+        const receipt = pm.response.json();
+        pm.expect(receipt.isReprint).to.eql(true);
+        pm.expect(receipt.printCount).to.eql(2);
+      });

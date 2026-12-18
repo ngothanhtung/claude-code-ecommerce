@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\vietqr-banks.json" LogicalName="VibeCommerce.Module.Pos.vietqr-banks.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\VibeCommerce.Infrastructure\VibeCommerce.Infrastructure.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Catalog\VibeCommerce.Module.Catalog.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Checkouts\VibeCommerce.Module.Checkouts.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Inventory\VibeCommerce.Module.Inventory.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\VibeCommerce.Module.Payments\VibeCommerce.Module.Payments.csproj" />
+  </ItemGroup>
+
+</Project>

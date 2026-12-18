@@ -37,6 +37,9 @@ public class OrderDetailVm(ICurrencyService currencyService)
 
     public string ShippingMethod { get; set; }
 
+    /// <summary>Sold at a cash register (sales channel POS); the back office shows its register, shift and cashier.</summary>
+    public bool IsPos { get; set; }
+
     public string PaymentMethod { get; set; }
 
     public decimal PaymentFeeAmount { get; set; }

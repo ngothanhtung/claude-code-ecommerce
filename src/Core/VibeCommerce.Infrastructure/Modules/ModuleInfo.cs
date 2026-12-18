@@ -87,6 +87,12 @@ public enum ModuleKind
     FrontStoreApi,
 
     /// <summary>
+    /// Point-of-sale API (/pos/v1) for the desktop cash register app: thin JSON controllers over the Core Pos module,
+    /// signed in by staff on a paired device. No views, no entities, no shopper (FrontStore) logic.
+    /// </summary>
+    FrontStorePosApi,
+
+    /// <summary>
     /// A storefront theme (Razor class library): precompiled views under /Themes/&lt;Name&gt;/ that override module
     /// views, plus its static assets. Loaded only by the FrontStoreWeb host.
     /// </summary>

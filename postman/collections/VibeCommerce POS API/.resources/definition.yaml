@@ -1,0 +1,27 @@
+$kind: collection
+name: VibeCommerce POS API
+description: |-
+  Host máy bán hàng (`FrontStorePosApi`, `pos/v1`): ghép máy, đăng nhập thu ngân, mở ca, tính tiền, bán tiền mặt,
+  chuyển khoản VietQR (xác nhận và huỷ), hoá đơn, đóng ca.
+
+  Chạy cả luồng: `postman collection run "postman/collections/VibeCommerce POS API" -e "postman/environments/POS dev.environment.yaml" --insecure`.
+
+  - Máy đã ghép: điền `device_key` (`{deviceId}.{secret}`). Máy mới: tạo mã ghép ở trang quản trị (Bán tại quầy > Máy bán hàng)
+    và điền `pairing_code`; request ghép máy lưu `device_key` cho các request sau.
+  - Thu ngân cần quyền `pos.sell` và không có ca của người khác đang mở trên máy đó.
+  - Các request VietQR được bỏ qua khi cửa hàng chưa cài tài khoản nhận tiền.
+  - Luồng tạo đơn thật và đóng ca của thu ngân: chỉ chạy với host dev/test.
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{access_token}}'
+scripts:
+  - type: http:beforeRequest
+    language: text/javascript
+    code: |-
+      // Every POS request names its paired device.
+      const deviceKey = pm.variables.get('device_key');
+      if (deviceKey) {
+        pm.request.headers.upsert({ key: 'X-Pos-Device', value: deviceKey });
+      }

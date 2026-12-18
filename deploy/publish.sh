@@ -4,6 +4,7 @@
 #   artifacts/backoffice-web  Static admin frontend
 #   artifacts/frontstore  VibeCommerce.FrontStoreWeb (storefront)
 #   artifacts/storeapi    VibeCommerce.FrontStoreApi (headless storefront API, /store/v1)
+#   artifacts/posapi      VibeCommerce.FrontStorePosApi (cash register API, /pos/v1, for the desktop app src/FrontStorePos)
 #   artifacts/migrations  VibeCommerce.Migrations (applies EF migrations, run before starting the hosts)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,6 +18,7 @@ OUT="$(cd "$OUT" && pwd)"
 for project in src/BackOfficeApi/VibeCommerce.BackOfficeApi:backoffice \
                src/FrontStoreWeb/VibeCommerce.FrontStoreWeb:frontstore \
                src/FrontStoreApi/VibeCommerce.FrontStoreApi:storeapi \
+               src/FrontStorePosApi/VibeCommerce.FrontStorePosApi:posapi \
                src/Core/VibeCommerce.Migrations:migrations; do
   path="${project%%:*}"; name="${project##*:}"
   dotnet publish "$path" -c Release -r "$RID" --self-contained false -o "$OUT/$name"

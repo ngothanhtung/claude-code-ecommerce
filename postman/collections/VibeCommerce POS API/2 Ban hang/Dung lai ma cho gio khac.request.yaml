@@ -1,0 +1,24 @@
+$kind: http-request
+name: Dùng lại mã cho giỏ khác
+method: POST
+url: '{{pos_url}}/pos/v1/sales'
+order: 4500
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientSaleId": "{{cash_sale_id}}",
+      "lines": [{ "productId": {{product_id}}, "quantity": 1 }],
+      "payment": { "method": "cash", "tendered": {{cash_tendered}} }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Mã lệnh bán đã dùng cho giỏ khác: 409 pos-sale-id-conflict', () => {
+        pm.response.to.have.status(409);
+        pm.expect(pm.response.json().code).to.eql('pos-sale-id-conflict');
+      });

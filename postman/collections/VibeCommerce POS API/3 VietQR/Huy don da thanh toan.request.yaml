@@ -1,0 +1,13 @@
+$kind: http-request
+name: Huỷ đơn đã thanh toán
+method: POST
+url: '{{pos_url}}/pos/v1/sales/{{transfer_order_id}}/cancel-transfer'
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Đơn đã nhận tiền không huỷ được ở máy: 422 pos-order-already-paid', () => {
+        pm.response.to.have.status(422);
+        pm.expect(pm.response.json().code).to.eql('pos-order-already-paid');
+      });

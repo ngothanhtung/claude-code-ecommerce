@@ -7,6 +7,7 @@ using Moq;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.BackOffice.Security;
 using Xunit;
+using VibeCommerce.Module.Core.Security;
 
 namespace VibeCommerce.Module.Core.Tests.Services;
 

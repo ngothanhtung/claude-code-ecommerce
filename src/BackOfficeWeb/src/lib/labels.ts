@@ -1,5 +1,17 @@
 import { t } from "@/lib/i18n"
 import type { StatusTone } from "@/components/status"
+/** Payment methods without a gateway of their own: cash register sales and cash on delivery. */
+export const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  PosCash: t("Tiền mặt tại quầy"),
+  PosVietQr: t("VietQR tại quầy"),
+  CashOnDelivery: t("Thanh toán khi nhận hàng"),
+}
+
+export const paymentMethodLabel = (method: string | null | undefined) => (method ? (PAYMENT_METHOD_LABEL[method] ?? method) : "")
+
+/** Shipping method names the store sets itself ("InStore" = handed over at the counter). */
+export const shippingMethodLabel = (method: string | null | undefined) => (method === "InStore" ? t("Tại quầy") : (method ?? ""))
+
 /** Order statuses: label and colour of the status dot (components/status.tsx palette). */
 export const ORDER_STATUS: Record<string, { label: string; tone: StatusTone }> = {
   New: { label: t("Mới"), tone: "blue" },

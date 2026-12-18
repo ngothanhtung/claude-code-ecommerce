@@ -14,6 +14,7 @@ public interface IRepositoryWithTypedId<T, TId> where T : IEntityWithTypedId<TId
 
     void AddRange(IEnumerable<T> entity);
 
+    /// <summary>Starts a transaction, or joins the caller's (whose commit / rollback then decide).</summary>
     IDbContextTransaction BeginTransaction();
 
     void SaveChanges();

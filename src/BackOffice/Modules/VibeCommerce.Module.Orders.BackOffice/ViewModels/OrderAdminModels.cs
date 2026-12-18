@@ -20,6 +20,9 @@ public record OrderGridItem
     public int OrderedQuantity { get; init; }
     public int ShippedQuantity { get; init; }
     public string ShipTo { get; init; }
+
+    /// <summary>Sold at a cash register (sales channel POS).</summary>
+    public bool IsPos { get; init; }
     public DateTimeOffset CreatedOn { get; init; }
 }
 

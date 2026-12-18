@@ -1,4 +1,7 @@
 import {
+  ClockIcon,
+  MonitorIcon,
+  ScanBarcodeIcon,
   ArrowLeftRightIcon,
   AwardIcon,
   BookOpenIcon,
@@ -93,6 +96,15 @@ export const NAV: NavGroup[] = [
         items: [
           { to: "/shipments", label: t("Vận đơn"), icon: TruckIcon, permission: "shipments.view" },
           { to: "/shippers", label: t("Người giao hàng"), icon: BikeIcon, permission: "shippers.view" },
+        ],
+      },
+      {
+        label: t("Bán tại quầy"),
+        icon: ScanBarcodeIcon,
+        items: [
+          { to: "/pos-registers", label: t("Máy bán hàng"), icon: MonitorIcon, permission: "pos.view" },
+          { to: "/pos-shifts", label: t("Ca bán hàng"), icon: ClockIcon, permission: "pos.view" },
+          { to: "/pos-settings", label: t("Cài đặt"), icon: Settings2Icon, permission: "pos.view" },
         ],
       },
       { to: "/gift-cards", label: t("Thẻ quà tặng"), icon: TicketIcon, permission: "gift-cards.view" },

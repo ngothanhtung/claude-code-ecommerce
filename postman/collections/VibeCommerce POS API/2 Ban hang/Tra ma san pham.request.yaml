@@ -1,0 +1,16 @@
+$kind: http-request
+name: Tra mã không có
+method: GET
+url: '{{pos_url}}/pos/v1/products/lookup?code=KHONG-CO-MA-NAY'
+order: 1500
+queryParams:
+  - key: code
+    value: KHONG-CO-MA-NAY
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Mã không khớp sản phẩm nào: 404 pos-product-not-found', () => {
+        pm.response.to.have.status(404);
+        pm.expect(pm.response.json().code).to.eql('pos-product-not-found');
+      });

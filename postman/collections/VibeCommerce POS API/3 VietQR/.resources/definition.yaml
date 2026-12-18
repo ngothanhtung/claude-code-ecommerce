@@ -1,0 +1,12 @@
+$kind: collection
+name: 3. Chuyển khoản VietQR
+order: 3000
+description: Bỏ qua cả thư mục khi cửa hàng chưa cài tài khoản VietQR (phương thức chỉ có tiền mặt).
+scripts:
+  - type: http:beforeRequest
+    language: text/javascript
+    code: |-
+      // Set by "Phương thức thanh toán"; that request itself always runs.
+      if (pm.info.requestName !== 'Phương thức thanh toán' && pm.variables.get('vietqr_enabled') !== 'true') {
+        pm.execution.skipRequest();
+      }

@@ -1,0 +1,25 @@
+$kind: http-request
+name: Mở ca
+method: POST
+url: '{{pos_url}}/pos/v1/shifts'
+order: 5000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "openingCash": {{opening_cash}}
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      // Opening again while one's own shift is open returns that shift.
+      pm.test('Mở ca (hoặc nhận lại ca đang mở của mình)', () => {
+        pm.expect(pm.response.code, pm.response.text()).to.eql(201);
+        const body = pm.response.json();
+        pm.expect(body.id).to.be.a('number');
+        pm.environment.set('shift_id', body.id);
+      });

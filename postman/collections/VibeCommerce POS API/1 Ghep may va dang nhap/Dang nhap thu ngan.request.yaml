@@ -1,0 +1,33 @@
+$kind: http-request
+name: Đăng nhập thu ngân
+method: POST
+url: '{{pos_url}}/pos/v1/auth/login'
+order: 3000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{cashier_email}}",
+      "password": "{{cashier_password}}"
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.expect(pm.variables.get('device_key'), 'Cần device_key hoặc pairing_code').to.be.a('string').and.not.empty;
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Đăng nhập trả cặp token', () => {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.requiresTwoFactor, 'Tài khoản thử không được bật 2FA').to.not.equal(true);
+        pm.expect(body.accessToken).to.be.a('string').and.not.empty;
+        pm.expect(body.refreshToken).to.be.a('string').and.not.empty;
+        pm.environment.set('access_token', body.accessToken);
+      });

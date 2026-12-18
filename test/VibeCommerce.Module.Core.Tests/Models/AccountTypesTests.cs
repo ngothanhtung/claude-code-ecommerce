@@ -19,6 +19,10 @@ public class AccountTypesTests
     [InlineData(AccountType.Shipper, ModuleKind.FrontStoreWeb, true)]
     [InlineData(AccountType.Shipper, ModuleKind.FrontStoreApi, true)]
     [InlineData(AccountType.Shipper, ModuleKind.BackOfficeApi, false)]
+    [InlineData(AccountType.Staff, ModuleKind.FrontStorePosApi, true)]
+    [InlineData(AccountType.Customer, ModuleKind.FrontStorePosApi, false)]
+    [InlineData(AccountType.Vendor, ModuleKind.FrontStorePosApi, false)]
+    [InlineData(AccountType.Shipper, ModuleKind.FrontStorePosApi, false)]
     public void Each_Host_Accepts_Its_Account_Types(AccountType type, ModuleKind host, bool expected)
     {
         Assert.Equal(expected, AccountTypes.CanSignIn(new User { AccountType = type }, host));
@@ -38,6 +42,7 @@ public class AccountTypesTests
         Assert.Equal(AccountType.Staff, AccountTypes.DefaultFor(ModuleKind.BackOfficeApi));
         Assert.Equal(AccountType.Customer, AccountTypes.DefaultFor(ModuleKind.FrontStoreWeb));
         Assert.Equal(AccountType.Customer, AccountTypes.DefaultFor(ModuleKind.FrontStoreApi));
+        Assert.Equal(AccountType.Staff, AccountTypes.DefaultFor(ModuleKind.FrontStorePosApi));
         Assert.Equal("shipper", AccountTypes.Audience(AccountType.Shipper));
         Assert.Equal("vendor", AccountTypes.Audience(AccountType.Vendor));
     }

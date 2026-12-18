@@ -1,0 +1,25 @@
+$kind: http-request
+name: Bán chuyển khoản để huỷ
+method: POST
+url: '{{pos_url}}/pos/v1/sales'
+order: 5000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientSaleId": "{{$guid}}",
+      "lines": [{ "productId": {{product_id}}, "quantity": 1 }],
+      "payment": { "method": "vietqr" }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Đơn chờ thanh toán', () => {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().status).to.eql(20);
+        pm.environment.set('cancel_order_id', pm.response.json().orderId);
+      });

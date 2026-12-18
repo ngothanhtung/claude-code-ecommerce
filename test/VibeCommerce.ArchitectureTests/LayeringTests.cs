@@ -25,6 +25,7 @@ public class LayeringTests
     public static IEnumerable<object[]> FrontStoreModules => Modules("FrontStore").Select(a => new object[] { a.GetName().Name });
     public static IEnumerable<object[]> FrontStoreWebModules => Modules("FrontStoreWeb").Select(a => new object[] { a.GetName().Name });
     public static IEnumerable<object[]> FrontStoreApiModules => Modules("FrontStoreApi").Select(a => new object[] { a.GetName().Name });
+    public static IEnumerable<object[]> FrontStorePosApiModules => Modules("FrontStorePosApi").Select(a => new object[] { a.GetName().Name });
     public static IEnumerable<object[]> ThemeModules => Themes().Select(a => new object[] { a.GetName().Name });
 
     [Theory]
@@ -127,6 +128,42 @@ public class LayeringTests
     }
 
     [Theory]
+    [MemberData(nameof(FrontStorePosApiModules))]
+    public void FrontStorePosApi_modules_only_hold_json_api_controllers(string assemblyName)
+    {
+        // Cash register API: thin JSON controllers over the Core Pos module. No entities or views, no shopper logic
+        // (FrontStore), nothing from the back office or the other hosts.
+        var assembly = Assembly.Load(assemblyName);
+        Assert.Empty(TypesOf<EntityBase>(assembly));
+        Assert.Empty(TypesOf<ICustomModelBuilder>(assembly));
+        Assert.Empty(TypesOf<ViewComponent>(assembly));
+        Assert.Empty(TypesOf<Controller>(assembly));
+        Assert.Empty(assembly.GetCustomAttributes<RazorCompiledItemAttribute>());
+        Assert.DoesNotContain(assembly.GetReferencedAssemblies(), r => IsBackOfficeLayer(r.Name) || IsStorefrontLayer(r.Name) || r.Name.StartsWith("VibeCommerce.Theme."));
+        Assert.Equal("FrontStorePosApi", Manifest(assembly)["kind"]?.ToString());
+    }
+
+    [Theory]
+    [MemberData(nameof(FrontStorePosApiModules))]
+    public void FrontStorePosApi_controllers_go_through_Core_services(string assemblyName)
+    {
+        var offenders = TypesOf<ControllerBase>(Assembly.Load(assemblyName))
+            .SelectMany(t => t.GetConstructors().SelectMany(c => c.GetParameters())
+                .Concat(t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).SelectMany(m => m.GetParameters()))
+                .Where(p => IsDataAccess(p.ParameterType))
+                .Select(p => $"{t.Name}: {p.ParameterType.Name} {p.Name}"))
+            .ToList();
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void Only_the_pos_host_references_FrontStorePosApi_modules()
+    {
+        var others = new[] { "Core", "BackOffice", "BackOfficeApi", "FrontStore", "FrontStoreWeb", "FrontStoreApi" }.SelectMany(Modules).Concat(Themes());
+        Assert.Empty(others.Where(a => a.GetReferencedAssemblies().Any(r => r.Name!.EndsWith(".FrontStorePosApi"))).Select(a => a.GetName().Name));
+    }
+
+    [Theory]
     [MemberData(nameof(ThemeModules))]
     public void Themes_only_hold_their_own_views_and_assets(string assemblyName)
     {
@@ -200,6 +237,7 @@ public class LayeringTests
     [InlineData("src/BackOfficeApi/VibeCommerce.BackOfficeApi/modules.json", "BackOfficeApi")]
     [InlineData("src/FrontStoreWeb/VibeCommerce.FrontStoreWeb/modules.json", "FrontStoreWeb")]
     [InlineData("src/FrontStoreApi/VibeCommerce.FrontStoreApi/modules.json", "FrontStoreApi")]
+    [InlineData("src/FrontStorePosApi/VibeCommerce.FrontStorePosApi/modules.json", "FrontStorePosApi")]
     public void Hosts_load_every_core_module_that_shapes_the_database(string modulesJson, string hostKind)
     {
         var listed = ListedModules(modulesJson);

@@ -1,0 +1,38 @@
+name: POS dev
+values:
+  - key: pos_url
+    value: 'https://localhost:7400'
+    enabled: true
+    type: default
+    description: Host máy bán hàng (FrontStorePosApi) chạy dev.
+  - key: pairing_code
+    value: ''
+    enabled: true
+    type: default
+    description: Mã ghép tạo ở trang quản trị (dùng một lần). Để trống khi đã có device_key.
+  - key: device_name
+    value: PC-POSTMAN
+    enabled: true
+    type: default
+  - key: device_key
+    value: ''
+    enabled: true
+    type: secret
+    description: '{deviceId}.{secret} của máy đã ghép (request ghép máy tự điền).'
+  - key: cashier_email
+    value: ''
+    enabled: true
+    type: default
+    description: Tài khoản nhân viên có quyền pos.sell, không bật 2FA.
+  - key: cashier_password
+    value: ''
+    enabled: true
+    type: secret
+  - key: opening_cash
+    value: '500000'
+    enabled: true
+    type: default
+  - key: access_token
+    value: ''
+    enabled: true
+    type: secret

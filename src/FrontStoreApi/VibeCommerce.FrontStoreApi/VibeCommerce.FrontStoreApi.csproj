@@ -37,6 +37,7 @@
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Localization\VibeCommerce.Module.Localization.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.News\VibeCommerce.Module.News.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Pos\VibeCommerce.Module.Pos.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentBraintree\VibeCommerce.Module.PaymentBraintree.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentCashfree\VibeCommerce.Module.PaymentCashfree.csproj" />
     <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentCoD\VibeCommerce.Module.PaymentCoD.csproj" />

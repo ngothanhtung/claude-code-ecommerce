@@ -11,9 +11,6 @@ namespace VibeCommerce.Module.Core.BackOffice.Security;
 /// </summary>
 public static class BackOfficeAuthorization
 {
-    public static AuthorizationPolicyBuilder RequireStaff(this AuthorizationPolicyBuilder policy) =>
-        policy.RequireAuthenticatedUser().RequireClaim(AccountAudiences.ClaimType, AccountAudiences.Staff);
-
     public static AuthorizationPolicy StaffOnly { get; } = new AuthorizationPolicyBuilder().RequireStaff().Build();
 
     public static void Configure(AuthorizationOptions options)

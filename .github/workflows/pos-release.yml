@@ -1,0 +1,170 @@
+name: POS app release
+
+# Builds the desktop cash register app (src/FrontStorePos) for Windows, macOS (Apple silicon + Intel) and Linux.
+# A tag `pos-vX.Y.Z` makes a draft GitHub release with the installers (version X.Y.Z); a manual run only uploads the
+# installers as workflow artifacts.
+#
+# Repository settings (all optional: without them the installers are built unsigned and without the update feed):
+#   secrets.TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD)  updater key from `npm run tauri signer generate`
+#   vars.POS_UPDATER_PUBKEY                          its public key, embedded in the app
+#   vars.POS_UPDATER_ENDPOINT                        e.g. https://pos.example.vn/releases/latest.json
+#   secrets.APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD,
+#   APPLE_TEAM_ID                                    macOS signing and notarization
+# With the updater key, the `feed` job packs `releases/latest.json` + `releases/<version>/*` (URLs rewritten to the
+# endpoint's folder) as an artifact to extract into /opt/vibecommerce on the POS server (Caddy serves /releases).
+
+on:
+  push:
+    tags: [ 'pos-v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  HAS_UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && vars.POS_UPDATER_PUBKEY != '' && vars.POS_UPDATER_ENDPOINT != '' }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            target: ''
+          - name: macOS arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+          - name: macOS x64
+            os: macos-latest
+            target: x86_64-apple-darwin
+          - name: Linux x64
+            os: ubuntu-22.04
+            target: ''
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: src/FrontStorePos
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/FrontStorePos/package-lock.json
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src/FrontStorePos/src-tauri -> target
+
+      - name: Linux packages (WebKitGTK)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install
+        run: npm ci
+
+      - name: Check
+        run: npm run typecheck && npm run lint && npm test && npm run check:i18n
+
+      - name: Release config
+        env:
+          UPDATER_PUBKEY: ${{ vars.POS_UPDATER_PUBKEY }}
+          UPDATER_ENDPOINT: ${{ vars.POS_UPDATER_ENDPOINT }}
+        run: |
+          node -e '
+            const config = {};
+            const ref = process.env.GITHUB_REF_NAME || "";
+            if (process.env.GITHUB_REF_TYPE === "tag" && ref.startsWith("pos-v")) config.version = ref.slice(5);
+            if (process.env.HAS_UPDATER_KEY === "true") {
+              config.bundle = { createUpdaterArtifacts: true };
+              config.plugins = { updater: { pubkey: process.env.UPDATER_PUBKEY, endpoints: [process.env.UPDATER_ENDPOINT] } };
+            }
+            require("fs").writeFileSync("src-tauri/tauri.release.conf.json", JSON.stringify(config, null, 2));
+            console.log(JSON.stringify({ ...config, plugins: config.plugins ? "(updater set)" : undefined }));
+          '
+
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: src/FrontStorePos
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: VibeCommerce POS __VERSION__
+          releaseBody: 'Bản cài máy bán hàng. Xem RUN.md, mục "Máy bán hàng (POS)".'
+          releaseDraft: true
+          includeUpdaterJson: ${{ env.HAS_UPDATER_KEY == 'true' }}
+          args: ${{ matrix.target != '' && format('--target {0} ', matrix.target) || '' }}--config src-tauri/tauri.release.conf.json
+
+      - name: Upload installers
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: vibe-pos-${{ matrix.target != '' && matrix.target || runner.os }}
+          path: |
+            src/FrontStorePos/src-tauri/target/release/bundle/
+            src/FrontStorePos/src-tauri/target/*/release/bundle/
+          if-no-files-found: error
+
+  feed:
+    name: Update feed for the POS server
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pack releases/
+        if: env.HAS_UPDATER_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATER_ENDPOINT: ${{ vars.POS_UPDATER_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          mkdir -p download releases
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir download
+          # shellcheck disable=SC2016 # ${...} below are JavaScript template strings
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const feed = JSON.parse(fs.readFileSync("download/latest.json", "utf8"));
+            const base = process.env.UPDATER_ENDPOINT.replace(/\/[^/]*$/, "");
+            fs.mkdirSync(path.join("releases", feed.version), { recursive: true });
+            for (const platform of Object.values(feed.platforms)) {
+              const name = decodeURIComponent(platform.url.split("/").pop());
+              fs.copyFileSync(path.join("download", name), path.join("releases", feed.version, name));
+              platform.url = `${base}/${feed.version}/${encodeURIComponent(name)}`;
+            }
+            fs.writeFileSync("releases/latest.json", JSON.stringify(feed, null, 2));
+          '
+          tar -czf "pos-releases-${GITHUB_REF_NAME}.tar.gz" releases
+
+      - name: Upload releases/
+        if: env.HAS_UPDATER_KEY == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pos-releases-${{ github.ref_name }}
+          path: pos-releases-${{ github.ref_name }}.tar.gz
+
+      - name: No update feed
+        if: env.HAS_UPDATER_KEY != 'true'
+        run: echo "::notice::Updater key not configured (TAURI_SIGNING_PRIVATE_KEY, vars.POS_UPDATER_PUBKEY, vars.POS_UPDATER_ENDPOINT) - installers only, no latest.json."

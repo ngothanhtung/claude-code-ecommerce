@@ -6,10 +6,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Security;
-using VibeCommerce.Module.Core.BackOffice.Security;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
 using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Security;
 
 namespace VibeCommerce.Module.Core.BackOffice.Services;
 

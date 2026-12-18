@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Point-of-sale API (/pos/v1) for the desktop cash register app (src/FrontStorePos): Core modules + *.FrontStorePosApi
+       modules from modules.json. JSON only; staff sign in with bearer tokens on a paired device. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <UserSecretsId>vibecommerce-dev</UserSecretsId>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\VibeCommerce.Hosting\VibeCommerce.Hosting.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ActivityLog\VibeCommerce.Module.ActivityLog.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Catalog\VibeCommerce.Module.Catalog.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Checkouts\VibeCommerce.Module.Checkouts.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Cms\VibeCommerce.Module.Cms.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Comments\VibeCommerce.Module.Comments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Contacts\VibeCommerce.Module.Contacts.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Core\VibeCommerce.Module.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.EmailSenderSendgrid\VibeCommerce.Module.EmailSenderSendgrid.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.EmailSenderSmtp\VibeCommerce.Module.EmailSenderSmtp.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Inventory\VibeCommerce.Module.Inventory.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Localization\VibeCommerce.Module.Localization.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.News\VibeCommerce.Module.News.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Orders\VibeCommerce.Module.Orders.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Pos\VibeCommerce.Module.Pos.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentBraintree\VibeCommerce.Module.PaymentBraintree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentCashfree\VibeCommerce.Module.PaymentCashfree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentCoD\VibeCommerce.Module.PaymentCoD.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentMomo\VibeCommerce.Module.PaymentMomo.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentNganLuong\VibeCommerce.Module.PaymentNganLuong.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentPaypalExpress\VibeCommerce.Module.PaymentPaypalExpress.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.PaymentStripe\VibeCommerce.Module.PaymentStripe.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Payments\VibeCommerce.Module.Payments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Pricing\VibeCommerce.Module.Pricing.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ProductComparison\VibeCommerce.Module.ProductComparison.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ProductRecentlyViewed\VibeCommerce.Module.ProductRecentlyViewed.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Reviews\VibeCommerce.Module.Reviews.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Search\VibeCommerce.Module.Search.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Shipments\VibeCommerce.Module.Shipments.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Shipping\VibeCommerce.Module.Shipping.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingFree\VibeCommerce.Module.ShippingFree.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingGhn\VibeCommerce.Module.ShippingGhn.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingGrab\VibeCommerce.Module.ShippingGrab.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingPrices\VibeCommerce.Module.ShippingPrices.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShippingTableRate\VibeCommerce.Module.ShippingTableRate.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.ShoppingCart\VibeCommerce.Module.ShoppingCart.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.StorageAmazonS3\VibeCommerce.Module.StorageAmazonS3.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.StorageAzureBlob\VibeCommerce.Module.StorageAzureBlob.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.StorageLocal\VibeCommerce.Module.StorageLocal.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Tax\VibeCommerce.Module.Tax.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.Vendors\VibeCommerce.Module.Vendors.csproj" />
+    <ProjectReference Include="..\..\Core\Modules\VibeCommerce.Module.WishList\VibeCommerce.Module.WishList.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Core.FrontStorePosApi\VibeCommerce.Module.Core.FrontStorePosApi.csproj" />
+    <ProjectReference Include="..\Modules\VibeCommerce.Module.Pos.FrontStorePosApi\VibeCommerce.Module.Pos.FrontStorePosApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.1" />
+  </ItemGroup>
+
+</Project>

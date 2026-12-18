@@ -1,0 +1,13 @@
+$kind: http-request
+name: Huỷ chuyển khoản
+method: POST
+url: '{{pos_url}}/pos/v1/sales/{{cancel_order_id}}/cancel-transfer'
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Đơn đã huỷ, hàng giữ được trả lại kho', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().status).to.eql(80);
+      });

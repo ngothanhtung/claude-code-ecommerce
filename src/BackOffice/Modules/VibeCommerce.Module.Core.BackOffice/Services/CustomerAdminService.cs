@@ -44,7 +44,9 @@ public class CustomerAdminService(IRepository<User> userRepository, UserManager<
     private readonly IRepository<User> _userRepository = userRepository;
     private readonly UserManager<User> _userManager = userManager;
 
-    private IQueryable<User> Customers() => _userRepository.Query().Where(x => x.AccountType == AccountType.Customer && !x.IsDeleted);
+    /// <summary>Customer accounts, without the cash registers' technical "Khách lẻ" account (<see cref="WalkInCustomer"/>).</summary>
+    private IQueryable<User> Customers() => _userRepository.Query()
+        .Where(x => x.AccountType == AccountType.Customer && !x.IsDeleted && x.NormalizedUserName != WalkInCustomer.NormalizedUserName);
 
     public async Task<IList<UserQuickSearchItem>> QuickSearch(UserSearchOption option)
     {

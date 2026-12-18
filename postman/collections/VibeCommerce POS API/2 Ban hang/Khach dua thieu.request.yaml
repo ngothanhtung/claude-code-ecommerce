@@ -1,0 +1,24 @@
+$kind: http-request
+name: Khách đưa thiếu
+method: POST
+url: '{{pos_url}}/pos/v1/sales'
+order: 2500
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientSaleId": "{{$guid}}",
+      "lines": [{ "productId": {{product_id}}, "quantity": 2 }],
+      "payment": { "method": "cash", "tendered": 1 }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Tiền khách đưa ít hơn tổng: 422 pos-cash-insufficient', () => {
+        pm.response.to.have.status(422);
+        pm.expect(pm.response.json().code).to.eql('pos-cash-insufficient');
+      });

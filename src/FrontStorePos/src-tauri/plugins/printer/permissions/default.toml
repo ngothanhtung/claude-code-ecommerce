@@ -1,0 +1,3 @@
+[default]
+description = "Lets the selling window list printers, print receipts, open the cash drawer and print a test page."
+permissions = ["allow-list-printers", "allow-print-raster", "allow-open-drawer", "allow-test-print"]

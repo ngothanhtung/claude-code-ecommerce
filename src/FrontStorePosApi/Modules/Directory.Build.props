@@ -1,0 +1,16 @@
+<Project>
+  <!-- FrontStorePosApi modules: point-of-sale JSON API controllers (/pos/v1) for the desktop cash register app. No views, no entities. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- module.json is embedded so the host can check the module kind and dependencies at startup. -->
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" LogicalName="VibeCommerce.ModuleManifest.json" />
+  </ItemGroup>
+</Project>

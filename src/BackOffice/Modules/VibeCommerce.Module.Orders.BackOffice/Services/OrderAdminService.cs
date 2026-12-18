@@ -141,6 +141,7 @@ public class OrderAdminService(
                 OrderedQuantity = order.OrderItems.Sum(i => i.Quantity),
                 ShippedQuantity = shipmentItems.Where(s => s.Shipment.OrderId == order.Id).Sum(s => (int?)s.Quantity) ?? 0,
                 ShipTo = order.ShippingAddress.StateOrProvince.Name,
+                IsPos = order.SalesChannel == SalesChannel.Pos,
                 CreatedOn = order.CreatedOn
             });
 
@@ -187,6 +188,7 @@ public class OrderAdminService(
             AffiliateCommissionAmount = commission?.Amount,
             AffiliateCommissionStatus = commission == null ? null : (int)commission.Status,
             IsMasterOrder = order.IsMasterOrder,
+            IsPos = order.SalesChannel == SalesChannel.Pos,
             CreatedOn = order.CreatedOn,
             OrderStatus = (int)order.OrderStatus,
             OrderStatusString = order.OrderStatus.ToString(),
@@ -534,6 +536,17 @@ public class OrderAdminService(
         if (filter.PaymentMethods.Count > 0)
         {
             query = query.Where(x => filter.PaymentMethods.Contains(x.PaymentMethod));
+        }
+
+        var channels = filter.Channels
+            .Select(x => x?.Trim().ToLowerInvariant() switch { "pos" => SalesChannel.Pos, "online" => (SalesChannel?)SalesChannel.Online, _ => null })
+            .Where(x => x.HasValue)
+            .Select(x => x.Value)
+            .Distinct()
+            .ToList();
+        if (channels.Count > 0)
+        {
+            query = query.Where(x => channels.Contains(x.SalesChannel));
         }
 
         query = query.WhereInDateRange(x => x.CreatedOn, filter.Created);

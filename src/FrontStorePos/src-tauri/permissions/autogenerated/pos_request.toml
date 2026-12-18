@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pos-request"
+description = "Enables the pos_request command without any pre-configured scope."
+commands.allow = ["pos_request"]
+
+[[permission]]
+identifier = "deny-pos-request"
+description = "Denies the pos_request command without any pre-configured scope."
+commands.deny = ["pos_request"]

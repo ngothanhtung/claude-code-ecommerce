@@ -1,0 +1,27 @@
+$kind: http-request
+name: Tính tiền
+method: POST
+url: '{{pos_url}}/pos/v1/sales/quote'
+order: 2000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "lines": [{ "productId": {{product_id}}, "quantity": 2 }]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Bản tính của server: khách lẻ, thanh toán được', () => {
+        pm.response.to.have.status(200);
+        const quote = pm.response.json();
+        pm.expect(quote.isWalkIn).to.eql(true);
+        pm.expect(quote.canPay).to.eql(true);
+        pm.expect(quote.lines[0].quantity).to.eql(2);
+        pm.expect(quote.total).to.be.above(0);
+        pm.environment.set('quote_total', quote.total);
+      });

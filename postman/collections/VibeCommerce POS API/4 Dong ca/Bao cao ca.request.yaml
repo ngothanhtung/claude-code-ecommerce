@@ -1,0 +1,17 @@
+$kind: http-request
+name: Báo cáo ca đang mở
+method: GET
+url: '{{pos_url}}/pos/v1/shifts/current'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Ca của thu ngân, không còn đơn chờ chuyển khoản', () => {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.isMine).to.eql(true);
+        pm.expect(body.report.pendingTransferOrderIds).to.be.empty;
+        pm.expect(body.report.expectedCash).to.be.at.least(Number(pm.variables.get('quote_total')));
+        pm.environment.set('expected_cash', body.report.expectedCash);
+      });

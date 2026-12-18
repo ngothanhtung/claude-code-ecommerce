@@ -105,6 +105,11 @@
     "version": "1.0.0"
   },
   {
+    "id": "VibeCommerce.Module.Pos",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
+  },
+  {
     "id": "VibeCommerce.Module.Orders.FrontStoreWeb",
     "isBundledWithHost": true,
     "version": "1.0.0"

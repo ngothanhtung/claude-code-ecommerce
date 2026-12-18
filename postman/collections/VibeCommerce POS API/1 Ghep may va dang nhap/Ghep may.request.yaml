@@ -1,0 +1,39 @@
+$kind: http-request
+name: Ghép máy
+method: POST
+url: '{{pos_url}}/pos/v1/devices/pair'
+order: 2000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "code": "{{pairing_code}}",
+      "deviceName": "{{device_name}}"
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      // Already paired (device_key set) and no new code: keep the device.
+      if (!pm.variables.get('pairing_code')) {
+        console.log('Bỏ qua ghép máy: không có pairing_code, dùng device_key sẵn có.');
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Ghép máy trả khoá thiết bị và máy bán hàng', () => {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.deviceId).to.be.a('number');
+        pm.expect(body.secret).to.be.a('string').and.not.empty;
+        pm.expect(body.register.code).to.be.a('string');
+        pm.environment.set('device_key', `${body.deviceId}.${body.secret}`);
+        // A pairing code works once.
+        pm.environment.set('pairing_code', '');
+      });

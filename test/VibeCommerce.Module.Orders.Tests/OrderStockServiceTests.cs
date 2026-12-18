@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -301,5 +301,88 @@ public class OrderStockServiceTests
         Assert.Equal(4, StockOf(1, 10).Quantity);
         Assert.Equal(7, StockOf(1, 11).Quantity);
         Assert.All(_movements.Where(x => x.Type == StockMovementType.Sale), x => Assert.Equal(20, x.BundleProductId));
+    }
+
+    [Fact]
+    public async Task An_order_with_a_set_warehouse_is_held_only_there_and_fails_when_that_one_is_short()
+    {
+        // A cash register sells from its own warehouse, even when a warehouse earlier in priority has the goods.
+        AddWarehouse(1, priority: 1);
+        AddWarehouse(2, priority: 2);
+        AddProduct(10);
+        AddStock(1, 10, quantity: 50);
+        AddStock(2, 10, quantity: 1);
+        var order = AddOrder((10, 2));
+        order.StockWarehouseId = 2;
+
+        var result = await CreateService().Reserve(order);
+
+        Assert.False(result.Success);
+        Assert.Contains("There are only 1 items available", result.Error);
+        Assert.Equal(0, StockOf(1, 10).ReservedQuantity);
+        Assert.Equal(0, StockOf(2, 10).ReservedQuantity);
+    }
+
+    [Fact]
+    public async Task An_order_with_a_set_warehouse_is_held_and_backflushed_from_that_warehouse()
+    {
+        AddWarehouse(1, priority: 1);
+        AddWarehouse(2, priority: 2);
+        AddProduct(10);
+        AddStock(1, 10, quantity: 50);
+        AddStock(2, 10, quantity: 10);
+        var order = AddOrder((10, 2));
+        order.StockWarehouseId = 2;
+        var service = CreateService();
+
+        Assert.True((await service.Reserve(order)).Success);
+        Assert.Equal(2, StockOf(2, 10).ReservedQuantity);
+        Assert.Equal(0, StockOf(1, 10).ReservedQuantity);
+
+        Assert.True((await service.Backflush(order.Id, null, "sold at the counter")).Success);
+        Assert.Equal(8, StockOf(2, 10).Quantity);
+        Assert.Equal(50, StockOf(1, 10).Quantity);
+        Assert.All(_movements.Where(x => x.Type == StockMovementType.Sale), x => Assert.Equal(2, x.WarehouseId));
+    }
+
+    private void AddComboInTwoWarehouses()
+    {
+        AddWarehouse(1, priority: 1);
+        AddWarehouse(2, priority: 2);
+        AddProduct(10);
+        AddProduct(11);
+        AddProduct(20);
+        _components.Add(new ProductComponent { ProductId = 20, ComponentId = 10, Quantity = 2 });
+        _components.Add(new ProductComponent { ProductId = 20, ComponentId = 11, Quantity = 1 });
+        AddStock(1, 10, quantity: 100);
+        AddStock(1, 11, quantity: 100);
+        AddStock(2, 10, quantity: 4);
+        AddStock(2, 11, quantity: 1);
+    }
+
+    [Fact]
+    public async Task A_combo_with_a_set_warehouse_takes_its_components_only_from_there()
+    {
+        AddComboInTwoWarehouses();
+        var order = AddOrder((20, 1));
+        order.StockWarehouseId = 2;
+
+        Assert.True((await CreateService().Reserve(order)).Success);
+        Assert.Equal(2, StockOf(2, 10).ReservedQuantity);
+        Assert.Equal(1, StockOf(2, 11).ReservedQuantity);
+        Assert.Equal(0, StockOf(1, 10).ReservedQuantity);
+        Assert.Equal(0, StockOf(1, 11).ReservedQuantity);
+    }
+
+    [Fact]
+    public async Task A_combo_with_a_set_warehouse_fails_when_a_component_is_short_there()
+    {
+        // Two combos need 2 × component 11; the set warehouse has one, the other warehouse plenty.
+        AddComboInTwoWarehouses();
+        var order = AddOrder((20, 2));
+        order.StockWarehouseId = 2;
+
+        Assert.False((await CreateService().Reserve(order)).Success);
+        Assert.Equal(0, StockOf(1, 11).ReservedQuantity);
     }
 }

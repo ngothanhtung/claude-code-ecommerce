@@ -1,0 +1,23 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Cashier window: POS server API (through Rust), local settings, receipt printer and drawer, customer display window, window state, updates.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:webview:allow-create-webview-window",
+    "core:window:allow-close",
+    "core:window:allow-set-fullscreen",
+    "opener:default",
+    "store:default",
+    "window-state:default",
+    "updater:default",
+    "process:allow-restart",
+    "vibe-printer:default",
+    "allow-pos-device",
+    "allow-pos-pair",
+    "allow-pos-unpair",
+    "allow-pos-request",
+    "allow-pos-image"
+  ]
+}

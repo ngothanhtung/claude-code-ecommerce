@@ -1,0 +1,26 @@
+$kind: http-request
+name: Gửi lại lệnh bán
+method: POST
+url: '{{pos_url}}/pos/v1/sales'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientSaleId": "{{cash_sale_id}}",
+      "lines": [{ "productId": {{product_id}}, "quantity": 2 }],
+      "payment": { "method": "cash", "tendered": {{cash_tendered}} }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Cùng mã lệnh bán: trả lại đúng đơn cũ, không tạo đơn mới', () => {
+        pm.response.to.have.status(200);
+        const sale = pm.response.json();
+        pm.expect(sale.replayed).to.eql(true);
+        pm.expect(sale.orderId).to.eql(Number(pm.variables.get('cash_order_id')));
+      });

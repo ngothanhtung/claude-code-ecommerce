@@ -8,15 +8,16 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using VibeCommerce.Infrastructure.Security;
 using VibeCommerce.Module.Core.Data;
 using VibeCommerce.Module.Core.Models;
 
-namespace VibeCommerce.Module.Core.BackOffice.Security;
+namespace VibeCommerce.Module.Core.Security;
 
 /// <summary>
-/// Permissions of the signed-in staff member: the union of their roles' permission claims (cached per process, cleared by
+/// Permissions of the signed-in staff member (back office and cash registers): the union of their roles' permission claims (cached per process, cleared by
 /// the "permissions" change notification), every permission for the admin role.
 /// </summary>
 public interface IPermissionService
@@ -143,5 +144,20 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
             .RequireStaff()
             .AddRequirements(new PermissionRequirement(name[PermissionNames.PolicyPrefix.Length..].Split('|', StringSplitOptions.RemoveEmptyEntries)))
             .Build()));
+    }
+}
+
+public static class PermissionServiceCollectionExtensions
+{
+    /// <summary>
+    /// <see cref="RequirePermissionAttribute"/> policies checked against the staff member's roles. Called by the staff-only
+    /// hosts' core parts (back office, cash registers); permission providers are registered by each module.
+    /// </summary>
+    public static IServiceCollection AddVibePermissions(this IServiceCollection services)
+    {
+        services.AddScoped<IPermissionService, PermissionService>();
+        services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+        services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+        return services;
     }
 }

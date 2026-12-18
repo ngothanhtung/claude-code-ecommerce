@@ -19,7 +19,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { api, download, fetchGrid } from "@/lib/api";
 import { formatDate, formatDateTime, useMoney } from "@/lib/format";
-import { CARRIER_LABEL, ORDER_STATUS, SHIPMENT_STATUS } from "@/lib/labels";
+import { CARRIER_LABEL, ORDER_STATUS, SHIPMENT_STATUS, paymentMethodLabel, shippingMethodLabel } from "@/lib/labels";
 import { COMMISSION_STATUS } from "@/lib/affiliates";
 import { DataTable, formatSort, parseSort } from "@/components/data-table";
 import {
@@ -31,6 +31,7 @@ import {
 } from "@/components/common";
 import { FilterBar, SearchInput } from "@/components/data-filter";
 import { useUrlFilters, type FilterDef } from "@/lib/filters";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -68,6 +69,8 @@ type OrderRow = {
   orderedQuantity: number;
   shippedQuantity: number;
   shipTo: string | null;
+  /** Sold at a cash register. */
+  isPos: boolean;
   createdOn: string;
 };
 type Status = { id: number; name: string };
@@ -95,9 +98,13 @@ export function fulfillmentState(
   ordered: number,
   shipped: number,
   orderStatus?: string,
+  isPos?: boolean,
 ): [StatusTone, string] {
   if (orderStatus && ["Canceled", "Refunded", "Closed"].includes(orderStatus))
     return ["grey", t("Không giao")];
+  // Goods sold at the counter leave with the customer once paid; until then they are held at the register's warehouse.
+  if (isPos)
+    return orderStatus === "PendingPayment" ? ["amber", t("Giữ hàng tại quầy")] : ["green", t("Đã giao tại quầy")];
   if (shipped <= 0) return ["red", t("Chưa giao")];
   if (shipped < ordered) return ["amber", t("Giao một phần")];
   return ["green", t("Đã giao đủ")];
@@ -126,6 +133,16 @@ function orderFilters(money: (value: number) => string): FilterDef[] {
           label: ORDER_STATUS[s.name]?.label ?? s.name,
         })),
     },
+    {
+      key: "channel",
+      field: "Channels",
+      label: t("Kênh bán"),
+      type: "multi",
+      options: [
+        { value: "online", label: t("Trực tuyến") },
+        { value: "pos", label: t("Tại quầy") },
+      ],
+    },
     { key: "created", field: "Created", label: t("Ngày đặt"), type: "date" },
     {
       key: "total",
@@ -142,7 +159,7 @@ function orderFilters(money: (value: number) => string): FilterDef[] {
       load: async () =>
         (await api<string[]>("/api/orders/payment-methods")).map((m) => ({
           value: m,
-          label: m,
+          label: paymentMethodLabel(m),
         })),
     },
   ];
@@ -296,12 +313,15 @@ export function OrderListPage() {
               sortKey: "Id",
               header: t("Đơn hàng"),
               cell: (o) => (
-                <Link
-                  className="font-medium hover:underline"
-                  to={`/orders/${o.id}`}
-                >
-                  #{o.id}
-                </Link>
+                <span className="flex items-center gap-2">
+                  <Link
+                    className="font-medium hover:underline"
+                    to={`/orders/${o.id}`}
+                  >
+                    #{o.id}
+                  </Link>
+                  {o.isPos ? <Badge variant="secondary">{t("Tại quầy")}</Badge> : null}
+                </span>
               ),
             },
             {
@@ -324,7 +344,7 @@ export function OrderListPage() {
               key: "shipTo",
               header: t("Giao đến"),
               className: "text-muted-foreground",
-              cell: (o) => o.shipTo,
+              cell: (o) => (o.isPos ? t("Tại quầy") : o.shipTo),
             },
             {
               key: "payment",
@@ -347,6 +367,7 @@ export function OrderListPage() {
                   o.orderedQuantity,
                   o.shippedQuantity,
                   o.orderStatus,
+                  o.isPos,
                 );
                 return <StatusDot tone={tone}>{label}</StatusDot>;
               },
@@ -412,6 +433,8 @@ type OrderDetail = {
   couponCode: string | null;
   shippingMethod: string | null;
   paymentMethod: string | null;
+  /** Sold at a cash register: the "Bán tại quầy" section shows where and by whom. */
+  isPos: boolean;
   orderNote: string | null;
   subtotal: number;
   discountAmount: number;
@@ -574,8 +597,9 @@ export function OrderDetailPage() {
     (sum, i) => sum + Math.min(i.shippedQuantity, i.quantity),
     0,
   );
-  const fulfillment = fulfillmentState(ordered, shipped);
-  const unshipped = o.orderItems.filter((i) => i.shippedQuantity < i.quantity);
+  const fulfillment = fulfillmentState(ordered, shipped, o.orderStatusString, o.isPos);
+  // Goods sold at the counter are not shipped.
+  const unshipped = o.isPos ? [] : o.orderItems.filter((i) => i.shippedQuantity < i.quantity);
 
   const activity = [
     { at: o.createdOn, title: t("Đặt đơn hàng"), detail: money(o.orderTotal) },
@@ -619,7 +643,7 @@ export function OrderDetailPage() {
     [t("Tạm tính"), o.subtotal],
     [
       o.shippingMethod
-        ? t("Vận chuyển ({0})", [o.shippingMethod])
+        ? t("Vận chuyển ({0})", [shippingMethodLabel(o.shippingMethod)])
         : t("Vận chuyển"),
       o.shippingAmount,
     ],
@@ -778,6 +802,7 @@ export function OrderDetailPage() {
                       {money(item.productPrice)} × {item.quantity}
                     </TableCell>
                     <TableCell className="w-36">
+{o.isPos ? null : (
                       <StatusChip
                         tone={
                           item.shippedQuantity >= item.quantity
@@ -792,6 +817,7 @@ export function OrderDetailPage() {
                           item.quantity,
                         ])}
                       </StatusChip>
+                      )}
                     </TableCell>
                     <TableCell className="pr-4 text-right font-medium tabular-nums">
                       {money(item.total)}
@@ -885,9 +911,7 @@ export function OrderDetailPage() {
           >
             <DetailList>
               <DetailRow label={t("Phương thức")}>
-                {cashOnDelivery
-                  ? t("Thanh toán khi nhận hàng")
-                  : o.paymentMethod}
+                {paymentMethodLabel(o.paymentMethod)}
               </DetailRow>
             </DetailList>
             {payments.data?.length ? (
@@ -956,7 +980,7 @@ export function OrderDetailPage() {
             }
           >
             <DetailList>
-              <DetailRow label={t("Phương thức")}>{o.shippingMethod}</DetailRow>
+              <DetailRow label={t("Phương thức")}>{shippingMethodLabel(o.shippingMethod)}</DetailRow>
               <DetailRow label={t("Chờ giao")}>
                 {unshipped.length ? (
                   <ul className="grid gap-1">
@@ -1006,6 +1030,7 @@ export function OrderDetailPage() {
             </DetailList>
           </DetailSection>
 
+          {o.isPos ? <OrderPosSale orderId={o.id} /> : null}
           <OrderReturnRequests orderId={o.id} />
           <OrderGiftCards cards={o.purchasedGiftCards} />
           <OrderStockSection orderId={o.id} />
@@ -1061,19 +1086,24 @@ export function OrderDetailPage() {
               ) : null}
               <DetailRow label={t("Liên hệ")}>
                 <span className="grid min-w-0 gap-1">
-                  <span className="flex min-w-0 items-center justify-between gap-2">
-                    <a
-                      className="min-w-0 truncate hover:underline"
-                      href={`mailto:${o.customerEmail}`}
-                      title={o.customerEmail}
-                    >
-                      {o.customerEmail}
-                    </a>
-                    <CopyButton
-                      value={o.customerEmail}
-                      label={t("Sao chép email")}
-                    />
-                  </span>
+                  {/* Accounts made at the counter (and the walk-in customer) may have no email. */}
+                  {o.customerEmail ? (
+                    <span className="flex min-w-0 items-center justify-between gap-2">
+                      <a
+                        className="min-w-0 truncate hover:underline"
+                        href={`mailto:${o.customerEmail}`}
+                        title={o.customerEmail}
+                      >
+                        {o.customerEmail}
+                      </a>
+                      <CopyButton
+                        value={o.customerEmail}
+                        label={t("Sao chép email")}
+                      />
+                    </span>
+                  ) : !(o.customerPhone || o.shippingAddress?.phone) ? (
+                    <span className="text-muted-foreground">—</span>
+                  ) : null}
                   {o.customerPhone || o.shippingAddress?.phone ? (
                     <span className="flex items-center justify-between gap-2">
                       <a
@@ -1263,5 +1293,59 @@ export function OrderStatusPage() {
         </Field>
       </div>
     </DialogForm>
+  );
+}
+
+/** PosOrderSale (api/pos-sales/orders/{id}). */
+type PosOrderSale = {
+  registerId: number
+  registerCode: string
+  registerName: string
+  warehouseName: string
+  shiftId: number
+  deviceName: string
+  cashierName: string
+  tendered: number | null
+  change: number | null
+  printCount: number
+  createdOn: string
+}
+
+/** "Bán tại quầy": the register, shift and cashier of an order sold at the counter, and the cash handed over. */
+function OrderPosSale({ orderId }: { orderId: number }) {
+  const money = useMoney();
+  const sale = useQuery({
+    queryKey: ["pos-sale", orderId],
+    queryFn: () => api<PosOrderSale>(`/api/pos-sales/orders/${orderId}`),
+    meta: { silent: true },
+  });
+  if (!sale.data) return null;
+  const s = sale.data;
+  return (
+    <DetailSection title={t("Bán tại quầy")}>
+      <DetailList>
+        <DetailRow label={t("Máy bán hàng")}>
+          <Link to={`/pos-registers/${s.registerId}`} className="font-medium text-primary hover:underline">
+            {s.registerCode}
+          </Link>{" "}
+          <span className="text-muted-foreground">{[s.registerName, s.warehouseName].filter(Boolean).join(" · ")}</span>
+        </DetailRow>
+        <DetailRow label={t("Ca bán hàng")}>
+          <Link to={`/pos-shifts/${s.shiftId}`} className="font-medium text-primary hover:underline">
+            #{s.shiftId}
+          </Link>
+        </DetailRow>
+        <DetailRow label={t("Thu ngân")}>{s.cashierName}</DetailRow>
+        <DetailRow label={t("Thiết bị")}>{s.deviceName}</DetailRow>
+        <DetailRow label={t("Thời gian")}>{formatDateTime(s.createdOn)}</DetailRow>
+        {s.tendered != null ? (
+          <>
+            <DetailRow label={t("Khách đưa")}>{money(s.tendered)}</DetailRow>
+            <DetailRow label={t("Tiền thối")}>{money(s.change ?? 0)}</DetailRow>
+          </>
+        ) : null}
+        <DetailRow label={t("Số lần in hoá đơn")}>{s.printCount.toLocaleString(locale)}</DetailRow>
+      </DetailList>
+    </DetailSection>
   );
 }

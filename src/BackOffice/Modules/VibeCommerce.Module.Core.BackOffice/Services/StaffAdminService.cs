@@ -7,9 +7,9 @@ using Microsoft.EntityFrameworkCore;
 using VibeCommerce.Infrastructure;
 using VibeCommerce.Infrastructure.Data;
 using VibeCommerce.Infrastructure.Web.SmartTable;
-using VibeCommerce.Module.Core.BackOffice.Security;
 using VibeCommerce.Module.Core.BackOffice.ViewModels;
 using VibeCommerce.Module.Core.Models;
+using VibeCommerce.Module.Core.Security;
 
 namespace VibeCommerce.Module.Core.BackOffice.Services;
 

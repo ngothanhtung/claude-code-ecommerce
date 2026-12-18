@@ -1,0 +1,24 @@
+[Unit]
+Description=VibeCommerce cash register API (/pos/v1)
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/vibecommerce/posapi
+ExecStart=/usr/bin/dotnet /opt/vibecommerce/posapi/VibeCommerce.FrontStorePosApi.dll --urls http://127.0.0.1:5400
+User=vibecommerce
+Group=vibecommerce
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=vibecommerce-posapi
+Environment=ASPNETCORE_ENVIRONMENT=Production
+# Kestrel only listens on loopback behind Caddy/Nginx: trust X-Forwarded-Proto/For from the proxy
+# (client IPs of the pairing and sign-in rate limits, last IP of each register's device).
+Environment=ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+# Cashier bearer tokens are protected with these keys: keep them across restarts and deploys, or every
+# register has to sign in again.
+Environment=DataProtection__KeysPath=/var/lib/vibecommerce/keys/posapi
+EnvironmentFile=/etc/vibecommerce/vibecommerce.env
+
+[Install]
+WantedBy=multi-user.target

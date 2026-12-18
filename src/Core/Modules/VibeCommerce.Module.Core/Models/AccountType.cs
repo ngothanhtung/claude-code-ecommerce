@@ -29,21 +29,24 @@ public static class AccountTypes
 {
     private static readonly AccountType[] Storefront = [AccountType.Customer, AccountType.Vendor, AccountType.Shipper];
 
-    /// <summary>The account types a host lets in: staff in the back office; customers, vendors and shippers in the storefronts.</summary>
+    /// <summary>
+    /// The account types a host lets in: staff in the back office and at the cash registers (POS); customers, vendors
+    /// and shippers in the storefronts.
+    /// </summary>
     public static IReadOnlyList<AccountType> AcceptedBy(ModuleKind host) => host switch
     {
-        ModuleKind.BackOfficeApi => [AccountType.Staff],
+        ModuleKind.BackOfficeApi or ModuleKind.FrontStorePosApi => [AccountType.Staff],
         ModuleKind.FrontStoreWeb or ModuleKind.FrontStoreApi => Storefront,
         _ => []
     };
 
     /// <summary>
-    /// The type a sign-in signs in when the endpoint does not say otherwise (<c>SignInAudience</c>): staff in the back office,
-    /// customers in the storefronts (shop login, registration, Google / Facebook).
+    /// The type a sign-in signs in when the endpoint does not say otherwise (<c>SignInAudience</c>): staff in the back office
+    /// and at the cash registers, customers in the storefronts (shop login, registration, Google / Facebook).
     /// </summary>
     public static AccountType? DefaultFor(ModuleKind host) => host switch
     {
-        ModuleKind.BackOfficeApi => AccountType.Staff,
+        ModuleKind.BackOfficeApi or ModuleKind.FrontStorePosApi => AccountType.Staff,
         ModuleKind.FrontStoreWeb or ModuleKind.FrontStoreApi => AccountType.Customer,
         _ => null
     };

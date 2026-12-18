@@ -1,0 +1,15 @@
+$kind: http-request
+name: Thu ngân đang đăng nhập
+method: GET
+url: '{{pos_url}}/pos/v1/auth/me'
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Thu ngân có quyền bán và máy đã ghép', () => {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.permissions).to.include('pos.sell');
+        pm.expect(body.register.code).to.be.a('string');
+      });
