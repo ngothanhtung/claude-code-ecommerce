@@ -97,10 +97,10 @@ jobs:
             console.log(JSON.stringify({ ...config, plugins: config.plugins ? "(updater set)" : undefined }));
           '
 
-      - name: Build and publish
-        uses: tauri-apps/tauri-action@v0
+      # The Tauri bundler treats an empty variable as set (an empty APPLE_CERTIFICATE makes it import a certificate
+      # and fail), so only the signing secrets that are configured are passed on to the build.
+      - name: Signing environment
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
@@ -109,6 +109,21 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          delimiter="VIBE_EOF_${RANDOM}${RANDOM}${RANDOM}"
+          for name in TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD \
+            APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -n "${!name}" ]; then
+              { echo "$name<<$delimiter"; echo "${!name}"; echo "$delimiter"; } >> "$GITHUB_ENV"
+              echo "$name: set"
+            fi
+          done
+
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: src/FrontStorePos
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
