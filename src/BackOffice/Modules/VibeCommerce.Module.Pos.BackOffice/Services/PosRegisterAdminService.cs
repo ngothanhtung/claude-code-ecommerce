@@ -47,6 +47,7 @@ public class PosRegisterAdminService(
     IRepository<PosShift> shiftRepository,
     IRepository<PosSale> saleRepository,
     IRepository<Warehouse> warehouseRepository,
+    IRepository<PosTab> tabRepository,
     IBackOfficeContext context,
     IConfiguration configuration) : IPosRegisterAdminService
 {
@@ -58,6 +59,7 @@ public class PosRegisterAdminService(
     private readonly IRepository<PosShift> _shiftRepository = shiftRepository;
     private readonly IRepository<PosSale> _saleRepository = saleRepository;
     private readonly IRepository<Warehouse> _warehouseRepository = warehouseRepository;
+    private readonly IRepository<PosTab> _tabRepository = tabRepository;
     private readonly IBackOfficeContext _context = context;
     private readonly IConfiguration _configuration = configuration;
 
@@ -86,7 +88,8 @@ public class PosRegisterAdminService(
             devices.Count(d => d.RegisterId == x.Id && d.RevokedOn == null),
             devices.Where(d => d.RegisterId == x.Id && d.RevokedOn == null).Max(d => d.LastSeenOn),
             shifts.Any(s => s.RegisterId == x.Id && s.Status == PosShiftStatus.Open),
-            x.CreatedOn));
+            x.CreatedOn,
+            (int)x.Template));
     }
 
     public async Task<Result<PosRegisterDetail>> Get(long id)
@@ -103,9 +106,11 @@ public class PosRegisterAdminService(
                 x.RevokedBy == null ? null : x.RevokedBy.FullName))
             .ToArrayAsync();
         var hasOpenShift = await _shiftRepository.Query().AnyAsync(x => x.RegisterId == id && x.Status == PosShiftStatus.Open);
-        var used = await _shiftRepository.Query().AnyAsync(x => x.RegisterId == id) || await _saleRepository.Query().AnyAsync(x => x.RegisterId == id);
+        var used = await _shiftRepository.Query().AnyAsync(x => x.RegisterId == id) || await _saleRepository.Query().AnyAsync(x => x.RegisterId == id)
+            || await _tabRepository.Query().AnyAsync(x => x.RegisterId == id);
+        var hasOpenTabs = await _tabRepository.Query().AnyAsync(x => x.RegisterId == id && x.Status == PosTabStatus.Open);
         return Result.Ok(new PosRegisterDetail(register.Id, register.Name, register.Code, register.WarehouseId, register.Warehouse?.Name,
-            register.IsActive, hasOpenShift, !used, register.CreatedOn, devices));
+            register.IsActive, hasOpenShift, !used, register.CreatedOn, devices, (int)register.Template, hasOpenTabs));
     }
 
     public async Task<Result<long>> Create(PosRegisterForm form)
@@ -153,7 +158,8 @@ public class PosRegisterAdminService(
             .Select(x => new PosWarehouseOption(x.Id, x.Name, x.Code))
             .ToArrayAsync();
 
-    private static PosRegisterInput Input(PosRegisterForm form) => new(form.Name, form.Code, form.WarehouseId, form.IsActive);
+    private static PosRegisterInput Input(PosRegisterForm form) => new(form.Name, form.Code, form.WarehouseId, form.IsActive,
+        Enum.IsDefined((PosRegisterTemplate)form.Template) ? (PosRegisterTemplate)form.Template : PosRegisterTemplate.Retail);
 
     /// <summary>Not-found / forbidden stay codes (404 / 403); the POS codes become the admin's message.</summary>
     private static string Message(string error) => error is ResultErrors.NotFound or ResultErrors.Forbidden ? error : PosErrors.Describe(error);

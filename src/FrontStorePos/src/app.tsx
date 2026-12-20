@@ -15,6 +15,7 @@ import { useCurrentShift } from "@/lib/shift"
 import { checkForUpdate } from "@/lib/updates"
 import { LoginScreen } from "@/screens/login-screen"
 import { PairScreen } from "@/screens/pair-screen"
+import { RestaurantScreen } from "@/screens/restaurant-screen"
 import { SaleScreen } from "@/screens/sale-screen"
 import { ShiftScreen } from "@/screens/shift-screen"
 
@@ -79,6 +80,7 @@ function Screen() {
 /** Signed in: sell in the cashier's open shift, or open one first. */
 function ShiftGate() {
   const current = useCurrentShift()
+  const template = useSession((s) => s.cashier?.register.template)
   if (current.isPending) return <FullScreenSpinner />
   if (current.isError)
     return (
@@ -93,7 +95,8 @@ function ShiftGate() {
       </CenteredCard>
     )
   const { shift, isMine } = current.data
-  return shift && isMine ? <SaleScreen shift={shift} /> : <ShiftScreen current={current.data} />
+  if (!shift || !isMine) return <ShiftScreen current={current.data} />
+  return template === "restaurant" ? <RestaurantScreen shift={shift} /> : <SaleScreen shift={shift} />
 }
 
 function FullScreenSpinner() {

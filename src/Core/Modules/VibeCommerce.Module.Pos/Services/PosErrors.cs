@@ -47,6 +47,31 @@ public static class PosErrors
     public const string OrderNotPendingTransfer = "pos-order-not-pending-transfer";
     public const string TransferReferenceInvalid = "pos-transfer-reference-invalid";
     public const string OrderNotPaid = "pos-order-not-paid";
+    public const string RegisterHasOpenTabs = "pos-register-has-open-tabs";
+    public const string NotRestaurant = "pos-not-restaurant";
+    public const string TableNotFound = "pos-table-not-found";
+    public const string TableOccupied = "pos-table-occupied";
+    public const string TableNameRequired = "pos-table-name-required";
+    public const string TableNameTaken = "pos-table-name-taken";
+    public const string TableHasOpenTab = "pos-table-has-open-tab";
+    public const string TabNotFound = "pos-tab-not-found";
+    public const string TabNotOpen = "pos-tab-not-open";
+    public const string TabTypeInvalid = "pos-tab-type-invalid";
+    public const string TabGuestsInvalid = "pos-tab-guests-invalid";
+    public const string TabContactRequired = "pos-tab-contact-required";
+    public const string TabHasUnpaidItems = "pos-tab-has-unpaid-items";
+    public const string TabHasPendingPayment = "pos-tab-has-pending-payment";
+    public const string TabNothingToPay = "pos-tab-nothing-to-pay";
+    public const string TabSameTab = "pos-tab-same-tab";
+    public const string TabLineNotFound = "pos-tab-line-not-found";
+    public const string TabCancelReasonRequired = "pos-tab-cancel-reason-required";
+    public const string VoidReasonRequired = "pos-void-reason-required";
+    public const string ModifierInvalid = "pos-modifier-invalid";
+    public const string ModifierRequired = "pos-modifier-required";
+    public const string NoteTooLong = "pos-note-too-long";
+    public const string TicketNotFound = "pos-ticket-not-found";
+    public const string StationNameRequired = "pos-station-name-required";
+    public const string ModifierGroupInvalid = "pos-modifier-group-invalid";
 
     private static readonly Dictionary<string, string> Messages = new()
     {
@@ -54,7 +79,8 @@ public static class PosErrors
         [RegisterCodeInvalid] = "Mã máy gồm 1–20 chữ cái không dấu, chữ số hoặc dấu gạch ngang.",
         [RegisterCodeTaken] = "Mã máy này đã được dùng cho một máy khác.",
         [WarehouseInvalid] = "Chọn một kho đang hoạt động của cửa hàng (không phải kho của người bán).",
-        [RegisterShiftOpen] = "Máy đang có ca mở. Đóng ca trước khi ngừng dùng máy hoặc đổi kho.",
+        [RegisterShiftOpen] = "Máy đang có ca mở. Đóng ca trước khi ngừng dùng máy, đổi kho hoặc đổi kiểu quầy.",
+        [RegisterHasOpenTabs] = "Máy còn đơn bàn đang mở. Thanh toán hoặc huỷ các đơn đó trước khi ngừng dùng máy, đổi kho hoặc đổi kiểu quầy.",
         [RegisterInUse] = "Máy đã có ca hoặc đơn bán nên không xoá được. Hãy ngừng dùng máy.",
         [RegisterInactive] = "Máy bán hàng đã ngừng dùng.",
         [PairingCodeInvalid] = "Mã ghép không hợp lệ, đã dùng hoặc đã hết hạn.",
@@ -88,7 +114,31 @@ public static class PosErrors
         [OrderAlreadyPaid] = "Đơn đã thanh toán nên không huỷ được ở máy bán hàng.",
         [OrderNotPendingTransfer] = "Đơn không còn chờ thanh toán chuyển khoản.",
         [TransferReferenceInvalid] = "Mã giao dịch dài tối đa 100 ký tự.",
-        [OrderNotPaid] = "Đơn chưa thanh toán nên chưa có hoá đơn."
+        [OrderNotPaid] = "Đơn chưa thanh toán nên chưa có hoá đơn.",
+        [NotRestaurant] = "Máy bán hàng này không phải kiểu nhà hàng.",
+        [TableNotFound] = "Không tìm thấy bàn.",
+        [TableOccupied] = "Bàn đang có khách.",
+        [TableNameRequired] = "Nhập tên bàn.",
+        [TableNameTaken] = "Tên bàn bị trùng.",
+        [TableHasOpenTab] = "Bàn đang có khách nên chưa bỏ được.",
+        [TabNotFound] = "Không tìm thấy đơn bàn.",
+        [TabNotOpen] = "Đơn bàn đã đóng.",
+        [TabTypeInvalid] = "Kiểu đơn không hợp lệ.",
+        [TabGuestsInvalid] = "Số khách không hợp lệ.",
+        [TabContactRequired] = "Đơn giao hàng cần tên, số điện thoại và địa chỉ người nhận.",
+        [TabHasUnpaidItems] = "Đơn còn món chưa thanh toán. Huỷ các món đã gửi bếp hoặc thanh toán trước.",
+        [TabHasPendingPayment] = "Đơn còn hoá đơn chuyển khoản đang chờ. Xác nhận hoặc huỷ chuyển khoản trước.",
+        [TabNothingToPay] = "Không còn món nào để thanh toán.",
+        [TabSameTab] = "Chọn một bàn khác.",
+        [TabLineNotFound] = "Không tìm thấy món trong đơn.",
+        [TabCancelReasonRequired] = "Nhập lý do huỷ đơn.",
+        [VoidReasonRequired] = "Nhập lý do huỷ món.",
+        [ModifierInvalid] = "Tuỳ chọn món không hợp lệ.",
+        [ModifierRequired] = "Món này cần chọn đủ các tuỳ chọn bắt buộc.",
+        [NoteTooLong] = "Ghi chú quá dài.",
+        [TicketNotFound] = "Không tìm thấy phiếu bếp.",
+        [StationNameRequired] = "Nhập tên khu chế biến.",
+        [ModifierGroupInvalid] = "Nhóm tuỳ chọn cần tên, ít nhất một lựa chọn, và số chọn tối thiểu không lớn hơn tối đa."
     };
 
     /// <summary>Message for a code (the code itself when unknown, e.g. an already readable message).</summary>

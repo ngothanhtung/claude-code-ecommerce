@@ -2,7 +2,8 @@ import { toast } from "sonner"
 import { get } from "@/lib/api"
 import { t } from "@/lib/i18n"
 import { errorMessage } from "@/lib/problem"
-import { useSettings } from "@/lib/settings"
+import type { Block } from "@/lib/raster"
+import { useSettings, type PrinterSettings } from "@/lib/settings"
 import type { ShiftReport } from "@/lib/shift"
 
 /** `GET pos/v1/sales/{orderId}/receipt` (PosReceipt). */
@@ -38,6 +39,10 @@ export type Receipt = {
   logoUrl: string | null
   /** Link printed as a QR code, order number filled in. */
   qrUrl: string | null
+  /** Restaurant bills: service charge (inside `total`), table or order label, guests. */
+  serviceCharge?: number
+  tabLabel?: string | null
+  guests?: number | null
 }
 
 export type PrintOutcome = "printed" | "no-printer" | "failed"
@@ -47,6 +52,8 @@ export const printer = {
   printReceipt: null as null | ((receipt: Receipt) => Promise<void>),
   printShiftReport: null as null | ((report: ShiftReport) => Promise<void>),
   openDrawer: null as null | (() => Promise<void>),
+  /** Any page (kitchen tickets, pre-bills) on the given printer, at this computer's paper width. */
+  printBlocks: null as null | ((build: (width: number) => Promise<Block[]> | Block[], target: PrinterSettings) => Promise<void>),
 }
 
 /**

@@ -17,6 +17,7 @@ namespace VibeCommerce.Module.Pos.Services;
 /// A product the register can sell. <see cref="Available"/> = units sellable from the register's warehouse now (on hand −
 /// held; a combo's from its components), null when stock is not tracked. <see cref="CurrentPrice"/> is the price now
 /// (sale price inside its window); the app re-evaluates the window from the special price fields while offline.
+/// <see cref="CategoryIds"/>: the product's categories (a variant's are its parent's), for the restaurant menu.
 /// </summary>
 public record PosCatalogItem(
     long Id,
@@ -32,7 +33,8 @@ public record PosCatalogItem(
     string ThumbnailUrl,
     int? Available,
     long? ParentId,
-    string ParentName);
+    string ParentName,
+    IList<long> CategoryIds = null);
 
 /// <summary>A code lookup: one item, or the sellable variants of the product whose code was scanned.</summary>
 public record PosLookupResult(PosCatalogItem Item, IList<PosCatalogItem> Variants);
@@ -186,11 +188,13 @@ public class PosCatalogService(
         DateTimeOffset? SpecialPriceStart,
         DateTimeOffset? SpecialPriceEnd,
         bool Tracked,
-        string Thumbnail);
+        string Thumbnail,
+        List<long> CategoryIds);
 
     private static IQueryable<Row> Project(IQueryable<Product> query) =>
         query.Select(x => new Row(x.Id, x.Name, x.Sku, x.Gtin, x.Price, x.OldPrice, x.SpecialPrice, x.SpecialPriceStart, x.SpecialPriceEnd,
-            x.StockTrackingIsEnabled, x.ThumbnailImage == null ? null : x.ThumbnailImage.FileName));
+            x.StockTrackingIsEnabled, x.ThumbnailImage == null ? null : x.ThumbnailImage.FileName,
+            x.Categories.Select(c => c.CategoryId).ToList()));
 
     private async Task<IList<PosCatalogItem>> ToItems(List<Row> rows, long warehouseId)
     {
@@ -201,7 +205,7 @@ public class PosCatalogService(
 
         var ids = rows.Select(x => x.Id).ToList();
         var parents = (await Variations().Where(l => ids.Contains(l.LinkedProductId))
-                .Select(l => new { l.LinkedProductId, l.ProductId, l.Product.Name })
+                .Select(l => new { l.LinkedProductId, l.ProductId, l.Product.Name, CategoryIds = l.Product.Categories.Select(c => c.CategoryId).ToList() })
                 .ToListAsync())
             .GroupBy(x => x.LinkedProductId)
             .ToDictionary(g => g.Key, g => g.First());
@@ -216,7 +220,8 @@ public class PosCatalogService(
                 x.Thumbnail == null ? null : _mediaService.GetMediaUrl(x.Thumbnail),
                 available[x.Id],
                 parent?.ProductId,
-                parent?.Name);
+                parent?.Name,
+                [.. (x.CategoryIds ?? []).Concat(parent?.CategoryIds ?? []).Distinct().Order()]);
         })];
     }
 

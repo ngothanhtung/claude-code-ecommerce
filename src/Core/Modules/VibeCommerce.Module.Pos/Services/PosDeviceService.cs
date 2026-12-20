@@ -123,7 +123,8 @@ public class PosDeviceService(IRepository<PosPairingCode> pairingCodeRepository,
                 x.Register.Code,
                 RegisterName = x.Register.Name,
                 x.Register.IsActive,
-                x.Register.WarehouseId
+                x.Register.WarehouseId,
+                x.Register.Template
             })
             .FirstOrDefaultAsync();
         if (device == null || device.RevokedOn != null || !device.IsActive || !SameHash(device.SecretHash, headerValue[(dot + 1)..]))
@@ -139,7 +140,7 @@ public class PosDeviceService(IRepository<PosPairingCode> pairingCodeRepository,
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.LastSeenOn, now).SetProperty(x => x.LastSeenIp, seenIp));
         }
 
-        return new PosDeviceIdentity(device.Id, device.Name, device.RegisterId, device.Code, device.RegisterName, device.WarehouseId);
+        return new PosDeviceIdentity(device.Id, device.Name, device.RegisterId, device.Code, device.RegisterName, device.WarehouseId, device.Template);
     }
 
     public Task<bool> IsActive(long deviceId) =>

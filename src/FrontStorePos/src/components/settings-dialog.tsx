@@ -12,7 +12,9 @@ import { Switch } from "@/components/ui/switch"
 import { language, POS_LANGUAGES, setLanguage, t } from "@/lib/i18n"
 import { errorMessage } from "@/lib/problem"
 import { hardware } from "@/lib/hardware"
-import { saveSettings, useSettings, type MachineSettings } from "@/lib/settings"
+import { useMenu } from "@/lib/restaurant"
+import { useSession } from "@/lib/session"
+import { saveSettings, useSettings, type MachineSettings, type PrinterSettings } from "@/lib/settings"
 
 /** Settings of this computer: receipt printer, cash drawer, scanner timing, customer display, language. */
 export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -26,6 +28,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const queues = useQuery({ queryKey: ["printers"], queryFn: hardware.listPrinters, enabled: open })
   const monitors = useQuery({ queryKey: ["monitors"], queryFn: hardware.listMonitors, enabled: open })
 
+  const restaurant = useSession((s) => s.cashier?.register.template === "restaurant")
   const printerKind = draft.printer?.kind ?? "none"
   const set = (patch: Partial<MachineSettings>) => setDraft((d) => ({ ...d, ...patch }))
 
@@ -137,6 +140,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                 </Button>
               </>
             )}
+            {restaurant && <KitchenPrinters value={draft.kitchenPrinters} queues={queues.data ?? []} onChange={(kitchenPrinters) => set({ kitchenPrinters })} />}
             <FieldSeparator />
             <Field>
               <FieldLabel htmlFor="display">{t("Màn hình cho khách")}</FieldLabel>
@@ -177,5 +181,47 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** Restaurant registers: the printer of each kitchen station on this computer ("Máy in hoá đơn" = the receipt printer). */
+function KitchenPrinters({ value, queues, onChange }: { value: Record<string, PrinterSettings>; queues: string[]; onChange: (value: Record<string, PrinterSettings>) => void }) {
+  const menu = useMenu()
+  const stations = menu.data?.stations ?? []
+  if (!stations.length) return null
+  const setStation = (id: number, printer: PrinterSettings | null) => {
+    const next = { ...value }
+    if (printer) next[String(id)] = printer
+    else delete next[String(id)]
+    onChange(next)
+  }
+  return (
+    <>
+      <FieldSeparator />
+      {stations.map((station) => {
+        const current = value[String(station.id)] ?? null
+        return (
+          <Field key={station.id}>
+            <FieldLabel htmlFor={`station-${station.id}`}>{t("Máy in bếp: {0}", [station.name])}</FieldLabel>
+            <SelectInput
+              id={`station-${station.id}`}
+              className="w-full"
+              value={current?.kind ?? "receipt"}
+              onValueChange={(kind) => setStation(station.id, kind === "tcp" ? { kind: "tcp", address: current?.kind === "tcp" ? current.address : "" } : kind === "queue" ? { kind: "queue", name: queues[0] ?? "" } : null)}
+              options={[
+                { value: "receipt", label: t("Dùng máy in hoá đơn") },
+                { value: "tcp", label: t("Máy in mạng LAN (cổng 9100)") },
+                { value: "queue", label: t("Máy in của hệ điều hành (USB)") },
+              ]}
+            />
+            {current?.kind === "tcp" && <Input aria-label={t("Địa chỉ máy in")} value={current.address} onChange={(e) => setStation(station.id, { kind: "tcp", address: e.target.value })} placeholder="192.168.1.51:9100" />}
+            {current?.kind === "queue" && (
+              <SelectInput className="w-full" value={current.name} onValueChange={(name) => setStation(station.id, { kind: "queue", name })} options={queues.map((name) => ({ value: name, label: name }))} placeholder={t("Chọn máy in")} />
+            )}
+          </Field>
+        )
+      })}
+      <FieldDescription>{t("Phiếu bếp in ở máy in của từng bếp; bếp chưa chọn máy in thì in ở máy in hoá đơn.")}</FieldDescription>
+    </>
   )
 }

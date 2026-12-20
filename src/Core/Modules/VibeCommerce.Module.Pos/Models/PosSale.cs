@@ -46,6 +46,14 @@ public class PosSale : EntityBase
     /// <summary>Change given back (cash sales).</summary>
     public decimal? Change { get; set; }
 
+    /// <summary>The restaurant tab this sale paid (all of it or a split bill).</summary>
+    public long? TabId { get; set; }
+
+    public PosTab Tab { get; set; }
+
+    /// <summary>Tab items the sale paid: JSON array of <c>{ lineId, quantity }</c> (given back if the transfer is cancelled).</summary>
+    public string TabAllocations { get; set; }
+
     /// <summary>Receipts printed (the first one included).</summary>
     public int PrintCount { get; set; }
 

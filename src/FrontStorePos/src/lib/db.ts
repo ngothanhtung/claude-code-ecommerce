@@ -21,6 +21,8 @@ export type CatalogItem = {
   available: number | null
   parentId: number | null
   parentName: string | null
+  /** Categories of the product (a variant's are its parent's): the restaurant menu and modifiers use them. */
+  categoryIds?: number[]
 }
 
 export type StoredProduct = CatalogItem & { skuLower: string; search: string }
@@ -43,11 +45,20 @@ export type PendingSale = {
   attempts: number
 }
 
+/** An option chosen for a restaurant item (`price` = add-on product price, 0 = free). */
+export type DraftOption = { groupId: number; optionId: number; name: string; productId: number | null; price: number }
+
+/** An item rung up on a restaurant tab but not sent to the kitchen yet (kept on this computer only). */
+export type DraftLine = { key: string; productId: number; name: string; unitPrice: number; quantity: number; note: string; options: DraftOption[] }
+
+export type TabDraft = { tabId: number; lines: DraftLine[]; updatedAt: number }
+
 export class PosDatabase extends Dexie {
   products!: EntityTable<StoredProduct, "id">
   meta!: EntityTable<CatalogMeta, "key">
   cart!: EntityTable<StoredCart, "key">
   pendingSales!: EntityTable<PendingSale, "clientSaleId">
+  drafts!: EntityTable<TabDraft, "tabId">
 
   constructor(name = "vibe-pos") {
     super(name)
@@ -57,6 +68,10 @@ export class PosDatabase extends Dexie {
       cart: "key",
       pendingSales: "clientSaleId, createdAt",
     })
+    // Restaurant drafts; the catalog is loaded again in full so every product gets its categories.
+    this.version(2)
+      .stores({ drafts: "tabId" })
+      .upgrade((tx) => tx.table("meta").clear())
   }
 }
 

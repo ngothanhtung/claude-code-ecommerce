@@ -87,7 +87,7 @@ public class PosAuthApiController(
     /// <summary>Second step needed: send the code with <see cref="TwoFactorToken"/> to <c>auth/login-2fa</c>.</summary>
     public record TwoFactorChallenge(bool RequiresTwoFactor, string TwoFactorToken);
 
-    public record CashierRegister(long Id, string Code, string Name, long WarehouseId);
+    public record CashierRegister(long Id, string Code, string Name, long WarehouseId, string Template);
 
     public record CashierDevice(long Id, string Name);
 
@@ -237,7 +237,7 @@ public class PosAuthApiController(
         var device = _posContext.Device;
         var granted = await _permissions.GetGranted(User);
         return Ok(new CashierInfo(user.Id, user.FullName, user.Email,
-            new CashierRegister(device.RegisterId, device.RegisterCode, device.RegisterName, device.WarehouseId),
+            new CashierRegister(device.RegisterId, device.RegisterCode, device.RegisterName, device.WarehouseId, device.Template == VibeCommerce.Module.Pos.Models.PosRegisterTemplate.Restaurant ? "restaurant" : "retail"),
             new CashierDevice(device.DeviceId, device.DeviceName),
             [.. granted.Where(x => x.StartsWith("pos.", StringComparison.Ordinal)).Order()],
             new CashierStore(_configuration["Global.CurrencyCulture"] ?? "vi-VN",

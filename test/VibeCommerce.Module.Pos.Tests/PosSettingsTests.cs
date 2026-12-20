@@ -99,4 +99,29 @@ public class PosSettingsTests
         Assert.False(result.Success);
         Assert.Contains(message, result.Error);
     }
+
+    [Theory]
+    [InlineData(5, true, Models.PosTabType.DineIn, 123_456, 6_173)]
+    [InlineData(5, true, Models.PosTabType.Takeaway, 123_456, 0)]
+    [InlineData(5, false, Models.PosTabType.Delivery, 123_456, 6_173)]
+    [InlineData(0, false, Models.PosTabType.DineIn, 123_456, 0)]
+    [InlineData(10, true, Models.PosTabType.DineIn, 0, 0)]
+    public void The_service_charge_is_a_rounded_share_of_the_bill(decimal percent, bool dineInOnly, Models.PosTabType type, decimal amount, decimal expected)
+    {
+        var settings = new PosSettings { ServiceChargePercent = percent, ServiceChargeDineInOnly = dineInOnly };
+
+        Assert.Equal(expected, settings.ServiceCharge(type, amount, 0));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(50.5)]
+    [InlineData(5.125)]
+    public void A_service_charge_outside_0_to_50_percent_or_with_more_than_2_decimals_is_refused(decimal percent)
+    {
+        var input = Input();
+        input.ServiceChargePercent = percent;
+
+        Assert.False(PosSettings.Clean(input, new PosSettings()).Success);
+    }
 }

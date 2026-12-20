@@ -13,9 +13,10 @@ namespace VibeCommerce.Module.Pos.BackOfficeApi.Controllers;
 [Area("Pos")]
 [RequirePermission(PosPermissions.View)]
 [Route("api/pos-registers")]
-public class PosRegisterApiController(IPosRegisterAdminService registers) : Controller
+public class PosRegisterApiController(IPosRegisterAdminService registers, IPosRestaurantAdminService restaurant) : Controller
 {
     private readonly IPosRegisterAdminService _registers = registers;
+    private readonly IPosRestaurantAdminService _restaurant = restaurant;
 
     [HttpPost("grid")]
     public IActionResult Grid([FromBody] SmartTableParam param) => Json(_registers.GetGrid(param));
@@ -66,4 +67,13 @@ public class PosRegisterApiController(IPosRegisterAdminService registers) : Cont
     [HttpDelete("devices/{deviceId:long}")]
     [RequirePermission(PosPermissions.Manage)]
     public async Task<IActionResult> RevokeDevice(long deviceId) => this.ToActionResult(await _registers.RevokeDevice(deviceId), NoContent);
+
+    /// <summary>Areas and tables of a restaurant register (with whether each table has an open tab).</summary>
+    [HttpGet("{id:long}/floor")]
+    public async Task<IActionResult> Floor(long id) => this.ToActionResult(await _restaurant.GetFloor(id), Ok);
+
+    /// <summary>Replaces the floor; tables with past tabs are hidden instead of deleted.</summary>
+    [HttpPut("{id:long}/floor")]
+    [RequirePermission(PosPermissions.Manage)]
+    public async Task<IActionResult> SaveFloor(long id, [FromBody] PosFloorForm form) => this.ToActionResult(await _restaurant.SaveFloor(id, form), Ok);
 }

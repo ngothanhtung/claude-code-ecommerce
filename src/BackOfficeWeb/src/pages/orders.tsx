@@ -441,6 +441,8 @@ type OrderDetail = {
   taxAmount: number;
   shippingAmount: number;
   paymentFeeAmount: number;
+  /** Restaurant bill of a cash register, inside the total. */
+  serviceChargeAmount: number;
   orderTotal: number;
   redeemedRewardPoints: number;
   redeemedRewardPointsAmount: number;
@@ -650,6 +652,9 @@ export function OrderDetailPage() {
     ...(o.taxAmount ? ([[t("Thuế"), o.taxAmount]] as [string, number][]) : []),
     ...(o.paymentFeeAmount
       ? ([[t("Phí thanh toán"), o.paymentFeeAmount]] as [string, number][])
+      : []),
+    ...(o.serviceChargeAmount
+      ? ([[t("Phí phục vụ"), o.serviceChargeAmount]] as [string, number][])
       : []),
     ...(o.discountAmount
       ? ([
@@ -1309,6 +1314,9 @@ type PosOrderSale = {
   change: number | null
   printCount: number
   createdOn: string
+  /** Restaurant bill: table or order label ("Bàn 5", "Mang đi #12") and guests. */
+  tabLabel: string | null
+  guests: number | null
 }
 
 /** "Bán tại quầy": the register, shift and cashier of an order sold at the counter, and the cash handed over. */
@@ -1335,6 +1343,12 @@ function OrderPosSale({ orderId }: { orderId: number }) {
             #{s.shiftId}
           </Link>
         </DetailRow>
+        {s.tabLabel ? (
+          <DetailRow label={t("Bàn / đơn")}>
+            {s.tabLabel}
+            {s.guests ? <span className="text-muted-foreground"> · {t("{0} khách", [s.guests])}</span> : null}
+          </DetailRow>
+        ) : null}
         <DetailRow label={t("Thu ngân")}>{s.cashierName}</DetailRow>
         <DetailRow label={t("Thiết bị")}>{s.deviceName}</DetailRow>
         <DetailRow label={t("Thời gian")}>{formatDateTime(s.createdOn)}</DetailRow>

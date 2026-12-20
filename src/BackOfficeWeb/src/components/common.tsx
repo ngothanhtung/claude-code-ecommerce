@@ -131,19 +131,21 @@ export function SwitchField({
   description,
   checked,
   onCheckedChange,
+  disabled,
 }: {
   id: string
   label: string
   description?: string
   checked: boolean
   onCheckedChange: (checked: boolean) => void
+  disabled?: boolean
 }) {
   // Same layout as Field: label in the label column, the switch at the start of the control column (centred on
   // the label's line), the description below it like a hint.
   return (
     <Field label={label} htmlFor={id} hint={description}>
       <div className="flex items-center lg:@md/field:min-h-8">
-        <Switch id={id} checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
+        <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
       </div>
     </Field>
   )

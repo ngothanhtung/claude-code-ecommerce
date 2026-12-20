@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using VibeCommerce.Infrastructure.Json;
 using VibeCommerce.Module.Core.Models;
 using VibeCommerce.Module.Orders.Events;
 using VibeCommerce.Module.Orders.Models;
@@ -56,7 +57,9 @@ public sealed record PosSellResult(PosSaleResult Sale, string Error, IList<PosSt
 
 public partial class PosSaleService
 {
-    public async Task<PosSellResult> Sell(PosSaleContext context, PosSellRequest request)
+    public Task<PosSellResult> Sell(PosSaleContext context, PosSellRequest request) => SellCore(context, request, null);
+
+    private async Task<PosSellResult> SellCore(PosSaleContext context, PosSellRequest request, PosTabSale tab)
     {
         if (request == null || request.ClientSaleId == Guid.Empty)
         {
@@ -93,7 +96,7 @@ public partial class PosSaleService
         }
 
         var cart = prepared.Value;
-        var hash = RequestHash(cart, method);
+        var hash = RequestHash(cart, method, tab);
         var existing = await Replay(context.RegisterId, request.ClientSaleId, hash);
         if (existing != null)
         {
@@ -115,7 +118,7 @@ public partial class PosSaleService
         Order order = null;
         try
         {
-            (result, order) = await SellInTransaction(context, request, cart, method, hash, shift.Value.Id);
+            (result, order) = await SellInTransaction(context, request, cart, method, hash, shift.Value.Id, tab);
         }
         catch (DbUpdateException ex)
         {
@@ -157,10 +160,15 @@ public partial class PosSaleService
 
     /// <summary>Everything that changes the database, committed together or not at all.</summary>
     private async Task<(PosSellResult Result, Order Order)> SellInTransaction(
-        PosSaleContext context, PosSellRequest request, PreparedCart cart, string method, string hash, long shiftId)
+        PosSaleContext context, PosSellRequest request, PreparedCart cart, string method, string hash, long shiftId, PosTabSale tab)
     {
         await using var transaction = await _store.BeginTransaction();
         await _store.LockSale(context.RegisterId, request.ClientSaleId);
+        if (tab != null)
+        {
+            // Two bills of the same tab are made one after the other, so neither pays an item the other already paid.
+            await _store.LockTab(tab.TabId);
+        }
 
         // A copy of this sale sent while the first was being saved finds it now.
         var existing = await Replay(context.RegisterId, request.ClientSaleId, hash);
@@ -169,8 +177,19 @@ public partial class PosSaleService
             return (existing, null);
         }
 
+        List<PosTabLine> tabLines = null;
+        if (tab != null)
+        {
+            tabLines = await LockedTabLines(context.RegisterId, tab);
+            if (tabLines == null)
+            {
+                return (PosSellResult.Fail(PosErrors.TabNothingToPay), null);
+            }
+        }
+
         var (checkout, priced, warehouseAddress) = await PriceCheckout(context, cart, cart.Lines);
-        if (method == PosPaymentMethods.Cash && request.Payment.Tendered < priced.OrderTotal)
+        var serviceCharge = tab == null ? 0 : ServiceCharge(tab.Type, priced);
+        if (method == PosPaymentMethods.Cash && request.Payment.Tendered < priced.OrderTotal + serviceCharge)
         {
             return (PosSellResult.Fail(PosErrors.CashInsufficient), null);
         }
@@ -183,7 +202,9 @@ public partial class PosSaleService
                 StockWarehouseId = context.WarehouseId,
                 AttachAffiliate = false,
                 InStoreShipping = true,
-                DeferAfterCreated = true
+                DeferAfterCreated = true,
+                ServiceChargeAmount = serviceCharge,
+                OrderNote = tab?.OrderNote
             });
         if (!created.Success)
         {
@@ -224,9 +245,15 @@ public partial class PosSaleService
             RequestHash = hash,
             Tendered = tendered,
             Change = change,
-            CreatedOn = DateTimeOffset.UtcNow
+            CreatedOn = DateTimeOffset.UtcNow,
+            TabId = tab?.TabId,
+            TabAllocations = tab == null ? null : VibeJson.Serialize(tab.Allocations)
         };
         _saleRepository.Add(sale);
+        if (tab != null)
+        {
+            ApplyAllocations(tabLines, tab.Allocations, +1);
+        }
 
         if (method == PosPaymentMethods.Cash)
         {
@@ -241,10 +268,17 @@ public partial class PosSaleService
         }
 
         await _saleRepository.SaveChangesAsync();
+        if (tab != null && method == PosPaymentMethods.Cash)
+        {
+            await CloseTabIfSettled(tab.TabId, context.CashierId);
+        }
+
         await transaction.Commit();
 
         return (PosSellResult.Ok(ToSaleResult(sale, order.Id, order.OrderStatus, order.PaymentMethod, order.OrderTotal, false)), order);
     }
+
+    public PosVietQr VietQrFor(long orderId, decimal total) => VietQr(orderId, total);
 
     /// <summary>The transfer the customer makes for a VietQR order: the store's account, the order total, the prefix + order number.</summary>
     private PosVietQr VietQr(long orderId, decimal total)
@@ -362,5 +396,21 @@ public partial class PosSaleService
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }
 
-    private static string RequestHash(PreparedCart cart, string method) => RequestHash(cart.Lines, cart.CustomerId, cart.CouponCode, method);
+    private static string RequestHash(PreparedCart cart, string method, PosTabSale tab)
+    {
+        var hash = RequestHash(cart.Lines, cart.CustomerId, cart.CouponCode, method);
+        if (tab == null)
+        {
+            return hash;
+        }
+
+        // A bill of a tab is also the items it pays: the same cart paying other items is another bill.
+        var text = new StringBuilder(hash).Append("|t").Append(tab.TabId);
+        foreach (var allocation in tab.Allocations.OrderBy(x => x.LineId))
+        {
+            text.Append(';').Append(allocation.LineId).Append('x').Append(allocation.Quantity);
+        }
+
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
+    }
 }

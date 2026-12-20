@@ -84,7 +84,11 @@ export function TransferDialog({ transfer }: { transfer: OpenTransfer | null }) 
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Huỷ chuyển khoản?")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("Đơn #{0} bị huỷ và hàng được trả lại kho. Giỏ hàng được giữ để chọn cách thanh toán khác. Chỉ huỷ khi chắc chắn khách chưa chuyển tiền.", [sale?.orderId])}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {transfer?.cart.lines.length
+                ? t("Đơn #{0} bị huỷ và hàng được trả lại kho. Giỏ hàng được giữ để chọn cách thanh toán khác. Chỉ huỷ khi chắc chắn khách chưa chuyển tiền.", [sale?.orderId])
+                : t("Đơn #{0} bị huỷ và các món quay lại bàn để thanh toán lại. Chỉ huỷ khi chắc chắn khách chưa chuyển tiền.", [sale?.orderId])}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>{t("Quay lại")}</AlertDialogCancel>

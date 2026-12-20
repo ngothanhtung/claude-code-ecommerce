@@ -1,5 +1,6 @@
 import {
   ClockIcon,
+  ChefHatIcon,
   MonitorIcon,
   ScanBarcodeIcon,
   ArrowLeftRightIcon,
@@ -104,6 +105,7 @@ export const NAV: NavGroup[] = [
         items: [
           { to: "/pos-registers", label: t("Máy bán hàng"), icon: MonitorIcon, permission: "pos.view" },
           { to: "/pos-shifts", label: t("Ca bán hàng"), icon: ClockIcon, permission: "pos.view" },
+          { to: "/pos-kitchen", label: t("Bếp và tuỳ chọn món"), icon: ChefHatIcon, permission: "pos.view" },
           { to: "/pos-settings", label: t("Cài đặt"), icon: Settings2Icon, permission: "pos.view" },
         ],
       },

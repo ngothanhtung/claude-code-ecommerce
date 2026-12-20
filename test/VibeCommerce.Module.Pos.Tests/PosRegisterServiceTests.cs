@@ -21,6 +21,7 @@ public class PosRegisterServiceTests
     private readonly TestRepository<PosShift> _shifts = new();
     private readonly TestRepository<PosSale> _sales = new();
     private readonly TestRepository<Warehouse> _warehouses = new();
+    private readonly TestRepository<PosTab> _tabs = new();
 
     public PosRegisterServiceTests()
     {
@@ -31,7 +32,7 @@ public class PosRegisterServiceTests
     }
 
     private PosRegisterService Service() =>
-        new(_registers.Object, _devices.Object, _codes.Object, _shifts.Object, _sales.Object, _warehouses.Object);
+        new(_registers.Object, _devices.Object, _codes.Object, _shifts.Object, _sales.Object, _warehouses.Object, _tabs.Object);
 
     private async Task<PosRegister> Q1()
     {
@@ -115,6 +116,40 @@ public class PosRegisterServiceTests
 
         Assert.True(result.Success, result.Error);
         Assert.False(register.IsActive);
+    }
+
+    [Fact]
+    public async Task The_template_changes_only_without_an_open_shift_or_open_tabs()
+    {
+        var register = await Q1();
+        var restaurant = new PosRegisterInput("Quầy 1", "Q1", StoreWarehouse, Template: PosRegisterTemplate.Restaurant);
+        _shifts.Add(new PosShift { RegisterId = register.Id, Status = PosShiftStatus.Open });
+
+        Assert.Equal(PosErrors.RegisterShiftOpen, (await Service().Update(register.Id, restaurant)).Error);
+        Assert.Equal(PosRegisterTemplate.Retail, register.Template);
+
+        _shifts.Rows.Single().Status = PosShiftStatus.Closed;
+        Assert.True((await Service().Update(register.Id, restaurant)).Success);
+        Assert.Equal(PosRegisterTemplate.Restaurant, register.Template);
+
+        _tabs.Add(new PosTab { RegisterId = register.Id, Status = PosTabStatus.Open });
+        var back = await Service().Update(register.Id, new PosRegisterInput("Quầy 1", "Q1", StoreWarehouse));
+        var stop = await Service().Update(register.Id, restaurant with { IsActive = false });
+        var rename = await Service().Update(register.Id, restaurant with { Name = "Nhà hàng" });
+
+        Assert.Equal(PosErrors.RegisterHasOpenTabs, back.Error);
+        Assert.Equal(PosErrors.RegisterHasOpenTabs, stop.Error);
+        Assert.True(rename.Success, rename.Error);
+        Assert.Equal(PosRegisterTemplate.Restaurant, register.Template);
+    }
+
+    [Fact]
+    public async Task A_register_with_tabs_cannot_be_deleted()
+    {
+        var register = await Q1();
+        _tabs.Add(new PosTab { RegisterId = register.Id, Status = PosTabStatus.Canceled });
+
+        Assert.Equal(PosErrors.RegisterInUse, (await Service().Delete(register.Id)).Error);
     }
 
     [Fact]

@@ -145,14 +145,33 @@ export function watchPendingSales(registerId: number) {
   }
 }
 
+const emptyCart = (): StoredCart => ({ key: "current", registerId: 0, lines: [], customer: null, couponCode: "", updatedAt: 0 })
+
+/** Restaurant bills are sold by the tab endpoints: shows the result like a counter sale (change, receipt, or the VietQR dialog). */
+export function announceSale(sale: SaleResult) {
+  if (isPaid(sale)) {
+    useSale.setState({ done: sale, transfer: null })
+    for (const listener of finishedListeners) listener(sale, emptyCart())
+  } else {
+    useSale.setState({ done: null, transfer: { sale, cart: emptyCart() } })
+  }
+}
+
+/** A restaurant tab changes when one of its bills is confirmed or cancelled. */
+function refreshTabs() {
+  void queryClient.invalidateQueries({ queryKey: ["tab"] })
+  void queryClient.invalidateQueries({ queryKey: ["floor"] })
+}
+
 /** The customer paid by transfer: records the payment (reference = bank transaction code, optional). */
 export async function confirmTransfer(orderId: number, reference: string) {
   const sale = await api<SaleResult>("POST", `sales/${orderId}/confirm-transfer`, { reference: reference.trim() || null })
   const transfer = useSale.getState().transfer
   useSale.setState({ transfer: null, done: sale })
   void queryClient.invalidateQueries({ queryKey: ["shift"] })
+  refreshTabs()
   const soldCart = transfer?.sale.orderId === orderId ? transfer.cart : null
-  for (const listener of finishedListeners) listener(sale, soldCart ?? { key: "current", registerId: 0, lines: [], customer: null, couponCode: "", updatedAt: 0 })
+  for (const listener of finishedListeners) listener(sale, soldCart ?? emptyCart())
   return sale
 }
 
@@ -161,8 +180,9 @@ export async function cancelTransfer(orderId: number) {
   await api<SaleResult>("POST", `sales/${orderId}/cancel-transfer`)
   const transfer = useSale.getState().transfer
   useSale.setState({ transfer: null })
-  if (transfer?.sale.orderId === orderId && !useCart.getState().lines.length) cart.restore(transfer.cart)
+  if (transfer?.sale.orderId === orderId && transfer.cart.lines.length && !useCart.getState().lines.length) cart.restore(transfer.cart)
   void queryClient.invalidateQueries({ queryKey: ["shift"] })
+  refreshTabs()
 }
 
 export function dismissDone() {

@@ -136,7 +136,7 @@
 ## 9. Phát hành, triển khai, tài liệu
 
 - [x] 9.1 `deploy/publish.sh` thêm artifact `posapi`; thêm `deploy/systemd/vibecommerce-posapi.service` (cổng 5400), site Caddy `pos.example.vn` (`/pos/v1/*` và `/releases/*`), `vibecommerce.env.example` (`PosApi__*`). Kiểm tra: `./deploy/publish.sh /tmp/vc-artifacts` tạo đủ 5 thư mục; `caddy validate --config deploy/Caddyfile` sạch.
-- [ ] 9.2 GitHub Actions `pos-release.yml` (matrix Windows / macOS arm64 + x64 / Ubuntu 22.04, `tauri-action`, ký updater bằng secret, tạo `latest.json`); bản chưa ký chạy được khi thiếu chứng chỉ. App kiểm cập nhật khi khởi động và sau khi đóng ca, nhưng không khi giỏ có hàng hoặc còn lệnh chờ. Kiểm tra: workflow chạy trên một tag thử tạo đủ bản cài; app bản cũ nhận và cài bản mới; gói sửa chữ ký bị từ chối.
+- [x] 9.2 GitHub Actions `pos-release.yml` (matrix Windows / macOS arm64 + x64 / Ubuntu 22.04, `tauri-action`, ký updater bằng secret, tạo `latest.json`); bản chưa ký chạy được khi thiếu chứng chỉ. App kiểm cập nhật khi khởi động và sau khi đóng ca, nhưng không khi giỏ có hàng hoặc còn lệnh chờ. Kiểm tra: workflow chạy trên một tag thử tạo đủ bản cài; app bản cũ nhận và cài bản mới; gói sửa chữ ký bị từ chối.
 - [x] 9.3 Tài liệu: `RUN.md` (chạy host POS dev cổng 7400, chạy app `npm run tauri dev`, ghép máy, cài máy in, triển khai, phát hành); `CLAUDE.md` (kind FrontStorePosApi, host, module Pos, xác thực thiết bị + thu ngân, `SalesChannel`/`StockWarehouseId`, khách lẻ, VietQR, ứng dụng `src/FrontStorePos`); `src/FrontStorePos/README.md`. Kiểm tra: làm theo `RUN.md` từ máy sạch chạy được host, app và một lần bán.
 
 ## 10. Kiểm tra tích hợp

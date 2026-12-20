@@ -202,6 +202,7 @@ public class OrderAdminService(
             ShippingMethod = order.ShippingMethod,
             PaymentMethod = order.PaymentMethod,
             PaymentFeeAmount = order.PaymentFeeAmount,
+            ServiceChargeAmount = order.ServiceChargeAmount,
             Subtotal = order.SubTotal,
             DiscountAmount = order.DiscountAmount,
             SubTotalWithDiscount = order.SubTotalWithDiscount,

@@ -22,6 +22,9 @@ public class PosRegister : EntityBase
 
     public Warehouse Warehouse { get; set; }
 
+    /// <summary>What the app shows: a shop counter, or a restaurant / café with tables, open orders and kitchen tickets.</summary>
+    public PosRegisterTemplate Template { get; set; } = PosRegisterTemplate.Retail;
+
     /// <summary>A register no longer in use pairs no device, opens no shift and sells nothing.</summary>
     public bool IsActive { get; set; } = true;
 

@@ -86,6 +86,9 @@ public class Order : EntityBase
 
     public decimal PaymentFeeAmount { get; set; }
 
+    /// <summary>Service charge of a restaurant bill (cash register); part of <see cref="OrderTotal"/>, not taxed or discounted.</summary>
+    public decimal ServiceChargeAmount { get; set; }
+
     /// <summary>Reward points the order spent (top-level orders); their value is taken off <see cref="OrderTotal"/>.</summary>
     public int RedeemedRewardPoints { get; set; }
 

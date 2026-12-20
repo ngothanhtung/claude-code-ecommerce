@@ -44,6 +44,9 @@ public class OrderDetailVm(ICurrencyService currencyService)
 
     public decimal PaymentFeeAmount { get; set; }
 
+    /// <summary>Service charge of a restaurant bill (cash register), inside the order total.</summary>
+    public decimal ServiceChargeAmount { get; set; }
+
     public string SubtotalString { get { return _currencyService.FormatCurrency(Subtotal); } }
 
     public string DiscountAmountString { get { return _currencyService.FormatCurrency(DiscountAmount); } }

@@ -238,7 +238,8 @@ public class OrderService(IRepository<Order> orderRepository,
             // Orders of a referred customer inside the attribution window are the affiliate's, while it is active.
             AffiliateId = options.AttachAffiliate ? await _affiliateService.AffiliateForOrder(checkout.Customer) : null,
             SalesChannel = options.SalesChannel,
-            StockWarehouseId = options.StockWarehouseId
+            StockWarehouseId = options.StockWarehouseId,
+            ServiceChargeAmount = Math.Max(0, options.ServiceChargeAmount)
         };
         foreach (var checkoutItem in checkout.CheckoutItems)
         {
@@ -303,7 +304,7 @@ public class OrderService(IRepository<Order> orderRepository,
         }
 
         order.OrderStatus = orderStatus;
-        order.OrderNote = checkout.OrderNote;
+        order.OrderNote = options.OrderNote ?? checkout.OrderNote;
         order.CouponCode = checkingDiscountResult.CouponCode;
         order.CouponRuleName = checkingDiscountResult.CouponRuleName;
         // Item discounts hold the sale savings and the product-level discounts; the order-total discount comes on top.
@@ -321,7 +322,7 @@ public class OrderService(IRepository<Order> orderRepository,
         var giftCards = await _giftCardService.Apply(GiftCardCodes.Parse(checkout.GiftCardCodes),
             order.SubTotal + order.TaxAmount + order.ShippingFeeAmount - order.DiscountAmount - order.RedeemedRewardPointsAmount);
         order.GiftCardAmount = giftCards.Sum(x => x.Amount);
-        order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount - order.DiscountAmount - order.RedeemedRewardPointsAmount - order.GiftCardAmount;
+        order.OrderTotal = order.SubTotal + order.TaxAmount + order.ShippingFeeAmount + order.PaymentFeeAmount + order.ServiceChargeAmount - order.DiscountAmount - order.RedeemedRewardPointsAmount - order.GiftCardAmount;
         _orderRepository.Add(order);
 
         var vendorIds = checkout.CheckoutItems.Where(x => x.Product.VendorId.HasValue).Select(x => x.Product.VendorId.Value).Distinct();

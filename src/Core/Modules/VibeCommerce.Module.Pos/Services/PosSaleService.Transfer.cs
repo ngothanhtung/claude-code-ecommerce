@@ -90,6 +90,13 @@ public partial class PosSaleService
                     Note = reference == null ? "Đã nhận tiền chuyển khoản VietQR" : $"Đã nhận tiền chuyển khoản VietQR, mã giao dịch {reference}"
                 });
                 await _orderRepository.SaveChangesAsync();
+                if (sale.Sale.TabId is long tabId)
+                {
+                    // The last bill of a tab paid: the table is free again.
+                    await _store.LockTab(tabId);
+                    await CloseTabIfSettled(tabId, context.CashierId);
+                }
+
                 await transaction.Commit();
                 return Result.Ok(ToSaleResult(sale.Sale, orderId, OrderStatus.Complete, sale.PaymentMethod, order.OrderTotal, false));
             }
@@ -148,6 +155,7 @@ public partial class PosSaleService
                     Note = "Huỷ chuyển khoản VietQR tại quầy"
                 });
                 await _orderRepository.SaveChangesAsync();
+                await ReleaseTabBill(sale.Sale);
                 await transaction.Commit();
                 return Result.Ok(ToSaleResult(sale.Sale, orderId, OrderStatus.Canceled, sale.PaymentMethod, order.OrderTotal, false));
             }

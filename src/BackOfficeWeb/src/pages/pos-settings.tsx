@@ -4,7 +4,8 @@ import { toast } from "sonner"
 import { api } from "@/lib/api"
 import { t } from "@/lib/i18n"
 import { useCan } from "@/lib/session"
-import { ErrorState, Field, PageHeader, Section, SelectInput } from "@/components/common"
+import { ErrorState, Field, PageHeader, Section, SelectInput, SwitchField } from "@/components/common"
+import { NumberInput } from "@/components/number-input"
 import { MediaLibraryDialog } from "@/components/media-library"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -26,6 +27,9 @@ type PosSettings = {
   receiptQrUrl: string | null
   walkInCustomerId: number
   vietQrConfigured: boolean
+  /** Restaurant registers: % of the bill after discounts (0 = none). */
+  serviceChargePercent: number
+  serviceChargeDineInOnly: boolean
 }
 
 type VietQrBank = { bin: string; code: string; shortName: string }
@@ -183,6 +187,27 @@ export function PosSettingsPage() {
               placeholder="https://"
             />
           </Field>
+        </Section>
+        <Section title={t("Nhà hàng")} description={t("Áp dụng cho máy bán hàng kiểu nhà hàng.")}>
+          <Field label={t("Phí phục vụ (%)")} htmlFor="pos-service-charge" hint={t("Tính trên tiền món sau giảm giá, cộng vào hoá đơn. 0 = không thu.")}>
+            <NumberInput
+              id="pos-service-charge"
+              decimals={2}
+              min={0}
+              max={50}
+              value={form.serviceChargePercent}
+              disabled={!canManage}
+              onValueChange={(value) => set("serviceChargePercent", value ?? 0)}
+            />
+          </Field>
+          <SwitchField
+            id="pos-service-charge-dine-in"
+            label={t("Chỉ khách ngồi tại chỗ")}
+            description={t("Đơn mang đi và giao hàng không tính phí phục vụ.")}
+            checked={form.serviceChargeDineInOnly}
+            disabled={!canManage}
+            onCheckedChange={(value) => set("serviceChargeDineInOnly", value)}
+          />
         </Section>
         <MediaLibraryDialog
           open={logoPicker}

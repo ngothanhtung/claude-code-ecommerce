@@ -14,6 +14,7 @@ public class ModuleInitializer : IModuleInitializer
         services.AddTransient<IPosShiftAdminService, PosShiftAdminService>();
         services.AddTransient<IPosSettingsAdminService, PosSettingsAdminService>();
         services.AddTransient<IPosSaleAdminService, PosSaleAdminService>();
+        services.AddTransient<IPosRestaurantAdminService, PosRestaurantAdminService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

@@ -22,6 +22,7 @@ public record PosReceiptLine(long ProductId, string Name, string Sku, int Quanti
 /// under the receipt header of the POS settings. <see cref="SoldOn"/> is in the store's time zone. <see cref="IsReprint"/>:
 /// asked as a reprint, or printed before. <see cref="LogoUrl"/> is a root-relative media URL (<c>/user-content/…</c>, served
 /// by the POS host too); <see cref="QrUrl"/> is the receipt QR link of the settings with the order number filled in.
+/// Restaurant bills: <see cref="ServiceCharge"/> (inside <see cref="Total"/>), the table or order label and the guests.
 /// </summary>
 public record PosReceipt(
     long OrderId,
@@ -52,7 +53,10 @@ public record PosReceipt(
     bool IsReprint,
     int PrintCount,
     string LogoUrl,
-    string QrUrl);
+    string QrUrl,
+    decimal ServiceCharge = 0,
+    string TabLabel = null,
+    int? Guests = null);
 
 public interface IPosReceiptService
 {
@@ -101,6 +105,11 @@ public class PosReceiptService(IRepository<PosSale> saleRepository, IRepository<
                 x.Order.TaxAmount,
                 x.Order.OrderTotal,
                 x.Order.PaymentMethod,
+                x.Order.ServiceChargeAmount,
+                TabType = x.Tab == null ? (PosTabType?)null : x.Tab.Type,
+                x.TabId,
+                TableName = x.Tab == null || x.Tab.Table == null ? null : x.Tab.Table.Name,
+                Guests = x.Tab == null ? (int?)null : x.Tab.Guests,
                 Lines = x.Order.OrderItems
                     .OrderBy(i => i.Id)
                     .Select(i => new PosReceiptLine(i.ProductId, i.Product.Name, i.Product.Sku, i.Quantity, i.ProductPrice, i.DiscountAmount, i.ProductPrice * i.Quantity))
@@ -162,7 +171,10 @@ public class PosReceiptService(IRepository<PosSale> saleRepository, IRepository<
             reprint || sale.PrintCount > 0,
             sale.PrintCount + 1,
             settings.ReceiptLogo == null ? null : _storageService.GetMediaUrl(settings.ReceiptLogo),
-            settings.ReceiptQrUrl?.Replace(PosSettings.OrderIdToken, orderId.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+            settings.ReceiptQrUrl?.Replace(PosSettings.OrderIdToken, orderId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            sale.ServiceChargeAmount,
+            sale.TabType is PosTabType type ? PosTabService.Label(type, sale.TableName, sale.TabId.Value) : null,
+            sale.Guests is > 0 ? sale.Guests : null));
     }
 
     public static string PaymentMethodName(string method) => method switch

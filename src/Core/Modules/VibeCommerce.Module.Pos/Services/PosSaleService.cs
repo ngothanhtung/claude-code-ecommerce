@@ -79,8 +79,21 @@ public interface IPosSaleService
     /// </summary>
     Task<Result<PosSaleResult>> ConfirmTransfer(PosSaleContext context, long orderId, string reference);
 
-    /// <summary>Cancels a VietQR order of the register still waiting for payment (its held stock is released).</summary>
+    /// <summary>
+    /// Cancels a VietQR order of the register still waiting for payment (its held stock is released; a restaurant bill
+    /// gives its items back to the tab).
+    /// </summary>
     Task<Result<PosSaleResult>> CancelTransfer(PosSaleContext context, long orderId);
+
+    /// <summary>
+    /// A bill of a restaurant tab: <see cref="Sell"/> for the items of <paramref name="tab"/> (whose cart the caller built
+    /// from them), plus the service charge and the tab's paid quantities, in the same transaction. Cash closes the tab once
+    /// nothing is left to pay.
+    /// </summary>
+    Task<PosSellResult> SellTab(PosSaleContext context, PosSellRequest request, PosTabSale tab);
+
+    /// <summary>The transfer to show for a VietQR order waiting for payment (null when VietQR is not set up).</summary>
+    PosVietQr VietQrFor(long orderId, decimal total);
 }
 
 public partial class PosSaleService(
@@ -97,6 +110,8 @@ public partial class PosSaleService(
     IRepository<PosSale> saleRepository,
     IRepository<Payment> paymentRepository,
     IDomainEventPublisher events,
+    IRepository<PosTab> tabRepository,
+    IRepository<PosTabLine> tabLineRepository,
     ILogger<PosSaleService> logger) : IPosSaleService
 {
     public const int MaxLines = 200;
@@ -115,6 +130,8 @@ public partial class PosSaleService(
     private readonly IRepository<PosSale> _saleRepository = saleRepository;
     private readonly IRepository<Payment> _paymentRepository = paymentRepository;
     private readonly IDomainEventPublisher _events = events;
+    private readonly IRepository<PosTab> _tabRepository = tabRepository;
+    private readonly IRepository<PosTabLine> _tabLineRepository = tabLineRepository;
     private readonly ILogger<PosSaleService> _logger = logger;
 
     public async Task<Result<PosQuote>> Quote(PosSaleContext context, PosCartRequest request)

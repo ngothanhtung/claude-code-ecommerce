@@ -54,6 +54,7 @@ export async function receiptBlocks(receipt: Receipt, store: Store, width: numbe
   if (receipt.taxCode) blocks.push({ kind: "text", text: `MST: ${receipt.taxCode}`, size: small, align: "center" })
   blocks.push({ kind: "space", height: 10 }, { kind: "text", text: "HOÁ ĐƠN BÁN HÀNG", size: big, bold: true, align: "center" })
   if (receipt.isReprint) blocks.push({ kind: "text", text: `BẢN IN LẠI (lần ${receipt.printCount})`, bold: true, align: "center" })
+  if (receipt.tabLabel) blocks.push({ kind: "text", text: receipt.guests ? `${receipt.tabLabel} · ${receipt.guests} khách` : receipt.tabLabel, bold: true, align: "center" })
   blocks.push(
     { kind: "space", height: 6 },
     { kind: "row", left: `Số: ${receipt.orderId}`, right: storeDateTime(receipt.soldOn), size: small },
@@ -73,6 +74,7 @@ export async function receiptBlocks(receipt: Receipt, store: Store, width: numbe
     blocks.push({ kind: "row", left: "Giảm giá", right: `-${money(receipt.discount)}` })
     if (receipt.discountNames) blocks.push({ kind: "text", text: receipt.discountNames, size: small })
   }
+  if (receipt.serviceCharge) blocks.push({ kind: "row", left: "Phí phục vụ", right: money(receipt.serviceCharge) })
   if (receipt.taxAmount > 0) blocks.push({ kind: "row", left: "Thuế (đã gồm)", right: money(receipt.taxAmount), size: small })
   blocks.push({ kind: "row", left: "TỔNG CỘNG", right: money(receipt.total), size: Math.round(big * 0.85), bold: true }, { kind: "space", height: 4 })
   blocks.push({ kind: "row", left: receipt.paymentMethodName, right: money(receipt.tendered ?? receipt.total) })

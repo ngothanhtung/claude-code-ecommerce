@@ -277,6 +277,31 @@ Sell ----> kiểm ca mở của thu ngân, giỏ hợp lệ, PosSale(RegisterId,
 - **Bổ sung lúc làm.** Site Caddy của POS còn chuyển `/user-content/*` tới host POS (logo hoá đơn); mọi đường dẫn khác trả 404.
 - Host POS dùng chung data-protection keys (`DataProtection:KeysPath`), vì token bearer được bảo vệ bằng các khoá đó.
 
+### 11. Kiểu bán hàng theo quầy: bán lẻ và nhà hàng (bổ sung sau v1)
+
+Người dùng yêu cầu thêm "template bán nhà hàng" và chốt: kiểu bán chọn theo quầy; bếp nhận phiếu in ESC/POS; v1 gồm tại chỗ / mang đi / giao, ghi chú và tuỳ chọn món, chuyển / gộp bàn, tách hoá đơn, phí phục vụ (sơ đồ bàn và đơn đang mở luôn có). Làm thẳng, không mở change mới.
+
+- **Kiểu bán.** `PosRegister.Template`: Retail 1 (mặc định, mọi quầy cũ) / Restaurant 2. Chỉ đổi được khi quầy không có ca mở và không có đơn bàn đang mở. `auth/me` trả `register.template` = `"retail"` | `"restaurant"`; app chọn màn hình theo đó.
+- **Dữ liệu (Module.Pos).**
+  - `PosTableArea`, `PosTable` theo quầy (tên duy nhất trong các bàn đang dùng; bàn từng có đơn thì ẩn chứ không xoá).
+  - `PosTab` (đơn bàn): loại DineIn 1 / Takeaway 2 / Delivery 3, trạng thái Open 1 / Closed 2 / Canceled 3 / Merged 4, số khách, liên hệ, địa chỉ giao, khách hàng. Giao hàng bắt buộc tên, điện thoại, địa chỉ.
+  - `PosTabLine`: sản phẩm, số lượng, `VoidedQuantity` + lý do, `PaidQuantity`, `UnitPrice` (giá lúc gửi bếp, gồm giá món thêm), ghi chú, tuỳ chọn (JSON), bếp, `BatchId`.
+  - `PosKitchenStation` (+ danh mục), `PosKitchenTicket` (Order 1 / Void 2 / Move 3, `PrintCount`).
+  - `PosModifierGroup` (+ lựa chọn, danh mục, sản phẩm): min/max chọn; lựa chọn có sản phẩm = món thêm, bán thành dòng đơn riêng với số lượng bằng món chính.
+  - `Order.ServiceChargeAmount`; settings `Pos.ServiceChargePercent` (0–50) và `Pos.ServiceChargeDineInOnly`.
+- **Quy tắc.**
+  - Món chỉ vào đơn bàn khi "Gửi bếp" (một lượt = một `BatchId`, gửi lại cùng id không thêm lần hai). Món chưa gửi là nháp trên máy (IndexedDB `drafts`, theo đơn).
+  - Món đã gửi không sửa: huỷ có lý do (phiếu "HUỶ MÓN" cho bếp). Đơn hết món còn phải trả thì tự đóng.
+  - Bếp của món: danh mục của món (gồm danh mục con), không khớp thì bếp đầu tiên.
+  - Nhóm tuỳ chọn áp theo danh mục (gồm danh mục con) hoặc theo sản phẩm (hoặc sản phẩm cha).
+  - Chuyển bàn: chỉ đơn tại chỗ, sang bàn trống; mỗi bếp có món nhận phiếu "CHUYỂN BÀN". Gộp: khoá đơn id nhỏ trước, từ chối khi đơn nguồn có hoá đơn chờ chuyển khoản.
+  - Huỷ đơn: chỉ khi không còn món phải trả và chưa trả hoá đơn nào; có món thì cần lý do.
+  - Mỗi thay đổi đơn khoá đơn bằng advisory lock (`IPosStore.LockTab`, không gian khoá -7001).
+- **Thanh toán.** Mỗi hoá đơn là một lần bán POS bình thường (`PosSale.TabId`, phân bổ dòng `TabAllocations`): chọn số lượng từng món (tách hoá đơn), khách và mã giảm giá; báo giá như bán lẻ cộng phí phục vụ = % × (tạm tính − giảm giá), làm tròn theo `Global.CurrencyDecimalPlace`. VietQR giữ `PaidQuantity` cho tới khi xác nhận; huỷ chuyển khoản trả số lượng về đơn. `clientSaleId` cũ gửi lại trả về hoá đơn đã tạo.
+- **API (`pos/v1`, 422 `pos-not-restaurant` với quầy bán lẻ).** `menu`, `floor`, `tabs` (POST), `tabs/{id}` (GET/PUT), `tabs/{id}/send|move|merge|cancel|quote|pre-bill|pay|tickets`, `tabs/{id}/lines/{lineId}/void`, `tickets/{id}/print`.
+- **Trang quản trị.** Cột và trường "Kiểu bán hàng" ở `/pos-registers`; dialog con `/pos-registers/:id/floor` (khu và bàn, `api/pos-registers/{id}/floor`); trang "Bếp và tuỳ chọn món" `/pos-kitchen` (`api/pos-kitchen/stations|modifier-groups`); mục "Nhà hàng" ở `/pos-settings`; chi tiết đơn hiện phí phục vụ và bàn / số khách.
+- **App.** Quầy nhà hàng mở `RestaurantScreen`: sơ đồ bàn (khu, bàn trống / có khách với thời gian, số khách, tiền, nhãn chờ CK / đã tạm tính / chưa gửi bếp; cột mang đi và giao hàng), rồi màn gọi món (danh mục, ô món dạng chữ vì CSP không cho ảnh từ server, món có biến thể gộp một ô, dialog chọn loại + tuỳ chọn + ghi chú + số lượng). Sơ đồ và đơn hỏi lại mỗi 5 giây để mọi máy cùng thấy. Mất mạng: vẫn ghi nháp, còn gửi bếp, đổi bàn, thanh toán bị khoá. Phiếu bếp và phiếu tạm tính vẽ như hoá đơn (luôn tiếng Việt); "Cài đặt máy > Máy in bếp" chọn máy in cho từng bếp, bếp chưa chọn thì in ở máy in hoá đơn. Lỗi máy in không làm hỏng việc gửi bếp: "Phiếu bếp đã gửi" in lại được.
+
 ## Risks / Trade-offs
 
 - [Đổi transaction của `OrderService.CreateOrder` ảnh hưởng đơn online] → Chỉ đổi thành "mở khi chưa có". Test đường online hiện có giữ nguyên. Thêm test cho trường hợp lồng trong transaction POS và rollback khi giữ hàng thất bại.
@@ -305,3 +330,5 @@ Sell ----> kiểm ca mở của thu ngân, giỏ hợp lệ, PosSale(RegisterId,
 1. Chứng chỉ ký mã Windows (OV/EV) và tài khoản Apple Developer dùng tên ai, ai giữ khoá ký updater. Không đổi thiết kế, chỉ chặn bước phát hành chính thức.
 2. Mẫu máy in cụ thể cửa hàng sẽ dùng (Xprinter, Epson TM-T82…) để thử thực tế mật độ in raster và lệnh mở két (chân 2 hay chân 5).
 3. Tên miền cho host POS trong production (`pos.<domain>` hay đường dẫn con của `api.<domain>`).
+
+- **Phát hành thử (bổ sung lúc làm).** Tag `pos-v0.1.0-2` trên repo chưa có secret nào dựng đủ 9 bản cài nháp (Windows exe + msi, macOS arm64 + x64 dmg và app.tar.gz, Linux deb + rpm + AppImage). Lần đầu hai bản macOS hỏng vì secret Apple rỗng vẫn được truyền vào làm biến môi trường (Tauri coi là có chứng chỉ): workflow giờ chỉ đưa các secret ký có giá trị vào `GITHUB_ENV`. Bản cài Windows MSI chỉ nhận đuôi phiên bản là số, nên tag thử phải là `pos-vX.Y.Z-N`. Việc ký và kiểm chữ ký bản cập nhật đã thử trên máy bằng khoá thử (bản cũ cài bản mới, gói sửa chữ ký bị từ chối); CI chưa chạy với khoá updater thật.

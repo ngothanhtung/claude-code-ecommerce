@@ -12,7 +12,7 @@ using VibeCommerce.Module.Pos.Models;
 
 namespace VibeCommerce.Module.Pos.Services;
 
-public record PosRegisterInput(string Name, string Code, long WarehouseId, bool IsActive = true);
+public record PosRegisterInput(string Name, string Code, long WarehouseId, bool IsActive = true, PosRegisterTemplate Template = PosRegisterTemplate.Retail);
 
 /// <summary>A pairing code as shown once to the admin (only its hash is stored).</summary>
 public record PosPairingCodeIssued(string Code, DateTimeOffset ExpiresOn);
@@ -43,7 +43,8 @@ public partial class PosRegisterService(
     IRepository<PosPairingCode> pairingCodeRepository,
     IRepository<PosShift> shiftRepository,
     IRepository<PosSale> saleRepository,
-    IRepository<Warehouse> warehouseRepository) : IPosRegisterService
+    IRepository<Warehouse> warehouseRepository,
+    IRepository<PosTab> tabRepository) : IPosRegisterService
 {
     public static readonly TimeSpan PairingCodeLifetime = TimeSpan.FromMinutes(10);
 
@@ -58,6 +59,7 @@ public partial class PosRegisterService(
     private readonly IRepository<PosShift> _shiftRepository = shiftRepository;
     private readonly IRepository<PosSale> _saleRepository = saleRepository;
     private readonly IRepository<Warehouse> _warehouseRepository = warehouseRepository;
+    private readonly IRepository<PosTab> _tabRepository = tabRepository;
 
     [GeneratedRegex("^[A-Z0-9-]{1,20}$")]
     private static partial Regex CodePattern();
@@ -86,10 +88,16 @@ public partial class PosRegisterService(
             return Result.Fail<PosRegister>(ResultErrors.NotFound);
         }
 
-        var stopsOrMoves = (register.IsActive && !input.IsActive) || register.WarehouseId != input.WarehouseId;
+        var stopsOrMoves = (register.IsActive && !input.IsActive) || register.WarehouseId != input.WarehouseId || register.Template != input.Template;
         if (stopsOrMoves && await HasOpenShift(id))
         {
             return Result.Fail<PosRegister>(PosErrors.RegisterShiftOpen);
+        }
+
+        // Open restaurant tabs would be stranded on a register that no longer shows them.
+        if (stopsOrMoves && await _tabRepository.Query().AnyAsync(x => x.RegisterId == id && x.Status == PosTabStatus.Open))
+        {
+            return Result.Fail<PosRegister>(PosErrors.RegisterHasOpenTabs);
         }
 
         var error = await Apply(register, input);
@@ -110,7 +118,8 @@ public partial class PosRegisterService(
             return Result.Fail(ResultErrors.NotFound);
         }
 
-        if (await _shiftRepository.Query().AnyAsync(x => x.RegisterId == id) || await _saleRepository.Query().AnyAsync(x => x.RegisterId == id))
+        if (await _shiftRepository.Query().AnyAsync(x => x.RegisterId == id) || await _saleRepository.Query().AnyAsync(x => x.RegisterId == id)
+            || await _tabRepository.Query().AnyAsync(x => x.RegisterId == id))
         {
             return Result.Fail(PosErrors.RegisterInUse);
         }
@@ -218,6 +227,7 @@ public partial class PosRegisterService(
         register.Code = code;
         register.WarehouseId = input.WarehouseId;
         register.IsActive = input.IsActive;
+        register.Template = Enum.IsDefined(input.Template) ? input.Template : PosRegisterTemplate.Retail;
         register.LatestUpdatedOn = DateTimeOffset.UtcNow;
         return null;
     }

@@ -22,6 +22,8 @@ public class ModuleInitializer : IModuleInitializer
         services.AddScoped<IPosStore, PosStore>();
         services.AddTransient<IPosSaleService, PosSaleService>();
         services.AddTransient<IPosReceiptService, PosReceiptService>();
+        services.AddTransient<IPosMenuService, PosMenuService>();
+        services.AddTransient<IPosTabService, PosTabService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

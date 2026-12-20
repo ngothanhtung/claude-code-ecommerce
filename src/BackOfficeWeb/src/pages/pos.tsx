@@ -19,6 +19,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { FloorSummarySection } from "./pos-restaurant"
 
 /*
   Cash registers (api/pos-registers): each sells from one store warehouse and is used from paired computers. A pairing
@@ -37,6 +38,7 @@ type RegisterRow = {
   lastSeenOn: string | null
   hasOpenShift: boolean
   createdOn: string
+  template: number
 }
 
 type DeviceItem = {
@@ -61,9 +63,19 @@ type RegisterDetail = {
   canDelete: boolean
   createdOn: string
   devices: DeviceItem[]
+  template: number
+  hasOpenTabs: boolean
 }
 
-type RegisterForm = { name: string; code: string; warehouseId: string; isActive: boolean }
+type RegisterForm = { name: string; code: string; warehouseId: string; isActive: boolean; template: string }
+
+/** PosRegisterTemplate: what the register's selling screen is made for. */
+const TEMPLATES = [
+  { value: "1", label: t("Bán lẻ"), description: t("Quét mã, giỏ hàng, thanh toán ngay.") },
+  { value: "2", label: t("Nhà hàng"), description: t("Sơ đồ bàn, gọi món gửi bếp, tách hoá đơn, phí phục vụ.") },
+]
+
+const templateLabel = (template: number) => TEMPLATES.find((x) => x.value === String(template))?.label ?? "—"
 
 type PairingCode = { code: string; expiresOn: string; expiresInSeconds: number; serverUrl: string | null }
 
@@ -82,7 +94,7 @@ const REGISTER_FILTERS: FilterDef[] = [
   },
 ]
 
-const EMPTY_FORM: RegisterForm = { name: "", code: "", warehouseId: "", isActive: true }
+const EMPTY_FORM: RegisterForm = { name: "", code: "", warehouseId: "", isActive: true, template: "1" }
 
 function usePosWarehouses() {
   return useQuery({ queryKey: ["pos-warehouses"], queryFn: () => api<WarehouseOption[]>("/api/pos-registers/warehouses") })
@@ -161,6 +173,7 @@ export function PosRegisterListPage() {
               ),
             },
             { key: "warehouse", sortKey: "Warehouse.Name", header: t("Kho"), cell: (r) => r.warehouseName },
+            { key: "template", sortKey: "Template", header: t("Kiểu bán hàng"), cell: (r) => templateLabel(r.template) },
             {
               key: "status",
               sortKey: "IsActive",
@@ -196,11 +209,11 @@ export function PosRegisterFormPage() {
   const register = useQuery({ queryKey: ["pos-register", id], queryFn: () => api<RegisterDetail>(`/api/pos-registers/${id}`), enabled: !isNew })
   if (isNew) return <PosRegisterEditor />
   if (!register.data) return <DialogLoading title={t("Máy bán hàng")} error={register.error} />
-  return <PosRegisterEditor key={`${register.data.id}-${register.data.name}-${register.data.code}-${register.data.warehouseId}-${register.data.isActive}`} register={register.data} />
+  return <PosRegisterEditor key={`${register.data.id}-${register.data.name}-${register.data.code}-${register.data.warehouseId}-${register.data.isActive}-${register.data.template}`} register={register.data} />
 }
 
 function toForm(register: RegisterDetail): RegisterForm {
-  return { name: register.name, code: register.code, warehouseId: String(register.warehouseId), isActive: register.isActive }
+  return { name: register.name, code: register.code, warehouseId: String(register.warehouseId), isActive: register.isActive, template: String(register.template) }
 }
 
 function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
@@ -215,7 +228,7 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
     queryClient.invalidateQueries({ queryKey: ["pos-registers"] })
     if (register) queryClient.invalidateQueries({ queryKey: ["pos-register", String(register.id)] })
   }
-  const payload = () => ({ name: form.name, code: form.code, warehouseId: Number(form.warehouseId) || 0, isActive: form.isActive })
+  const payload = () => ({ name: form.name, code: form.code, warehouseId: Number(form.warehouseId) || 0, isActive: form.isActive, template: Number(form.template) })
   const save = useMutation({
     mutationFn: () =>
       register
@@ -322,6 +335,26 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
               options={options}
             />
           </Field>
+          <Field
+            label={t("Kiểu bán hàng")}
+            htmlFor="pos-template"
+            hint={
+              register?.hasOpenShift
+                ? t("Đóng ca đang mở trước khi đổi kiểu bán hàng.")
+                : register?.hasOpenTabs
+                  ? t("Máy còn đơn bàn đang mở: thanh toán hoặc huỷ hết trước khi đổi kiểu.")
+                  : TEMPLATES.find((x) => x.value === form.template)?.description
+            }
+          >
+            <SelectInput
+              id="pos-template"
+              className="w-full"
+              value={form.template}
+              disabled={!canManage}
+              onValueChange={(value) => set("template", value || "1")}
+              options={TEMPLATES.map(({ value, label }) => ({ value, label }))}
+            />
+          </Field>
           <SwitchField
             id="pos-active"
             label={t("Đang dùng")}
@@ -333,6 +366,7 @@ function PosRegisterEditor({ register }: { register?: RegisterDetail }) {
 
         {register ? (
           <div className="grid content-start gap-4">
+            {register.template === 2 ? <FloorSummarySection registerId={register.id} /> : null}
             {canManage ? <PairingSection register={register} onIssued={refresh} /> : null}
             <DevicesSection register={register} canManage={canManage} onChanged={refresh} />
           </div>

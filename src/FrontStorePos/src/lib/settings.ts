@@ -24,6 +24,8 @@ export type MachineSettings = {
   autoPrint: boolean
   /** Name of the monitor for the customer window; null = off. */
   customerDisplay: string | null
+  /** Restaurant registers: printer of each kitchen station (by station id); a station without one prints on the receipt printer. */
+  kitchenPrinters: Record<string, PrinterSettings>
 }
 
 export const DEFAULT_SETTINGS: MachineSettings = {
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: MachineSettings = {
   drawerPin: 2,
   autoPrint: true,
   customerDisplay: null,
+  kitchenPrinters: {},
 }
 
 export const useSettings = create<MachineSettings & { loaded: boolean }>(() => ({ ...DEFAULT_SETTINGS, loaded: false }))

@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 namespace VibeCommerce.Module.Pos.BackOffice.ViewModels;
 
 public record PosRegisterListItem(long Id, string Name, string Code, long WarehouseId, string WarehouseName, bool IsActive,
-    int DeviceCount, DateTimeOffset? LastSeenOn, bool HasOpenShift, DateTimeOffset CreatedOn);
+    int DeviceCount, DateTimeOffset? LastSeenOn, bool HasOpenShift, DateTimeOffset CreatedOn, int Template);
 
 public class PosRegisterForm
 {
@@ -17,13 +17,16 @@ public class PosRegisterForm
     public long WarehouseId { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>1 = retail (bán lẻ), 2 = restaurant (nhà hàng).</summary>
+    public int Template { get; set; } = 1;
 }
 
 public record PosDeviceItem(long Id, string Name, DateTimeOffset PairedOn, string PairedByName, DateTimeOffset? LastSeenOn, string LastSeenIp,
     DateTimeOffset? RevokedOn, string RevokedByName);
 
 public record PosRegisterDetail(long Id, string Name, string Code, long WarehouseId, string WarehouseName, bool IsActive, bool HasOpenShift,
-    bool CanDelete, DateTimeOffset CreatedOn, PosDeviceItem[] Devices);
+    bool CanDelete, DateTimeOffset CreatedOn, PosDeviceItem[] Devices, int Template, bool HasOpenTabs);
 
 /// <summary>
 /// A new pairing code as the admin reads it out to the cashier: code, server address to type in the app, expiry.

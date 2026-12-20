@@ -21,6 +21,12 @@ public interface IPosStore
     /// </summary>
     Task LockSale(long registerId, Guid clientSaleId);
 
+    /// <summary>
+    /// Inside the open transaction, waits until no other request is changing the restaurant tab (sending, voiding, paying,
+    /// moving), so its quantities are checked and changed one request at a time.
+    /// </summary>
+    Task LockTab(long tabId);
+
     /// <summary>Stops tracking every entity (after a rollback, so nothing of it is saved later in the request).</summary>
     void ForgetChanges();
 }
@@ -61,6 +67,20 @@ public class PosStore(VibeDbContext db) : IPosStore
         var saleKey = clientSaleId.GetHashCode();
         await _db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({registerKey}, {saleKey})");
     }
+
+    public async Task LockTab(long tabId)
+    {
+        if (!_db.Database.IsRelational())
+        {
+            return;
+        }
+
+        // Key space of its own (first key) so it never waits on a sale lock.
+        await _db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({TabLockSpace}, {unchecked((int)tabId)})");
+    }
+
+    /// <summary>First key of tab locks (sale locks use the register id there).</summary>
+    public const int TabLockSpace = -7001;
 
     public void ForgetChanges() => _db.ChangeTracker.Clear();
 

@@ -67,6 +67,7 @@ const shippers = () => import("@/pages/shippers")
 const pos = () => import("@/pages/pos")
 const posShifts = () => import("@/pages/pos-shifts")
 const posSettings = () => import("@/pages/pos-settings")
+const posRestaurant = () => import("@/pages/pos-restaurant")
 const vendors = () => import("@/pages/vendors")
 const returns = () => import("@/pages/returns")
 const discounts = () => import("@/pages/discounts")
@@ -232,7 +233,17 @@ export const routes: RouteObject[] = [
         path: "pos-registers",
         ...withDialogs(named(pos, "PosRegisterListPage"), [
           dialog("new", named(pos, "PosRegisterFormPage"), { size: "lg" }),
-          dialog(":id", named(pos, "PosRegisterFormPage"), { size: "xl" }),
+          dialog(":id", named(pos, "PosRegisterFormPage"), {
+            size: "xl",
+            children: [dialog("floor", named(posRestaurant, "PosFloorPage"), { size: "xl" })],
+          }),
+        ]),
+      },
+      {
+        path: "pos-kitchen",
+        ...withDialogs(named(posRestaurant, "PosKitchenPage"), [
+          dialog("stations/:id", named(posRestaurant, "PosStationFormPage"), { size: "md" }),
+          dialog("modifiers/:id", named(posRestaurant, "PosModifierGroupFormPage"), { size: "xl" }),
         ]),
       },
       {

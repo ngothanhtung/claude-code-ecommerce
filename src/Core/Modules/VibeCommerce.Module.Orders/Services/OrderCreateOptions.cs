@@ -24,6 +24,12 @@ public sealed class OrderCreateOptions
     /// <summary>Handed over at the counter: no shipping method is looked up and the fee is 0.</summary>
     public bool InStoreShipping { get; init; }
 
+    /// <summary>Service charge added to the total (restaurant bills at a cash register); 0 = none.</summary>
+    public decimal ServiceChargeAmount { get; init; }
+
+    /// <summary>Order note to keep instead of the checkout's (a restaurant bill: table and order type).</summary>
+    public string OrderNote { get; init; }
+
     /// <summary>
     /// The caller runs the order inside its own transaction and publishes <c>AfterOrderCreated</c> (confirmation email)
     /// once that transaction commits, so nothing leaves for an order that is rolled back.

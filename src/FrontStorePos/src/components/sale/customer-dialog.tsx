@@ -16,8 +16,11 @@ import { t } from "@/lib/i18n"
 
 type Customer = { id: number; fullName: string; email: string | null; phone: string | null }
 
-/** F4: pick the customer by phone, email or name, or create one quickly (name + phone). "Khách lẻ" = no customer. */
-export function CustomerDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+/**
+ * F4: pick the customer by phone, email or name, or create one quickly (name + phone). "Khách lẻ" = no customer.
+ * `onChoose`: where the pick goes (default: the cart; restaurant bills keep their own).
+ */
+export function CustomerDialog({ open, onOpenChange, onChoose = cart.setCustomer }: { open: boolean; onOpenChange: (open: boolean) => void; onChoose?: (customer: CartCustomer | null) => void }) {
   const [q, setQ] = useState("")
   const [term, setTerm] = useState("")
   const [creating, setCreating] = useState(false)
@@ -38,7 +41,7 @@ export function CustomerDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const create = useMutation({ mutationFn: () => post<Customer>("customers", { fullName: form.fullName.trim(), phone: form.phone.trim(), email: form.email.trim() || null }) })
 
   const choose = (customer: CartCustomer | null) => {
-    cart.setCustomer(customer)
+    onChoose(customer)
     onOpenChange(false)
   }
 

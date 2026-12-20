@@ -13,7 +13,8 @@ export type Cashier = {
   id: number
   fullName: string
   email: string
-  register: { id: number; code: string; name: string; warehouseId: number }
+  /** `template`: the selling screen of the register ("retail" = cart and scanner, "restaurant" = floor plan and tabs). */
+  register: { id: number; code: string; name: string; warehouseId: number; template?: "retail" | "restaurant" }
   device: { id: number; name: string }
   permissions: string[]
   store: { currencyCulture: string; currencyDecimalPlace: number }

@@ -44,6 +44,12 @@ public sealed class PosSettings
     /// </summary>
     public string ReceiptQrUrl { get; set; }
 
+    /// <summary>Service charge of restaurant registers, in % of the bill after discounts (0 = none).</summary>
+    public decimal ServiceChargePercent { get; set; }
+
+    /// <summary>Charge it on dine-in bills only (not on takeaway and delivery).</summary>
+    public bool ServiceChargeDineInOnly { get; set; } = true;
+
     /// <summary>Id of the "Khách lẻ" account (written by the migrator; 0 = not seeded yet).</summary>
     public long WalkInCustomerId { get; set; }
 
@@ -51,6 +57,17 @@ public sealed class PosSettings
     public bool VietQrConfigured => !string.IsNullOrWhiteSpace(VietQrBankBin) && !string.IsNullOrWhiteSpace(VietQrAccountNumber);
 
     public static PosSettings Defaults() => new();
+
+    /// <summary>The service charge of a bill of this type: <see cref="ServiceChargePercent"/> of the amount, rounded to <paramref name="decimals"/>.</summary>
+    public decimal ServiceCharge(Models.PosTabType type, decimal amount, int decimals)
+    {
+        if (ServiceChargePercent <= 0 || amount <= 0 || (ServiceChargeDineInOnly && type != Models.PosTabType.DineIn))
+        {
+            return 0;
+        }
+
+        return decimal.Round(amount * ServiceChargePercent / 100m, Math.Clamp(decimals, 0, 4), MidpointRounding.AwayFromZero);
+    }
 
     public const int MaxAccountNumberLength = 19;
     public const int MaxAccountNameLength = 50;
@@ -60,6 +77,7 @@ public sealed class PosSettings
     public const int MaxLogoLength = 450;
     public const int MaxQrUrlLength = 300;
     public const string OrderIdToken = "{orderId}";
+    public const decimal MaxServiceChargePercent = 50;
 
     /// <summary>
     /// What the admin typed, checked and tidied for saving: the bank must be in the VietQR list, bank and account go
@@ -127,6 +145,12 @@ public sealed class PosSettings
             return Result.Fail<PosSettings>($"Đường dẫn mã QR phải là địa chỉ http(s) đầy đủ, dài tối đa {MaxQrUrlLength} ký tự.");
         }
 
+        var serviceCharge = input.ServiceChargePercent;
+        if (serviceCharge < 0 || serviceCharge > MaxServiceChargePercent || decimal.Round(serviceCharge, 2) != serviceCharge)
+        {
+            return Result.Fail<PosSettings>($"Phí phục vụ từ 0 đến {MaxServiceChargePercent}%, tối đa 2 chữ số thập phân.");
+        }
+
         return Result.Ok(new PosSettings
         {
             VietQrBankBin = bin,
@@ -138,6 +162,8 @@ public sealed class PosSettings
             ReceiptTaxCode = taxCode,
             ReceiptLogo = logo,
             ReceiptQrUrl = qrUrl,
+            ServiceChargePercent = serviceCharge,
+            ServiceChargeDineInOnly = input.ServiceChargeDineInOnly,
             WalkInCustomerId = current?.WalkInCustomerId ?? 0
         });
     }
@@ -162,6 +188,10 @@ public sealed class PosSettings
             ReceiptTaxCode = Text(nameof(ReceiptTaxCode)),
             ReceiptLogo = Text(nameof(ReceiptLogo)),
             ReceiptQrUrl = Text(nameof(ReceiptQrUrl)),
+            ServiceChargePercent = decimal.TryParse(Text(nameof(ServiceChargePercent)), NumberStyles.Number, CultureInfo.InvariantCulture, out var charge)
+                ? Math.Clamp(charge, 0, MaxServiceChargePercent)
+                : d.ServiceChargePercent,
+            ServiceChargeDineInOnly = configuration.GetValue(Prefix + nameof(ServiceChargeDineInOnly), d.ServiceChargeDineInOnly),
             WalkInCustomerId = configuration.GetValue(Prefix + nameof(WalkInCustomerId), d.WalkInCustomerId)
         };
     }
@@ -178,6 +208,8 @@ public sealed class PosSettings
         [Prefix + nameof(ReceiptTaxCode)] = ReceiptTaxCode ?? "",
         [Prefix + nameof(ReceiptLogo)] = ReceiptLogo ?? "",
         [Prefix + nameof(ReceiptQrUrl)] = ReceiptQrUrl ?? "",
+        [Prefix + nameof(ServiceChargePercent)] = ServiceChargePercent.ToString(CultureInfo.InvariantCulture),
+        [Prefix + nameof(ServiceChargeDineInOnly)] = ServiceChargeDineInOnly ? "true" : "false",
         [Prefix + nameof(WalkInCustomerId)] = WalkInCustomerId.ToString(CultureInfo.InvariantCulture)
     };
 }

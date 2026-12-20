@@ -17,9 +17,8 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { get, post } from "@/lib/api"
 import { cart, useCart } from "@/lib/cart"
-import { syncCatalog } from "@/lib/catalog"
+import { useCatalogSync } from "@/lib/catalog-sync"
 import { useCustomerDisplay } from "@/lib/customer-display"
-import { db } from "@/lib/db"
 import { formatTime } from "@/lib/format"
 import { t } from "@/lib/i18n"
 import { addByCode } from "@/lib/lookup"
@@ -34,38 +33,7 @@ import { useSettings } from "@/lib/settings"
 import type { OpenShift } from "@/lib/shift"
 import { signOut } from "@/lib/sign-out"
 
-const CATALOG_SYNC_MS = 5 * 60_000
-
 type PaymentMethod = { method: string; name: string }
-
-let catalogRun: Promise<{ count: number }> | null = null
-
-/** Keeps the catalog on this computer current: full load for a new shift, then changes every 5 minutes. */
-function useCatalogSync(registerId: number, shiftId: number, online: boolean) {
-  const [state, setState] = useState<{ syncing: boolean; count: number | null; at: number | null; error: string | null }>({ syncing: false, count: null, at: null, error: null })
-  useEffect(() => {
-    let stopped = false
-    const run = async () => {
-      setState((s) => ({ ...s, syncing: true }))
-      try {
-        // One sync at a time; a second caller (StrictMode remount, timer) waits for the running one.
-        catalogRun ??= syncCatalog(registerId, shiftId).finally(() => (catalogRun = null))
-        const result = await catalogRun
-        if (!stopped) setState({ syncing: false, count: result.count, at: Date.now(), error: null })
-      } catch (error) {
-        if (!stopped) setState((s) => ({ ...s, syncing: false, error: errorMessage(error) }))
-      }
-    }
-    void db.meta.get("catalog").then((meta) => meta && !stopped && setState((s) => ({ ...s, count: meta.count, at: meta.syncedAt })))
-    if (online) void run()
-    const timer = setInterval(() => online && void run(), CATALOG_SYNC_MS)
-    return () => {
-      stopped = true
-      clearInterval(timer)
-    }
-  }, [registerId, shiftId, online])
-  return state
-}
 
 /** Selling screen of the cashier's open shift. */
 export function SaleScreen({ shift }: { shift: OpenShift }) {

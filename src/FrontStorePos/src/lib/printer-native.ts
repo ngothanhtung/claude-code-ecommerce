@@ -47,10 +47,10 @@ function target(): PrinterSettings {
 
 const store = (): Store => session.get().cashier?.store ?? { currencyCulture: "vi-VN", currencyDecimalPlace: 0 }
 
-async function print(bitmap: Bitmap, drawer: boolean) {
+async function print(bitmap: Bitmap, drawer: boolean, to: PrinterSettings = target()) {
   const settings = useSettings.getState()
   await call<void>("print_raster", {
-    target: target(),
+    target: to,
     width: bitmap.width,
     height: bitmap.height,
     data: toBase64(bitmap.data),
@@ -79,6 +79,10 @@ export function installPrinter() {
   printer.printShiftReport = async (report) => {
     const width = dotsFor(useSettings.getState().paperWidth)
     await print(await renderBlocks(shiftReportBlocks(report, store(), width), width), false)
+  }
+  printer.printBlocks = async (build, to) => {
+    const width = dotsFor(useSettings.getState().paperWidth)
+    await print(await renderBlocks(await build(width), width), false, to)
   }
   printer.openDrawer = () => call<void>("open_drawer", { target: target(), pin: useSettings.getState().drawerPin })
   hardware.listPrinters = async () => (await call<PluginPrinter[]>("list_printers")).map((p) => p.name)
